@@ -1,0 +1,51 @@
+// Parked cars: "Generic passenger car pack" by Comrade1280 (CC BY 4.0), resprayed in everyday colours. One draw call per model per block.
+import * as THREE from 'three';
+import {dress} from './render.js';
+import {W,rng,cell,H} from './world.js';
+import {GREEN} from './yard.js';
+// a lighter copy of a model for the distance: points that share a small box are welded together
+export function lite(g,s){const P=g.attributes.position,N=g.attributes.normal,U2=g.attributes.uv,n=P.count,ix=g.index,m=ix?ix.count:n,map=new Map(),rep=new Uint32Array(n),q=v=>Math.round(v/s);
+  for(let i=0;i<n;i++){const k=q(P.getX(i))+'|'+q(P.getY(i))+'|'+q(P.getZ(i))+'|'+(N?Math.round(N.getX(i))+','+Math.round(N.getY(i))+','+Math.round(N.getZ(i)):'')+'|'+(U2?Math.round(U2.getX(i)*9)+','+Math.round(U2.getY(i)*9):'');let r=map.get(k);if(r===undefined)map.set(k,r=i);rep[i]=r}
+  const out=[],id=[];for(let i=0;i<n;i++)id[i]=0;for(let t=0;t<m;t+=3){const a=ix?ix.getX(t):t,b=ix?ix.getX(t+1):t+1,c=ix?ix.getX(t+2):t+2,A=rep[a],B=rep[b],C=rep[c];const same=(i,j)=>q(P.getX(i))===q(P.getX(j))&&q(P.getY(i))===q(P.getY(j))&&q(P.getZ(i))===q(P.getZ(j));if(same(A,B)||same(B,C)||same(A,C))continue;out.push(A,B,C)}
+  const h=new THREE.BufferGeometry();for(const k in g.attributes)h.setAttribute(k,g.attributes[k]);h.setIndex(out);return h}
+export const PAINT=[[.115,.12,.125],[.010,.010,.012],[.33,.34,.35],[.012,.024,.060],[.042,.045,.050],[.012,.013,.015],[.56,.56,.55],[.21,.215,.22],[.055,.068,.085],[.022,.024,.027],[.27,.275,.28],[.13,.010,.014],[.075,.072,.062]];
+export const REFL=`{vec3 rf=inverseTransformDirection(reflect(-geometryViewDir,normal),viewMatrix);float up=rf.y/max(length(rf.xz),.05)*11.+1.;float bl=smoothstep(8.,13.,up);float az=atan(rf.z,rf.x);vec3 wall=vec3(.17,.145,.12)*(.55+.6*smoothstep(.3,.5,fract(az*3.+vWp.x*.05)))*(.6+.05*up);if(rf.y<0.)wall=vec3(.075);
+  reflectedLight.indirectSpecular*=mix(.12,1.,bl);clearcoatSpecularIndirect=mix(wall*(.04+.9*pow(1.-saturate(dot(normal,geometryViewDir)),5.)),clearcoatSpecularIndirect,bl);}`;
+export let meta;let bin;
+export async function loadCars(){[meta,bin]=await Promise.all([fetch('cars/cars.json').then(r=>r.json()),fetch('cars/cars.bin').then(r=>r.arrayBuffer())]);const T=new THREE.TextureLoader();
+  for(const c of meta){const ib=new THREE.InterleavedBuffer(new Float32Array(bin,c.o,c.n*8),8),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.InterleavedBufferAttribute(ib,3,0));g.setAttribute('normal',new THREE.InterleavedBufferAttribute(ib,3,3));g.setAttribute('uv',new THREE.InterleavedBufferAttribute(ib,2,6));g.setIndex(new THREE.BufferAttribute(new Uint16Array(bin,c.o+c.n*32,c.i),1));c.g=g;
+    const t=(s,k)=>{const x=T.load(`cars/${c.k}_${s}.jpg`);x.flipY=false;x.anisotropy=8;if(k)x.colorSpace=THREE.SRGBColorSpace;return x},mr=t('m');
+    c.m=dress(new THREE.MeshPhysicalMaterial({map:t('c',1),roughnessMap:mr,metalnessMap:mr,roughness:1,metalness:1,clearcoat:1,clearcoatRoughness:.035}),{key:'car'+c.k,nocolor:true,vpars:'varying vec3 vO;',vbegin:'vO=position;',fpars:'varying vec3 vO;float cPt=0.,cDt=0.,cGl=0.;const float PLX='+(c.size[0]/2-.28).toFixed(3)+',PLY='+(c.k==='g'?'.62':'.47')+';',
+      color:`{vec3 cm=texture2D(roughnessMap,vMapUv).rgb;cPt=cm.r;cGl=1.-smoothstep(.06,.14,max(cm.r,max(cm.g,cm.b)));vec3 pc=vec3(1.);
+        #ifdef USE_COLOR
+          pc=vColor.rgb;
+        #endif
+        #ifdef USE_INSTANCING_COLOR
+          pc=vColor.rgb;
+        #endif
+        vec3 k=texture2D(map,vMapUv).rgb;diffuseColor.rgb=mix(k,pc*k.r*k.r*2.1,cPt);float n=texture2D(sootMap,vO.xy*.6+vO.z*.7).g;cDt=clamp(smoothstep(.75,.12,vO.y)*(.15+n*1.3)*.4,0.,.42);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.15,.132,.11),cDt);
+        // number plates: white in front, yellow behind
+        {vec2 q=vec2(vO.z,vO.y-PLY);float on=step(abs(q.x),.26)*step(abs(q.y),.056)*step(PLX,abs(vO.x));if(on>.5){float cx=q.x*sign(vO.x)/.066,ci=floor(cx),h1=fract(sin(ci*17.3+floor(vWp.x*.2)*3.1)*437.5),gx=fract(cx),gy=(q.y+.036)/.072;float ink=step(.18,gx)*step(gx,.82)*step(0.,gy)*step(gy,1.)*step(abs(cx+.5),3.6)*step(.5,abs(cx-.5)+step(.0,h1)*.5);ink*=1.-step(.36,gx)*step(gx,.64)*step(abs(gy-(h1<.5?.3:.7)),.17);
+          diffuseColor.rgb=mix(vO.x<0.?vec3(.62,.62,.59):vec3(.62,.42,.04),vec3(.012),ink);cPt=0.;cGl=0.;}}
+        // through the glass: grey trim, the tops of the seats, light from the far windows
+        float st=smoothstep(.10,.06,abs(abs(vO.z)-.36)-.12)*smoothstep(1.22,1.12,vO.y);diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.034,.037,.038),vec3(.008),max(st,smoothstep(1.02,.92,vO.y))),cGl);}`,
+      rough:'roughnessFactor=mix(mix(roughnessFactor,.14,cPt),.8,cDt);',spec:REFL+`{vec3 w3=vec3(.3,.6,.1);float dk=cPt>.5?.7:.3;reflectedLight.indirectSpecular=mix(vec3(dot(reflectedLight.indirectSpecular,w3)),reflectedLight.indirectSpecular,dk);clearcoatSpecularIndirect=mix(vec3(dot(clearcoatSpecularIndirect,w3)),clearcoatSpecularIndirect,dk);
+      vec3 rf=inverseTransformDirection(reflect(-geometryViewDir,normal),viewMatrix);float up=rf.y/max(length(rf.xz),.05)*11.+1.,az=atan(rf.z,rf.x);float bl=smoothstep(8.,13.,up+1.2*sin(az*9.)),fr=pow(1.-saturate(dot(normal,geometryViewDir)),5.);
+      vec3 sky=mix(vec3(.80,.92,1.08),vec3(.34,.52,.88),smoothstep(12.,60.,up)),fac=vec3(.26,.22,.175)*(.5+.8*smoothstep(.35,.5,fract(az*3.+vWp.x*.05))*smoothstep(.2,.4,fract(up*.31)));if(rf.y<0.)fac=vec3(.085,.086,.09);vec3 rc=mix(fac,sky*mix(1.,1.5,cPt),bl);
+      reflectedLight.indirectSpecular+=rc*(cGl*(.055+.9*fr)+cPt*(1.-cDt)*(.045+.6*fr))*mix(.45,1.,op);}`})}}
+export function cars(scene,map){const R=rng(4),list=meta.map(()=>[]),pv=[],pc=[],other=(prev,f)=>{let a,n=0;do a=f();while(prev.includes(a)&&n++<9);prev.push(a);if(prev.length>2)prev.shift();return a};
+  for(const r of map.roads){if(r.c!=='residential')continue;for(let i=0;i<r.l.length-2;i+=2){const ax=r.l[i],az=r.l[i+1],bx=r.l[i+2],bz=r.l[i+3],L=Math.hypot(bx-ax,bz-az),dx=(bx-ax)/L,dz=(bz-az)/L;
+    for(const s of[1,-1])for(let t=7;t<L-7;t+=5.3+R()*.9){if(R()<.15)continue;const v=other(pv,()=>[0,0,1,1,1,2,3,4,5,5][Math.floor(R()*10)]),sz=meta[v].size,o=(r.w/2-.12-sz[2]/2+(R()-.5)*.12)*s,x=ax+dx*t-dz*o,z=az+dz*t+dx*o;if([-2.6,0,2.6].some(k=>cell(x+dx*k,z+dz*k)!==1))continue;if(W.cars.some(c=>Math.hypot(c.x-x,c.z-z)<4.9))continue;
+      const fl=R()<.8?s:-s;W.cars.push({x,z,ux:dx,uz:dz,l:sz[0]/2,w:sz[2]/2});if(R()<.03){W.tarps.push([x,z,Math.atan2(-dz,dx)]);continue}list[v].push([x,z,Math.atan2(-dz*fl,dx*fl)+(R()-.5)*.03,PAINT[other(pc,()=>Math.floor(R()*PAINT.length))]])}}}
+  // back lanes and yards: cars pulled in off the carriageway
+  {const im=GREEN.value.image,c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x2=c.getContext('2d',{willReadFrequently:true});x2.drawImage(im,0,0);const d=x2.getImageData(0,0,im.width,im.height).data,b=map.b,lawn=(x,z)=>d[(Math.min(im.height-1,Math.max(0,Math.floor((z-b[2])/(b[3]-b[2])*im.height)))*im.width+Math.min(im.width-1,Math.max(0,Math.floor((x-b[0])/(b[1]-b[0])*im.width))))*4]>70;W.lawnAt=lawn;
+  for(const r of map.roads){if(!/service|tertiary|unclassified/.test(r.c))continue;for(let i=0;i<r.l.length-2;i+=2){const ax=r.l[i],az=r.l[i+1],bx=r.l[i+2],bz=r.l[i+3],L=Math.hypot(bx-ax,bz-az),dx=(bx-ax)/L,dz=(bz-az)/L;
+    for(const s of[1,-1])for(let t=4;t<L-3;t+=5.6+R()*2){if(R()<.16)continue;const v=other(pv,()=>[0,1,1,2,3,4,5,5][Math.floor(R()*8)]),sz=meta[v].size,o=(r.w/2+sz[2]/2+.25)*s,x=ax+dx*t-dz*o,z=az+dz*t+dx*o;if(x<-420||x>480||z<-330||z>330)continue;
+      let ok=true;for(const k of[-2.9,-1.4,0,1.4,2.9])for(const w of[-1.5,-.9,0,.9,1.5]){const X=x+dx*k-dz*w,Z=z+dz*k+dx*w,q=cell(X,Z);if(q===2||Math.abs(w)<1&&q!==0||lawn(X,Z))ok=false}if(!ok||W.doors.some(q=>Math.hypot(q.x-x,q.z-z)<3.6)||W.cars.some(q=>Math.hypot(q.x-x,q.z-z)<(q.l>1?5.2:2.7)))continue;
+      const fl=R()<.5?s:-s;W.cars.push({x,z,ux:dx,uz:dz,l:sz[0]/2,w:sz[2]/2});list[v].push([x,z,Math.atan2(-dz*fl,dx*fl)+(R()-.5)*.05,PAINT[other(pc,()=>Math.floor(R()*PAINT.length))]])}}}}
+  // the dark pool under every parked car
+  {const c=document.createElement('canvas');c.width=128;c.height=64;const x=c.getContext('2d');x.filter='blur(7px)';x.fillStyle='#000';x.fillRect(12,11,104,42);const t=new THREE.CanvasTexture(c),I=[];list.forEach((l,v)=>l.forEach(a=>I.push([a,meta[v].size])));const g=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),B=new THREE.InstancedMesh(g,new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:.96,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),I.length),M4=new THREE.Matrix4(),Q=new THREE.Quaternion();I.forEach(([a,s],i)=>{const n=new THREE.Vector3(H(a[0]-1,a[1])-H(a[0]+1,a[1]),2,H(a[0],a[1]-1)-H(a[0],a[1]+1)).normalize();Q.setFromUnitVectors(new THREE.Vector3(0,1,0),n).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),a[2]));M4.compose(new THREE.Vector3(a[0],H(a[0],a[1])-.108,a[1]),Q,new THREE.Vector3(s[0]*1.16,1,s[2]*1.22));B.setMatrixAt(i,M4)});B.frustumCulled=false;B.renderOrder=1.5;scene.add(B)}
+  const m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),one=new THREE.Vector3(1,1,1);
+  const lo=meta.map(c=>lite(c.g,.12));W.liteCars=lo.map((g,i)=>[Math.round((meta[i].g.index||meta[i].g.attributes.position).count/3),g.index.count/3]);
+  list.forEach((l,v)=>{const cells={};for(const c of l){const k=Math.floor(c[0]/60)+','+Math.floor(c[1]/60);(cells[k]||(cells[k]=[])).push(c)}
+    for(const k in cells){const I=new THREE.InstancedMesh(meta[v].g,meta[v].m,cells[k].length);cells[k].forEach((c,i)=>{const y=H(c[0],c[1])-.12,fx=Math.cos(c[2]),fz=-Math.sin(c[2]),gr=(H(c[0]+fx,c[1]+fz)-H(c[0]-fx,c[1]-fz))/2;e.set(0,c[2],Math.atan(gr),'YXZ');m.compose(new THREE.Vector3(c[0],y,c[1]),q.setFromEuler(e),one);I.setMatrixAt(i,m);I.setColorAt(i,new THREE.Color(...c[3]))});I.castShadow=I.receiveShadow=true;I.computeBoundingSphere();I.userData.sd=42;scene.add(I);W.lod.push([I,38]);const F=new THREE.InstancedMesh(lo[v],meta[v].m,cells[k].length);F.instanceMatrix=I.instanceMatrix;F.instanceColor=I.instanceColor;F.receiveShadow=true;F.computeBoundingSphere();F.userData.near=38;F.userData.car=1;scene.add(F);W.lod.push([F,190])}})}
