@@ -19,7 +19,9 @@ export function blades(scene){const N=24000,S=24,R=rng(5),P=[],C=[];
       float tall=mix(.028,.075,textureLod(sootMap,c*.21,2.).g+gi.w*.35);vH=position.y;vec3 q=vec3(position.x*cs-position.z*sn,position.y*tall*k,position.x*sn+position.z*cs);q.xz*=k>.02?.9+gi.w*.8:0.;
       q.xz*=mix(1.,.45,position.y);float wv=sin(time*1.7+c.x*.6+c.y*.45)*.014*position.y;transformed=vec3(c.x+q.x+wv,gHv(c)+q.y-.005,c.y+q.z);}`,
     fpars:'varying float vH;',color:'{float n=texture2D(sootMap,vWp.xz*.045).g;diffuseColor.rgb=mix(vec3(.030,.048,.011),mix(vec3(.062,.098,.024),vec3(.125,.130,.042),n*.8),vH)*vColor.r;}',normal:'normal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);'});
-  const k=new THREE.Mesh(g,m);k.frustumCulled=false;k.receiveShadow=true;scene.add(k);W.blades=k}
+  const k=new THREE.Mesh(g,m);k.frustumCulled=false;k.receiveShadow=true;scene.add(k);W.blades=k;
+  // only the blades that stand on grass get drawn, looked up again each time you move a step
+  const all=I.slice(),at=g.attributes.gi;let lx=1e9,lz=1e9;W.mow=p=>{if(Math.hypot(p.x-lx,p.z-lz)<.8)return;lx=p.x;lz=p.z;let n=0;for(let i=0;i<N;i++){const a=all[i*4],b=all[i*4+1],x=a+S*Math.floor((p.x-a)/S+.5),z=b+S*Math.floor((p.z-b)/S+.5);if((x-p.x)**2+(z-p.z)**2>169||!W.grassy(x,z))continue;I[n*4]=a;I[n*4+1]=b;I[n*4+2]=all[i*4+2];I[n*4+3]=all[i*4+3];n++}g.instanceCount=n;k.visible=n>0;at.clearUpdateRanges();at.addUpdateRange(0,n*4);at.needsUpdate=n>0}}
 const lows=new Map();
 export function bump(x,z){const a=lows.get(Math.floor(x/4)+','+Math.floor(z/4));if(!a)return 0;let b=0;for(const s of a){const t=Math.max(0,Math.min(s[4],(x-s[0])*s[2]+(z-s[1])*s[3])),d=Math.hypot(x-s[0]-s[2]*t,z-s[1]-s[3]*t);if(d<.75)b=Math.max(b,s[5]*(1-Math.max(0,d-.2)/.55))}return b}
 export function bars(scene,map){const R=rng(61),hedge=[];
