@@ -1,0 +1,89 @@
+// Rails where the map has rails, wires over the tram lines, and a tram running along them. Also the Heart of Midlothian in the setts by St Giles'.
+import * as THREE from 'three';
+import {mergeGeometries} from '../vendor/jsm/utils/BufferGeometryUtils.js';
+import {W,H,cell,mb,rng,MAT as M} from './world.js';
+import {grid,lane} from './marks.js';
+import {low} from './bridge.js';
+import {pack} from './lamps.js';
+import {G} from './kit.js';
+import {T as TILE} from './tile.js';
+import {dress} from './render.js';
+let L=[],S=[],LEN=0,car=[],pos=0,v=0,wait=4,box=[],ST=[],nx=0;
+const inb=(x,z,m=0)=>x>-560-m&&x<680+m&&z>-520-m&&z<530+m;
+const STEEL=[.070,.073,.077],SLOT=[.012,.012,.014],BED=[.026,.0265,.028];let SUP=[];
+const flatten=p=>p.flat(),runs=map=>(map.rails||[]).filter(r=>r.k==='tram').flatMap(r=>{const o=[];let c=[];for(let i=0;i<r.l.length;i+=2){const p=[r.l[i],r.l[i+1]];if(c.length){const a=c.at(-1),l=Math.hypot(p[0]-a[0],p[1]-a[1]),n=Math.max(1,Math.ceil(l/8));for(let k=1;k<=n;k++){const q=[a[0]+(p[0]-a[0])*k/n,a[1]+(p[1]-a[1])*k/n];if(inb(...q))c.push(q);else{if(c.length>1)o.push(c);c=[]}}if(!c.length&&inb(...p))c=[p]}else if(inb(...p))c.push(p)}if(c.length>1)o.push(c);return o}).map(p=>{const s=[0];for(let i=1;i<p.length;i++)s.push(s[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return{p,s,L:s.at(-1)}});
+const on=(r,s)=>{let i=0;while(i<r.s.length-2&&r.s[i+1]<s)i++;const k=(s-r.s[i])/(r.s[i+1]-r.s[i]||1),a=r.p[i],b=r.p[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,(b[0]-a[0])/l,(b[1]-a[1])/l]};
+// what holds the wires up: the poles between the tracks where the map has them, and poles on the pavement where it has not
+export function tramPoles(map,L){const out=[],mid=L.filter(l=>l.t===2);SUP=[];for(const r of runs(map)){const h=[],pro=(x,z)=>{let b=null;for(let i=0;i<r.p.length-1;i++){const a=r.p[i],c=r.p[i+1],dx=c[0]-a[0],dz=c[1]-a[1],q=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/q)),d=Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z);if(!b||d<b[0])b=[d,r.s[i]+t*Math.sqrt(q)]}return b};
+    const take=(list,m)=>{for(const l of list){const b=pro(l.x,l.z);if(b[0]<m&&b[0]>1.2&&!h.some(q=>Math.abs(q.s-b[1])<14))h.push({s:b[1],l})}};take(mid,5.4);h.sort((a,b)=>a.s-b.s);
+    const gaps=[];let q=0;for(const e of[...h,{s:r.L}]){if(e.s-q>44){const n=Math.ceil((e.s-q)/34);for(let k=q?1:0;k<n+(e.l?0:1);k++)gaps.push(Math.min(r.L-1,q+(e.s-q)*k/n))}q=e.s}
+    for(const g of gaps){const[x,z,ux,uz]=on(r,g),near=out.concat(mid).find(l=>{const d=Math.hypot(l.x-x,l.z-z);return d<9.5&&d>1.6&&Math.abs((l.x-x)*ux+(l.z-z)*uz)<5});if(near){h.push({s:g,l:near});continue}
+      let P=null;for(const sd of[1,-1]){for(let o=2.3;o<9;o+=.4){const X=x-uz*o*sd,Z=z+ux*o*sd;if(cell(X,Z)===0&&cell(X-uz*sd*.6,Z+ux*sd*.6)!==2){const Q=[X-uz*sd*.35,Z+ux*sd*.35,o,sd];if(!P||o<P[2])P=Q;break}}}
+      if(!P||cell(P[0],P[1])!==0||L.concat(out).some(l=>Math.hypot(l.x-P[0],l.z-P[1])<2.2)||W.cars.some(c=>Math.hypot(c.x-P[0],c.z-P[1])<c.l+.5))continue;const e={x:P[0],z:P[1],t:9,s:1,a:Math.atan2(z-P[1],x-P[0]),y:H(P[0],P[1])};out.push(e);h.push({s:g,l:e})}
+    h.sort((a,b)=>a.s-b.s);SUP.push({r,h})}return out}
+export function rails(scene,map){grid(map);const wires=[],arms=[],flat=(p,q,o,w,col,dy,mat)=>{const dx=q[0]-p[0],dz=q[1]-p[1],l=Math.hypot(dx,dz)||1,nx=-dz/l,nz=dx/l,P=(a,k)=>[a[0]+nx*k,low(a[0]+nx*k,a[1]+nz*k)+dy,a[1]+nz*k];mb(mat,p[0],p[1]).quad(P(p,o+w/2),P(q,o+w/2),P(q,o-w/2),P(p,o-w/2),[0,1,0],[0,0,l/1.5,0,l/1.5,w/1.5,0,w/1.5],col)};
+  // the bed: dark setts between and beside the rails, a smooth strip against each rail, the rail flush with both
+  {const m=M.tset=M.setts.clone(),k0=M.setts.customProgramCacheKey?M.setts.customProgramCacheKey():'setts';m.defines={...M.setts.defines};m.customProgramCacheKey=()=>k0;m.onBeforeCompile=M.setts.onBeforeCompile;m.polygonOffset=true;m.polygonOffsetFactor=-1.5;m.polygonOffsetUnits=-10;
+   M.trk=dress(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,polygonOffset:true,polygonOffsetFactor:-2.5,polygonOffsetUnits:-18}),{key:'trk',color:'{float n=texture2D(sootMap,vWp.xz*.7).g,n2=texture2D(sootMap,vWp.xz*4.1).r;diffuseColor.rgb*=vColor.b>vColor.r&&vColor.r>.05?.8+.35*n:(.72+.36*n)*(.86+.3*n2);}',rough:'roughnessFactor=vColor.b>vColor.r&&vColor.r>.05?.46:.88;'})}
+  for(const{r,h}of SUP){
+    // on the road or on its own ground: cut the line where that changes
+    let c=[r.p[0]],st=cell(...r.p[0])===1;const lay=(p,rd)=>{if(p.length<2)return;const q=p.flat(),dy=rd?-.108:.014;if(rd)for(const o of[-1.13,0,1.13])lane(q,o,1.134,[.268,.372,.60],dy,'tset',1.5);else for(const o of[-.9,.9,0])lane(q,o,.91,[.20,.178,.148],dy,'trk');
+      for(const s of[-1,1]){const g=s*.7175;for(const[o,w,col]of[[g+s*.105,.15,BED],[g,.06,STEEL],[g-s*.0475,.035,SLOT],[g-s*.1225,.115,BED]])lane(q,o,w,col,dy+.004,'trk')}};
+    for(let i=1;i<r.p.length;i++){const p=r.p[i],m=[(p[0]+r.p[i-1][0])/2,(p[1]+r.p[i-1][1])/2],k=cell(...m)===1;if(k!==st){lay(c,st);c=[r.p[i-1]];st=k}c.push(p)}lay(c,st);
+    // wires five and a half metres up, straight from one arm to the next
+    const Y=h.map(e=>{const q=on(r,e.s);return[e.s,H(q[0],q[1])+5.5,q]}),y=s=>{if(!Y.length)return null;if(s<=Y[0][0])return H(...on(r,s).slice(0,2))+5.5;for(let i=1;i<Y.length;i++)if(s<=Y[i][0]){const t=(s-Y[i-1][0])/(Y[i][0]-Y[i-1][0]||1);return Y[i-1][1]+(Y[i][1]-Y[i-1][1])*t-.10*4*t*(1-t)}return H(...on(r,s).slice(0,2))+5.5};
+    if(Y.length){const ss=[...new Set([0,r.L,...r.s,...Y.map(v=>v[0])])].sort((a,b)=>a-b);let a=null;for(const s of ss){const q=on(r,s),b=[q[0],y(s),q[1]];if(a&&Math.hypot(a[0]-b[0],a[2]-b[2])>.05)wires.push(...a,...b);if(!a||Math.hypot(a[0]-b[0],a[2]-b[2])>.05)a=b}}
+    h.forEach((e,i)=>{const[x,z]=Y[i][2],l=e.l,d=Math.hypot(x-l.x,z-l.z)||1,ux=(x-l.x)/d,uz=(z-l.z)/d,ya=l.y+(l.t===2?6.4:6.3),yb=Y[i][1]+.62,ex=x+ux*.35,ez=z+uz*.35,D=d+.35,g=new THREE.CylinderGeometry(.034,.034,Math.hypot(D,yb-ya),6).rotateZ(-Math.PI/2+Math.atan2(yb-ya,D)).rotateY(-Math.atan2(uz,ux)).translate((l.x+ex)/2,(ya+yb)/2,(l.z+ez)/2);arms.push(G(g,[.40,.41,.42],0,40));
+      const ins=new THREE.CylinderGeometry(.055,.055,.34,7).rotateZ(-Math.PI/2).rotateY(-Math.atan2(uz,ux)).translate(l.x+ux*.55,ya+(yb-ya)*.55/D,l.z+uz*.55);arms.push(G(ins,[.10,.045,.03],0,40));wires.push(x,yb,z,x,Y[i][1],z,l.x+ux*.1,ya+1.5,l.z+uz*.1,x,yb,z)})}
+  if(arms.length&&W.kitMat){const m=new THREE.Mesh(pack(mergeGeometries(arms)),W.kitMat);m.geometry.computeBoundingSphere();m.matrixAutoUpdate=false;scene.add(m);W.lod.push([m,260])}
+  if(wires.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(wires,3));scene.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x15161a})))}
+  heart(scene);line(map);if(LEN>150)make(scene)}
+// the longest stretch of line that joins end to end
+function line(map){const T=(map.rails||[]).filter(r=>r.k==='tram').map(r=>{const p=[];for(let i=0;i<r.l.length;i+=2)p.push([r.l[i],r.l[i+1]]);return{p}}).filter(r=>r.p.length>1),D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);let best=[],bl=0;
+  for(const s of T){const used=new Set([s]);let q=s.p.slice();for(const e of[0,1]){for(let g=0;g<30;g++){const a=q.at(-1),b=q.at(-2),nx=T.map(r=>used.has(r)?null:D(r.p[0],a)<1.2?{r,t:r.p}:D(r.p.at(-1),a)<1.2?{r,t:r.p.slice().reverse()}:null).filter(o=>o&&((a[0]-b[0])*(o.t[1][0]-o.t[0][0])+(a[1]-b[1])*(o.t[1][1]-o.t[0][1]))/D(a,b)/(D(o.t[1],o.t[0])||1)>.8)[0];if(!nx)break;used.add(nx.r);q.push(...nx.t.slice(1))}q.reverse()}
+    const run=[];let cur=[];for(const p of dense(q)){if(inb(...p,-20))cur.push(p);else{if(cur.length>1)run.push(cur);cur=[]}}if(cur.length>1)run.push(cur);for(const c of run){let l=0;for(let i=1;i<c.length;i++)l+=D(c[i],c[i-1]);if(l>bl){bl=l;best=c}}}
+  L=best;S=[0];LEN=0;for(let i=1;i<L.length;i++)S.push(LEN+=D(L[i],L[i-1]));
+  // where it stops on the way
+  ST=[];for(const h of W.halts||[]){let b=3,s=0;for(let i=0;i<L.length-1;i++){const dx=L[i+1][0]-L[i][0],dz=L[i+1][1]-L[i][1],l=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((h.x-L[i][0])*dx+(h.z-L[i][1])*dz)/l)),d=Math.hypot(L[i][0]+dx*t-h.x,L[i][1]+dz*t-h.z);if(d<b){b=d;s=S[i]+t*Math.sqrt(l)}}if(b<3)ST.push(s+21.4)}ST.sort((a,b)=>a-b)}
+const dense=q=>{const o=[q[0]];for(let i=1;i<q.length;i++){const a=q[i-1],b=q[i],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/8));for(let k=1;k<=n;k++)o.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}return o};
+const at=s=>{s=Math.max(0,Math.min(LEN-.01,s));let a=0,b=S.length-1;while(b-a>1){const m=a+b>>1;S[m]<=s?a=m:b=m}const k=(s-S[a])/((S[a+1]-S[a])||1);return[L[a][0]+(L[a+1][0]-L[a][0])*k,L[a][1]+(L[a+1][1]-L[a][1])*k]};
+// seven short bodies, 42.8 m from nose to nose: pale below, dark glass all along, a madder band over it, a grey roof, and at each end a black mask over a rounded white nose
+const LN=[7.6,5.2,6.4,4.4,6.4,5.2,7.6],DOORS=[-1.7,99,0,99,0,99,1.7];
+const PROF=(()=>{const w=1.325,l=[[-w*.95,.30],[-w,.44],[-w,.72],[-w,1.0],[-w,1.35],[-w,1.75],[-w,2.15],[-w,2.55],[-w,2.85],[-w+.015,3.05],[-w+.07,3.2],[-w+.22,3.34],[-w+.5,3.42],[-.4,3.45]];return[...l,...l.map(p=>[-p[0],p[1]]).reverse()]})();
+function body(len,end){const P=[],E=[],I=[],n=PROF.length,D=end?[0,.10,.26,.48,.78,1.15,1.6,2.3,len-.18]:[.18,len-.18];
+  D.forEach(d=>{const k=end?1-Math.min(1,d/1.6):0,w=end?.47+.53*Math.sqrt(1-k**2.3):1;for(const[x,y]of PROF){const rk=end?Math.max(0,y-1.2)*.40*Math.max(0,1-d/2.3)**1.3:0,dn=end&&y>2.8?(y-2.8)*.5*Math.max(0,1-d/1.3)**1.6:0;P.push(x*w,y-dn,(len/2-d-rk)*(end||1));E.push(end&&d<1.7?1:0)}});
+  for(let i=0;i<D.length-1;i++)for(let j=0;j<n-1;j++){const a=i*n+j,b=a+1,c=a+n,d=c+1;end>=0?I.push(a,b,c,b,d,c):I.push(a,c,b,b,c,d)}
+  // the ends
+  for(const[i,s]of[[0,end||1],[D.length-1,-(end||1)]]){const o=P.length/3;for(let j=0;j<n;j++){P.push(P[(i*n+j)*3],P[(i*n+j)*3+1],P[(i*n+j)*3+2]);E.push(i||!end?0:1)}for(let j=0;j<n/2-1;j++){const a=o+j,b=o+j+1,c=o+n-1-j,d=o+n-2-j;s>0?I.push(a,c,b,b,c,d):I.push(a,b,c,b,d,c)}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('en',new THREE.Float32BufferAttribute(E,1));g.setIndex(I);g.computeVertexNormals();
+  // no crease where the nose meets its own front
+  if(end){const N=g.attributes.normal,o=D.length*n;for(let j=0;j<n;j++){const x=N.getX(j)*.35+N.getX(o+j),y=N.getY(j)*.35+N.getY(o+j),z=N.getZ(j)*.35+N.getZ(o+j),l=Math.hypot(x,y,z)||1;N.setXYZ(j,x/l,y/l,z/l);N.setXYZ(o+j,x/l,y/l,z/l)}}
+  return g}
+function make(scene){const mat=dress(new THREE.MeshPhysicalMaterial({roughness:.32,clearcoat:.7,clearcoatRoughness:.08}),{key:'tram2',vpars:'varying vec3 vO,vNo;attribute float en,dc;varying float vE,vD;',vbegin:'vO=position;vNo=normal;vE=en;vD=dc;',fpars:'varying vec3 vO,vNo;varying float vE,vD;float gT=0.;vec3 gE=vec3(0.);float aa(float e,float x,float w){return clamp((x-e)/max(w,1e-4)+.5,0.,1.);}',
+    color:`{float y=vO.y,ax=abs(vO.x),wy=fwidth(vO.y),wz=fwidth(vO.z),wx=fwidth(vO.x),nz=abs(vNo.z);vec3 wh=vec3(.60,.605,.59),md=vec3(.078,.0085,.019),gl=vec3(.010,.012,.014),rf=vec3(.085,.09,.096);
+      vec3 c=wh;c=mix(c,rf*.7,1.-aa(.43,y,wy));
+      // along the side
+      float inwin=aa(1.02,y,wy)*(1.-aa(2.50,y,wy)),pz=abs(fract(vO.z/1.6)-.5)*1.6,post=1.-aa(.76,pz,wz);
+      float dw=abs(vO.z-vD),dr=(1.-aa(.72,dw,wz))*aa(.46,y,wy)*(1.-aa(2.56,y,wy)),leaf=1.-aa(.014,abs(dw),wz),rim=dr*(1.-(1.-aa(.64,dw,wz))*aa(.60,y,wy)*(1.-aa(2.46,y,wy)))+dr*leaf;
+      c=mix(c,md,aa(2.50,y,wy)*(1.-aa(2.74,y,wy)));c=mix(c,rf,aa(3.12,y,wy));
+      c=mix(c,gl,inwin);c=mix(c,vec3(.019,.02,.022),inwin*(1.-post)*.0+inwin*aa(.76,pz,wz)*.9);c=mix(c,gl,dr);c=mix(c,vec3(.022,.023,.025),clamp(rim,0.,1.));gT=max(inwin,dr);
+      // a hint of the lit saloon behind the glass
+      gE=vec3(.020,.018,.014)*inwin*smoothstep(1.3,2.3,y)*(1.-aa(.70,pz,wz));
+      // the front: dark visor, black mask with a round lower edge, lamps, the line in madder below it
+      if(vE>.01){float f=smoothstep(.30,.42,nz)*step(.35,vE),q=min(1.,ax/1.02),low=.76+.50*q*q*q,wl=max(wy,wx),m=aa(low,y,wl);vec3 k=mix(wh,rf*.7,1.-aa(.40,y,wy));k=mix(k,md,aa(low-.055,y,wl));k=mix(k,gl,m);k=mix(k,vec3(.035,.038,.042),aa(2.93,y,wy));
+        float hl=min(length(vec2(ax-.66,y-1.09)),length(vec2(ax-.80,y-1.17))),w2=max(wx,wy),h1=1.-aa(.058,hl,w2);k=mix(k,vec3(.8,.8,.76),h1);float or=(1.-aa(.05,abs(ax-.93),wx))*(1.-aa(.09,abs(y-1.40),wy));k=mix(k,vec3(.62,.20,.02),or);
+        float ds=(1.-aa(.46,ax,wx))*aa(2.60,y,wy)*(1.-aa(2.74,y,wy));vec2 g=vec2(vO.x*46.,y*46.);float dot_=step(.42,fract(sin(dot(floor(g),vec2(12.98,78.23)))*4375.5))*step(.12,fract(g.y));
+        c=mix(c,k,f);gT=mix(gT,m*(1.-h1),f);gE=mix(gE,vec3(1.5,1.45,1.3)*h1+vec3(1.1,.5,.06)*ds*dot_*.8,f);}
+      if(vE<.01&&nz>.8)c=vec3(.012);diffuseColor.rgb=c;}`,rough:'roughnessFactor=mix(roughnessFactor,.06,gT);',spec:'reflectedLight.indirectSpecular*=.7;',emissive:'totalEmissiveRadiance+=gE;'});
+  let o=0;LN.forEach((len,i)=>{const end=i===0?1:i===LN.length-1?-1:0,g=body(len,end);g.setAttribute('dc',new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count).fill(DOORS[i]),1));const m=new THREE.Mesh(g,mat);m.castShadow=m.receiveShadow=true;m.frustumCulled=true;m.userData.dyn=1;scene.add(m);o+=len/2;car.push({m,o,len});o+=len/2;const b={x:0,z:1e6,ux:1,uz:0,l:len/2,w:1.33,dyn:1};box.push(b);W.cars.push(b);
+    if(i<LN.length-1){const J=new THREE.Mesh(new THREE.BoxGeometry(2.36,2.75,.5).translate(0,1.78,0),dress(new THREE.MeshStandardMaterial({color:0x17181a,roughness:.9}),{}));J.userData.dyn=1;scene.add(J);car.push({m:J,o,len:.5,j:1})}});
+  const pan=new THREE.Mesh(mergeGeometries([new THREE.BoxGeometry(1.5,.05,.12).translate(0,5.60,0),new THREE.BoxGeometry(1.5,.26,1.9).translate(0,3.56,0),new THREE.BoxGeometry(1.7,.30,2.6).translate(0,3.55,-5.6),new THREE.BoxGeometry(1.7,.30,2.6).translate(0,3.55,6.0),new THREE.BoxGeometry(.05,.05,1.7).rotateX(-.75).translate(0,4.05,.4),new THREE.BoxGeometry(.05,.05,1.5).rotateX(.85).translate(0,5.05,.45)]),dress(new THREE.MeshStandardMaterial({color:0x222326,roughness:.6}),{}));pan.userData.dyn=1;scene.add(pan);car.push({m:pan,o:21.4,len:1,j:1});pos=Math.min(LEN*.55,LEN);tickTram(0,{x:1e5,z:1e5},null)}
+export function tickTram(dt,pl,ding){if(W.under)W.under();if(!car.length)return;const T=42.8,a=at(pos+2);let stop=false;if(pl){const h=at(pos),k=at(Math.min(LEN,pos+3)),l=Math.hypot(k[0]-h[0],k[1]-h[1])||1,ux=(k[0]-h[0])/l,uz=(k[1]-h[1])/l,dx=pl.x-h[0],dz=pl.z-h[1],f=dx*ux+dz*uz,s=Math.abs(-dx*uz+dz*ux);if(f>-1&&f<6+v*3&&s<2.1){stop=true;if(!make.d&&ding){make.d=1;ding()}}else make.d=0}
+  if(wait>0){wait-=dt;v=0}else{while(nx<ST.length&&ST[nx]<pos-.5)nx++;const g=nx<ST.length?ST[nx]-pos:1e9,lim=Math.min(9,Math.sqrt(Math.max(0,1.5*g)));v+=((stop?0:9)-v)*Math.min(1,dt*(stop?2.4:.35));if(v>lim)v=lim;if(stop&&v<.3)v=0;pos+=v*dt;if(g<.12||g<1&&v<.35){pos=ST[nx];nx++;v=0;wait=13;ding&&pl&&Math.hypot(at(pos-T/2)[0]-pl.x,at(pos-T/2)[1]-pl.z)<45&&ding()}if(pos>LEN+T){pos=0;wait=18;nx=0}}
+  for(const c of car){const s=pos-c.o,ok=s-c.len/2>0&&s+c.len/2<LEN;c.m.visible=ok;if(!ok)continue;const f=at(s+c.len*.42),b=at(s-c.len*.42),x=(f[0]+b[0])/2,z=(f[1]+b[1])/2,hf=H(...f),hb=H(...b);c.m.position.set(x,(hf+hb)/2-.1,z);c.m.rotation.set(-Math.atan2(hf-hb,c.len*.84),Math.atan2(f[0]-b[0],f[1]-b[1]),0,'YXZ')}
+  let i=0;for(const c of car){if(c.j)continue;const b=box[i++];if(!c.m.visible){b.z=1e6;continue}const y=c.m.rotation.y;b.x=c.m.position.x;b.z=c.m.position.z;b.ux=Math.sin(y);b.uz=Math.cos(y)}}
+// the heart in the setts where the Tolbooth door stood. Folk spit on it for luck.
+export let HEART=null;
+function heart(scene){if(TILE.k!=='castle')return;const x0=399.4,z0=-59.6,c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d'),R=rng(1817),hf=(u,w)=>(u*u+w*w-1)**3-u*u*w*w*w;x.translate(512,512);
+  const N=30,s=1024/N;for(let i=0;i<N;i++)for(let j=0;j<N;j++){const u=(i+.5-N/2)*s+(j%2)*s*.5,w=(j+.5-N/2)*s,rr=Math.hypot(u,w)/480;if(rr>1)continue;const hx=u/330,hy=-w/330+.12,q=hf(hx,hy),inr=hf(hx/.74,hy/.74),k=.8+R()*.4;let C=[92,90,88];if(rr>.86)C=[70,68,67];if(q<0)C=inr<0?(Math.abs(hx)<.07&&hy<.75||Math.abs(hy-.12)<.07?[150,140,122]:[122,58,48]):[158,150,134];x.fillStyle=`rgb(${C.map(v=>v*k|0)})`;x.beginPath();x.roundRect(u-s*.45,w-s*.45,s*.9,s*.9,s*.2);x.fill();x.fillStyle='#ffffff14';x.fillRect(u-s*.35,w-s*.38,s*.6,s*.18)}
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;const g=new THREE.PlaneGeometry(2.3,2.3,6,6).rotateX(-Math.PI/2).rotateY(.28),p=g.attributes.position;for(let i=0;i<p.count;i++){const X=p.getX(i)+x0,Z=p.getZ(i)+z0;p.setXYZ(i,X,H(X,Z)+(cell(X,Z)===1?-.095:.022),Z)}g.computeVertexNormals();g.computeBoundingSphere();const m=new THREE.Mesh(g,dress(new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:.6,polygonOffset:true,polygonOffsetFactor:-5,polygonOffsetUnits:-40}),{key:'mosaic'}));m.receiveShadow=true;m.renderOrder=3;scene.add(m);HEART=[x0,z0]}

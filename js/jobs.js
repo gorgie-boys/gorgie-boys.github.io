@@ -1,58 +1,121 @@
-// Match-day jobs: five people with something for you to do, money, kit to buy, and a save that remembers it all.
+// The story: who has something for you, what happens when you say aye, and what comes of it. The jobs themselves are in missions.js, the words in lines.js.
+import {pin} from './trips.js';
 import * as THREE from 'three';
-import {W,H,cell,footY,rayWall} from './world.js';
-import {Person} from './people.js';
+import {PL,X,keys,mouse,fans,folk,cl,R,pick,turn} from './state.js';
+import {W,H,cell,footY} from './world.js';
+import {Person,ready,need} from './people.js';
+import {top as hillTop} from './hill.js';
+import {GROUND} from './stadium.js';
+import {T as TILE,INDEX} from './tile.js';
 import * as P from './paint.js';
 import * as S from './sound.js';
-const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),R=Math.random,KEY='gorgie-boys-1';
-export const SV={quid:0,up:{can:0,legs:0,fists:0,tyres:0},done:{},best:{},set:{vol:.8,sens:1,q:'auto'},hearts:[],score:0,ko:0};
-export const KIT={can:['Bigger can','Paint lasts longer',[20,45,80]],legs:['Better trainers','More puff for running and fighting',[20,45,80]],fists:['Boxing lessons','Harder punches',[25,50,90]],tyres:['Racing tyres','Faster on the bike',[25,50,90]]};
-export function loadSave(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)for(const k in SV)if(d[k]!==undefined)SV[k]=typeof SV[k]==='object'&&!Array.isArray(SV[k])?{...SV[k],...d[k]}:d[k]}catch{}return SV}
-export function save(){if(C&&C.test)return;try{localStorage.setItem(KEY,JSON.stringify(SV))}catch{}}
-export const wipe=()=>{try{localStorage.removeItem(KEY)}catch{}};
-export function buy(k){const l=SV.up[k],c=KIT[k][2][l];if(c===undefined||SV.quid<c)return false;SV.quid-=c;SV.up[k]++;save();return true}
-let C;export let job=null;const givers=[];
-/* people with work for you: name, look, corner, and what they say */
-const PEOPLE=[
- {id:'scarves',who:'Big Shug',at:[-96,137],body:'Male_Adult_09',title:'Scarves for the lads',say:'Drop these scarves off before kick-off. Take your bike.',pay:20},
- {id:'thief',who:'Wee Isla',at:[-10,118],body:'Male_Adult_10',title:'Stop, thief!',say:'A Hibs fan has nicked our flag. Catch him!',pay:25},
- {id:'guard',who:'Auld Tam',at:[-190,165],body:'Male_Adult_11',title:'Hold the wall',say:'They are coming for my wall. Three lots of them.',pay:30},
- {id:'big',who:'Deek',at:[70,92],body:'Male_Adult_20',title:'The big yin',say:'One giant heart, in one go. Fat cap, steady hand.',pay:30},
- {id:'derby',who:'The Kitman',at:[60,60],body:'Male_Adult_17',title:'Derby day',say:'Paint the biggest heart in Gorgie while they try to stop you.',pay:100,need:4}];
-const spot=(x,z)=>{for(let r=0;r<40;r+=.8)for(let a=0;a<6.28;a+=.5){const X=x+Math.cos(a)*r,Z=z+Math.sin(a)*r;if(cell(X,Z)!==0||!C.streetAt(X,Z))continue;let ok=true;for(let b=0;b<6.28;b+=.8)if(cell(X+Math.cos(b)*1.1,Z+Math.sin(b)*1.1)===2)ok=false;if(W.cars.some(c=>!c.dyn&&Math.hypot(c.x-X,c.z-Z)<1.6))ok=false;if(ok)return[X,Z]}return[x,z]};
-export function initJobs(ctx){C=ctx;for(const p of PEOPLE){const[x,z]=spot(...p.at),g={...p,x,z};givers.push(g)}for(const h of SV.hearts.slice(0,14)){const hit=rayWall({x:h.x+h.nx*1.2,y:h.y,z:h.z+h.nz*1.2},{x:-h.nx,y:0,z:-h.nz},2.2);if(!hit)continue;let p;for(let t=0;t<1;t+=.0022)p=P.heartStroke(hit,t,h.sz,'hearts',1.24);p.heart();p.team='hearts';P.newStroke();C.claim(h.st,p)}C.PL.score=SV.score;C.PL.ko=SV.ko;C.PL.up=SV.up}
-export function remember(claims){SV.hearts=Object.entries(claims).map(([st,p])=>({st,x:p.px,z:p.pz,y:p.box?p.box.y:p.y,nx:p.s.nx,nz:p.s.nz,sz:Math.max(.8,Math.min(1.9,p.box?p.box.size:1.4))}));SV.score=C.PL.score;SV.ko=C.PL.ko;save()}
-const nDone=()=>PEOPLE.filter(p=>p.id!=='derby'&&SV.done[p.id]).length,open=g=>!g.need||nDone()>=g.need;
-/* where to go next, for the marker and the map */
-export function targets(){const o=[];if(job){for(const t of job.t)o.push({...t,main:1})}else for(const g of givers)if(open(g))o.push({x:g.x,z:g.z,y:2.35,label:g.who,done:!!SV.done[g.id]});return o}
-export const nearGiver=()=>!job&&givers.find(g=>open(g)&&Math.hypot(g.x-C.PL.x,g.z-C.PL.z)<3.2);
-const line=()=>job?job.line+(job.time<900?`  ${Math.max(0,Math.ceil(job.time))}s`:''):'';
-export const status=()=>job?{title:job.g.title,line:line(),low:job.time<10}:null;
-function walkable(n){return C.nodes.filter(k=>cell(k.x,k.z)===1)}
-let used=null;function facade(x,z,min,max,long=0){let b=null,bs=1e9;for(const s of new Set([...W.segs.values()].flat())){if(!s.fr||s.L<2.6+long||!s.ar)continue;for(let u=1.3+long/2;u<s.L-1.3-long/2;u+=.7){const X=s.ax+s.dx*u,Z=s.az+s.dz*u,d=Math.hypot(X-x,Z-z);if(d<min||d>max||(used&&Math.hypot(X-used.x,Z-used.z)<14))continue;const g=H(X+s.nx,Z+s.nz),w=.75+long/2;if(cell(X+s.nx*1.8,Z+s.nz*1.8)!==0||s.ar.some(a=>/glass|door|paint|sign/.test(a[5])&&a[0]<u+w&&a[1]>u-w&&a[2]<g+2.3&&a[3]>g+.5))continue;const sc=d+(R()*30);if(sc<bs){bs=sc;b={s,u,y:g+1.5,x:X,z:Z}}}}return b}
-export function start(g){if(job)return;S.good();const J=job={g,t:[],time:999,line:'',st:0};const PL=C.PL;
-  if(g.id==='scarves'){const all=walkable();let x=g.x,z=g.z;J.pts=[];for(let i=0;i<6;i++){const c=all.filter(k=>{const d=Math.hypot(k.x-x,k.z-z);return d>55&&d<130&&!J.pts.some(q=>Math.hypot(q.x-k.x,q.z-k.z)<60)});if(!c.length)break;const k=c[Math.floor(R()*c.length)];J.pts.push({x:k.x,z:k.z});x=k.x;z=k.z}J.time=14+J.pts.reduce((a,p,i)=>a+Math.hypot(p.x-(i?J.pts[i-1].x:g.x),p.z-(i?J.pts[i-1].z:g.z)),0)/5.6;J.full=J.time}
-  if(g.id==='thief'){const k=C.nodes.filter(n=>{const d=Math.hypot(n.x-g.x,n.z-g.z);return d>14&&d<34}).sort(()=>R()-.5)[0]||C.nodes[0];const f=J.f=new C.Fan('hibs',k.x,k.z,-1);f.state='flee';f.thief=1;f.hp=f.max=60;f.node=k;f.off=0;J.time=80}
-  if(g.id==='guard'){const h=facade(g.x,g.z,3,60)||facade(g.x,g.z,1,160);J.h=h;let p;for(let t=0;t<1;t+=.0022)p=P.heartStroke({s:h.s,u:h.u,y:h.y},t,1.4,'hearts',1.24);p.heart();p.team='hearts';P.newStroke();J.p=p;J.wave=0;J.gap=4;J.hp=100;J.time=999}
-  if(g.id==='big'||g.id==='derby'){const h=g.id==='derby'?facade(70,30,0,140,1.6)||facade(g.x,g.z,2,160,1):facade(g.x,g.z,3,90,1.2)||facade(g.x,g.z,2,120,.6);J.h=used=h;J.size=g.id==='derby'?1.75:1.55;J.time=g.id==='derby'?120:75;J.gap=6;PL.can=100}
-  C.banner(g.title,g.say,3.4)}
-export function end(win,why){const J=job;if(!J)return;job=null;for(const f of[...C.fans])if(f.crew===-1||f.jobbed)f.thief=0,f.jobbed=0,f.state==='down'||(f.state='flee',f.t=0);
-  if(win){const first=!SV.done[J.g.id],pay=first?J.g.pay:Math.round(J.g.pay*.5);SV.quid+=pay;SV.done[J.g.id]=(SV.done[J.g.id]||0)+1;C.PL.score+=pay*10;S.cheer(J.g.id==='derby'?1:.6);confetti(J.g.id==='derby'?700:260);C.banner(J.g.id==='derby'?'Gorgie is ours!':'Job done',`£${pay} from ${J.g.who}. ${J.g.id==='derby'?'The whole street is singing.':first&&nDone()===4&&!SV.done.derby?'The Kitman wants a word at Tynecastle.':'Press Esc to spend it.'}`,J.g.id==='derby'?7:4);save()}
-  else{S.bad();C.banner('No luck',why||'Go back and try again.',3)}C.hud()}
-// a heart was just finished somewhere
-export function heartDone(p,q){const J=job;if(!J||!J.size||!J.h)return;if(Math.hypot(p.px-J.h.x,p.pz-J.h.z)>5){C.toast('Nice, but wrong wall');return}if(p.box.size<J.size*.93){C.toast(`Bigger! That was ${(p.box.size*3.28).toFixed(1)} feet, he wants ${(J.size*.93*3.28).toFixed(1)}`);return}end(true)}
-export function tickJobs(dt,time){const PL=C.PL;
-  for(const g of givers){const d=Math.hypot(g.x-PL.x,g.z-PL.z);if(d<75&&!g.p){g.p=new Person(g.body,'hearts',C.scene);g.p.root.position.set(g.x,H(g.x,g.z),g.z)}if(g.p){g.p.root.visible=d<75&&open(g);if(d<75&&open(g)){const a=Math.atan2(PL.x-g.x,PL.z-g.z);g.y=g.y??a;const e=(a-g.y+Math.PI*9)%(Math.PI*2)-Math.PI;if(d<12)g.y+=e*Math.min(1,dt*3);g.p.root.rotation.y=g.y;g.p.play(d<9&&!job?'taunt':'idle',.8);g.p.update(dt,null,null)}}}
-  const J=job;if(!J)return;if(PL.down>0){end(false,'You got knocked down.');return}J.time-=dt;const id=J.g.id;
-  if(id==='scarves'){const p=J.pts[J.st];J.t=[{x:p.x,z:p.z,y:1.7,label:`Scarf ${J.st+1} of ${J.pts.length}`}];J.line=`Drop off scarf ${J.st+1} of ${J.pts.length}`;if(Math.hypot(p.x-PL.x,p.z-PL.z)<5){J.st++;S.bell();C.toast('Delivered');if(J.st>=J.pts.length){const t=J.full-J.time;SV.best.scarves=Math.min(SV.best.scarves||1e9,t);end(true);return}}if(J.time<=0)end(false,'Too slow. Kick-off waits for nobody.')}
-  if(id==='thief'){const f=J.f;J.t=[{x:f.x,z:f.z,y:2.2,label:'Thief'}];J.line='Catch the thief';J.near=f.d<1.9?(J.near||0)+dt:0;if(J.near>.22&&f.state!=='down'){const dx=f.x-PL.x,dz=f.z-PL.z,l=Math.hypot(dx,dz)||1;S.hit(0,1.2);f.hit(200,dx/l,dz/l,5);C.toast('Got him!')}if(f.state==='down'){end(true);return}if(!C.fans.includes(f)||J.time<=0){end(false,'He got away with it.');return}if(f.d>12&&J.time<62)f.tired=1}
-  if(id==='guard'){const h=J.h,x=h.x+h.s.nx,z=h.z+h.s.nz,far=Math.hypot(x-PL.x,z-PL.z);J.t=[{x:h.x,z:h.z,y:2.6,label:`Wall ${Math.round(J.hp)}%`}];const live=C.fans.filter(f=>f.jobbed&&f.state!=='down'&&f.state!=='flee');J.line=J.wave?`Lot ${J.wave} of 3: ${live.length} left`:'Get to the wall';
-    if(!J.wave&&far>12)return;if(!live.length){J.gap-=dt;if(J.gap<=0){if(J.wave===3){end(true);return}J.wave++;J.gap=4;const c=C.nodes.filter(k=>{const d=Math.hypot(k.x-x,k.z-z);return d>14&&d<55}).sort(()=>R()-.5)[0];if(c)for(let i=0;i<J.wave+1;i++){const f=new C.Fan(J.wave%2?'hibs':'celtic',c.x+i*.8,c.z+R(),-1);f.node=c;f.off=0;f.jobbed=1;f.state='chase';f.keen=1;f.t=0;f.lost=-60}C.toast('Here they come!',1)}}
-    for(const f of live)if(Math.hypot(f.x-x,f.z-z)<3.4&&far>5)J.hp-=dt*7;if(far>30)J.hp-=dt*3;if(J.hp<=0){P.scrub(J.p,'hibs');end(false,'They got the wall. Stay closer to it.')}}
-  if(J.size){const h=J.h;J.t=[{x:h.x+h.s.nx*.3,z:h.z+h.s.nz*.3,y:2.8,label:id==='derby'?'The derby wall':'Deek\'s wall'}];const d=Math.hypot(h.x-PL.x,h.z-PL.z);J.line=d>7?'Get to the wall':`Paint a heart ${(J.size*.93*3.28).toFixed(1)} feet across`;
-    if(id==='derby'&&d<14){J.gap-=dt;if(J.gap<0){J.gap=17;const c=C.nodes.filter(k=>{const e=Math.hypot(k.x-h.x,k.z-h.z);return e>16&&e<60}).sort(()=>R()-.5)[0];if(c&&C.fans.length<7)for(let i=0;i<2;i++){const f=new C.Fan(i?'hibs':'celtic',c.x+i,c.z,-1);f.node=c;f.off=0;f.jobbed=1;f.state='chase';f.t=0;f.lost=-40}}}
-    if(J.time<=0)end(false,'Out of time.')}}
-/* maroon and white paper */
-let cf,cN=700,cp=[],cl0=0;const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler();
-export function confetti(n){if(!cf){cf=new THREE.InstancedMesh(new THREE.PlaneGeometry(.05,.035),new THREE.MeshStandardMaterial({side:2,roughness:.6}),cN);cf.frustumCulled=false;C.scene.add(cf)}cp=[];for(let i=0;i<Math.min(n,cN);i++){const a=R()*6.28,r=1+R()*7;cp.push([C.PL.x+Math.cos(a)*r,footY(C.PL.x,C.PL.z)+4+R()*5,C.PL.z+Math.sin(a)*r,R()*6,R()*6,1+R()*3,R()*6]);cf.setColorAt(i,new THREE.Color(...(i%3?[.32,.012,.04]:[.8,.78,.74])))}cf.count=cp.length;cf.instanceColor.needsUpdate=true;cf.visible=true;cl0=9}
-export function tickConfetti(dt){if(!cf||cl0<=0)return;cl0-=dt;cp.forEach((p,i)=>{const g=H(p[0],p[2])+.02;if(p[1]>g){p[1]-=dt*(.9+p[5]*.12);p[0]+=Math.sin(p[6]+p[1]*2.1)*dt*.6;p[2]+=Math.cos(p[6]+p[1]*1.7)*dt*.6;p[3]+=dt*p[5]*2;p[4]+=dt*p[5]}else{p[3]=1.57;p[4]=0}M4.makeRotationFromQuaternion(Q.setFromEuler(E.set(p[3],p[4],p[6])));M4.setPosition(p[0],Math.max(p[1],g),p[2]);cf.setMatrixAt(i,M4)});cf.instanceMatrix.needsUpdate=true;if(cl0<=0)cf.visible=false}
+import * as HUD from './hud.js';
+import {SV,save,total,FIFTY} from './save.js';
+import {BK} from './bike.js';
+import {JOBS,WHO,MET,ACTS,PLACES,ONCE,TALES,LAST,TALK} from './lines.js';
+export {JOBS};
+import {openAt,scatter,later,on,speak} from './crew.js';
+import {quiet} from './claims.js';
+import {drop} from './act.js';
+import {shot} from './camera.js';
+import {TYPES,setOut,resetWalls,visit} from './missions.js';
+import {spot as clockAt} from './memorial.js';
+const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+export let C=null;export const npcs=[];
+/* ---------- the people in the story ---------- */
+const SIDE={shug:'hearts',isla:'hearts',tam:'hearts',deek:'hearts',kit:'hearts',jean:null,gran:'hearts',eck:'hibs',big:'celtic'},TOP={deek:1,kit:1,eck:1,big:1};
+// how each of them stands about when nobody is talking to them
+const OWN={shug:'lookabout',isla:'text',tam:'stand',deek:'phone',kit:'wait',jean:'wait',gran:'idle',eck:'angry',big:'angry'};
+export class Npc{constructor(key,x,z,yaw=0){const[n,b,s]=WHO[key];Object.assign(this,{key,name:n,body:b,tall:s||1,x,z,yaw,home:yaw,stay:1,d:99,p:null,act:'idle',v:0,path:null,a:V()});this.act=OWN[key]||'stand';npcs.push(this)}
+  // walk a line of points; done() when there
+  walk(pts,sp=1.45,done){this.path=pts.slice();this.sp=sp;this.done=done}
+  update(dt){const d=this.d=gap(this,PL);if(this.hide||d>150){if(this.p){this.p.dispose();this.p=null}if(this.hide)return}else if(!this.p&&d<125&&!ready(this.body))need(this.body);else if(!this.p&&d<125){this.p=new Person(this.body,SIDE[this.key],X.scene,!!TOP[this.key]);this.p.g.scale.setScalar(.01*this.tall)}
+    const ox=this.x,oz=this.z;if(this.path&&!this.wait){const t=this.path[0],dx=t[0]-this.x,dz=t[1]-this.z,l=Math.hypot(dx,dz),m=Math.min(l,this.sp*dt);this.x+=dx/(l||1)*m;this.z+=dz/(l||1)*m;this.yaw+=turn(Math.atan2(dx,dz),this.yaw)*Math.min(1,dt*7);if(l<.25){this.path.shift();if(!this.path.length){this.path=null;this.home=this.yaw;const f=this.done;this.done=null;f&&f()}}}
+    else{const w=X.talk===this||d<6&&!this.still?Math.atan2(PL.x-this.x,PL.z-this.z):this.home;this.yaw+=turn(w,this.yaw)*Math.min(1,dt*4)}
+    if(d<.75&&d>.01&&PL.down<=0&&!this.path){const k=(.75-d)/d;PL.x-=(this.x-PL.x)*k;PL.z-=(this.z-PL.z)*k}
+    const v=Math.hypot(this.x-ox,this.z-oz)/Math.max(dt,.001);this.v+=(v-this.v)*Math.min(1,dt*8);if(!this.p)return;const p=this.p;p.go(this.v,X.talk===this&&!this.mum?'talk':this.act);if(this.sit)p.sit=1;p.root.position.set(this.x,footY(this.x,this.z),this.z);p.root.rotation.y=this.yaw;p.root.visible=d<140;if(d<45||(this.fr=(this.fr||0)+1)%3===0)p.update(d<45?dt:dt*3,X.me)}
+  remove(){this.p&&this.p.dispose();const i=npcs.indexOf(this);if(i>=0)npcs.splice(i,1)}}
+export const who=k=>npcs.find(n=>n.key===k);
+/* ---------- where things are ---------- */
+// a point along a named street: 0 is its west end
+export function along(name,t){let l=[];for(const r of W.map.roads)if(r.n===name)for(let i=0;i<r.l.length;i+=2)if(Math.abs(r.l[i]-30)<455&&Math.abs(r.l[i+1])<335)l.push([r.l[i],r.l[i+1],r.w]);if(!l.length)return null;let A=l[0],B=l[0],m=-1;for(const a of l)for(const b of l){const d=(a[0]-b[0])**2+(a[1]-b[1])**2;if(d>m){m=d;A=a;B=b}}if(A[0]>B[0])[A,B]=[B,A];const px=A[0]+(B[0]-A[0])*t,pz=A[1]+(B[1]-A[1])*t;let q=null,e=1e9;for(const r of W.map.roads)if(r.n===name)for(let i=0;i<r.l.length-2;i+=2){const ax=r.l[i],az=r.l[i+1],dx=r.l[i+2]-ax,dz=r.l[i+3]-az,L=dx*dx+dz*dz||1,k=cl(((px-ax)*dx+(pz-az)*dz)/L,0,1),X1=ax+dx*k,Z1=az+dz*k,d=Math.hypot(X1-px,Z1-pz);if(d<e){e=d;q=[X1,Z1,Math.atan2(dx,dz),r.w]}}return q}
+export const geo=(la,lo)=>[(lo+3.2335)*62370-TILE.o[0],-(la-55.9385)*110574-TILE.o[1]];
+export const castleAt=(x,z)=>{const o=W.castle&&W.castle.o||[2087-TILE.o[0],-1124-TILE.o[1]];return[x+o[0],z+o[1]]};
+// where somebody stands: a set place, a spot on a street, or somewhere only the job knows
+const FIX={'0_0':{shutter:()=>OPEN.shug},castle:{tour:()=>castleAt(-21,40.4),gun:()=>castleAt(-171,-1.5),randolph:()=>FOOT()},'easter-road':{hibs:()=>GROUND.p?[GROUND.p.m[0]+GROUND.p.e[0]*3,GROUND.p.m[1]+GROUND.p.e[1]*3]:[0,0]},'arthurs-seat':{climb:()=>[-86,96],celtic:()=>{const t=hillTop();return[t[0]+5,t[1]-4]}},'1_-1':{clock:()=>{const g=clockAt();return openAt(g[0]-2.5,g[1]+.6,5)}}};
+export const FOOT=()=>castleAt(-204,-88);
+function place(j){const f=FIX[j.k]&&FIX[j.k][j.id];if(f)return f();if(j.at)return openAt(...j.at);const n=who(j.who);if(!j.on)return n?[n.x,n.z]:openAt(...(TILE.k==='0_0'?OPEN.shug:[PL.x+3,PL.z]),30);const q=along(j.on[0],j.on[1]);if(!q)return openAt(30,0,60);const s=[1,-1].map(k=>[q[0]+Math.cos(q[2])*k*(q[3]/2+2),q[1]-Math.sin(q[2])*k*(q[3]/2+2)]).find(p=>cell(...p)===0)||[q[0],q[1]];return openAt(...s,30)}
+/* ---------- the start in Gorgie: you, the bike, Shug and a green shutter ---------- */
+export const OPEN={me:[-86.2,134.2,1.42],bike:[-84.4,133.3,1.24],shug:[-94.9,134.3],wall:[-90.9,131.4],cam:[-83.6,137.8]};
+/* ---------- what is open, and what is next ---------- */
+const did=id=>!!SV.done[id],openJob=j=>(j.need||[]).every(did);
+export const nextJob=()=>JOBS.find(j=>openJob(j)&&!did(j.id)&&j.k===TILE.k)||JOBS.find(j=>openJob(j)&&!did(j.id));
+const here=()=>JOBS.filter(j=>j.k===TILE.k&&openJob(j));
+function givers(){const w=new Map();for(const j of here()){if(did(j.id)&&(j.t==='gran'||j.t==='spit'||j.t==='quiet'||j.t==='boss'&&!0||j.id==='gun'))continue;const o=w.get(j.who);if(!o||did(o.id)&&!did(j.id))w.set(j.who,j)}return[...w.values()]}
+let gv=[],gT=0;
+// put everybody where they should be standing
+function gather(){gv=givers();const want=new Set(gv.map(j=>j.who));for(const n of[...npcs])if(!want.has(n.key)&&!n.keep&&n.job!==undefined&&(!X.job||n.job!==X.job.g.id))n.remove();for(const j of gv){let n=who(j.who);const[x,z]=j.xz||(j.xz=place(j));if(!n){n=new Npc(j.who,x,z,Math.atan2(PL.x-x,PL.z-z));const d=W.dirAt(x,z);n.home=Math.atan2(d[1],-d[0]);if(j.id==='shutter')n.home=2.2}if(n.job!==j.id&&!X.job){n.x=x;n.z=z;n.path=null}n.job=j.id}}
+/* ---------- markers ---------- */
+export function targets(){if(X.job)return X.job.t.map(t=>({main:1,...t}));if(X.shot||X.quiet)return[];const o=[],nx=nextJob();for(const j of gv){const n=who(j.who);if(!n||n.hide)continue;o.push({x:n.x,z:n.z,y:2.3*n.tall,label:n.name,title:j.title,main:nx&&nx.id===j.id&&n.p?1:0,done:did(j.id)})}
+  if(nx&&nx.k!==TILE.k){const c=INDEX[nx.k];if(c){const f=nx.k==='castle'?[2215-60,-1158+20]:c.o;o.push({x:f[0]-TILE.o[0],z:f[1]-TILE.o[1],y:14,label:`${WHO[nx.who][0]}, ${PLACES[nx.k]?PLACES[nx.k][0]:c.n}`,main:1})}}
+  {const p=pin();if(p)o.push(p)}if(W.kirk&&!W.room)o.push({...W.kirk,y:3,label:'St Giles\u2019',bare:1,done:1});for(const t of tales)if(!SV.tales[t.id]&&Math.hypot(t.x-PL.x,t.z-PL.z)<48)o.push({x:t.x,z:t.z,y:2.1,label:t.name,bare:1});return o}
+export function panel(){const J=X.job;if(!J)return X.again?{title:X.again.title,line:`Try again? ${Math.ceil(X.again.t)}`}:null;return{title:J.g.title,nm:J.nm||J.g.title,line:J.line,time:J.time,part:J.part,boss:J.boss>0?J.boss:0,low:J.time<10}}
+export function hint(){const{key,mouse:mb,known}=HUD;if(X.job){const h=X.job.hint;if(h)return typeof h==='function'?h():h;return''}if(X.again)return HUD.touch()?'':`${key('use')}Try again ${key('leave')}Leave it`;const n=who('shug');if(!did('shutter')&&TILE.k==='0_0'&&n)return known('walk',1)?'Big Shug wants a word.':HUD.touch()?'Big Shug wants a word. Left thumb walks, right thumb looks.':`Big Shug wants a word. ${key('fwd')}to walk.`;return''}
+// the thing G would do here, as [words, what happens, works from the bike too]
+export function near(){if(X.talk||X.shot)return null;if(X.again)return['Try again',retry];const J=X.job;if(J)return J.near?J.near():null;for(const j of gv){const n=who(j.who);if(n&&n.p&&!n.hide&&n.d<3.2&&Math.abs(BK.on?BK.v:0)<1.6)return[`Talk to ${n.name}`,()=>offer(j),1]}return null}
+export function list(){return ACTS.map((a,i)=>({t:typeof a==='string'?a:a[0]||a.t,l:JOBS.filter(j=>j.act===i+1).map(j=>({title:j.title,sub:`${WHO[j.who][0]}, ${PLACES[j.k]?PLACES[j.k][0]:'Haymarket'}`,done:did(j.id),shut:!openJob(j),pay:did(j.id)?Math.ceil(j.pay/2):j.pay}))}))}
+/* ---------- talking ---------- */
+export function talk(key,id,lines,o={}){const n=o.npc||who(key);X.talk=W.room?null:n&&n.p&&n.d<16&&!o.far?n:o.look||null;drop();const end=f=>()=>{X.talk=null;f&&f()};const go=()=>HUD.talk({who:WHO[key]?WHO[key][0]:key,id,lines,yes:o.yes&&end(o.yes),no:end(o.no),end:end(o.end),yesText:o.yesText,noText:o.noText}),met=SV.met||(SV.met={});if(MET[key]&&!met[key]&&n&&X.talk===n&&(!X.test||X.meets)){met[key]=1;X.hold=1;X.intro={t:.8,is:[MET[key][0],WHO[key][0],MET[key][1]],go}}else go()}
+// a word in your ear from somebody who isn't here
+export function radio(k,end){const[w,t]=ONCE[k];talk(w,'o_'+k,[{who:WHO[w]?WHO[w][0]:w,t,id:'o_'+k}],{far:1,end})}
+export function offer(j){if(BK.on)BK.v=0;talk(j.who,j.id+'_say',j.say,{yes:()=>start(j),yesText:did(j.id)?'Go again':'I\u2019m in',noText:'No the now'})}
+/* ---------- a job, from yes to paid ---------- */
+export function start(j,again){if(X.job)return;X.again=null;scatter();later(45);quiet(40);PL.heat=0;S.good();const J=X.job={g:j,t:[],time:999,line:'',st:0,size:0,again};X.boss=j.t==='boss'?1:0;X.nopolis=j.t!=='quietly';HUD.did('job');TYPES[j.t].begin(J);if(!again)HUD.banner(j.title,j.pay?`\u00a3${did(j.id)?Math.ceil(j.pay/2):j.pay}`:'',2.6)}
+const wash=()=>{X.job=null;X.boss=0;X.nopolis=false;X.empty=false;X.ring=null;X.trespass=false;hookOff();for(const n of npcs)n.hide=false,n.wait=false};
+const hookOff=()=>setOut();
+export function win(){const J=X.job;if(!J)return;const j=J.g;TYPES[j.t].end&&TYPES[j.t].end(J,true);const first=!did(j.id),pay=first?j.pay:Math.ceil(j.pay/2),big=j.t==='boss'||j.t==='derby'||j.t==='finale';wash();for(const f of[...fans])if(f.jobbed){f.jobbed=0;f.stay=0;if(f.team==='hearts'){f.gone=0;f.state='mate';f.leave=X.t+14}else if(f.state!=='down'&&f.state!=='sit')f.run()}
+  SV.quid+=pay;SV.done[j.id]=(SV.done[j.id]||0)+1;if(j.bit&&first)SV.bits[j.bit]=1;if(j.t==='boss')PL.heat=0;save();S.good(big);S.cheer(big?1:.5);S.once('roar',big?.6:.32);confetti(big?600:200);if(pay)setTimeout(S.coin,300);later(big?60:35);quiet(60);
+  const n=Object.keys(SV.bits).length;HUD.banner(j.bit&&first?`Flag: ${n} of 5`:J.done||'Job done',pay?`+\u00a3${pay} from ${WHO[j.who][0]}`:'',big?4:2.8);
+  setTimeout(()=>{if(!J.quiet&&first&&j.end)talk(J.endWho||j.who,j.id+'_end',j.end,{npc:J.gr,end:()=>after(j,first)});else after(j,first)},J.quiet?0:big?1800:1300);gT=0}
+// what opens up next, and who tells you
+function after(j,first){gather();if(!first)return;const say={derby:'toon',randolph:'leith',hibs:'hill',celtic:'hame'}[j.id];if(say){radio(say);return}if(j.act===1&&openJob(JOBS.find(q=>q.id==='derby'))&&!did('derby')&&!SV.once.kit){SV.once.kit=1;radio('kit')}}
+export function lose(why){const J=X.job;if(!J)return;const j=J.g;TYPES[j.t].end&&TYPES[j.t].end(J,false);wash();for(const f of[...fans])if(f.jobbed||f.boss)f.remove();S.bad();HUD.banner(why||'No luck','',2.4);X.again={j,title:j.title,t:9}}
+export function leaveJob(){const J=X.job;if(!J)return;TYPES[J.g.t].end&&TYPES[J.g.t].end(J,false);wash();for(const f of[...fans])if(f.jobbed||f.boss)f.remove();HUD.toast('Left it for now.');gather()}
+// straight back in: beside whoever asked you, bars full
+function retry(){const a=X.again;if(!a)return;X.again=null;const j=a.j;HUD.card(j.title,'',.7,()=>{scatter(true);const n=who(j.who),[x,z]=j.xz||(j.xz=place(j)),b=TYPES[j.t].back&&TYPES[j.t].back(j)||openAt(x+1.6,z+1.2);Object.assign(PL,{x:b[0],z:b[1],hp:100,st:100,can:100,heat:0,down:0,vx:0,vz:0,fy:undefined,cd:undefined});if(n){n.x=x;n.z=z;n.path=null;PL.yaw=Math.atan2(-(x-b[0]),-(z-b[1]))}if(BK.on){BK.x=PL.x;BK.z=PL.z;BK.v=0}start(j,1)})}
+// flat on your back in the middle of a job: you wake up ready for another go at it
+export function fail(kind){const J=X.job;if(!J)return null;const j=J.g,n=who(j.who);lose(kind==='kicked'?'You took a kicking.':kind==='police'||kind==='steward'?'Lifted.':'Down you go.');const b=TYPES[j.t].back&&TYPES[j.t].back(j)||openAt((j.xz||[PL.x,PL.z])[0]+1.6,(j.xz||[PL.x,PL.z])[1]+1.2);void n;return[b[0],b[1],PL.yaw]}
+/* ---------- things that happen anywhere ---------- */
+export const spat=()=>{const J=X.job;if(J&&TYPES[J.g.t].spat)TYPES[J.g.t].spat(J)};
+export const heart=(p,q,quick)=>{const J=X.job;return J&&TYPES[J.g.t].heart?TYPES[J.g.t].heart(J,p,q,quick):false};
+export const painted=(p,q,st)=>{const J=X.job;if(J&&TYPES[J.g.t].painted)TYPES[J.g.t].painted(J,p,q,st)};
+export const first=()=>later(60);
+export function whole(){gather()}
+export function entered(w){const J=X.job;if(J&&TYPES[J.g.t].entered)TYPES[J.g.t].entered(J,w)}
+export function arrived(){const nx=nextJob();if(nx&&nx.k===TILE.k&&nx.id==='shutter')return;gather()}
+/* ---------- tales: old stories, told where they happened ---------- */
+const tales=[];
+export function nearTale(){if(X.job)return null;const t=tales.find(t=>Math.hypot(t.x-PL.x,t.z-PL.z)<4);return t?[SV.tales[t.id]?`Hear about ${t.name} again`:`Hear about ${t.name}`,()=>{const f=!SV.tales[t.id];talk('tam','s_'+t.id,t.l,{far:1,look:{x:t.x,z:t.z,tall:1.6},end(){if(!f)return;SV.tales[t.id]=1;SV.quid+=2;S.coin();save();const n=Object.keys(SV.tales).length;HUD.toast(`+\u00a32  ${n} of ${TALES.length} stories heard.`)}})}]:null}
+/* ---------- taxis and buses take their fare here ---------- */
+export function fare(n){if(SV.quid<n)return false;SV.quid-=n;save();return true}
+/* ---------- set up ---------- */
+export function init(c){C=c;c.G.npcs=npcs;for(const[id,name,g,l]of TALES){const[x,z]=geo(...g);if(Math.abs(x-30)>445||Math.abs(z)>325)continue;const q=cell(x,z)===0?[x,z]:openAt(x,z,34);tales.push({id,name,l,x:q[0],z:q[1]})}
+  if(TILE.k==='0_0'&&!did('shutter'))TYPES.shutter.tag();gather();if(SV.banner||did('randolph'))TYPES.scale.hang();resetWalls();visit()}
+export function tick(dt,fr){if((gT-=dt)<0){gT=2.5;if(!X.job)gather()}for(const n of[...npcs])n.update(dt);
+  if(X.again){X.again.t-=fr;if(X.again.t<=0||keys.KeyX){X.again=null}}
+  for(const f of fans)if(f.leave&&f.leave<X.t){f.leave=0;f.state='wander';f.node=null}
+  const J=X.job;if(!J){if(!SV.once.flag&&did('shutter')&&!did('thief')&&TILE.k==='0_0'&&!X.talk&&X.on&&PL.down<=0){const n=who('isla');if(n&&n.d<55){SV.once.flag=1;radio('flag')}}return}
+  // hold X for a second to give up on it
+  if(keys.KeyX&&!X.talk&&!J.fixed){J.lv=(J.lv||0)+fr;X.ring=[J.lv,'#f3ead9','Leaving the job'];if(J.lv>=1){leaveJob();return}}else if(J.lv){J.lv=0;X.ring=null}
+  if(X.talk||PL.down>0||X.falling||X.shot&&!J.film)return;if(J.time<900&&!J.hold){J.time-=dt;if(J.time<=10&&Math.ceil(J.time)!==J.tk){J.tk=Math.ceil(J.time);S.tick()}if(J.time<=0){lose(J.late||'Out of time.');return}}
+  TYPES[J.g.t].tick&&TYPES[J.g.t].tick(J,dt)}
+/* ---------- the title: the same shutter, painted and not painted ---------- */
+export function titleShot(){if(TILE.k!=='0_0'){const a=PL.yaw+2.6,x=PL.x+Math.sin(a)*5,z=PL.z+Math.cos(a)*5,y=footY(PL.x,PL.z);shot({from:[x,Math.max(y+2.4,H(x,z)+1.6),z],to:[x+Math.cos(a)*1.4,Math.max(y+2.4,H(x,z)+1.6)+.3,z-Math.sin(a)*1.4],look:[PL.x-Math.sin(PL.yaw)*8,y+1.6,PL.z-Math.cos(PL.yaw)*8],dur:40,fov:58});return}
+  const c=OPEN.cam,w=OPEN.wall,y=footY(...c);shot({from:[c[0],y+1.55,c[1]],to:[c[0]-1.2,y+1.62,c[1]+.5],look:[w[0]-2.6,y+1.75,w[1]],dur:40,fov:54});if(!X.gone1){X.gone1=1}}
+export function idle(dt){for(const n of[...npcs])n.update(dt)}
+export function opening(){const o=OPEN;X.on=false;X.title=true;Object.assign(PL,{x:o.me[0],z:o.me[1],yaw:o.me[2],pitch:-.02,hp:100,st:100,can:100,heat:0,mode:'can',down:0,tp:0,fy:undefined,cd:undefined,vx:0,vz:0});BK.on=false;Object.assign(BK,{x:o.bike[0],z:o.bike[1],yaw:o.bike[2],v:0});HUD.card('Gorgie','Derby day. Half past one.',2.8,()=>{gather();shot(null);TYPES.shutter.tag()},()=>C.begin())}
+/* ---------- a proper shower of paper ---------- */
+const CN=700;let conf=null,cd=[],co=new THREE.Object3D();
+export function confetti(n){if(!conf){conf=new THREE.InstancedMesh(new THREE.PlaneGeometry(.05,.075),new THREE.MeshBasicMaterial({side:2}),CN);conf.instanceMatrix.setUsage(THREE.DynamicDrawUsage);conf.frustumCulled=false;conf.castShadow=false;conf.userData.dyn=1;const c=new THREE.Color();for(let i=0;i<CN;i++){conf.setColorAt(i,c.set(['#7c1230','#f3ead9','#c02446','#ffd267'][i%4]).multiplyScalar(1.6));cd.push({t:0})}X.scene.add(conf)}
+  for(let i=0;i<Math.min(n,CN);i++){const a=R()*6.283,r=1+R()*7;cd[i]={t:5+R()*3,x:PL.x+Math.cos(a)*r,y:PL.fy+4+R()*5,z:PL.z+Math.sin(a)*r,vx:(R()-.5)*1.4,vy:-.6-R()*.9,vz:(R()-.5)*1.4,a:R()*6,b:R()*6,w:2+R()*6}}}
+export function tickConfetti(dt){if(!conf)return;let any=0;for(let i=0;i<CN;i++){const q=cd[i];if(q.t>0){q.t-=dt;const g=footY(q.x,q.z)+.02;if(q.y>g){q.x+=(q.vx+Math.sin(X.t*2+i)*.4)*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;q.a+=q.w*dt;q.b+=q.w*.7*dt}else{q.y=g;q.a=-1.57;q.b=0}any=1;co.position.set(q.x,q.y,q.z);co.rotation.set(q.a,q.b,0);co.scale.setScalar(Math.min(1,q.t*2))}else co.scale.setScalar(0);co.updateMatrix();conf.setMatrixAt(i,co.matrix)}conf.visible=!!any;if(any)conf.instanceMatrix.needsUpdate=true}

@@ -1,0 +1,56 @@
+// Playing on a phone or tablet: the left thumb walks, the right thumb looks, buttons for the rest.
+import {X} from './state.js';
+import {talking,next,no} from './hud.js';
+import {turnBy} from './input.js';
+import {struggle} from './act.js';
+const root=document.documentElement;
+export const isTouch=()=>!!(window.LD&&LD.phone)||matchMedia('(pointer:coarse)').matches||new URLSearchParams(location.search).has('touch');
+// a tap you can feel, where the phone has it
+let on9=false;export const buzz=ms=>{if(on9&&navigator.vibrate)try{navigator.vibrate(ms)}catch{}};
+const CAN='<path d="M7.5 9h9v12a1.5 1.5 0 0 1-1.5 1.5H9A1.5 1.5 0 0 1 7.5 21zM9 5h6l1.5 3h-9zM10.5 1.5h3V4h-3z"/>';
+const I={spray:CAN+'<path d="M2 1h2.2v2.2H2zM5.6 2.6h2v2h-2zM2 5.6h2.2v2.2H2z"/>',
+  heart:'<path d="M12 21.6C5 16.2 1.8 12.6 1.8 8.3 1.8 5 4.3 2.7 7.2 2.7c2 0 3.7 1 4.8 2.8 1.1-1.8 2.8-2.8 4.8-2.8 2.9 0 5.4 2.3 5.4 5.6 0 4.3-3.2 7.9-10.2 13.3z"/>',
+  fist:'<path d="M4 10.4C4 8.8 6.9 8.8 6.9 10.4V8.2c0-1.8 3.3-1.8 3.3 0V7.6c0-1.8 3.3-1.8 3.3 0v.5c0-1.7 3.2-1.7 3.2 0v4.6l.9-1.5c1.1-1.7 3.4-.5 2.7 1.4l-1.8 4.9c-1 2.8-2.8 4-5.4 4H9.8C6 21.5 4 19.2 4 16z"/>',
+  block:'<path d="M12 1.8l8.5 3.2v6.2c0 5.3-3.6 9-8.5 11.2C7.1 20.2 3.5 16.5 3.5 11.2V5z"/>',
+  shake:'<g transform="rotate(16 12 12) translate(2.4 2.4) scale(.8)">'+CAN+'</g><path d="M3.6 8c-1.5 2.5-1.5 5.5 0 8M20.4 8c1.5 2.5 1.5 5.5 0 8" fill="none" stroke="currentColor" stroke-width="2.2"/>',
+  bell:'<path d="M12 2.2a1.6 1.6 0 0 1 1.6 1.6v.6c2.9.7 4.7 3 4.7 6.2v4.6l1.9 2.6H3.8l1.9-2.6v-4.6c0-3.2 1.8-5.5 4.7-6.2v-.6A1.6 1.6 0 0 1 12 2.2zM9.6 19h4.8a2.4 2.4 0 0 1-4.8 0z"/>',
+  shove:'<path d="M2 9.3h10.5V4.5L22 12l-9.5 7.5v-4.8H2z"/>',
+  bike:'<g fill="none" stroke="currentColor" stroke-width="2"><circle cx="5.5" cy="16" r="4"/><circle cx="18.5" cy="16" r="4"/><path d="M5.5 16l4-8h5.5l3.5 8M9.5 8l3 8h-7M12.5 16l2.5-8M7.8 8H11M14.5 5H18"/></g>',
+  map:'<path d="M12 1.5c4.2 0 7.5 3.2 7.5 7.3 0 5.2-7.5 13.7-7.5 13.7S4.5 14 4.5 8.8C4.5 4.7 7.8 1.5 12 1.5zm0 4.3a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/>',
+  view:'<circle cx="12" cy="6" r="4.4"/><path d="M3.5 22.5c0-6.5 3-10.5 8.5-10.5s8.5 4 8.5 10.5z"/>',menu:'<path d="M5.5 4h4.5v16H5.5zM14 4h4.5v16H14z"/>'};
+export function initTouch(c){const{PL,keys,mouse,SV,playing,pause,BK}=c;if(!isTouch())return null;root.classList.add('touch');
+  const el=document.createElement('div');el.id='tc';el.style.display='none';el.innerHTML='<i></i>';const ring=el.firstChild;document.body.append(el);
+  let alt=false;const key=(k,d)=>dispatchEvent(new KeyboardEvent(d?'keydown':'keyup',{code:k})),B={};
+  const look=(dx,dy,k=1)=>{const f=1+Math.min(.9,Math.hypot(dx,dy)*.03);k*=.0056*f*SV.set.sens*((mouse.l||X.sten)&&PL.mode==='can'?.62:1);turnBy(-dx*k,-dy*k)};
+  // right and bottom are in points on a phone 390 high; ui.css stretches them to the screen
+  const btn=(id,icon,t,r,b,s,dn,up)=>{const e=document.createElement('b');e.dataset.k=id;e.innerHTML=(icon?`<svg viewBox="0 0 24 24">${I[icon]}</svg>`:'')+`<span>${t}</span>`;for(const[k,v]of[['--r',r],['--b',b],['--s',s]])if(v!==undefined)e.style.setProperty(k,v);let lx,ly,id9=null;
+    const off=v=>{if(v.pointerId!==id9)return;id9=null;v.preventDefault();e.classList.remove('on');up&&up()};
+    e.addEventListener('pointerdown',v=>{v.preventDefault();v.stopPropagation();if(id9!==null)return;id9=v.pointerId;lx=v.clientX;ly=v.clientY;e.classList.add('on');on9=true;buzz(8);dn();try{e.setPointerCapture(v.pointerId)}catch{}});
+    // the thumb on a button can still look round
+    e.addEventListener('pointermove',v=>{if(v.pointerId!==id9)return;look(v.clientX-lx,v.clientY-ly);lx=v.clientX;ly=v.clientY});e.addEventListener('pointerup',off);e.addEventListener('pointercancel',off);el.append(e);return B[id]=e};
+  btn('fire','spray','Spray',20,22,94,()=>{if(PL.nab>0){struggle(alt?'KeyA':'KeyD');alt=!alt;return}mouse.l=1;PL.buf=.22},()=>mouse.l=0);btn('heart','heart','Heart',124,16,66,()=>key('KeyF',1),()=>key('KeyF',0));btn('block','block','Block',124,16,66,()=>mouse.r=1,()=>mouse.r=0);
+  btn('shove','shove','Shove',122,92,66,()=>key('KeyE',1),()=>key('KeyE',0));btn('shake','shake','Shake',122,92,66,()=>key('KeyR',1),()=>key('KeyR',0));btn('swap','fist','Fists',34,128,66,()=>key('KeyQ',1),()=>key('KeyQ',0));btn('bike','bike','Bike',40,206,54,()=>key('KeyB',1),()=>key('KeyB',0));
+  btn('use','','Talk',204,18,58,()=>key('KeyG',1),()=>key('KeyG',0));btn('drop','','Leave it',204,18,58,()=>key('KeyX',1),()=>key('KeyX',0));
+  for(const[k,x,f]of[['map',-54,()=>key('KeyM',1)],['view',0,()=>key('KeyV',1)],['menu',54,pause]]){const e=btn(k,k,'',0,0,46,f,()=>k!=='menu'&&key(k==='map'?'KeyM':'KeyV',0));e.className='t';e.style.setProperty('--x',x)}
+  let mv=null,lk=null;const stop=()=>{keys.ShiftLeft=false;X.stick=null;ring.className='';ring.style.cssText='';mv=null};
+  el.addEventListener('pointerdown',e=>{e.preventDefault();on9=true;if(e.target!==el&&e.target!==ring)return;if(X.intro){if(X.intro.on)X.intro.t=0;return}if(X.skip){X.skip();return}const T=talking();if(T){const a=document.elementsFromPoint(e.clientX,e.clientY).find(q=>q.dataset&&q.dataset.a);if(a)a.dataset.a==='no'?no():next();else if(!(T.yes&&T.i===T.lines.length-1))next();return}
+    if(e.clientX<innerWidth*.42&&!mv){mv={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp};ring.className='on';ring.style.left=mv.x+'px';ring.style.top=mv.y+'px'}else if(!lk)lk={id:e.pointerId,x:e.clientX,y:e.clientY};try{el.setPointerCapture(e.pointerId)}catch{}});
+  el.addEventListener('pointermove',e=>{if(mv&&e.pointerId===mv.id){let x=e.clientX-mv.x,y=e.clientY-mv.y;const l=Math.hypot(x,y),R=ring.offsetWidth*.46||54,q=l>R?R/l:1,a=Math.min(1,Math.max(0,(l/R-.18)/.62)),run=l>R*1.02&&y<0;mv.dx=x;mv.dy=y;ring.style.setProperty('--x',x*q+'px');ring.style.setProperty('--y',y*q+'px');ring.classList.toggle('run',run);
+      // how far you push is how fast you go; nearly straight up counts as straight up
+      const nx=x/(l||1),ny=y/(l||1),sx=Math.abs(nx)<.16?0:nx;X.stick=a?{x:sx*a,y:ny*a,t:1}:null;keys.ShiftLeft=run;if(PL.nab>0&&Math.abs(x)>R*.5)struggle(x<0?'KeyA':'KeyD');
+      // the stick trails after a thumb that has gone too far, so turning back is quick
+      if(l>R*1.5){mv.x+=x*(1-R*1.5/l);mv.y+=y*(1-R*1.5/l);ring.style.left=mv.x+'px';ring.style.top=mv.y+'px'}}
+    else if(lk&&e.pointerId===lk.id){look(e.clientX-lk.x,e.clientY-lk.y);lk.x=e.clientX;lk.y=e.clientY}});
+  const up=e=>{if(mv&&e.pointerId===mv.id){// a flick is a quick step out of the way
+      if(e.timeStamp-mv.t<210&&Math.hypot(mv.dx||0,mv.dy||0)>30&&PL.mode==='fists'){key('Space',1);setTimeout(()=>{key('Space',0);if(!mv)stop()},70);ring.className='';mv=null}else stop()}if(lk&&e.pointerId===lk.id)lk=null;LD.full&&LD.full(1)};
+  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  // the screen stays lit while you play, and the street waits while the phone is upright
+  const awake=()=>{if(navigator.wakeLock&&!document.hidden&&playing())navigator.wakeLock.request('screen').catch(()=>0)};document.addEventListener('visibilitychange',awake);
+  const turn=()=>{const p=playing()&&innerHeight>innerWidth*1.05;if(p!==root.classList.contains('upright')){root.classList.toggle('upright',p);if(window.G)G.hold=p?1:0;if(p){stop();lk=null}}};const note=document.createElement('div');note.id='turn';note.innerHTML='<b>Turn your phone round.</b>';document.body.append(note);addEventListener('resize',turn);
+  const show=(k,v)=>{if(B[k].v!==v){B[k].v=v;B[k].style.display=v?'':'none'}},word=(k,t)=>{const s=B[k].lastChild;if(s.textContent!==t)s.textContent=t},pic=(k,i)=>{if(B[k].i!==i){B[k].i=i;B[k].firstChild.innerHTML=I[i]}};let was=null,hp=100;
+  return()=>{const p=playing();if(p!==was){was=p;el.style.display=p?'block':'none';if(p)awake();else{stop();lk=null;for(const k in B)B[k].classList.remove('on')}turn()}if(!p)return;
+    const T=!!talking(),f=PL.mode==='fists',b=BK.on,cut=T||!!X.shot||!!X.intro||PL.down>0,free=!cut&&!b&&PL.mode!=='none',can=free&&!f;el.classList.toggle('cut',cut);
+    const bk=!cut&&b,thr=bk&&X.job&&X.job.g.t==='scarves',nab=PL.nab>0;show('fire',free||bk);show('heart',can);show('block',free&&f);show('shove',free&&f);show('shake',can&&PL.can<55);show('swap',free&&!X.empty);show('bike',!cut&&(b||!f));
+    const u=cut?null:c.use(),again=!cut&&!u&&!!X.again;const hg=!cut&&X.holdG&&X.t-X.holdG[0]<.2?X.holdG[1]:'';show('use',!!u||again||!!hg);if(hg)word('use',hg);else if(u)word('use',u[0]);else if(again)word('use','Try again');show('drop',again);if(again)B.drop.style.setProperty('--r',204+B.use.offsetWidth/(innerHeight/390)+8);
+    word('fire',nab?'Struggle':bk?thr?'Throw':'Bell':f?'Punch':'Spray');pic('fire',nab||f&&!bk?'fist':bk?thr?'shove':'bell':'spray');word('swap',f?'Can':'Fists');pic('swap',f?'spray':'fist');word('bike',b?'Get off':'Bike');B.heart.classList.toggle('dim',!(PL.wall&&PL.wall.t<3.2));
+    if(PL.hp<hp-1)buzz(45);hp=PL.hp}}

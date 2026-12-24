@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import {dress} from './render.js';
 import {rayWall,W} from './world.js';
-export const patches=[];const QN=96,SZ=2.6,N=768,K=N/SZ;let scene,nm;
+import {LITE} from './pix.js';
+export const patches=[];const QN=96,SZ=2.6,N=LITE?512:768,K=N/SZ,Z=N/768,ZZ=Z*Z,MOST=LITE?22:44,GR=LITE?.62:1;let scene,nm;   // Z: how many of these points to one of the 768 the numbers below were tuned on
 export function initPaint(s){scene=s;nm=W.M.stone.normalMap}
 const heartIn=(x,y)=>{x*=1.22;y=y*1.18+.13;const a=x*x+y*y-.62;return a*a*a-x*x*y*y*y*1.55<=0}; // x,y in -1..1
 const TPL=new Uint8Array(48*48);{let x0=99,x1=-99,y0=99,y1=-99;for(let i=-60;i<=60;i++)for(let j=-60;j<=60;j++)if(heartIn(i/50,j/50)){x0=Math.min(x0,i/50);x1=Math.max(x1,i/50);y0=Math.min(y0,j/50);y1=Math.max(y1,j/50)}for(let j=0;j<48;j++)for(let i=0;i<48;i++)TPL[j*48+i]=+heartIn(x0+(x1-x0)*(i+.5)/48,y1-(y1-y0)*(j+.5)/48)}
@@ -10,26 +11,26 @@ const TPL=new Uint8Array(48*48);{let x0=99,x1=-99,y0=99,y1=-99;for(let i=-60;i<=
 // nozzles: how wide the cone starts, how fast it opens, how much paint comes out
 export const CAPS=[{n:'Skinny cap',a:.006,b:.011,q:.075},{n:'Standard cap',a:.010,b:.024,q:.17},{n:'Fat cap',a:.026,b:.047,q:.52}];
 const NZ=new Float32Array(65536);for(let i=0;i<65536;i++){let s=0;for(let k=0;k<3;k++)s-=Math.log(1-Math.random()*.9999);NZ[i]=s/3}
-const SCL={stone:2,ashlar:2.1,rubble:1.7,brick:1.6,smooth:3},CAV={stone:1,rubble:1,brick:.8,ashlar:.3,smooth:.3,metal:.15,shutter:.1};
+const SCL={wall:1.9,stone:2,rubble:1.7,brick:1.6,smooth:3,dress:3,trim:3},CAV={wall:.6,stone:1,rubble:1,brick:.8,smooth:.3,dress:.3,trim:.3,metal:.15,shutter:.1};
 let np=0;class Patch{
   constructor(s,u,y){this.s=s;this.u=u;this.y=y;this.px=s.ax+s.dx*u;this.pz=s.az+s.dz*u;this.team=null;this.sk=new Float32Array(QN*QN);this.dr=[];this.wetT=0;this.x0=u-SZ/2;this.y0=y-SZ/2;
     this.ca=new Uint8Array(N*N*4);this.cb=new Uint8Array(N*N*2);this.ta=new THREE.DataTexture(this.ca,N,N);this.ta.colorSpace=THREE.SRGBColorSpace;this.tb=new THREE.DataTexture(this.cb,N,N,THREE.RGFormat);
     for(const t of[this.ta,this.tb]){t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.anisotropy=4;t.needsUpdate=true}
     this.wake();this.clean();
     // lay the paint over whatever is there: stone, door, glass, each at its own depth
-    const P=[],U=[],U1=[],C=[],I=[],ar=(s.ar&&s.ar.length?s.ar:[[0,s.L,s.y0,s.y1,0,'rubble',0]]);
+    const P=[],U=[],U1=[],C=[],I=[],ar=(s.ar&&s.ar.length?s.ar:[[0,s.L,s.y0,s.y1,0,'rubble',0]]),slats=ar.some(a=>a[5]==='shutter'&&u>a[0]&&u<a[1]&&y>a[2]&&y<a[3]);
     for(const[a,b,c,d,o,mat,uo]of ar){const s0=Math.max(a,this.x0,0),s1=Math.min(b,this.x0+SZ,s.L),y0=Math.max(c,this.y0),y1=Math.min(d,this.y0+SZ);if(s1-s0<.01||y1-y0<.01)continue;const i=P.length/3,sc=SCL[mat]||2,cv=CAV[mat]||0;
       for(const[S,Y]of[[s0,y0],[s1,y0],[s1,y1],[s0,y1]]){P.push(s.ax+s.dx*S+s.nx*(o+.004),Y,s.az+s.dz*S+s.nz*(o+.004));U.push((S-this.x0)/SZ,(Y-this.y0)/SZ);U1.push((S+uo)/sc,Y/sc);C.push(cv)}I.push(i,i+1,i+2,i,i+2,i+3)}
     const g=new THREE.BufferGeometry(),F=(n,a,k)=>g.setAttribute(n,new THREE.Float32BufferAttribute(a,k));F('position',P,3);F('uv',U,2);F('uv1',U1,2);F('cav',C,1);const nn=[];for(let i=0;i<P.length/3;i++)nn.push(s.nx,0,s.nz);F('normal',nn,3);g.setIndex(I);
-    const m=dress(new THREE.MeshStandardMaterial({map:this.ta,transparent:true,depthWrite:false,roughness:.5,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),{key:'paint2',uniforms:{film:{value:this.tb},wn:{value:nm},tdir:{value:new THREE.Vector3(s.dx,0,s.dz)}},
-      vpars:'attribute vec2 uv1;attribute float cav;varying vec2 vU1;varying float vCav;',vbegin:'vU1=uv1;vCav=cav;',fpars:'uniform sampler2D film,wn;uniform vec3 tdir;varying vec2 vU1;varying float vCav;float pW=0.,pF=0.;vec3 pN=vec3(0.,0.,1.);',
+    const m=dress(new THREE.MeshStandardMaterial({map:this.ta,transparent:true,depthWrite:false,roughness:.5,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),{key:'paint2',uniforms:{film:{value:this.tb},wn:{value:slats?W.M.shutter.normalMap:nm},hug:{value:slats?1:0},tdir:{value:new THREE.Vector3(s.dx,0,s.dz)}},
+      vpars:'attribute vec2 uv1;attribute float cav;varying vec2 vU1;varying float vCav;',vbegin:'vU1=uv1;vCav=cav;',fpars:'uniform sampler2D film,wn;uniform vec3 tdir;uniform float hug;varying vec2 vU1;varying float vCav;float pW=0.,pF=0.;vec3 pN=vec3(0.,0.,1.);',
       // pits and joints in the stone stay bare until the coat is thick
-      color:'{vec2 fw=texture2D(film,vMapUv).rg;pF=fw.r*fw.r*4.;pW=fw.g;pN=texture2D(wn,vU1).xyz*2.-1.;float pit=clamp((1.-pN.z)*1.9+(texture2D(sootMap,vU1*1.9).g<.12?.25:0.),0.,.85)*vCav*exp(-pF*.55);diffuseColor.a=smoothstep(pit*.75,min(1.,pit*.75+.42+.4*(1.-pit)),diffuseColor.a);if(diffuseColor.a<.004)discard;diffuseColor.rgb*=mix(1.,.80,pW)*(1.-.12*clamp(pF-.8,0.,1.));}',
+      color:'{vec2 fw=texture2D(film,vMapUv,1.3).rg;pF=fw.r*fw.r*4.;pW=fw.g;pN=texture2D(wn,vU1).xyz*2.-1.;float pit=clamp((1.-pN.z)*1.9+(texture2D(sootMap,vU1*1.9).g<.12?.25:0.),0.,.85)*vCav*exp(-pF*.55);diffuseColor.a=smoothstep(pit*.75,min(1.,pit*.75+.42+.4*(1.-pit)),diffuseColor.a);if(diffuseColor.a<.004)discard;diffuseColor.rgb*=mix(1.,.80,pW)*(1.-.12*clamp(pF-.8,0.,1.));}',
       rough:'roughnessFactor=mix(mix(.62,.42,clamp(pF,0.,1.)),.07,smoothstep(.05,.7,pW)*clamp(pF*1.6,0.,1.));',
-      normal:'{vec2 e=vec2(1.9/768.,0.);vec2 g=vec2(texture2D(film,vMapUv+e.xy).r-texture2D(film,vMapUv-e.xy).r,texture2D(film,vMapUv+e.yx).r-texture2D(film,vMapUv-e.yx).r);vec2 w=pN.xy*vCav*.75*exp(-pF*.5);vec3 n=normalize(vWn+tdir*(w.x-g.x*1.15)+vec3(0.,1.,0.)*(w.y-g.y*1.15));normal=normalize((viewMatrix*vec4(n,0.)).xyz);}'});
+      normal:'{vec2 e=vec2(.0034,0.);vec2 g=vec2(texture2D(film,vMapUv+e.xy,1.).r-texture2D(film,vMapUv-e.xy,1.).r,texture2D(film,vMapUv+e.yx,1.).r-texture2D(film,vMapUv-e.yx,1.).r)*smoothstep(.42,.78,texture2D(film,vMapUv,2.).r);vec2 w=pN.xy*mix(vCav*.75*exp(-pF*.5),1.,hug);vec3 n=normalize(vWn+tdir*(w.x-g.x*1.15)+vec3(0.,1.,0.)*(w.y-g.y*1.15));normal=normalize((viewMatrix*vec4(n,0.)).xyz);}'});
     this.m=new THREE.Mesh(g,m);this.m.receiveShadow=true;this.m.renderOrder=3+(np++)*.0005;scene.add(this.m);patches.push(this);
     // keep memory in check: once there are a lot, the oldest stray marks weather away (hearts stay)
-    if(patches.length>60){const i=patches.findIndex(p=>p!==this&&p.team!=='hearts'&&!p.dr.length&&p.wetT<=0);if(i>=0){const p=patches[i];patches.splice(i,1);p.m.removeFromParent();p.m.geometry.dispose();p.m.material.dispose();p.ta.dispose();p.tb.dispose()}}}
+    if(patches.length>MOST){const i=patches.findIndex(p=>p!==this&&p.team!=='hearts'&&!p.dr.length&&p.wetT<=0);if(i>=0){const p=patches[i];patches.splice(i,1);p.m.removeFromParent();p.m.geometry.dispose();p.m.material.dispose();p.ta.dispose();p.tb.dispose()}}}
   clean(){this.d=[N,N,-1,-1]}
   mark(a,b,c,d){const D=this.d;if(a<D[0])D[0]=Math.max(0,a);if(b<D[1])D[1]=Math.max(0,b);if(c>D[2])D[2]=Math.min(N-1,c);if(d>D[3])D[3]=Math.min(N-1,d)}
   wake(){if(this.cov)return;const n=N*N;this.cov=new Float32Array(n);this.film=new Float32Array(n);this.wet=new Float32Array(n);this.col=new Float32Array(n*3);if(this.used)for(let i=0;i<n;i++){this.cov[i]=this.ca[i*4+3]/255;const f=this.cb[i*2]/255;this.film[i]=f*f*4;this.wet[i]=this.cb[i*2+1]/255;for(let k=0;k<3;k++)this.col[i*3+k]=this.ca[i*4+k]}}
@@ -38,24 +39,26 @@ let np=0;class Patch{
   put(i,a,c){const e=Math.exp(-2.3*a),o=this.cov[i],n=1-(1-o)*e,s=n>0?(1-e)/n:0;this.cov[i]=n;this.film[i]+=a;const j=i*3,q=this.col;q[j]+=(c[0]-q[j])*s;q[j+1]+=(c[1]-q[j+1])*s;q[j+2]+=(c[2]-q[j+2])*s;if(a>.02)this.wet[i]=Math.min(1,this.wet[i]+a*1.4)}
   // one puff: a gaussian cone, stretched when you spray at an angle, grainy where it is thin, with stray droplets round it
   jet(u,y,sg,peak,c,ax=1,ay=0,st=1){this.wake();this.first(c);this.wetT=26;const X=(u-this.x0)*K,Y=(y-this.y0)*K,S=Math.max(1,sg*K),R=S*2.9*st,x0=Math.max(0,Math.floor(X-R)),x1=Math.min(N-1,Math.ceil(X+R)),y0=Math.max(0,Math.floor(Y-R)),y1=Math.min(N-1,Math.ceil(Y+R));if(x1<x0||y1<y0)return;let r=(Math.random()*65536)|0;const k=1/(2*S*S),is=1/st;
-    let hot=0,hx=0,hy=0;for(let j=y0;j<=y1;j++){const dy=j-Y;r=(r+7919)&65535;for(let i=x0;i<=x1;i++){const dx=i-X,p=(dx*ax+dy*ay)*is,q=dy*ax-dx*ay,e=(p*p+q*q)*k;if(e>4.2)continue;const a=peak*Math.exp(-e)*NZ[(r+i*31)&65535];if(a<.0006)continue;const o=j*N+i;this.put(o,a,c);if(this.film[o]>2.2){hot++;if(Math.random()*hot<1){hx=i;hy=j}}}}
-    const n=Math.min(12,peak*S*.9+Math.random());for(let i=0;i<Math.floor(n);i++){const a=Math.random()*6.283,d=S*(.9+2.1*Math.random()*Math.random());this.drop(X+Math.cos(a)*d*st,Y+Math.sin(a)*d,.05+Math.pow(Math.random(),7)*1.0,.12+Math.random()*.3,c)}
+    let hot=0,hx=0,hy=0;for(let j=y0;j<=y1;j++){const dy=j-Y;r=(r+7919)&65535;for(let i=x0;i<=x1;i++){const dx=i-X,p=(dx*ax+dy*ay)*is,q=dy*ax-dx*ay,e=(p*p+q*q)*k;if(e>4.2)continue;const a=peak*Math.exp(-e)*(1+(NZ[(r+i*31)&65535]-1)*Math.min(1,.24+.30*e)*GR);if(a<.0006)continue;const o=j*N+i;this.put(o,a,c);if(this.film[o]>2.2){hot++;if(Math.random()*hot<1){hx=i;hy=j}}}}
+    const n=Math.min(12,peak*S*.9+Math.random());for(let i=0;i<Math.floor(n);i++){const a=Math.random()*6.283,d=S*(.9+2.1*Math.random()*Math.random());this.drop(X+Math.cos(a)*d*st,Y+Math.sin(a)*d,(.05+Math.pow(Math.random(),7)*1.0)*Z,.12+Math.random()*.3,c)}
     {const q=QN/N,rr=Math.min(3.3,Math.max(.6,S*1.25*q)),gn=Math.max(1,S*1.25*q/3.3*1.6),cx=X*q,cy=Y*q,me=c[0]>c[1]*1.6;for(let j=Math.max(0,Math.floor(cy-rr));j<=Math.min(QN-1,cy+rr);j++)for(let i=Math.max(0,Math.floor(cx-rr));i<=Math.min(QN-1,cx+rr);i++){const o=j*QN+i;if(Math.hypot(i+.5-cx,j+.5-cy)<=rr)this.sk[o]=me?Math.min(2,this.sk[o]+peak*gn):Math.max(0,this.sk[o]-peak*2)}}
     if(hot>3&&this.dr.length<26&&Math.random()<hot*.002+.03)this.run(hx,hy,c);this.mark(x0-4,y0-4,x1+4,y1+4)}
   drop(X,Y,r,a,c){const x0=Math.max(0,Math.floor(X-r-1)),x1=Math.min(N-1,Math.ceil(X+r+1)),y0=Math.max(0,Math.floor(Y-r-1)),y1=Math.min(N-1,Math.ceil(Y+r+1));for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){const d=Math.hypot(i-X,j-Y),v=Math.min(1,Math.max(0,r+.5-d));if(v>0)this.put(j*N+i,a*v,c)}}
-  run(x,y,c){for(const d of this.dr)if(Math.abs(d.x-x)<13&&y-d.y<70&&d.y-y<20){if(d.m<62)d.m+=.3;return}this.dr.push({x,y,m:0,v:0,c,age:0,ph:Math.random()*9})}
+  run(x,y,c){for(const d of this.dr)if(Math.abs(d.x-x)<13*Z&&y-d.y<70*Z&&d.y-y<20*Z){if(d.m<62)d.m+=.3;return}this.dr.push({x,y,m:0,v:0,c,age:0,ph:Math.random()*9})}
   // a run gathers wet paint, gets heavier and faster, leaves a thin trail, and stops when it has given it all away
-  flow(dt){for(const d of this.dr){d.age+=dt;const w=Math.min(5.2,1.3+Math.sqrt(Math.max(0,d.m))*.42),R=Math.ceil(w*2.2),X=Math.round(d.x),Y=Math.round(d.y);
-      for(let j=-1;j<=R;j++)for(let i=-R;i<=R;i++){const a=X+i,b=Y+j;if(a<0||a>=N||b<0||b>=N)continue;const o=b*N+a,f=this.film[o];if(f>1.5&&d.m<62&&this.wet[o]>.22){const g=(f-1.5)*Math.min(1,dt*4);this.film[o]-=g;d.m+=g}}
-      const vis=Math.exp(-d.age*.11),tv=d.m>3?Math.min(150,(d.m-3)*2.1)*vis:0;d.v+=(tv-d.v)*Math.min(1,dt*4);let go=d.v*dt;const lay=.42;
-      while(go>0){const h=Math.min(.5,go);go-=h;d.y-=h;d.x+=Math.sin(d.y*.05+d.ph)*.035+(d.jx=(d.jx||0)*.93+(Math.random()-.5)*.016);if(d.y<1||d.x<4||d.x>N-5){d.m=0;d.dead=1;break}const tw=w*.62;for(let i=-Math.ceil(tw);i<=Math.ceil(tw);i++){const a=Math.floor(d.x)+i,q=1-Math.abs(a+.5-d.x)/(tw+.7);if(q<=0)continue;const Yf=Math.floor(d.y),fy=d.y-Yf;for(let z=0;z<2;z++){const o=(Yf+z)*N+a,g=lay*h*Math.sqrt(q)*(z?fy:1-fy);if(this.film[o]<1.05){this.put(o,g*1.7,d.c);d.m-=g*.62}else d.m-=g*.05}}}
+  flow(dt){for(const d of this.dr){d.age+=dt;const w=Math.min(5.2,1.3+Math.sqrt(Math.max(0,d.m))*.42)*Z,R=Math.ceil(w*2.2),X=Math.round(d.x),Y=Math.round(d.y);
+      for(let j=-1;j<=R;j++)for(let i=-R;i<=R;i++){const a=X+i,b=Y+j;if(a<0||a>=N||b<0||b>=N)continue;const o=b*N+a,f=this.film[o];if(f>1.5&&d.m<62&&this.wet[o]>.22){const g=(f-1.5)*Math.min(1,dt*4);this.film[o]-=g;d.m+=g/ZZ}}
+      const vis=Math.exp(-d.age*.11),tv=d.m>3?Math.min(150,(d.m-3)*2.1)*vis*Z:0;d.v+=(tv-d.v)*Math.min(1,dt*4);let go=d.v*dt;const lay=.42;
+      while(go>0){const h=Math.min(.5,go);go-=h;d.y-=h;d.x+=Math.sin(d.y*.05/Z+d.ph)*.035+(d.jx=(d.jx||0)*.93+(Math.random()-.5)*.016);if(d.y<1||d.x<4||d.x>N-5){d.m=0;d.dead=1;break}const tw=w*.62;for(let i=-Math.ceil(tw);i<=Math.ceil(tw);i++){const a=Math.floor(d.x)+i,q=1-Math.abs(a+.5-d.x)/(tw+.7);if(q<=0)continue;const Yf=Math.floor(d.y),fy=d.y-Yf;for(let z=0;z<2;z++){const o=(Yf+z)*N+a,g=lay*h*Math.sqrt(q)*(z?fy:1-fy);if(this.film[o]<1.05){this.put(o,g*1.7,d.c);d.m-=g*.62/ZZ}else d.m-=g*.05/ZZ}}}
       this.mark(X-R-3,Math.floor(d.y)-10,X+R+3,Y+R+3);
-      if(!d.dead&&((d.m<3.2&&d.age>.8)||d.age>24)){const b=Math.min(3.6,w*.8);this.drop(d.x,d.y-b*.4,b,.9,d.c);d.dead=1}}
-    for(let i=0;i<this.dr.length;i++)for(let j=i+1;j<this.dr.length;j++){const a=this.dr[i],b=this.dr[j];if(!a.dead&&!b.dead&&Math.abs(a.x-b.x)<4&&Math.abs(a.y-b.y)<6){a.m+=b.m;a.v=Math.max(a.v,b.v);b.dead=1}}
+      if(!d.dead&&((d.m<3.2&&d.age>.8)||d.age>24)){const b=Math.min(3.6*Z,w*.8);this.drop(d.x,d.y-b*.4,b,.9,d.c);d.dead=1}}
+    for(let i=0;i<this.dr.length;i++)for(let j=i+1;j<this.dr.length;j++){const a=this.dr[i],b=this.dr[j];if(!a.dead&&!b.dead&&Math.abs(a.x-b.x)<4*Z&&Math.abs(a.y-b.y)<6*Z){a.m+=b.m;a.v=Math.max(a.v,b.v);b.dead=1}}
     this.dr=this.dr.filter(d=>!d.dead)}
   tick(dt){if(this.dr.length)this.flow(dt);if(this.wetT>0){this.wetT-=dt;this.wq=(this.wq||0)+dt;if(this.wq>.45){const w=this.wet,k=this.wq/24;for(let i=0;i<w.length;i++)if(w[i]>0)w[i]=Math.max(0,w[i]-k*(1.25-.5*Math.min(1,this.film[i])));this.wq=0;this.mark(0,0,N,N)}}
     const[a,b,c,d]=this.d;if(c>=a&&d>=b){const A=this.ca,B=this.cb;for(let j=b;j<=d;j++)for(let i=a;i<=c;i++){const o=j*N+i,p=o*4;A[p]=this.col[o*3];A[p+1]=this.col[o*3+1];A[p+2]=this.col[o*3+2];A[p+3]=this.cov[o]*255;B[o*2]=Math.sqrt(Math.min(1,this.film[o]*.25))*255;B[o*2+1]=this.wet[o]*255}this.ta.needsUpdate=this.tb.needsUpdate=true;this.clean()}
     if(this.wetT<=0&&!this.dr.length)this.sleep()}
+  // dry at once: paint that was already there when you came
+  settle(){if(!this.cov)return;for(let i=0;i<500&&this.dr.length;i++)this.flow(.05);this.dr=[];this.wet.fill(0);this.wetT=0;this.mark(0,0,N,N);this.tick(0)}
   dot(u,y,r,col,flow){this.jet(u,y,r*.46,.52*flow,typeof col==='string'?col.split(',').map(Number):col)}
   // is there a heart on here in this colour? outline or filled, both count
   heart(){const own=this.judge(this.sk,this.u,this.y,SZ),b0=this.box,pt=this.pt;if(STK.s!==this.s||STK.d.length<12)return own;
@@ -70,7 +73,7 @@ let np=0;class Patch{
       let I=0,Un=0,lo=0;const tp=new Uint8Array(48).fill(48);const cl=v=>Math.max(0,Math.min(n0-1,Math.floor(v)));for(let j=0;j<48;j++)for(let i=0;i<48;i++){const s=!out[cl(y0-r+(j+.5)/48*(h+2*r))*n0+cl(x0-r+(i+.5)/48*(w+2*r))],t=TPL[j*48+i];if(s&&j<tp[i])tp[i]=j;if(s&&t)I++;if(s||t)Un++;if(s&&j>40&&j<44)lo++}
       const lobe=Math.max(Math.min(...tp.slice(7,20)),Math.min(...tp.slice(28,41))),dip=Math.max(...tp.slice(21,27))-lobe,q=I/Un*(lo/144>.52?.6:1)*(dip<2?.62:1)*(1-r*.02);if(q>best){best=q;this.pt=lo/144}if(best>.6)break}return best}
 }
-const COL={hearts:[74,9,22],hibs:[14,98,50],celtic:[20,126,58],white:[232,230,222]};
+export const COL={hearts:[57,13,32],hibs:[14,98,50],celtic:[20,126,58],white:[222,219,208],gold:[176,128,44]};
 export function patchAt(h,make){for(let i=patches.length-1;i>=0;i--){const p=patches[i];if(p.s===h.s&&Math.abs(h.u-p.u)<SZ/2-.12&&Math.abs(h.y-p.y)<SZ/2-.12)return p}return make?new Patch(h.s,h.u,h.y):null}
 // everything you have sprayed on this wall lately, so a heart is judged whole even where two paint tiles meet
 export const STK={s:null,d:[],b:null,t:0};export const newStroke=()=>{STK.d=[];STK.s=null};
@@ -80,13 +83,40 @@ export function sprayAt(h,team,r,flow){if(team==='hearts')log(h.s,h.u,h.y,r*.46,
 export function sprayRay(o,d,team,dt,cap=1,press=1){const h=rayWall(o,d,3.4);if(!h)return null;const C=CAPS[cap],s=h.s,sg=C.a+C.b*h.t,cs=Math.max(.24,-(d.x*s.nx+d.z*s.nz));let au=d.x*s.dx+d.z*s.dz,ay=d.y;const l=Math.hypot(au,ay);if(l>.02){au/=l;ay/=l}else{au=1;ay=0}
   const lost=Math.exp(-Math.max(0,h.t-1.2)*.55),pk=C.q*press*lost*dt/(6.283*sg*sg)*cs,p=patchAt(h,true);if(team==='hearts')log(s,h.u,h.y,sg,pk);p.jet(h.u,h.y,sg,pk,COL[team],au,ay,Math.min(2.6,1/cs));p.last=team;return{h,p,sg}}
 export const heartPt=t=>{const a=t*Math.PI*2;return[Math.pow(Math.sin(a),3),(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/16.5]};
-// quick heart: round the outline twice, then fill in side to side like you would by hand
-export function heartStroke(h,t,size,team='hearts',flow=1){const k=size/2;if(t<.42){const[x,y]=heartPt((t/.21)%1);return sprayAt({s:h.s,u:h.u+x*k,y:h.y+(y+.06)*k},team,.07,flow*.62)}
-  const v=(t-.42)/.58*13,row=Math.floor(v),f=v-row,y=.72-row/13*1.5-f*.06,x=(row%2?1-f*2:f*2-1)+(Math.random()-.5)*.03;let w=0;for(let a=0;a<=.5;a+=.004){const q=heartPt(a);if(Math.abs(q[1]-y)<.05)w=Math.max(w,q[0])}return sprayAt({s:h.s,u:h.u+x*w*.9*k,y:h.y+(y+.06)*k},team,.10,flow*.9)}
-let tc;export function rivalTag(h,team,word){const p=new Patch(h.s,h.u,h.y);if(!tc){tc=document.createElement('canvas');tc.width=tc.height=N}const x=tc.getContext('2d',{willReadFrequently:true}),c=COL[team];x.clearRect(0,0,N,N);x.save();x.translate(N/2,N/2);x.rotate((Math.random()-.5)*.2);x.font=`900 ${Math.min(285,990/word.length)}px "Segoe Print","Ink Free","Comic Sans MS",cursive`;x.textAlign='center';x.textBaseline='middle';x.lineJoin=x.lineCap='round';x.strokeStyle='rgba(0,0,0,.30)';x.filter='blur(9px)';x.lineWidth=26;x.strokeText(word,0,0);x.filter='blur(3px)';x.lineWidth=12;x.strokeStyle='rgba(0,0,0,.95)';x.strokeText(word,0,0);x.restore();const D=x.getImageData(0,0,N,N).data;
-  p.first(c);for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=D[(j*N+i)*4+3]/255;if(a>.01)p.put((N-1-j)*N+i,a*(.9+.5*a)*NZ[(j*761+i*31)&65535],c)}
+// quick heart: twice round the outline, then side to side. The path is set in by the width of the spray, so the paint's own edge makes the shape.
+const EDGE=Array.from({length:300},(_,i)=>heartPt(i/300));
+const inside=(x,y)=>{let c=false;for(let i=0,j=299;i<300;j=i++){const[a,b]=EDGE[i],[p,q]=EDGE[j];if((b>y)!==(q>y)&&x<(p-a)*(y-b)/(q-b)+a)c=!c}return c};
+const gap=(x,y)=>{let m=9;for(const p of EDGE)m=Math.min(m,Math.hypot(p[0]-x,p[1]-y));return m};
+const PATHS={};
+function heartPath(k){const id=k.toFixed(2);if(PATHS[id])return PATHS[id];const line=[],fill=[],r=.07/k;
+  for(let i=0;i<300;i++){const[x,y]=EDGE[i],[a,b]=EDGE[(i+1)%300],l=Math.hypot(a-x,b-y)||1;let nx=(b-y)/l,ny=-(a-x)/l;if(!inside(x+nx*.02,y+ny*.02)){nx=-nx;ny=-ny}const X=x+nx*r,Y=y+ny*r;if(inside(X,Y)&&gap(X,Y)>=r*.91)line.push([X,Y,.07])}
+  for(let i=0;i<=24;i++){const t=i/24;line.push([0,-.62-.38*t,.07-.058*t])}
+  for(let row=0;row<13;row++)for(let i=0;i<=40;i++){const f=i/40,y=.72-row/13*1.5-f*.06,x=row%2?1-f*2:f*2-1;if(inside(x,y)&&gap(x,y)>.10/k)fill.push([x,y,.10])}
+  return PATHS[id]={line,fill}}
+export const heartAt=(t,size)=>{const{line,fill}=heartPath(size/2),L=t<.42?line:fill,u=t<.42?(t/.21)%1:(t-.42)/.58;return L[Math.min(L.length-1,Math.floor(u*L.length))]};
+export function heartStroke(h,t,size,team='hearts',flow=1){const k=size/2,[x,y,r]=heartAt(t,size);return sprayAt({s:h.s,u:h.u+x*k,y:h.y+(y+.06)*k},team,r,flow*(t<.42?.62:.9))}
+// dabs needed: big hearts take more
+export const heartStep=size=>.0009*Math.pow(1.5/size,2);
+export function wholeHeart(h,size,flow=1.24){const d=heartStep(size)*2;let p;for(let t=0;t<1;t+=d)p=heartStroke(h,t,size,'hearts',flow);p.heart();p.team='hearts';newStroke();return p}
+// what the wall is made of at one spot, front-most first
+const areaAt=(s,u,y)=>{if(!s.ar||!s.ar.length)return u>0&&u<s.L&&y>s.y0&&y<s.y1?[0,s.L,s.y0,s.y1,0,'rubble']:null;let b=null;for(const a of s.ar)if(u>=a[0]&&u<=a[1]&&y>=a[2]&&y<=a[3]&&(!b||a[4]>b[4]))b=a;return b};
+// somewhere near where you are aiming that is flat enough for a heart this size: 21 tries, the calmest bit of wall wins
+export function fit(h,size,ground=-1e9){let best=null;const W2=size/2+.05,lo0=size*.49+.03,hi0=size*.40+.03;for(const du of[0,.3,-.3,.6,-.6,.9,-.9])for(const dy of[0,-.25,.25]){const u=h.u+du,y=h.y+dy;let lo=9,hi=-9,bad=0,gl=0,nm=new Set();
+    for(let j=0;j<6&&!bad;j++)for(let i=0;i<7;i++){const a=areaAt(h.s,u-W2+W2*2*i/6,y-lo0+(lo0+hi0)*j/5);if(!a||/door|sign/.test(a[5])||y-lo0<ground+.12){bad=1;break}lo=Math.min(lo,a[4]);hi=Math.max(hi,a[4]);if(a[5]==='glass')gl++;nm.add(a[5])}
+    if(bad||hi-lo>.17)continue;const c=Math.abs(du)*.8+Math.abs(dy)+(hi-lo>.03?1.1:0)+gl/42*1.4+(nm.size>1?.5:0);if(!best||c<best.c)best={c,u,y}}
+  return best&&{s:h.s,u:best.u,y:best.y}}
+// how solid the paint is where you aimed: 1 is a proper coat, a half-empty can leaves less
+export function solid(s){let n=0,k=0;for(const p of patches){if(p.s!==s||!p.used)continue;const q=N/QN;for(let j=0;j<QN;j++)for(let i=0;i<QN;i++){if(p.sk[j*QN+i]<=.22)continue;let a=0;const x0=i*q|0,y0=j*q|0;for(let b=0;b<8;b+=2)for(let c=0;c<8;c+=2)a+=p.cov?p.cov[(y0+b)*N+x0+c]:p.ca[((y0+b)*N+x0+c)*4+3]/255;n++;if(a/16>.5)k++}}return n?k/n:0}
+// hearts you drew yourself are kept as you drew them: up to 160 points, centimetres from the middle
+export function keep(box){const d=STK.d;if(d.length<12||!box)return null;const n=Math.min(160,d.length),p=[];let r=0,a=0;for(const q of d){r+=q[2];a+=q[3]}for(let i=0;i<n;i++){const q=d[Math.floor(i*d.length/n)];p.push(Math.round((q[0]-box.u)*100),Math.round((q[1]-box.y)*100))}return{r:+(r/d.length).toFixed(3),a:+(a/n).toFixed(3),p}}
+export function redraw(h,k){let p;for(let i=0;i<k.p.length;i+=2){const q={s:h.s,u:h.u+k.p[i]/100,y:h.y+k.p[i+1]/100},S=Math.max(.02,k.r/1.25);p=patchAt(q,true);log(h.s,q.u,q.y,S,.3);p.jet(q.u,q.y,S,Math.min(1.6,Math.max(.5,k.a)),COL.hearts)}if(p){p.heart();p.team='hearts'}newStroke();return p}
+export const settleAll=()=>{for(const p of patches)p.settle()};
+// a soft edge: the browser's own blur, or drawn small and blown up where it has none
+function soft(x,px,f){if('filter'in x){x.filter=`blur(${px}px)`;f(x);x.filter='none';return}const c=x.canvas,k=Math.min(1,1.6/px),t=document.createElement('canvas');t.width=Math.ceil(c.width*k);t.height=Math.ceil(c.height*k);const y=t.getContext('2d'),m=x.getTransform();y.setTransform(m.a*k,m.b*k,m.c*k,m.d*k,m.e*k,m.f*k);for(const n of['font','textAlign','textBaseline','lineJoin','lineCap','strokeStyle','fillStyle'])y[n]=x[n];f(y);x.save();x.resetTransform();x.imageSmoothingQuality='high';x.drawImage(t,0,0,c.width,c.height);x.restore()}
+let tc;export function rivalTag(h,team,word){const p=new Patch(h.s,h.u,h.y);if(!tc){tc=document.createElement('canvas');tc.width=tc.height=N}const x=tc.getContext('2d',{willReadFrequently:true}),c=COL[team];x.clearRect(0,0,N,N);x.save();x.translate(N/2,N/2);x.rotate((Math.random()-.5)*.2);x.font=`900 ${Math.min(285,990/word.length)*Z}px "Segoe Print","Ink Free","Comic Sans MS",cursive`;x.textAlign='center';x.textBaseline='middle';x.lineJoin=x.lineCap='round';x.strokeStyle='rgba(0,0,0,.30)';soft(x,9*Z,x=>{x.lineWidth=26*Z;x.strokeText(word,0,0)});soft(x,3*Z,x=>{x.lineWidth=12*Z;x.strokeStyle='rgba(0,0,0,.95)';x.strokeText(word,0,0)});x.restore();const D=x.getImageData(0,0,N,N).data;
+  p.first(c);for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=D[(j*N+i)*4+3]/255;if(a>.01)p.put((N-1-j)*N+i,a*(.9+.5*a)*(1+(NZ[(j*761+i*31)&65535]-1)*(1-.74*a)*GR),c)}
   for(let i=0;i<9;i++){for(let t=0;t<40;t++){const X=Math.floor(N*(.12+Math.random()*.76)),Y=Math.floor(N*(.36+Math.random()*.3));if(p.cov[Y*N+X]>.75){p.dr.push({x:X,y:Y,m:8+Math.random()*34,v:0,c,age:0,ph:Math.random()*9});break}}}
-  for(let i=0;i<160&&p.dr.length;i++)p.flow(.05);p.wet.fill(0);p.wetT=0;p.mark(0,0,N,N);p.team=team;p.tick(0);return p}
+  p.team=team;p.tag=Math.min(2.3,word.length*.36);p.settle();return p}
 export function scrub(p,team){for(let i=0;i<9;i++){const a=Math.random()*SZ-SZ/2;for(let t=0;t<1;t+=.025)p.dot(p.u+(t-.5)*SZ*.8,p.y+Math.sin(t*9+a)*.35+a*.12,.10,COL[team],1.1)}p.team=team}
 export const tickPaint=dt=>{for(const p of patches)if(p.cov)p.tick(dt)};
 /* paint in the air: droplets fly from the nozzle, slow down, and the finest hang about and drift off */

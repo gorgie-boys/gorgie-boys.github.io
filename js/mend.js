@@ -1,0 +1,14 @@
+// The two lighter copies of every body were made by letting points close together become one point. Where the picture is cut (down the back of the head, round the shoulders,
+// along the seams of the trousers) the one point that stayed often lies on the other side of the cut, and then a whole picture was squeezed into a strip two centimetres wide:
+// a line of skin down the back of the head, black lines round the sleeves, a stripe of shirt on the seat of the trousers. This gives such corners a place in the picture on the right side.
+// P,U: points and their places in the picture, n of them; L: the lists of triangles {ix, g:[[from,count,part]]}. Returns the points to add: [which point it is a copy of, u, v]
+export function mend(P,U,n,L){const add=[],C=3,key=(x,y,z)=>(Math.floor(x/C)+64)*65536+(Math.floor(y/C)+64)*256+Math.floor(z/C)+16,up=new Int32Array(n).map((_,i)=>i),f=a=>{while(up[a]!==a)a=up[a]=up[up[a]];return a};
+  // the pieces the picture is cut into
+  {const at=new Map();for(let i=0;i<n;i++){const k=Math.round(U[i*2]*4096)*4099+Math.round(U[i*2+1]*4096),j=at.get(k);if(j===undefined)at.set(k,i);else if(Math.abs(P[i*3]-P[j*3])+Math.abs(P[i*3+1]-P[j*3+1])+Math.abs(P[i*3+2]-P[j*3+2])<.1)up[f(i)]=f(j)}const x=L[0].ix;for(let i=0;i<x.length;i+=3){up[f(x[i+1])]=f(x[i]);up[f(x[i+2])]=f(x[i])}for(let i=0;i<n;i++)up[i]=f(i)}
+  const D2=(a,b)=>{const x=P[a*3]-P[b*3],y=P[a*3+1]-P[b*3+1],z=P[a*3+2]-P[b*3+2];return x*x+y*y+z*z},lies=(a,b,d)=>{if(up[a]!==up[b])return false;const u=Math.abs(U[a*2]-U[b*2]),v=Math.abs(U[a*2+1]-U[b*2+1]);return u+v<.05||Math.hypot(u,v)<.05+.022*Math.sqrt(d)};
+  const own=new Map(),no=[];for(const[s,c,k]of L[0].g){const m=new Map(),seen=new Uint8Array(n);for(let i=s;i<s+c;i++){const a=L[0].ix[i];if(seen[a])continue;seen[a]=1;const q=key(P[a*3],P[a*3+1],P[a*3+2]),l=m.get(q);l?l.push(a):m.set(q,[a])}own.set(k,m)}
+  for(let l=1;l<L.length;l++){const{ix,g}=L[l];for(const[s,c,k]of g){const m=own.get(k),made=new Map();if(!m)continue;for(let i=s;i<s+c;i+=3){const T=[ix[i],ix[i+1],ix[i+2]];if(lies(T[0],T[1],D2(T[0],T[1]))&&lies(T[1],T[2],D2(T[1],T[2]))&&lies(T[2],T[0],D2(T[2],T[0])))continue;
+        // take each corner's side in turn: how far off is the nearest point of that side for the other two?
+        let best=1e9,B=null;for(let r=0;r<3;r++){let sum=0;const w=[-1,-1,-1];for(let j=0;j<3&&sum<best;j++){const p=T[j],d=D2(p,T[r]);if(j===r||lies(p,T[r],d)){w[j]=p;continue}const x=Math.floor(P[p*3]/C),y=Math.floor(P[p*3+1]/C),z=Math.floor(P[p*3+2]/C);let bd=400,bi=T[r];for(let e=-1;e<=1;e++)for(let h=-1;h<=1;h++)for(let o=-1;o<=1;o++)for(const q of m.get((x+e+64)*65536+(y+h+64)*256+z+o+16)||no){const D=D2(q,p);if(D<bd&&lies(q,T[r],d)){bd=D;bi=q}}w[j]=bi;sum+=Math.sqrt(bd)}if(sum<best){best=sum;B=w}}
+        for(let j=0;j<3;j++)if(B[j]!==T[j]){const w=T[j]*65536+B[j];let t=made.get(w);if(t===undefined){t=n+add.length;made.set(w,t);add.push([T[j],U[B[j]*2],U[B[j]*2+1]])}ix[i+j]=t}}}}
+  return add}
