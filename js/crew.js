@@ -50,7 +50,7 @@ export class Fan{
   // he covers up when he sees the same quick punch coming a third time; a shove opens him again
   hit(dmg,dx,dz,push,from=PL,kind='punch'){if(this.state==='down'||this.state==='sit')return'none';const me=from===PL;
     if(me&&kind==='punch'&&!(this.open>0)&&!this.law){this.q=X.t-this.qt<1.4?this.q+1:1;this.qt=X.t;if(this.cv>0||this.q>=3&&R()<.45){this.cv=.55;this.q=0;S.block();this.kx+=dx*1.2;this.kz+=dz*1.2;return'cover'}}
-    if(this.big){push*=.35;if(this.mv!=='daze')dmg*=.8}if(me)dmg*=1+(SV.up.fists||0)*.14;if(this.open>0)dmg*=1.35;this.hp-=dmg;this.p.stag=Math.min(1,this.big?.18+dmg/60:.5+dmg/30);this.p.p.side=(R()-.5)*.7;this.kx+=dx*push;this.kz+=dz*push;this.cd=Math.max(this.cd,.55+R()*.4);
+    if(this.big){push*=.35;/* step out of his way first: he only really feels it when he is reeling */if(this.mv!=='daze')dmg*=.62}if(me)dmg*=1+(SV.up.fists||0)*.14;if(this.open>0)dmg*=1.35;this.hp-=dmg;this.p.stag=Math.min(1,this.big?.18+dmg/60:.5+dmg/30);this.p.p.side=(R()-.5)*.7;this.kx+=dx*push;this.kz+=dz*push;this.cd=Math.max(this.cd,.55+R()*.4);
     if(!this.mv||this.mv==='daze')this.wu=0;S.hit(pan(this),me?1:.45);this.hurtAt=X.t;if(this.state!=='chase'&&this.state!=='flee')this.alert();if(this.law&&me)PL.heat=Math.max(PL.heat,60);
     if(this.hp<=0){if(this.boss||this.stay==='alive'){this.hp=0;this.state='sit';this.mv=null;this.t=0;this.wu=0;on.ko(this,from);return'ko'}
       this.state='down';this.t=0;this.wu=0;this.mv=null;this.p.fallT=1;this.p.fs=dx*Math.sin(this.yaw)+dz*Math.cos(this.yaw)>.3?1:-1;this.p.fr=pick([0,0,0,1,-1])*(.9+R()*.35);this.p.fq=R()<.5?1:-1;setTimeout(()=>S.fall(pan(this)),620);S.shout(pan(this),.15,.8,this.d);on.ko(this,from);
@@ -106,7 +106,7 @@ export class Fan{
     if(this.state!=='chase'){this.tok=0;this.wu=0;this.mv=null}
     this.x+=this.kx*dt;this.z+=this.kz*dt;this.kx*=Math.exp(-dt*7);this.kz*=Math.exp(-dt*7);
     for(const f of fans)if(f!==this&&f.state!=='down'&&st!=='down'){const ex=this.x-f.x,ez=this.z-f.z,l=Math.hypot(ex,ez);if(l<.62&&l>.001){this.x+=ex/l*(.62-l)*.5;this.z+=ez/l*(.62-l)*.5}}
-    if(d<.72&&st!=='down'&&st!=='sit'&&!BK.on){this.x-=dx/d*(.72-d);this.z-=dz/d*(.72-d)}
+    {const mn=PL.mode==='fists'&&st==='chase'?.98:.72;if(d<mn&&st!=='down'&&st!=='sit'&&!BK.on){this.x-=dx/d*(mn-d);this.z-=dz/d*(mn-d)}}
     if(st!=='sit'&&st!=='hold'){const q=this.a;q.x=this.x;q.z=this.z;pushOut(q,.34);this.x=q.x;this.z=q.z}
     const v=Math.hypot(this.x-ox,this.z-oz)/Math.max(dt,.001);this.v+=(v-this.v)*Math.min(1,dt*8);anim=o.anim;
     const mv=st!=='down'&&st!=='sit';if(!mv)anim='idle';else if(this.state==='chase'&&anim==='idle')anim='angry';if(this.cv>0)o.guard=1;
@@ -125,6 +125,8 @@ export const mates=()=>fans.filter(f=>f.team==='hearts');
 /* ---------- everyone else, just getting their messages in ---------- */
 // everybody this place needs, soonest first
 export const wanted=()=>[...new Set([...(TILE.k==='0_0'||!PHN?[WHO.shug[1],WHO.deek[1]]:[]),...faces().slice(0,6),...CR.slice(0,FEW.crew),...faces(),...(TILE.k==='0_0'?['Police_Male_03']:[])])];
+// and those of them who are only ever passers-by: nobody from the crews, no mate, nobody who puts on a show
+export {faces as locals};export const strangers=()=>{const own=new Set([...CR,...Object.values(WHO).map(w=>w[1]),'Police_Male_03','Male_Adult_07','Male_Adult_12','Female_Adult_14']);return faces().filter(n=>!own.has(n))};
 export {Walker};for(const k of['go','face','pick','path'])Walker.prototype[k]=Fan.prototype[k];
 /* ---------- who turns up, and when ---------- */
 let gt=60,pt=0,ff=0;

@@ -1,9 +1,10 @@
 // The voices: small recordings, fetched once play has begun and only for the part of town you are in. Safe to call after every pause: it picks up what is still missing.
 import * as S from './sound.js';
+import {read} from './pix.js';
 import {T as TILE} from './tile.js';
 import {SV} from './save.js';
 const D='snd/voice/',got={},rest=t=>new Promise(r=>setTimeout(r,t));let map=null,busy=false;
-const get=async f=>{const r=await fetch(D+f);if(!r.ok)throw new Error(f+' '+r.status);return r};
+const get=f=>read(D+f);
 // unpacked at the rate they were made at, which takes half the memory
 async function open(f){const a=await(await get(f)).arrayBuffer();try{return await new OfflineAudioContext(1,1,map.rate).decodeAudioData(a.slice(0))}catch{return S.decode(a)}}
 // browsers disagree by a few hundredths of a second about where an mp3 starts, so every file opens with a pip to measure from

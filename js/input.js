@@ -15,7 +15,7 @@ function ask(){if(document.pointerLockElement||!X.on)return;try{const p=cv.reque
 export const free=()=>{want=0;if(document.pointerLockElement)document.exitPointerLock()};
 export function clearKeys(){for(const k in keys)keys[k]=false;mouse.l=mouse.r=0;X.stick=null}
 function press(k){if(X.intro){if(X.intro.on)X.intro.t=0;return}if(k==='KeyA'||k==='KeyD')struggle(k);if(X.skip){X.skip();return}
-  if(talking()){if(k==='KeyG'||k==='Enter'||k==='Space')next();else if(k==='KeyX')no();return}
+  if(talking()){if(k==='KeyG'||k==='Enter'||k==='Space')next();else if(k==='KeyX')no();else if(k==='KeyM'&&!X.talk)setTimeout(C.map,0);else if(k==='KeyP'||k==='Escape')C.pause();return}
   if(k==='KeyP'||k==='Escape'){C.pause();return}if(k==='KeyM'){setTimeout(C.map,0);return}if(PL.down>0)return;
   const f={KeyV:C.view,KeyB:C.bike,KeyG:C.use,KeyQ:C.swap,KeyE:C.shove,KeyR:C.shake,Space:C.dodge}[k];if(f)f();if(k==='ShiftLeft'&&SV.set.run==='tap')X.runT=X.runT?0:1}
 export function initInput(c){C=c;cv=c.canvas;
@@ -24,10 +24,12 @@ export function initInput(c){C=c;cv=c.canvas;
   addEventListener('mousedown',e=>{pad=false;if(!live())return;S.start();if(X.intro){if(X.intro.on)X.intro.t=0;return}if(X.skip){X.skip();return}if(talking()){if(e.button===0)next();if(!document.pointerLockElement)grab();return}if(!document.pointerLockElement&&!X.test&&!C.touch){const d=X.drag;grab();if(!d&&e.button===0)return}if(e.button===0){mouse.l=1;PL.buf=.22}if(e.button===2){mouse.r=1;if(SV.set.block==='tap')X.blockT=X.blockT?0:1}});
   addEventListener('mouseup',e=>{if(e.button===0)mouse.l=0;if(e.button===2)mouse.r=0});addEventListener('contextmenu',e=>e.preventDefault());
   addEventListener('wheel',e=>{if(live())cap(e.deltaY>0?1:-1)},{passive:true});
-  addEventListener('mousemove',e=>{if(!live()||!(document.pointerLockElement||X.drag&&e.buttons&2))return;if(Math.abs(e.movementX)>400||Math.abs(e.movementY)>400)return;/* browsers sometimes report one wild jump */const k=((mouse.l||X.sten)&&PL.mode==='can'?.0019:.0036)*SV.set.sens;turnBy(-e.movementX*k,-e.movementY*k)});
+  addEventListener('mousemove',e=>{if(!live()||!(document.pointerLockElement||X.drag&&e.buttons&2))return;if(Math.abs(e.movementX)>400||Math.abs(e.movementY)>400)return;/* browsers sometimes report one wild jump */const k=((mouse.l||X.sten)&&PL.mode==='can'?.0019:.0036)*SV.set.sens*zoom();turnBy(-e.movementX*k,-e.movementY*k)});
   document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement){X.drag=false;want=0}else if(X.on&&!X.test&&!M.on&&!MAP.on&&!X.leaving&&!want)C.pause()});
   addEventListener('blur',()=>{clearKeys();if(X.on&&!X.test&&!M.on&&!MAP.on&&!X.leaving&&document.hidden)C.pause()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&X.on&&!X.test&&!M.on&&!MAP.on)C.pause();S.hidden&&S.hidden(document.hidden)});
   addEventListener('gamepadconnected',()=>{pad=true})}
+// a longer lens makes the same turn look bigger: this keeps the picture moving at one speed under your hand
+export const zoom=()=>cl(Math.tan((X.cam?.fov||64)*.008727)/.8391,.4,1.3);
 export function turnBy(y,p){if(X.shot||X.talk&&!PL.tp)return;PL.yaw+=y;PL.pitch=cl(PL.pitch+(SV.set.inv?-p:p),-1.35,1.35)}
 export function cap(d){if(PL.mode!=='can')return;const c=cl(PL.cap+d,0,2);if(c!==PL.cap){PL.cap=c;S.pick();toast(CAPS[c].n)}}
 const B=['Space','KeyE','KeyG','KeyB','KeyR','KeyF',null,null,'KeyM','KeyP',null,null,'KeyV','KeyQ',-1,1],bend=v=>{const a=Math.abs(v);return a<.14?0:Math.sign(v)*Math.pow((a-.14)/.86,1.5)};let mt=0,hb=0;

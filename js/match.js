@@ -11,7 +11,8 @@ import {speak} from './say.js';
 import {day,more,fanLook,faces} from './folk.js';
 import * as K from './walk.js';
 import * as S from './sound.js';
-const FANS=['Male_Adult_06','Male_Adult_16','Male_Adult_09','Male_Adult_11','Male_Adult_20','Male_Adult_08','Male_Adult_07','Female_Adult_05','Male_Adult_17','Female_Adult_08','Male_Adult_01','Female_Adult_09','Male_Adult_12','Female_Adult_01'];
+// (and whoever else lives round here)
+const FANS=['Male_Adult_06','Male_Adult_16','Male_Adult_09','Male_Adult_11','Male_Adult_20','Male_Adult_08','Male_Adult_07','Male_Adult_17','Female_Adult_09','Female_Adult_08'];
 const VEST={a:[.62,.74,.03],am:1,b:[.62,.74,.03],bot:[.016,.017,.02],bm:.9,hair:[.05,.03,.02],hm:.5,pat:0,sc:0};
 // somebody whose body has arrived
 const some=l=>{const a=l.filter(ready),b=a.length?a:[...['Male_Adult_08','Male_Adult_07','Male_Adult_20','Male_Adult_09','Male_Adult_11'],...faces().filter(n=>!isFem(n))].filter(ready);return b.length?pick(a.length?a:[b[0]]):l[0]};
@@ -39,18 +40,18 @@ function stall(P,N,U,I){const s=spot.s;let o=null;for(const[a,b]of[[-17,21],[18,
 // (the modules load in a circle, so nothing of folk.js is touched before the first tick)
 function hook(){
 // across the bricks to one of the ways in
-day.gate=w=>{if(!gates.length)return null;const g=[...gates].sort((a,b)=>Math.hypot(a.x-w.x,a.z-w.z)-Math.hypot(b.x-w.x,b.z-w.z))[R()<.6?0:gates.length>1?1:0],o=pick([-1.25,0,1.25]),q=2.8+R()*1.4;return{p:[[g.x+g.dx*(o+R()*.5-.25)+g.nx*q,g.z+g.dz*(o+R()*.5-.25)+g.nz*q],[g.x+g.dx*o+g.nx*.4,g.z+g.dz*o+g.nz*.4]],i:0,k:'g'}};
+day.gate=w=>{if(!gates.length)return null;const g=[...gates].sort((a,b)=>Math.hypot(a.x-w.x,a.z-w.z)-Math.hypot(b.x-w.x,b.z-w.z))[R()<.6?0:gates.length>1?1:0],o=pick([-1.25,0,1.25]),q=2.8+R()*1.4;return{p:[[g.x+g.dx*(o+R()*.5-.25)+g.nx*q,g.z+g.dz*(o+R()*.5-.25)+g.nz*q],[g.x+g.dx*o-g.nx*.95,g.z+g.dz*o-g.nz*.95]],i:0,k:'g'}};
 more.push(put=>{if(!spot)return;const s=spot.s,on=(a,b)=>s.P(spot.hu+a,s.v1+b);
-  for(const g of gates)for(const e of[-2.3,2.3])put('steward',g.x+g.dx*e+g.nx*1.5,g.z+g.dz*e+g.nz*1.5,Math.atan2(g.nx,g.nz)+e*-.08,{must:1,names:[some(['Male_Adult_11','Male_Adult_09','Male_Adult_20','Male_Adult_08'])],look:VEST,does:['idle','stand','wait','lookabout'],stay:1});
-  if(shop){const who=some(['Male_Adult_12']),p=shop.at(0,-.35,0),c=shop.at(.55,2.2,0),ya=Math.atan2(s.V[0],s.V[1]);put('steward',p[0],p[2],ya,{must:1,names:[who],look:{...fanLook(who),sc:1},does:['talk','stand','idle','wave','show'],stay:1});put('meet',c[0],c[2],ya+Math.PI+.5,{g:2,team:'hearts',from:FANS,does:['talk','lookabout','stand','chat','laugh']})}
-  for(const[a,b,k]of[[-17,8,3],[13,14,4],[-6,17,2],[24,9,3],[4,6,2]]){const p=on(a,b);put('meet',p[0],p[1],a*1.3,{g:k,team:'hearts',from:FANS,does:['chat','talk','laugh','drink','photo','wave']})}
+  for(const g of gates)for(const e of[-2.3,2.3])put('steward',g.x+g.dx*e+g.nx*1.5,g.z+g.dz*e+g.nz*1.5,Math.atan2(g.nx,g.nz)+e*-.08,{must:1,any:['Male_Adult_11','Male_Adult_09','Male_Adult_20','Male_Adult_08','Male_Adult_17','Male_Adult_02'],look:VEST,does:['idle','stand','wait','lookabout'],stay:1});
+  if(shop){const who=some(['Male_Adult_12']),p=shop.at(0,-.35,0),c=shop.at(.55,2.2,0),ya=Math.atan2(s.V[0],s.V[1]);put('steward',p[0],p[2],ya,{must:1,names:[who],look:{...fanLook(who),sc:1},does:['talk','stand','idle','wave','show'],stay:1});put('meet',c[0],c[2],ya+Math.PI+.5,{g:2,team:'hearts',from:FANS,does:['talk','lookabout','pocket','chat','laugh','cross']})}
+  for(const[a,b,k]of[[-17,8,3],[13,14,4],[-6,17,2],[24,9,3],[4,6,2]]){const p=on(a,b);put('meet',p[0],p[1],a*1.3,{g:k,team:'hearts',from:FANS,does:['chat','talk','pocket','laugh','cross','photo','wave']})}
   for(const[a,b]of[[31,19],[-27,17]]){const p=on(a,b);put('police',p[0],p[1],Math.atan2(s.V[0],s.V[1])+a*.02,{must:1,g:2,names:['Police_Male_03','Police_Male_03'],own:1,does:['stand','idle','lookabout','wait'],stay:1,line:1})}});
 day.knot=knot}
-export function matchTick(dt){if(TILE.k!=='0_0'||W.room)return;clk+=dt;if(n0<0){if(!GROUND.F.length)return;n0=0;if(!find())return;hook();build();day.share=.5;day.from=FANS;day.sing=1;X.busy=1.25}
+export function matchTick(dt){if(TILE.k!=='0_0'||W.room)return;clk+=dt;if(n0<0){if(!GROUND.F.length)return;n0=0;if(!find())return;hook();build();day.share=.5;day.from=[...new Set([...FANS,...faces()])];day.sing=1;X.busy=1.25}
   if(!spot)return;
   // learn the streets between here and the ground, then how far it is from each corner
   if(K.work(spot.c[0],spot.c[1],270,.9)&&n0!==K.strips.length){n0=K.strips.length;for(const s of K.strips)if(!s.md&&/McLeod Street|Gorgie Road/.test(s.r.n||'')&&Math.min(Math.hypot(s.x0-spot.c[0],s.z0-spot.c[1]),Math.hypot(s.x1-spot.c[0],s.z1-spot.c[1]))<330){s.md=1;s.den=Math.max(s.den*1.35,15)}day.goal=K.aim(spot.road[0],spot.road[1])}
   // the song: they clap and roar for a while, then back to the talk and the pints
-  let noise=cl(1-Math.hypot(spot.c[0]-PL.x,spot.c[1]-PL.z)/150,0,1)*.32;for(const k of knots){const l=k.l.filter(w=>!w.gone);if(!l.length){knots.delete(k);continue}const d=l[0].d,t=(clk+k.o)%26,on=t<12;if(on!==k.on){k.on=on;l.forEach((w,i)=>{w.does=on?['clap','party','clap','cheer','clap','clap'][i%6]:['drink','talk','laugh','drink','chat','idle'][i%6]});if(on&&d<32&&X.on&&!X.talk&&clk-said>9){said=clk;speak(l[1]||l[0],'hearts',pick([0,3,4]));S.cheer(.2*(1-d/36))}}noise=Math.max(noise,(on?.5:.16)*cl(1-d/42,0,1))}
+  let noise=cl(1-Math.hypot(spot.c[0]-PL.x,spot.c[1]-PL.z)/150,0,1)*.32;for(const k of knots){const l=k.l.filter(w=>!w.gone);if(!l.length){knots.delete(k);continue}const d=l[0].d,t=(clk+k.o)%26,on=t<12;if(on!==k.on){k.on=on;l.forEach((w,i)=>{w.does=on?['clap','party','clap','cheer','clap','clap'][i%6]:['pocket','drink','laugh','drink','chat','cross'][i%6]});if(on&&d<32&&X.on&&!X.talk&&clk-said>9){said=clk;speak(l[1]||l[0],'hearts',pick([0,3,4]));S.cheer(.2*(1-d/36))}}noise=Math.max(noise,(on?.5:.16)*cl(1-d/42,0,1))}
   if(!X.floor||X.floor===own)X.floor=own=noise<.02?0:Math.round(noise*50)/50}
 const knot=l=>knots.add({l,o:R()*26,on:null});

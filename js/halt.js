@@ -5,6 +5,7 @@ import {mergeGeometries} from '../vendor/jsm/utils/BufferGeometryUtils.js';
 import {dress} from './render.js';
 import {W,H,cell,paintCell} from './world.js';
 import {T as TILE} from './tile.js';
+import {lineY} from './tramway.js';
 const UP=.19,EDGE=1.44;// how far the platform stands above the pavement; its edge from the middle of the track
 const STEEL=[.165,.17,.175],PALE=[.30,.31,.31],DK=[.045,.047,.05];
 // the pictures on the sheet: a pink plate for each way, and the lit board
@@ -29,13 +30,13 @@ export function halts(scene,map,{A,B,C,solid,pic,reg,KIT,lens}){P=[];const seg=[
     const d0=m.d<.3?null:[(cx-m.x)/m.d,(cz-m.z)/m.d];if(!d0)continue;
     // how wide: what the map says, less if there is another track or a wall behind it
     let w=w0>1.8?Math.min(4.2,w0):2.7;const o=track(m.x+d0[0]*2.2,m.z+d0[1]*2.2,d0[0],d0[1]),isl=o&&o.d+2.2<9.5&&Math.abs(o.ux*m.ux+o.uz*m.uz)>.9;if(isl)w=Math.min(w,o.d+2.2-2*EDGE);if(w<1.5)continue;
-    const e=[],n=Math.max(8,Math.round(L/3));for(let i=0;i<=n;i++){const x=cx+ax*L*(i/n-.5),z=cz+az*L*(i/n-.5),t=track(x,z);if(!t||t.d>9)continue;let nx=-t.uz,nz=t.ux;if(nx*d0[0]+nz*d0[1]<0){nx=-nx;nz=-nz}const X=t.x+nx*EDGE,Z=t.z+nz*EDGE;if(cell(X+nx*w*.6,Z+nz*w*.6)===2)continue;if(e.length&&Math.hypot(X-e.at(-1)[0],Z-e.at(-1)[1])<1.2)continue;e.push([X,Z,H(X,Z)+UP,nx,nz])}
+    const e=[],n=Math.max(8,Math.round(L/3));for(let i=0;i<=n;i++){const x=cx+ax*L*(i/n-.5),z=cz+az*L*(i/n-.5),t=track(x,z);if(!t||t.d>9)continue;let nx=-t.uz,nz=t.ux;if(nx*d0[0]+nz*d0[1]<0){nx=-nx;nz=-nz}const X=t.x+nx*EDGE,Z=t.z+nz*EDGE;if(cell(X+nx*w*.6,Z+nz*w*.6)===2)continue;if(e.length&&Math.hypot(X-e.at(-1)[0],Z-e.at(-1)[1])<1.2)continue;e.push([X,Z,lineY(X,Z)+UP,nx,nz])}
     if(e.length<6)continue;const s0=(e[1][0]-e[0][0])*e[0][4]-(e[1][1]-e[0][1])*e[0][3]<0?1:-1;
     // slopes at both ends
     e[0][2]-=UP+.10;e[e.length-1][2]-=UP+.10;const p={e,w,s:s0,c:[cx,cz],R:L/2+w+2,n:name};P.push(p);
     let v=0;for(let i=0;i<e.length-1;i++){const a=e[i],b=e[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]),q=(k,o,dy=0)=>[k[0]+k[3]*o,k[2]+dy,k[1]+k[4]*o],v1=v+l/2.7,W1=w/2.7;
       const top=[q(a,0),q(b,0),q(b,w),q(a,w)],tu=[[0,v],[0,v1],[W1,v1],[W1,v]];quad(...top,[0,1,0],tu);
-      const lo=k=>-(k[2]-H(k[0],k[1]))-.16,fa=(k,o)=>q(k,o,lo(k));for(const[o,sg]of[[0,-1],[w,1]]){const N=[a[3]*sg,0,a[4]*sg],F=[fa(a,o),fa(b,o),q(b,o),q(a,o)],U=[[.075,v],[.075,v1],[.14,v1],[.14,v]];quad(...F,N,U)}
+      const lo=k=>-(k[2]-Math.min(H(k[0],k[1]),H(k[0]+k[3]*w,k[1]+k[4]*w)))-.16,fa=(k,o)=>q(k,o,lo(k));for(const[o,sg]of[[0,-1],[w,1]]){const N=[a[3]*sg,0,a[4]*sg],F=[fa(a,o),fa(b,o),q(b,o),q(a,o)],U=[[.075,v],[.075,v1],[.14,v1],[.14,v]];quad(...F,N,U)}
       for(let t=0;t<l;t+=.5)for(let o=.3;o<w;o+=.5)paintCell(a[0]+(b[0]-a[0])*t/l+a[3]*o,a[1]+(b[1]-a[1])*t/l+a[4]*o,0);v=v1}
     // the canopy in the middle, open to the track
     const M=e[e.length>>1],yaw=Math.atan2(-M[3],-M[4]),lx=Math.cos(yaw),lz=-Math.sin(yaw),at=(along,back)=>{let b=e[0],d=1e9;const X=M[0]+lx*along,Z=M[1]+lz*along;for(const k of e){const D=Math.hypot(k[0]-X,k[1]-Z);if(D<d){d=D;b=k}}const x=X+M[3]*back,z=Z+M[4]*back,y=across(p,x,z);return[x,y?y.y:H(x,z)+UP,z]};

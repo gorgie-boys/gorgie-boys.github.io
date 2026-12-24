@@ -31,7 +31,7 @@ function pick(px,py){const r=V(px/innerWidth*2-1,1-py/innerHeight*2,.5).unprojec
 function pose(t){const tilt=.60+.32*cl((t.d-95)/900,0,1),y=G0(t.x,t.z)+Math.sin(tilt)*t.d,b=Math.cos(tilt)*t.d;return{p:V(t.x+Math.sin(t.y)*b,y,t.z+Math.cos(t.y)*b),r:[-tilt,t.y]}}
 // the marks for you, your job and your own pin
 function relabel(){for(let i=labs.length-1;i>=0;i--)if(labs[i].k==='job'||labs[i].k==='me'){labs[i].e.remove();labs.splice(i,1)}
-  for(const t of C.targets())add(t.label+(t.title?`: ${t.title}`:''),t.x,t.z,3,'job',800);add('You',C.PL.x,C.PL.z,2,'me',2000)}
+  for(const t of C.targets()){const l=add(t.label+(t.title&&!t.done?`: ${t.title}`:''),t.x,t.z,3,'job',t.done?700:800);if(t.done)l.e.classList.add('dn')}add('You',C.PL.x,C.PL.z,2,'me',2000)}
 export function open(m=''){if(M.on)return;M.on=true;mode=m;unpick();const PL=C.PL;S.whoosh?.();goal={x:PL.x*.6+60,z:PL.z*.6,d:680,y:-1.15};bound();T={...goal};
   const cs=G.csm;save={fog:G.scene.fog.density,exp:G.fin.mf.uniforms.exposure.value,env:G.scene.environmentIntensity,near:cam.near,fov:cam.fov};
   fly={t:0,d:1.5,a:{p:cam.position.clone(),r:[cam.rotation.x,cam.rotation.y]},up:1};el.style.display='block';document.querySelector('#ui').classList.add('mapup');C.hud(false);roads();document.exitPointerLock?.();

@@ -7,6 +7,7 @@ import {kit} from './kit.js';
 import {lamps,lampList} from './lamps.js';
 import {trees,green} from './trees.js';
 import {zoneAt} from './stone.js';
+import {fence} from './facade.js';
 import {T as TILE} from './tile.js';
 const std=(o,d={})=>dress(new THREE.MeshStandardMaterial(o),d),ni=a=>mergeGeometries(a.map(g=>{g=g.index?g.toNonIndexed():g;return g}));
 const tint=(g,c)=>{g=g.index?g.toNonIndexed():g;const n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set(c,i*3);g.setAttribute('color',new THREE.BufferAttribute(a,3));return g};
@@ -14,11 +15,7 @@ const box=(x,y,z,a,b,c)=>new THREE.BoxGeometry(x,y,z).translate(a,b,c),cyl=(r0,r
 export function furniture(scene,map){const R=rng(33);lampList(map);kit(scene,map);lamps(scene,map,W.kitMat);
   // railings
   const cast=std({color:0x0b0c0d,roughness:.45,metalness:.3});
-  inst(scene,ni([cyl(.009,.009,.7,0,.35,0,5),new THREE.ConeGeometry(.017,.07,5).translate(0,.735,0)]),cast,W.rail,false,45);
-  for(const b of W.bar){const m=mb('iron',b[0],b[2]),c=Math.cos(b[4])*b[3]/2,s=-Math.sin(b[4])*b[3]/2,g=(b[5]||0)*b[3]/2;for(const dy of[0,b[6]??-.55])for(const[o,n]of[[.016,1],[-.016,-1]]){const nx=-s/(b[3]/2)*o,nz=c/(b[3]/2)*o;let p=[[b[0]-c+nx,b[1]-g+dy-.012,b[2]-s+nz],[b[0]+c+nx,b[1]+g+dy-.012,b[2]+s+nz],[b[0]+c+nx,b[1]+g+dy+.012,b[2]+s+nz],[b[0]-c+nx,b[1]-g+dy+.012,b[2]-s+nz]];if(n<0)p=[p[1],p[0],p[3],p[2]];m.quad(...p,[nx/.016,0,nz/.016],[0,0,1,0,1,1,0,1],[1,1,1])}}
-  // beyond forty metres the uprights run together into a grey haze: one see-through strip instead of thousands of bars
-  {const by={};for(const e of W.railf||[])(by[Math.floor(e[0]/110)+','+Math.floor(e[2]/110)]||=[]).push(e);const mt=dress(new THREE.MeshStandardMaterial({color:0x0b0c0d,roughness:.6,transparent:true,opacity:.24,depthWrite:false,side:2}),{key:'railf'});
-    for(const k in by){const P=[],N=[],I=[];for(const[ax,ay,az,bx,by_,bz,h]of by[k]){const o=P.length/3,l=Math.hypot(bx-ax,bz-az)||1;P.push(ax,ay,az,bx,by_,bz,bx,by_+h,bz,ax,ay+h,az);for(let i=0;i<4;i++)N.push(-(bz-az)/l,0,(bx-ax)/l);I.push(o,o+1,o+2,o,o+2,o+3)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(P.length/3*2),2));g.setIndex(I);g.computeBoundingSphere();const m=new THREE.Mesh(g,mt);m.matrixAutoUpdate=false;scene.add(m);W.lod.push([m,220])}}
+  for(const[ax,ay,az,bx,by,bz,h]of W.railf||[])fence([ax,ay,az],[bx,by,bz],h-.18,.13);
   M.iron=cast;
   // satellite dishes
   const dish=new THREE.SphereGeometry(.29,14,6,0,6.283,0,.75).rotateX(Math.PI/2).translate(0,0,-.06);inst(scene,ni([dish,cyl(.014,.014,.4,0,-.12,.2,5),box(.05,.05,.2,0,-.05,.06)]),std({color:0x55585a,roughness:.6,side:2}),W.dish,true,120);

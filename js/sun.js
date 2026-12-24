@@ -1,8 +1,9 @@
-// The sun: four shadow maps, one inside the other, centred on you. The two near ones are redrawn all the time and catch anything
-// that moves; the two far ones hold only what stands still, and are redrawn once you have gone a little way.
+// The sun: four shadow maps, one inside the other, centred on you. The two far ones hold only what stands still, and are redrawn once
+// you have gone a little way. So do two kept sheets behind the near ones: many times a second a near map is copied from its sheet and
+// only what moves is drawn on top, which spares the town being drawn over and over for the sake of a few walkers.
 // Each pixel finds the sharpest map that covers it, takes a handful of samples, and is lit once.
 import * as THREE from 'three';
-const R=[8,33,135,520],FWD=[3.5,13,0,0],LIFT=[260,280,360,760],V=()=>new THREE.Vector3(),NONE=new THREE.Matrix4().set(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1);
+const R=[8,33,135,520],FWD=[3.5,13,0,0],LIFT=[260,280,360,760],SLACK=[1.3,4.5],V=()=>new THREE.Vector3(),Mq=new THREE.Matrix4(),Fq=new THREE.Frustum(),NONE=new THREE.Matrix4().set(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1);
 export const SU={shA:{value:null},shB:{value:null},shC:{value:null},shD:{value:null},shM:{value:[0,1,2,3].map(()=>NONE)},shK:{value:[0,1,2,3].map(()=>new THREE.Vector4())},shE:{value:Array.from({length:9},V)}};
 const glsl=(d,S)=>`
 #if defined( USE_CSM ) && defined( USE_SHADOWMAP ) && !defined( FARLIT )
@@ -52,9 +53,14 @@ uniform vec3 shE[9];vec3 skyE(vec3 n){return max(vec3(0.),shE[0]+shE[1]*n.y+shE[
 #endif
 `;
 export class Sun{
-  constructor(scene,dir,I,size){this.d=dir.clone();this.size=size;this.on=true;const up=new THREE.Vector3(0,1,0);this.X=V().crossVectors(up,dir).normalize();this.Y=V().crossVectors(dir,this.X);this.at=R.map(()=>V().set(1e6,0,0));this.r=[...R];this.fr=0;
-    this.lights=R.map((_,i)=>{const l=new THREE.DirectionalLight(0xffebd2,i?0:I),s=l.shadow;l.castShadow=true;s.mapSize.set(size,size);s.autoUpdate=false;const um=s.updateMatrices;s.updateMatrices=(...a)=>{um.apply(s,a);if(this.pass)this.pass(s,i)};const t=new THREE.DepthTexture(size,size,THREE.UnsignedIntType);t.compareFunction=THREE.LessEqualCompare;t.minFilter=t.magFilter=THREE.LinearFilter;
-      s.map=new THREE.WebGLRenderTarget(size,size,{format:THREE.RedFormat,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,generateMipmaps:false,depthTexture:t});SU['sh'+'ABCD'[i]].value=t;scene.add(l,l.target);return l});
+  constructor(scene,dir,I,size){this.scene=scene;this.d=dir.clone();this.size=size;this.on=true;const up=new THREE.Vector3(0,1,0);this.X=V().crossVectors(up,dir).normalize();this.Y=V().crossVectors(dir,this.X);this.at=R.map(()=>V().set(1e6,0,0));this.r=[...R];this.fr=0;
+    // sixteen bits are fine enough for every one of them (5 mm for the nearest), and since only depth is wanted they share one sheet of colour
+    let ink=null;const sheet=cmp=>{const t=new THREE.DepthTexture(size,size,THREE.UnsignedShortType);if(cmp)t.compareFunction=THREE.LessEqualCompare;t.minFilter=t.magFilter=cmp?THREE.LinearFilter:THREE.NearestFilter;const m=new THREE.WebGLRenderTarget(size,size,{format:THREE.RedFormat,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,generateMipmaps:false,depthTexture:t});if(ink)m.texture=ink;else ink=m.texture;return m};
+    const lamp=(col,I,cmp,then)=>{const l=new THREE.DirectionalLight(col,I),s=l.shadow;l.castShadow=true;s.mapSize.set(size,size);s.autoUpdate=false;s.needsUpdate=false;const um=s.updateMatrices;s.updateMatrices=(...a)=>{um.apply(s,a);if(this.pass)then(s)};s.map=sheet(cmp);return l};
+    this.lights=R.map((_,i)=>{const l=lamp(0xffebd2,i?0:I,1,s=>this.pass(s,i));SU['sh'+'ABCD'[i]].value=l.shadow.map.depthTexture;scene.add(l,l.target);return l});
+    // the kept sheets of the two near maps, and a spare for the far ones: lights that are not part of the scene, so no program knows about them
+    this.kept=[0,1].map(i=>{const l=lamp(0,0,0,s=>this.pass(s,i,1));l.at=V().set(1e6,0,0);l.ok=false;return l});
+    this.spare=lamp(0,0,1,s=>this.pass(s,this.q.i,0,this.part(s.camera)));this.q=null;this.M=[];
     const C=THREE.ShaderChunk,d=`vec3(${dir.toArray().map(v=>v.toFixed(5)).join(',')})`,no=s=>s.replace(/#if NUM_DIR_LIGHT_SHADOWS > 0/g,'#if NUM_DIR_LIGHT_SHADOWS > 0 && !defined( USE_CSM )');
     C.shadowmap_pars_fragment='float gSun=1.;\n'+glsl(d,size)+no(C.shadowmap_pars_fragment);C.shadowmap_pars_vertex=no(C.shadowmap_pars_vertex);C.shadowmap_vertex=no(C.shadowmap_vertex);
     C.lights_fragment_begin=C.lights_fragment_begin.replace('#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )',LIT);
@@ -66,17 +72,31 @@ export class Sun{
   // which depth material a mesh should cast with (leaves and railings keep their holes)
   caster(o){const m=o.material;if(!m||Array.isArray(m)||o.isSkinnedMesh||o.customDepthMaterial)return;const cut=m.alphaTest>0&&(m.map||m.alphaMap),k=o.isInstancedMesh?'i':'s';if(!cut){o.customDepthMaterial=this.dm[k];return}const id=m.uuid+k;let d=this.am.get(id);if(!d)this.am.set(id,d=new THREE.MeshDepthMaterial({colorWrite:false,map:m.map,alphaMap:m.alphaMap,alphaTest:m.alphaTest}));o.customDepthMaterial=d}
   setup(m,far){m.defines={...(m.defines||{}),USE_CSM:1,...(far?{FARLIT:1}:{})}}
-  put(i,p,look){const l=this.lights[i],r=this.r[i],t=2*r/this.size,s=l.shadow,c=s.camera,H=Math.max(LIFT[i],r*1.5),q=V().copy(p);if(look&&FWD[i]&&!this.w)q.addScaledVector(look,FWD[i]);this.at[i].copy(p);
-    const a=Math.round(q.dot(this.X)/t)*t,b=Math.round(q.dot(this.Y)/t)*t,z=q.dot(this.d);l.target.position.set(0,0,0).addScaledVector(this.X,a).addScaledVector(this.Y,b).addScaledVector(this.d,z);l.position.copy(l.target.position).addScaledVector(this.d,H);
-    const D=H+r*2+80;if(c.right!==r||c.far!==D+.5){c.left=c.bottom=-r;c.right=c.top=r;c.near=.5;c.far=D+.5;c.updateProjectionMatrix()}
-    SU.shK.value[i].set(t,4*r*r,D*D,5*2*r/D);SU.shM.value[i]=s.matrix;s.needsUpdate=true}
+  // the renderer draws the kept sheets first, then the maps the pictures read (the hand has a scene of its own, which is none of our business)
+  hook(r){const m=r.shadowMap,f=m.render,g=r.getContext(),own=[...this.kept,this.spare];m.render=(L,s,c)=>{if(s===this.scene&&m.enabled&&(m.autoUpdate||m.needsUpdate)&&own.some(l=>l.shadow.needsUpdate))f.call(m,own,s,c);f.call(m,L,s,c)};
+    this.copy=i=>{const P=r.properties,a=P.get(this.kept[i].shadow.map).__webglFramebuffer,b=P.get(this.lights[i].shadow.map).__webglFramebuffer,q=this.size;if(!a||!b)return;r.state.bindFramebuffer(g.READ_FRAMEBUFFER,a);r.state.bindFramebuffer(g.DRAW_FRAMEBUFFER,b);g.blitFramebuffer(0,0,q,q,0,0,q,q,g.DEPTH_BUFFER_BIT,g.NEAREST);r.state.bindFramebuffer(g.READ_FRAMEBUFFER,null);r.state.bindFramebuffer(g.FRAMEBUFFER,b)}}
+  // something that stood still was put up, taken away or set going: the sheets are out of date
+  stale(){for(const l of this.kept)l.ok=false}
+  near(i,p,look,quick){const q=V().copy(p);if(look)q.addScaledVector(look,FWD[i]);const k=this.kept[i];if(k.ok&&k.at.distanceTo(q)<SLACK[i])return this.lights[i].shadow.needsUpdate=true;if(quick)return false;
+    k.at.copy(q);k.ok=true;this.put(i,q);this.pose(k,i,q);return k.shadow.needsUpdate=true}
+  // stand light l where map i has to be for somebody at p; gives back what the pictures need to know about the map
+  pose(l,i,p,look){const r=this.r[i],t=2*r/this.size,c=l.shadow.camera,H=Math.max(LIFT[i],r*1.5),q=V().copy(p);if(look&&FWD[i]&&!this.w)q.addScaledVector(look,FWD[i]);
+    const a=Math.round(q.dot(this.X)/t)*t,b=Math.round(q.dot(this.Y)/t)*t,z=q.dot(this.d);l.target.position.set(0,0,0).addScaledVector(this.X,a).addScaledVector(this.Y,b).addScaledVector(this.d,z);l.position.copy(l.target.position).addScaledVector(this.d,H);l.updateMatrixWorld();l.target.updateMatrixWorld();
+    const D=H+r*2+80;if(c.right!==r||c.far!==D+.5){c.left=c.bottom=-r;c.right=c.top=r;c.near=.5;c.far=D+.5;c.updateProjectionMatrix()}return[t,4*r*r,D*D,10*r/D]}
+  put(i,p,look){const l=this.lights[i];this.at[i].copy(p);SU.shK.value[i].set(...this.pose(l,i,p,look));SU.shM.value[i]=l.shadow.matrix;l.shadow.needsUpdate=true}
+  // a far map is drawn on the spare sheet a quarter at a time, four pictures in a row, and changes places with the old one when it is done
+  far4(i,p){this.at[i].copy(p);this.q={i,k:0,K:this.pose(this.spare,i,p)}}
+  part(c){const h=this.size/2,x=this.q.k&1,y=this.q.k>>1,r=c.right;return Fq.setFromProjectionMatrix(Mq.makeOrthographic(-r+x*r,x*r,y*r,-r+y*r,c.near,c.far).multiply(c.matrixWorldInverse))}
+  turn(){const q=this.q,s=this.spare.shadow,h=this.size/2;if(q.k<3){q.k++;s.map.scissorTest=true;s.map.scissor.set((q.k&1)*h,(q.k>>1)*h,h,h);s.needsUpdate=true;return}
+    const L=this.lights[q.i].shadow,m=L.map;L.map=s.map;s.map=m;L.map.scissorTest=false;SU['sh'+'ABCD'[q.i]].value=L.map.depthTexture;SU.shM.value[q.i]=(this.M[q.i]||(this.M[q.i]=new THREE.Matrix4())).copy(s.matrix);SU.shK.value[q.i].set(...q.K);this.q=null}
   // seen from above, on the map: two maps spread over what the camera can see
-  wide(on,p,r){this.w=on;if(on){this.r=[8,33,r*.42,r];SU.shM.value[0]=SU.shM.value[1]=NONE}else this.r=[...R];this.at.forEach(a=>a.set(1e6,0,0))}
+  wide(on,p,r){this.w=on;if(on){this.r=[8,33,r*.42,r];SU.shM.value[0]=SU.shM.value[1]=NONE}else this.r=[...R];this.q=null;this.at.forEach(a=>a.set(1e6,0,0))}
   // call once a frame before drawing; still(fn) must hide everything that moves, draw nothing, and put it back afterwards
-  update(p,look,slow){this.fr++;this.far=-1;if(!this.on)return;for(const i of[3,2])if(this.at[i].distanceTo(p)>this.r[i]*(this.w?.10:.075)){if(this.at[i].x<9e5&&this.fr%4)continue;this.far=i;break}
+  update(p,look,slow){this.fr++;this.far=-1;if(!this.on)return;if(this.q)this.turn();
+    if(!this.q)for(const i of[3,2]){const d=this.at[i].distanceTo(p);if(d>this.r[i]*(this.w?.10:.075)){if(this.at[i].x<9e5&&this.fr%4)continue;if(this.copy&&!this.w&&d<this.r[i]*.5){this.far4(i,p);this.q.k=-1;this.turn();break}this.far=i;break}}
     if(this.far>=0){this.put(this.far,p,look);if(this.at[0].x<9e5)return}if(this.w)return;
     // the two near ones by the clock, whichever has waited longer, never both in one picture
-    const t=performance.now();if(this.at[0].x>9e5||this.at[1].x>9e5){this.put(0,p,look);this.put(1,p,look);this.t0=this.t1=t;return}const a=(t-this.t0)/(slow?60:30),b=(t-this.t1)/(slow?130:66);if(a>=1||b>=1){const i=a>=b?0:1;this.put(i,p,look);this['t'+i]=t}}
+    const t=performance.now();if(this.at[0].x>9e5||this.at[1].x>9e5){this.stale();this.near(0,p,look);this.near(1,p,look);this.t0=this.t1=t;return}const a=(t-this.t0)/(slow?60:30),b=(t-this.t1)/(slow?130:66);if(a>=1||b>=1){const i=a>=b?0:1;if(this.near(i,p,look,this.q))this['t'+i]=t}}
   // the sky as nine numbers: px holds linear rgba in the usual wrapped layout, rot turns it the way the scene does
   sky(px,w,h,rot){const c=Array.from({length:9},V),A=[.282095,.488603,.488603,.488603,1.092548,1.092548,.315392,1.092548,.546274],B=[Math.PI,2.094395,2.094395,2.094395,.785398,.785398,.785398,.785398,.785398],n=V(),k=[];
     for(let j=0;j<h;j++){const th=(j+.5)/h*Math.PI,sy=Math.sin(th),da=2*Math.PI/w*Math.PI/h*sy;for(let i=0;i<w;i++){const a=((i+.5)/w-.5)*2*Math.PI-rot,x=Math.cos(a)*sy,y=Math.cos(th),z=Math.sin(a)*sy,o=(j*w+i)*4;k[0]=1;k[1]=y;k[2]=z;k[3]=x;k[4]=x*y;k[5]=y*z;k[6]=3*z*z-1;k[7]=x*z;k[8]=x*x-y*y;for(let q=0;q<9;q++){const f=A[q]*k[q]*da;c[q].x+=px[o]*f;c[q].y+=px[o+1]*f;c[q].z+=px[o+2]*f}}}

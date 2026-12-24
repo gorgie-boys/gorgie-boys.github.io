@@ -2,14 +2,16 @@
 // pinnacles along every parapet. The plan is the map's, the heights are the laser survey's, the parts are drawn from photographs.
 import * as THREE from 'three';
 import {H,MAT,addSeg,rng} from './world.js';
-import {kit,Q,T3,face,floor,box,ST,lin,spin,prism} from './masonry.js';
+import {kit,Q as Q_,T3 as T3_,face,floor,box,ST,lin,spin,prism} from './masonry.js';
 import {dress} from './render.js';
 import {LITE} from './pix.js';
 import {T as TILE} from './tile.js';
 // the church's own metres: X along the nave towards the altar, Z across it to the south, heights from the pavement at the west door
 const CA=Math.cos(.154),SA=Math.sin(.154),Y=87.9;let ox=0,oz=0;const p=(X,Z)=>[X*CA+Z*SA+ox,-X*SA+Z*CA+oz],v=(X,y,Z)=>{const q=p(X,Z);return[q[0],Y+y,q[1]]};
 const SE=ST('#6f6858',3,13),SG=ST('#5d5749',4,13);
-const S=ST('#85785d',5,29),S2=ST('#766a52',5,29),SD=ST('#5f5544',6,29),TR=lin('#8f8268').map(x=>x*.92),TD=lin('#6b604c'),TB=lin('#4a4236'),LD=[.27,.29,.31];
+const S=ST('#85785d',5,29),S2=ST('#766a52',5,29),SD=ST('#5f5544',6,29),TR=lin('#8f8268').map(x=>x*.92),TD=lin('#6b604c'),TB=lin('#4a4236'),LD=[.27,.29,.31],TW=[.235,.24,.150];
+// string courses, hoods, weatherings and pinnacles are cut from the wall's own grey stone
+const M1=ST('#8a7e66',4,13),M2=ST('#7d725b',5,13),M3=ST('#6b6250',5,13),own=c=>c===LD?null:c===TR?M1:c===TB?M3:M2,Q=(m,a,b,c,d,k,uv)=>{const o=m==='smooth'&&!uv&&own(k);o?Q_('wall',a,b,c,d,o):Q_(m,a,b,c,d,k,uv)},T3=(m,a,b,c,k)=>{const o=m==='smooth'&&own(k);o?T3_('wall',a,b,c,o):T3_(m,a,b,c,k)};
 /* ---------- window tracery, statues and carving on one sheet: holes where there is no stone ---------- */
 const PX={5:[0,440,16],3:[450,240,14],2:[700,130,12]};
 function sheet(){if(MAT.trac)return;const N=LITE?512:1024,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),R=rng(77);x.scale(N/1024,N/1024);x.lineJoin='round';
@@ -35,13 +37,13 @@ function sheet(){if(MAT.trac)return;const N=LITE?512:1024,c=document.createEleme
 const UV=(x,y,w,h)=>{const a=x/1024,b=(x+w)/1024,c=1-(y+h)/1024,d=1-y/1024;return[a,c,b,c,b,d,a,d]};
 /* ---------- the parts ---------- */
 // a pointed window: middle, width, sill, tip, how many lights
-const gw=(s,w,y,tip,n=3,o={})=>({s0:s-w/2,s1:s+w/2,y0:Y+y,y1:Y+tip,arch:.866*w,point:2,t:'lead',d:.52,m:.20,e:.07,tr:TR,n:LITE?8:14,lights:n,...o});
+const gw=(s,w,y,tip,n=3,o={})=>({s0:s-w/2,s1:s+w/2,y0:Y+y,y1:Y+tip,arch:.866*w,point:2,t:'lead',d:.52,m:.20,e:.07,tr:TW,n:LITE||w<2?8:w>3.5?12:10,lights:n,...o});
 // one stretch of wall, left to right as you face it, with its parapet; yl and yr are the heights of the parapet at either end
 function wall(a,b,y0,yl,yr,ops,o={}){const L=Math.hypot(b[0]-a[0],b[1]-a[1]),dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L,nx=-dz,nz=dx,P=(s,y,f=0)=>v(a[0]+dx*s+nx*f,y,a[1]+dz*s+nz*f),h=s=>yl+(yr-yl)*s/L;
   face(p(...a),p(...b),Y+y0,[Y+yl,Y+yr],o.c||S,ops,{noseg:1});
   for(const w of ops||[]){if(!w.lights)continue;const[X,W2,]=PX[w.lights],hd=W2*.866,A=w.arch,ys=w.y1-Y-A,k=(m,n)=>Q('trac',P(w.s0,m,-.26),P(w.s1,m,-.26),P(w.s1,n,-.26),P(w.s0,n,-.26),[.47,.46,.44],UV(X,...(m===ys?[0,W2,hd]:[hd,W2,1000-hd])));k(w.y0-Y,ys);k(ys,w.y1-Y);
     // a moulded hood round the head
-    for(let i=0;i<8;i++){const m=(w.s0+w.s1)/2,hw=(w.s1-w.s0)/2+.30,R2=2*hw,q=t=>{const s=Math.sign(t)||1,g=(1-Math.abs(t))*Math.PI/3;return[m+s*(R2*Math.cos(g)-hw),ys+R2*Math.sin(g)]},t0=-1+i/4,t1=-1+(i+1)/4,A2=q(t0),B2=q(t1),e=.17,l=.13,out=c=>{const X=c[0]-m,Z2=c[1]-ys,d=Math.hypot(X,Z2)||1;return[c[0]+X/d*l,c[1]+Z2/d*l]},C=out(B2),D=out(A2);Q('smooth',P(A2[0],A2[1],e),P(B2[0],B2[1],e),P(C[0],C[1],e),P(D[0],D[1],e),TR);Q('smooth',P(D[0],D[1],e),P(C[0],C[1],e),P(C[0],C[1],0),P(D[0],D[1],0),TD)}}
+    const hn=w.y0-Y>14?4:8;for(let i=0;i<hn;i++){const m=(w.s0+w.s1)/2,hw=(w.s1-w.s0)/2+.30,R2=2*hw,q=t=>{const s=Math.sign(t)||1,g=(1-Math.abs(t))*Math.PI/3;return[m+s*(R2*Math.cos(g)-hw),ys+R2*Math.sin(g)]},t0=-1+i*2/hn,t1=-1+(i+1)*2/hn,A2=q(t0),B2=q(t1),e=.17,l=.13,out=c=>{const X=c[0]-m,Z2=c[1]-ys,d=Math.hypot(X,Z2)||1;return[c[0]+X/d*l,c[1]+Z2/d*l]},C=out(B2),D=out(A2);Q('smooth',P(A2[0],A2[1],e),P(B2[0],B2[1],e),P(C[0],C[1],e),P(D[0],D[1],e),TR);Q('smooth',P(D[0],D[1],e),P(C[0],C[1],e),P(C[0],C[1],0),P(D[0],D[1],0),TD)}}
   const strip=(y,h2,e,c)=>{Q('smooth',P(0,h(0)+y,e),P(L,h(L)+y,e),P(L,h(L)+y+h2,e),P(0,h(0)+y+h2,e),c);Q('smooth',P(0,h(0)+y+h2,e),P(L,h(L)+y+h2,e),P(L,h(L)+y+h2+.05,-.02),P(0,h(0)+y+h2+.05,-.02),c);Q('smooth',P(0,h(0)+y-.07,-.02),P(L,h(L)+y-.07,-.02),P(L,h(L)+y,e),P(0,h(0)+y,e),TB)};
   if(o.par!==0){strip(-1.12,.22,.16,TD);strip(-.17,.17,.10,TD);Q('smooth',P(0,h(0),.10),P(L,h(L),.10),P(L,h(L),-.42),P(0,h(0),-.42),TD);Q('wall',P(L,h(L)-1.3,-.38),P(0,h(0)-1.3,-.38),P(0,h(0),-.38),P(L,h(L),-.38),S2)}
   // the plinth, dark with four hundred years of boots and rain
@@ -59,7 +61,7 @@ function pin(X,Z,nx,nz,s,y,up){const tx=nz,tz=-nx,q=(a,b,y)=>v(X+nx*a+tx*b,y,Z+n
     Q('smooth',q(a[0]*1.02+(b[0]-a[0])*.24,a[1]*1.02+(b[1]-a[1])*.24,y+.75),q(b[0]*1.02+(a[0]-b[0])*.24,b[1]*1.02+(a[1]-b[1])*.24,y+.75),q(b[0]*1.02+(a[0]-b[0])*.24,b[1]*1.02+(a[1]-b[1])*.24,y1-.3),q(a[0]*1.02+(b[0]-a[0])*.24,a[1]*1.02+(b[1]-a[1])*.24,y1-.3),TB);
     if(!LITE)for(let j=1;j<5;j++){const t=j/5.2,x=c[0]*(1-t),z=c[1]*(1-t),yy=y1+.05+(top-y1)*t,r=.075*(1.25-t*.5),n=[c[0]/e,c[1]/e];leaf(q,x+n[0]*r*.6,z+n[1]*r*.6,yy,r)}}
   for(let i=0;i<4;i++)leaf(q,[.09,0,-.09,0][i],[0,.09,0,-.09][i],top+.02,.10);leaf(q,0,0,top+.2,.085)}
-const leaf=(q,x,z,y,r)=>{const A=[[r,0],[0,r],[-r,0],[0,-r]];for(let i=0;i<4;i++){const a=A[i],b=A[(i+1)%4];T3('smooth',q(x+a[0],z+a[1],y),q(x+b[0],z+b[1],y),q(x,z,y+r*1.5),TD);T3('smooth',q(x+b[0],z+b[1],y),q(x+a[0],z+a[1],y),q(x,z,y-r*1.1),TB)}};
+const leaf=(q,x,z,y,r)=>{if(r<.12){const h=r*.87,a=q(x+r,z,y-r*.5),b=q(x-r*.5,z+h,y-r*.5),c=q(x-r*.5,z-h,y-r*.5),t=q(x,z,y+r*1.4);T3('smooth',a,b,t,TD);T3('smooth',b,c,t,TD);T3('smooth',c,a,t,TD);T3('smooth',c,b,a,TB);return}const A=[[r,0],[0,r],[-r,0],[0,-r]];for(let i=0;i<4;i++){const a=A[i],b=A[(i+1)%4];T3('smooth',q(x+a[0],z+a[1],y),q(x+b[0],z+b[1],y),q(x,z,y+r*1.5),TD);T3('smooth',q(x+b[0],z+b[1],y),q(x+a[0],z+a[1],y),q(x,z,y-r*1.1),TB)}};
 const roof=(P,y)=>floor('sheet',P.map(a=>p(...a)),Y+y,LD);
 // a low lead roof with its ridge down the middle
 function pitch(X0,X1,Z0,Z1,ye,yr,along){const m=along?(Z0+Z1)/2:(X0+X1)/2;if(along){Q('sheet',v(X0,ye,Z1),v(X1,ye,Z1),v(X1,yr,m),v(X0,yr,m),LD);Q('sheet',v(X1,ye,Z0),v(X0,ye,Z0),v(X0,yr,m),v(X1,yr,m),LD)}else{Q('sheet',v(X1,ye,Z1),v(X1,ye,Z0),v(m,yr,Z0),v(m,yr,Z1),LD);Q('sheet',v(X0,ye,Z0),v(X0,ye,Z1),v(m,yr,Z1),v(m,yr,Z0),LD)}}
@@ -78,7 +80,7 @@ function porch(){const X=413.62,Z0=4.55,Z1=10.98,m=(Z0+Z1)/2,L=Z1-Z0,P=(s,y,f=0)
   for(let k=0;k<K;k++){const f0=-(K-k)*.17,f1=f0+.17,c=k%2?TR:TD.map(q=>q*1.05),A=[[mid-w(k),y0]],B=[[mid-w(k+1),y0]];for(let i=0;i<=N;i++){A.push(arc(r(k),-1+2*i/N));B.push(arc(r(k+1),-1+2*i/N))}A.push([mid+w(k),y0]);B.push([mid+w(k+1),y0]);
     for(let i=0;i<A.length-1;i++){const a=A[i],b=A[i+1],d=B[i],e=B[i+1];Q('smooth',P(a[0],a[1],f0),P(b[0],b[1],f0),P(e[0],e[1],f0),P(d[0],d[1],f0),c);Q('smooth',P(e[0],e[1],f0),P(e[0],e[1],f1),P(d[0],d[1],f1),P(d[0],d[1],f0),c.map(q=>q*.8))}
     // slim shafts down the sides
-    if(!LITE)for(const s of[-1,1])spin([P(mid+s*(w(k)+.12),0,f1-.07)[0],P(mid+s*(w(k)+.12),0,f1-.07)[2]],[[.075,Y+sill],[.075,Y+sp-.1],[.12,Y+sp],[.12,Y+sp+.1]],6,'smooth',TR)}
+    if(!LITE)for(const s of[-1,1])spin([P(mid+s*(w(k)+.12),0,f1-.07)[0],P(mid+s*(w(k)+.12),0,f1-.07)[2]],[[.075,Y+sill],[.075,Y+sp-.1],[.12,Y+sp],[.12,Y+sp+.1]],6,'wall',M1)}
   const d=-K*.17-.12;Q('trac',P(mid-h0,sill-.1,d),P(mid+h0,sill-.1,d),P(mid+h0,sp-.45,d),P(mid-h0,sp-.45,d),[.36,.36,.38],UV(840,500,184,300));Q('smooth',P(mid-h0,sp-.45,d+.1),P(mid+h0,sp-.45,d+.1),P(mid+h0,sp-.15,d+.1),P(mid-h0,sp-.15,d+.1),TR);Q('trac',P(mid-h0,sp-.15,d+.02),P(mid+h0,sp-.15,d+.02),P(mid+h0,sp+R0,d+.02),P(mid-h0,sp+R0,d+.02),[.46,.45,.43],UV(840,380,184,112));Q('smooth',P(mid-.11,sill,d+.22),P(mid+.11,sill,d+.22),P(mid+.11,sp-.4,d+.22),P(mid-.11,sp-.4,d+.22),TR);
   // the top edge, with its gables
   const st=(y,h,e,c)=>{Q('smooth',P(0,y,e),P(L,y,e),P(L,y+h,e),P(0,y+h,e),c);Q('smooth',P(0,y+h,e),P(L,y+h,e),P(L,y+h,-.85),P(0,y+h,-.85),c)};for(const[a,b]of[[0,mid-w(K)],[mid+w(K),L]]){Q('smooth',P(a,2.78,.08),P(b,2.78,.08),P(b,2.92,.08),P(a,2.92,.08),TD);Q('smooth',P(a,2.92,.08),P(b,2.92,.08),P(b,2.96,0),P(a,2.96,0),TD)}st(top,.26,.12,TD);Q('wall',P(0,y0,-.8),P(0,y0,0),P(0,top,0),P(0,top,-.8),S2);Q('wall',P(L,y0,0),P(L,y0,-.8),P(L,top,-.8),P(L,top,0),S2);
@@ -94,7 +96,7 @@ export function cathedral(b,bi){sheet();const o=TILE.o;ox=2215-o[0];oz=-1158-o[1
   wall([415.1,-2.1],[415.1,-.7],g,12.7,13.1,null);wall([415.1,2.4],[415.1,4.6],g,14.8,15.6,null);wall([415.1,10.9],[415.1,13.1],g,15.6,14.9,null);wall([415.1,16.2],[415.1,17.6],g,13.8,13.7,null);
   butt(415.5,-5.15,-1,-1,1.12,1.45,12.2);butt(415.1,-1.42,-1,0,1.36,1.03,12.9);butt(414.7,3.47,-1,0,2.05,.95,18.6,{s:1.0,up:2.1});butt(414.7,12.04,-1,0,2.1,.95,18.6,{s:1.0,up:2.1});butt(415.13,16.9,-1,0,1.27,1.0,13.8);butt(415.6,21.0,-1,1,1.25,1.25,13.3);
   /* the south side, west to east */
-  wall([415.6,21.46],[421.1,21.46],g,13.4,13.4,[gw(2.7,2.5,5.0,11.2)]);butt(421.6,21.46,0,1,1.13,1.0,13.5);wall([422.1,21.46],[425.5,21.46],g,13.5,14.2,[{s0:.75,s1:2.65,y0:Y+.42,y1:Y+4.1,arch:1.62,point:2,t:'plank',c:[.045,.030,.022],d:.6,m:.34,e:.1,tr:TR}]);
+  wall([415.6,21.46],[421.1,21.46],g,13.4,13.4,[gw(2.7,2.5,5.0,11.2)]);butt(421.6,21.46,0,1,1.13,1.0,13.5);wall([422.1,21.46],[425.5,21.46],g,13.5,14.2,[{s0:.75,s1:2.65,y0:Y+.42,y1:Y+4.1,arch:1.62,point:2,t:'plank',c:[.045,.030,.022],d:.6,m:.34,e:.1,tr:TW}]);
   for(let i=0;i<6;i++){const y=-.55+i*.195,f=21.5+(6-i)*.32,a=422.55-(5-i)*.04,c=425.05;Q('wall',v(a,-1.4,f),v(c,-1.4,f),v(c,y,f),v(a,y,f),SE);Q('wall',v(a,y,f),v(c,y,f),v(c,y,21.4),v(a,y,21.4),SE);Q('wall',v(a,-1.4,21.4),v(a,-1.4,f),v(a,y,f),v(a,y,21.4),SE)}
   wall([425.4,21.4],[425.4,28.4],g,14.6,14.6,[gw(3.4,2.6,5.0,11.8)]);butt(425.6,28.1,-1,1,1.2,1.7,14.6);wall([425.6,28.3],[437.1,28.3],2.5,14.8,14.8,[gw(2.4,2.3,6.0,12.2),gw(5.9,2.3,6.0,12.2),gw(9.3,2.3,6.0,12.2)],{foot:0});butt(429.9,28.3,0,1,.8,.55,14.8,{g:2});butt(433.3,28.3,0,1,.8,.55,14.8,{g:2});
   wall([426.3,28.3],[428.78,30.95],g,4.6,4.6,null);wall([428.78,30.95],[430.37,31.74],g,4.6,4.6,null);wall([430.37,31.75],[437.1,31.75],g,4.6,4.6,[gw(1.7,1.1,1.6,3.3,2),gw(4.6,1.1,1.6,3.3,2)]);
@@ -116,7 +118,7 @@ export function cathedral(b,bi){sheet();const o=TILE.o;ox=2215-o[0];oz=-1158-o[1
   wall([454.75,-2.3],[454.75,-7.63],-2,14.2,14.2,null);wall([454.8,-7.63],[449.9,-7.63],-2,14.2,14.2,[gw(2.75,2.4,4.6,11.6)]);butt(454.14,-7.63,0,-1,1.3,.85,14.2);butt(449.0,-7.62,0,-1,1.88,1.5,18.8,{s:.95,up:1.9});
   end([448.1,-7.62],[441.55,-7.62],-2,18.6,20.4,[gw(3.27,4.0,5.6,15.2,5)]);butt(440.73,-7.61,0,-1,1.73,1.5,18.8,{s:.95,up:1.9});wall([439.9,-7.61],[435.2,-7.61],g,14.0,14.0,[gw(1.75,2.3,4.6,11.4)]);butt(435.75,-7.61,0,-1,1.35,.85,14.0);wall([436.0,-7.6],[436.0,-2.8],g,14.0,14.0,null);
   wall([425.0,-2.9],[425.0,-5.6],g,13.4,13.0,null);wall([436.4,-2.95],[424.2,-2.95],3,13.6,13.6,[gw(3.0,2.4,6.4,11.8),gw(7.2,2.4,6.4,11.8)],{foot:0});butt(431.3,-2.95,0,-1,.9,.55,13.6,{g:3});wall([435.2,-7.09],[426.0,-7.09],g,5.9,5.9,[gw(2.2,1.3,1.5,4.3,2),gw(6.6,1.3,1.5,4.3,2)]);butt(431.3,-7.09,0,-1,.92,.67,5.9,{s:.46,up:.6});butt(434.5,-7.09,0,-1,1.1,.53,5.9,{s:.46,up:.6});
-  prism(p(424.75,-6.55),1.55,8,.154+.3927,Y+g,Y+15.4,S,i=>i===5||i===2?[{s0:.42,s1:.72,y0:Y+4,y1:Y+5.4,t:'slit',m:.1},{s0:.42,s1:.72,y0:Y+9,y1:Y+10.4,t:'slit',m:.1}]:null,{noseg:1});{const c=p(424.75,-6.55),r=k=>k/Math.cos(Math.PI/8);spin(c,[[1.62,Y+15.0],[1.86,Y+15.2],[1.86,Y+15.5],[1.5,Y+15.6],[.12,Y+20.4]],8,'smooth',TD,{flat:1,a0:.5467});spin(c,[[.12,Y+20.4],[.26,Y+20.65],[.05,Y+20.95],[.02,Y+21.4]],8,'smooth',TB)}
+  prism(p(424.75,-6.55),1.55,8,.154+.3927,Y+g,Y+15.4,S,i=>i===5||i===2?[{s0:.42,s1:.72,y0:Y+4,y1:Y+5.4,t:'slit',m:.1},{s0:.42,s1:.72,y0:Y+9,y1:Y+10.4,t:'slit',m:.1}]:null,{noseg:1});{const c=p(424.75,-6.55),r=k=>k/Math.cos(Math.PI/8);spin(c,[[1.62,Y+15.0],[1.86,Y+15.2],[1.86,Y+15.5],[1.5,Y+15.6],[.12,Y+20.4]],8,'wall',M2,{flat:1,a0:.5467});spin(c,[[.12,Y+20.4],[.26,Y+20.65],[.05,Y+20.95],[.02,Y+21.4]],8,'smooth',TB)}
   wall([424.4,-5.54],[415.6,-5.54],g,12.8,12.2,[gw(1.1,1.2,4.8,9.8,2),gw(5.9,2.7,4.4,10.6)]);butt(421.6,-5.54,0,-1,1.2,1.2,12.6);
   /* the high walls over the aisles, and the lead */
   const cl=(n,L)=>Array.from({length:n},(_,i)=>gw((i+.5)*L/n,1.7,14.9,17.7,2,{m:.14}));

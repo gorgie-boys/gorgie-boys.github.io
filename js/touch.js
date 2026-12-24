@@ -1,7 +1,7 @@
 // Playing on a phone or tablet: the left thumb walks, the right thumb looks, buttons for the rest.
 import {X} from './state.js';
 import {talking,next,no} from './hud.js';
-import {turnBy} from './input.js';
+import {turnBy,zoom} from './input.js';
 import {struggle} from './act.js';
 const root=document.documentElement;
 export const isTouch=()=>!!(window.LD&&LD.phone)||matchMedia('(pointer:coarse)').matches||new URLSearchParams(location.search).has('touch');
@@ -21,7 +21,7 @@ const I={spray:CAN+'<path d="M2 1h2.2v2.2H2zM5.6 2.6h2v2h-2zM2 5.6h2.2v2.2H2z"/>
 export function initTouch(c){const{PL,keys,mouse,SV,playing,pause,BK}=c;if(!isTouch())return null;root.classList.add('touch');
   const el=document.createElement('div');el.id='tc';el.style.display='none';el.innerHTML='<i></i>';const ring=el.firstChild;document.body.append(el);
   let alt=false;const key=(k,d)=>dispatchEvent(new KeyboardEvent(d?'keydown':'keyup',{code:k})),B={};
-  const look=(dx,dy,k=1)=>{const f=1+Math.min(.9,Math.hypot(dx,dy)*.03);k*=.0056*f*SV.set.sens*((mouse.l||X.sten)&&PL.mode==='can'?.62:1);turnBy(-dx*k,-dy*k)};
+  const look=(dx,dy,k=1)=>{const f=1+Math.min(.9,Math.hypot(dx,dy)*.03);k*=.0056*f*SV.set.sens*zoom()*((mouse.l||X.sten)&&PL.mode==='can'?.62:1);turnBy(-dx*k,-dy*k)};
   // right and bottom are in points on a phone 390 high; ui.css stretches them to the screen
   const btn=(id,icon,t,r,b,s,dn,up)=>{const e=document.createElement('b');e.dataset.k=id;e.innerHTML=(icon?`<svg viewBox="0 0 24 24">${I[icon]}</svg>`:'')+`<span>${t}</span>`;for(const[k,v]of[['--r',r],['--b',b],['--s',s]])if(v!==undefined)e.style.setProperty(k,v);let lx,ly,id9=null;
     const off=v=>{if(v.pointerId!==id9)return;id9=null;v.preventDefault();e.classList.remove('on');up&&up()};
@@ -45,10 +45,10 @@ export function initTouch(c){const{PL,keys,mouse,SV,playing,pause,BK}=c;if(!isTo
       if(e.timeStamp-mv.t<210&&Math.hypot(mv.dx||0,mv.dy||0)>30&&PL.mode==='fists'){key('Space',1);setTimeout(()=>{key('Space',0);if(!mv)stop()},70);ring.className='';mv=null}else stop()}if(lk&&e.pointerId===lk.id)lk=null;LD.full&&LD.full(1)};
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
   // the screen stays lit while you play, and the street waits while the phone is upright
-  const awake=()=>{if(navigator.wakeLock&&!document.hidden&&playing())navigator.wakeLock.request('screen').catch(()=>0)};document.addEventListener('visibilitychange',awake);
+  let held=null;const awake=()=>{const w=navigator.wakeLock;if(!w)return;if(document.hidden||!playing()){if(held){held.release().catch(()=>0);held=null}}else if(!held)w.request('screen').then(l=>{held=l;l.addEventListener('release',()=>{if(held===l)held=null});if(!playing())awake()}).catch(()=>0)};document.addEventListener('visibilitychange',awake);
   const turn=()=>{const p=playing()&&innerHeight>innerWidth*1.05;if(p!==root.classList.contains('upright')){root.classList.toggle('upright',p);if(window.G)G.hold=p?1:0;if(p){stop();lk=null}}};const note=document.createElement('div');note.id='turn';note.innerHTML='<b>Turn your phone round.</b>';document.body.append(note);addEventListener('resize',turn);
   const show=(k,v)=>{if(B[k].v!==v){B[k].v=v;B[k].style.display=v?'':'none'}},word=(k,t)=>{const s=B[k].lastChild;if(s.textContent!==t)s.textContent=t},pic=(k,i)=>{if(B[k].i!==i){B[k].i=i;B[k].firstChild.innerHTML=I[i]}};let was=null,hp=100;
-  return()=>{const p=playing();if(p!==was){was=p;el.style.display=p?'block':'none';if(p)awake();else{stop();lk=null;for(const k in B)B[k].classList.remove('on')}turn()}if(!p)return;
+  return()=>{const p=playing();if(p!==was){was=p;el.style.display=p?'block':'none';awake();if(!p){stop();lk=null;for(const k in B)B[k].classList.remove('on')}turn()}if(!p)return;
     const T=!!talking(),f=PL.mode==='fists',b=BK.on,cut=T||!!X.shot||!!X.intro||PL.down>0,free=!cut&&!b&&PL.mode!=='none',can=free&&!f;el.classList.toggle('cut',cut);
     const bk=!cut&&b,thr=bk&&X.job&&X.job.g.t==='scarves',nab=PL.nab>0;show('fire',free||bk);show('heart',can);show('block',free&&f);show('shove',free&&f);show('shake',can&&PL.can<55);show('swap',free&&!X.empty);show('bike',!cut&&(b||!f));
     const u=cut?null:c.use(),again=!cut&&!u&&!!X.again;const hg=!cut&&X.holdG&&X.t-X.holdG[0]<.2?X.holdG[1]:'';show('use',!!u||again||!!hg);if(hg)word('use',hg);else if(u)word('use',u[0]);else if(again)word('use','Try again');show('drop',again);if(again)B.drop.style.setProperty('--r',204+B.use.offsetWidth/(innerHeight/390)+8);

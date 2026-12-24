@@ -4,10 +4,12 @@ import * as THREE from 'three';
 import {W,H,MAT} from './world.js';
 import {gz,T as TILE} from './tile.js';
 import {dress} from './render.js';
-import {DIR,LITE,bitmap} from './pix.js';
-import {kit,G,rampart,ST,lin} from './masonry.js';
+import {DIR,LITE,SMALL,bitmap} from './pix.js';
+import {kit,G,rampart,ST,lin,tone} from './masonry.js';
 import {keep} from './keep.js';
 import {arms} from './arms.js';
+import {wc0} from './stone.js';
+import {squares} from './civic.js';
 export const ROCK=[2215-128,-1158+34];
 const O=[2215,-1158],NEAR=new Set(['castle','2_-2','2_-1','3_-2','3_-1']);
 let D=null,X0=0,Z0=0,E=[];
@@ -17,7 +19,7 @@ export const inCastle=(x,z)=>{if(!E.length)return-1;x-=X0;z-=Z0;let m=1e9;for(co
 // the parade ground in front of the gate: inside the surveyed outline, but a public place
 export const onEsplanade=(x,z)=>x-X0>-34&&inCastle(x,z)>-3;
 const cum=(a,k,o)=>{const f=new Float32Array(a.length);let s=0;for(let i=0;i<a.length;i++){s+=a[i];f[i]=s/k+o}return f};
-export async function fetchCastle(map){X0=O[0]-TILE.o[0];Z0=O[1]-TILE.o[1];const nr=NEAR.has(TILE.k);
+export async function fetchCastle(map){squares(map);X0=O[0]-TILE.o[0];Z0=O[1]-TILE.o[1];const nr=NEAR.has(TILE.k);
   try{const b=await gz('data/castle'+(nr?'':'_far')+'.gz'),n=new Uint32Array(b,0,1)[0],h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)));let o=4+n;const part=(A,k)=>{const a=new A(b,o,k);o+=a.byteLength;o+=(4-o%4)%4;return a};
     if(nr){const d=part(Int16Array,h.w*h.h),g=new Float32Array(h.w*h.h);for(let j=0;j<h.h;j++){let a=0;for(let i=0;i<h.w;i++)g[j*h.w+i]=90+(a+=d[j*h.w+i])/100}h.g=g;h.cls=part(Uint8Array,h.w*h.h*4)}
     h.X=cum(part(Int32Array,h.nv),100,-115);h.Z=cum(part(Int32Array,h.nv),100,0);h.Y=cum(part(Int32Array,h.nv),100,90);
@@ -40,7 +42,9 @@ function carve(map){const ins=(x,z)=>inCastle(x,z)>0,rd=new Uint8Array(D.w*D.h);
   const IN=[[-10,66],[-14,16],[-28,15],[-44,17],[-62,22],[-104,2],[-124,-12],[-153,-13],[-165,-24],[-186,-27],[-206,-39],[-227,-48],[-246,-55],[-268,-42],[-268,-32],[-288,6],[-266,40],[-270,44],[-262,50],[-226,88],[-206,107],[-190,113],[-176,113],[-160,105],[-153,105],[-135,118],[-94,116],[-72,86],[-52,82],[-20,76]];
   D.inner=(x,z)=>{x-=X0;z-=Z0;let k=false;for(let i=0,j=IN.length-1;i<IN.length;j=i++)if(IN[i][1]>z!==IN[j][1]>z&&x<(IN[j][0]-IN[i][0])*(z-IN[i][1])/(IN[j][1]-IN[i][1])+IN[i][0])k=!k;return k};
   map.trees=map.trees.filter(t=>!ins(t[0],t[1])||(D.inner(t[0],t[1])?Math.hypot(t[0]-X0+186.2,t[1]-Z0-20.9)<2:t[2]>7.4&&grassAt(t[0],t[1])>.4));
-  map.B=map.B.filter(b=>{const c=b.r[0].c;let x=0,z=0;for(let i=0;i<c.length;i+=2){x+=c[i];z+=c[i+1]}return!ins(x/c.length*2,z/c.length*2)});
+  // from the Esplanade you look out over the New Town: what grows on the bank to the north stays below its parapet
+  map.trees=map.trees.filter(t=>{const x=t[0]-X0,z=t[1]-Z0;if(x<-50||x>112||z<-95||z>(x<-12?16:6))return true;const o=at(t[0],t[1]),h=(x>73?104:108.5-Math.max(0,x+10)*.054)-(o<0?95:D.g[o]);if(t[2]<=h)return true;if(h<5.5)return false;t[2]=h;return true});
+  map.B=map.B.filter(b=>{if(b.n==='Edinburgh Castle Guides')return false;const c=b.r[0].c;let x=0,z=0;for(let i=0;i<c.length;i+=2){x+=c[i];z+=c[i+1]}return!ins(x/c.length*2,z/c.length*2)});
   for(const r of map.roads)for(let i=0;i<r.l.length;i+=2)if(ins(r.l[i],r.l[i+1])){r.in=1;break}}
 const at=(x,z)=>{const i=Math.floor((x-X0-D.x0)/D.s),j=Math.floor((z-Z0-D.z0)/D.s);return i<0||j<0||i>=D.w||j>=D.h?-1:j*D.w+i},grassAt=(x,z)=>{const o=at(x,z);return o<0?0:D.cls[D.w*D.h*2+o]/255};
 // the district's height rule, with half-metre ground laid into it where the castle stands
@@ -72,9 +76,9 @@ const PAINT=`{vec2 P=vWp.xz,A=dFdx(P),B=dFdy(P),q=P-cgB.xy;vec4 w=texture2D(cgC,
   float ny=mix(N.y,abs(normalize(cross(dFdx(vWp),dFdy(vWp))).y),.85),pv=smoothstep(.875,.945,ny+(s1-.42)*.05),cS=smoothstep(.44,.56,w.x)*pv,cF=smoothstep(.44,.56,w.y)*pv,cG=smoothstep(.40,.60,w.z+(s1-.42)*.35+(s2-.42)*.3),cR=max(smoothstep(.34,.62,w.w+(s1-.42)*.6+(s2-.42)*.35),max(smoothstep(.60,.48,N.y),(1.-pv)*smoothstep(.50,.30,w.z)));vec3 c=vec3(0.),n=vec3(0.);
   float mc=dot(texture2D(macro,P/9.).rgb,vec3(.33))/.128,m2=dot(textureLod(macro,P/41.+.3,3.-LV).rgb,vec3(.33))/.128;
   if(cS+cF<1.99){// tarmac; on the Esplanade it lies in long strips, each its own grey
-    vec3 t=cg(0.,P,A,B,.3125);float k=.066*t.x*mix(1.,mc,.7)*mix(1.,m2,.5);
+    vec3 t=cg(0.,P,A,B,.3125);float k=.031*t.x*mix(1.,mc,.7)*mix(1.,m2,.5);
     if(q.x>-26.){vec2 e=vec2(.985,-.172),u=vec2(dot(q-vec2(-24.,43.),e),dot(q-vec2(-24.,43.),vec2(-e.y,e.x)));float id=floor(u.y/3.7),v=fract(u.y/3.7),r=cgH(vec2(id,3.)),x=u.x/(14.+9.*r)+r*7.,jx=fract(x)*(14.+9.*r);k*=(.98+.62*r)*(.86+.28*cgH(vec2(floor(x),id)));float jn=min(min(v,1.-v)*3.7,min(jx,14.+9.*r-jx));k*=1.-.45*smoothstep(.03+fw,.0,jn)*clamp(.05/fw,0.,1.);}
-    c=vec3(k)*vec3(1.,1.005,1.02);n=vec3(t.y,0.,t.z)*.7;}
+    c=vec3(k)*vec3(.99,.98,1.16);n=vec3(t.y,0.,t.z)*.7;}
   if(cS>.004){vec3 t=cg(1.,P,A,B,.667);{vec2 Pq=P+vec2(.37,.75)*floor(texture2D(sootMap,P*.012).b*9.);float fd=smoothstep(.02,.12,fw);t.x=mix(t.x,1.,fd*.75);t.yz*=1.-fd*.8;t.x*=.93+.14*cgH(floor(P*vec2(6.67,6.67)+.01));}float g=pow(t.x,1.15);vec3 k=mix(vec3(.118,.112,.106),vec3(.098,.102,.112),s0)*g*(.70+.62*s1)*(.80+.42*s0);k*=1.-.30*smoothstep(.5,.72,texture2D(sootMap,P*.47).b);c=mix(c,k,cS);n=mix(n,vec3(t.y,0.,t.z)*1.1,cS);}
   if(cF>.004){// big pinkish flagstones
     vec2 u=mat2(.9962,-.0872,.0872,.9962)*P;float r=floor(u.y/.68),h=cgH(vec2(r,1.)),x=u.x/(.95+.35*h)+h*5.;vec2 id=vec2(floor(x),r),f=vec2(fract(x)*(.95+.35*h),fract(u.y/.68)*.68),e=min(f,vec2(.95+.35*h,.68)-f);float b1=cgH(id),b2=fract(b1*37.7),jn=min(e.x,e.y);vec3 t=cg(0.,P,A,B,.71);
@@ -88,56 +92,65 @@ const PAINT=`{vec2 P=vWp.xz,A=dFdx(P),B=dFdy(P),q=P-cgB.xy;vec4 w=texture2D(cgC,
     if(bw.x>.05){vec3 a=cr(4.,pa.zy+3.1,pA.zy,pB.zy,.031,RA),b=cr(4.,pa.zy+1.9,pA.zy,pB.zy,.094,RB),e=cr(3.,pa.zy,pA.zy,pB.zy,.27,RA);g+=a.x*bw.x;m+=b.x*bw.x;r+=e.x*bw.x;o+=(vec3(0.,a.z,a.y)*1.9+vec3(0.,b.z,b.y)*1.7+vec3(0.,e.z,e.y)*1.5)*bw.x;}
     if(bw.y>.05){vec3 a=cr(4.,pa.xz+5.7,pA.xz,pB.xz,.031,RA),b=cr(4.,pa.xz,pA.xz,pB.xz,.094,RB),e=cr(3.,pa.xz,pA.xz,pB.xz,.27,RA);g+=a.x*bw.y;m+=b.x*bw.y;r+=e.x*bw.y;o+=(vec3(a.y,0.,a.z)*1.6+vec3(b.y,0.,b.z)*1.5+vec3(e.y,0.,e.z)*1.3)*bw.y;}
     float dt=cg(3.,abs(N.x)>abs(N.z)?pa.zy:pa.xy,abs(N.x)>abs(N.z)?pA.zy:pA.xy,abs(N.x)>abs(N.z)?pB.zy:pB.xy,1.1).x,jn=texture2D(sootMap,vec2(pa.x+pa.z*.7,pa.y*.55)*.031).g,wt=smoothstep(.46,.66,texture2D(sootMap,vec2(pa.x+pa.z*.7,pa.y*.4)*.047+.6).r);
-    vec3 k=mix(vec3(.050,.046,.042),vec3(.205,.186,.162),clamp(m*.34+g*.30-.10+(jn-.42)*.9,0.,1.))*(.45+.55*r)*(.72+.28*dt);k=mix(k,k*vec3(.46,.47,.49),wt*.7);k=mix(k,k*vec3(1.22,1.02,.84),smoothstep(.40,.60,s0));
-    float up=normalize(N+o*.55).y,tf=smoothstep(.46,.74,up+(s1-.42)*.7+(s0-.42)*.5)*smoothstep(1.35,.55,m*.6+g*.4);vec3 gt=cg(2.,P,A,B,.385);
-    k=mix(k,mix(vec3(.050,.074,.018),vec3(.150,.132,.055),smoothstep(.36,.58,s0*.6+s1*.45))*(.32+gt.x*.62),tf*.92);c=mix(c,k,cR);n=mix(n,o,cR);cgR=mix(cgR,mix(.95,.70,wt),cR);}
+    vec3 k=mix(vec3(.017,.0165,.015),vec3(.066,.063,.057),clamp(m*.34+g*.30-.10+(jn-.42)*.9,0.,1.))*(.45+.55*r)*(.72+.28*dt);k=mix(k,k*vec3(.46,.47,.49),wt*.7);k=mix(k,k*vec3(1.14,1.02,.88),smoothstep(.40,.60,s0));float sf=1./(1.+2.6*max(0.,N.y*.515+(N.z*.853-N.x*.522)*.857));k*=4.7*sf*vec3(1.03,1.,.84);
+    float up=normalize(N+o*.55).y,tf=smoothstep(.36,.56,up+(s1-.42)*.7+(s0-.42)*.5)*smoothstep(1.7,.8,m*.6+g*.4);vec3 gt=cg(2.,P,A,B,.385);
+    k=mix(k,mix(vec3(.050,.074,.018),vec3(.150,.132,.055),smoothstep(.36,.58,s0*.6+s1*.45))*(.32+gt.x*.62)*(.8+1.7*sf),tf*.94);c=mix(c,k,cR);n=mix(n,o,cR);cgR=mix(cgR,mix(.95,.70,wt),cR);}
   diffuseColor.rgb=c;cgN=n;}`;
-async function ground(scene){const N=LITE?512:1024,L=5,im=await bitmap(DIR+'castle_ground.webp',0),c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d',{willReadFrequently:true}),a=new Uint8Array(N*N*4*L);for(let i=0;i<L;i++){x.setTransform(1,0,0,-1,0,N);x.drawImage(im,0,i*N,N,N,0,0,N,N);a.set(x.getImageData(0,0,N,N).data,N*N*4*i)}
+async function ground(scene){const N=SMALL?512:1024,L=5,im=await bitmap(DIR+'castle_ground.webp',0),c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d',{willReadFrequently:true}),a=new Uint8Array(N*N*4*L);for(let i=0;i<L;i++){x.setTransform(1,0,0,-1,0,N);x.drawImage(im,0,i*N,N,N,0,0,N,N);a.set(x.getImageData(0,0,N,N).data,N*N*4*i)}
   const A=new THREE.DataArrayTexture(a,N,N,L);A.format=THREE.RGBAFormat;A.wrapS=A.wrapT=THREE.RepeatWrapping;A.minFilter=THREE.LinearMipmapLinearFilter;A.magFilter=THREE.LinearFilter;A.generateMipmaps=true;A.anisotropy=6;A.needsUpdate=true;A.onUpdate=()=>{A.image.data=null;A.onUpdate=null};
   const n=D.w*D.h,cl=new Uint8Array(n*4);for(let i=0;i<n;i++)for(let k=0;k<4;k++)cl[i*4+k]=D.cls[n*k+i];const C=new THREE.DataTexture(cl,D.w,D.h);C.minFilter=C.magFilter=THREE.LinearFilter;C.needsUpdate=true;
-  const mat=dress(new THREE.MeshStandardMaterial({roughness:.95}),{key:'castle',uniforms:{cgA:{value:A},cgC:{value:C},cgB:{value:new THREE.Vector4(X0,Z0,1/(D.w*D.s),1/(D.h*D.s))}},fpars:GLSL,color:PAINT,rough:'roughnessFactor=cgR;',normal:'normal=normalize((viewMatrix*vec4(normalize(normalize(vWn)+cgN),0.)).xyz);'});
+  const mat=dress(new THREE.MeshStandardMaterial({roughness:.95}),{key:'castle',uniforms:{cgA:{value:A},cgC:{value:C},cgB:{value:new THREE.Vector4(X0,Z0,1/(D.w*D.s),1/(D.h*D.s))}},fpars:GLSL,color:PAINT,rough:'roughnessFactor=cgR;',spec:'reflectedLight.directSpecular*=.3;reflectedLight.indirectSpecular*=.4;',normal:'normal=normalize((viewMatrix*vec4(normalize(normalize(vWn)+cgN),0.)).xyz);'});
   const{X,Y,Z,I,nv,nt}=D,NN=new Float32Array(nv*3);for(let i=0;i<nt*3;i+=3){const p=I[i],q=I[i+1],r=I[i+2],ax=X[q]-X[p],ay=Y[q]-Y[p],az=Z[q]-Z[p],bx=X[r]-X[p],by=Y[r]-Y[p],bz=Z[r]-Z[p],nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx;for(const v of[p,q,r]){NN[v*3]+=nx;NN[v*3+1]+=ny;NN[v*3+2]+=nz}}
   const by=new Map();for(let i=0;i<nt;i++){const p=I[i*3],k=Math.floor(X[p]/64)*1000+Math.floor(Z[p]/64);let l=by.get(k);if(!l)by.set(k,l=[]);l.push(i)}
   for(const l of by.values()){const m=new Map(),ix=new Uint32Array(l.length*3),p=[],nn=[];let o=0;for(const t of l)for(let k=0;k<3;k++){const v=I[t*3+k];let j=m.get(v);if(j===undefined){m.set(v,j=m.size);p.push(X[v]+X0,Y[v]-(D.sink?.(X[v],Z[v])||0),Z[v]+Z0);const q=Math.hypot(NN[v*3],NN[v*3+1],NN[v*3+2])||1;nn.push(NN[v*3]/q,NN[v*3+1]/q,NN[v*3+2]/q)}ix[o++]=j}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nn,3));g.setIndex(new THREE.BufferAttribute(m.size<65536?Uint16Array.from(ix):ix,1));g.computeBoundingSphere();const M=new THREE.Mesh(g,mat);M.receiveShadow=M.castShadow=true;M.matrixAutoUpdate=false;scene.add(M)}
   skirt(scene,mat)}
 // a short curtain round the outline, so no daylight shows where the two surveys meet
-function skirt(scene,mat){const p=[],n=[],P=D.reg,nm=mat.vertexColors?[]:null;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]),k=Math.ceil(l/2);for(let q=0;q<k;q++){const s=[q/k,(q+1)/k].map(t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]),y=s.map(v=>edgeY(v[0],v[1])),d=D.near?1.2:9;const V=[[s[0][0],y[0],s[0][1]],[s[1][0],y[1],s[1][1]],[s[1][0],y[1]-d,s[1][1]],[s[0][0],y[0]-d,s[0][1]]];for(const j of[0,1,2,0,2,3,0,2,1,0,3,2]){p.push(V[j][0]+X0,V[j][1],V[j][2]+Z0);n.push(0,1,0);if(nm)nm.push(.10,.10,.06)}}}
+function skirt(scene,mat){const p=[],n=[],P=D.reg,nm=mat.vertexColors?[]:null;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]),k=Math.ceil(l/2);for(let q=0;q<k;q++){const s=[q/k,(q+1)/k].map(t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]),y=s.map(v=>edgeY(v[0],v[1])),d=D.near?1.2:9;const V=[[s[0][0],y[0],s[0][1]],[s[1][0],y[1],s[1][1]],[s[1][0],y[1]-d,s[1][1]],[s[0][0],y[0]-d,s[0][1]]];for(const j of[0,1,2,0,2,3,0,2,1,0,3,2]){p.push(V[j][0]+X0,V[j][1],V[j][2]+Z0);n.push(0,1,0);if(nm)nm.push(.038,.036,.029)}}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));if(nm)g.setAttribute('color',new THREE.Float32BufferAttribute(nm,3));const M=new THREE.Mesh(g,mat);M.matrixAutoUpdate=false;M.userData.noocc=1;scene.add(M)}
 let EY=null;const edgeY=(x,z)=>{if(D.near)return H(x+X0,z+Z0);if(!EY){EY=[];for(let i=0;i<D.nv;i++)if(Math.abs(inCastle(D.X[i]+X0,D.Z[i]+Z0))<.4)EY.push(i)}let b=[1e9,1e9],y=[0,0];for(const i of EY){const d=(D.X[i]-x)**2+(D.Z[i]-z)**2+1e-4;if(d<b[0]){b[1]=b[0];y[1]=y[0];b[0]=d;y[0]=D.Y[i]}else if(d<b[1]){b[1]=d;y[1]=D.Y[i]}}const u=1/Math.sqrt(b[0]),v=1/Math.sqrt(b[1]);return(y[0]*u+y[1]*v)/(u+v)};
 /* ---------- seen from across the town ---------- */
 function coarse(){const s=2,x0=-330,z0=-100,w=220,h=125,g=new Float32Array(w*h).fill(NaN),{X,Y,Z,I,nt}=D;for(let i=0;i<nt*3;i+=3){const[a,b,c]=[I[i],I[i+1],I[i+2]],ax=(X[a]-x0)/s,az=(Z[a]-z0)/s,bx=(X[b]-x0)/s,bz=(Z[b]-z0)/s,cx=(X[c]-x0)/s,cz=(Z[c]-z0)/s,d=(bz-cz)*(ax-cx)+(cx-bx)*(az-cz);if(Math.abs(d)<1e-6)continue;for(let j=Math.max(0,Math.ceil(Math.min(az,bz,cz)));j<=Math.min(h-1,Math.floor(Math.max(az,bz,cz)));j++)for(let k=Math.max(0,Math.ceil(Math.min(ax,bx,cx)));k<=Math.min(w-1,Math.floor(Math.max(ax,bx,cx)));k++){const u=((bz-cz)*(k-cx)+(cx-bx)*(j-cz))/d,v=((cz-az)*(k-cx)+(ax-cx)*(j-cz))/d;if(u>=-1e-4&&v>=-1e-4&&u+v<=1.0001){const y=Y[a]*u+Y[b]*v+Y[c]*(1-u-v),o=j*w+k;if(!(g[o]>=y))g[o]=y}}}
   return(x,z)=>{const u=Math.max(0,Math.min(w-1.01,(x-x0)/s)),v=Math.max(0,Math.min(h-1.01,(z-z0)/s)),i=u|0,j=v|0,a=u-i,b=v-j,o=j*w+i;let t=0,n=0;for(const[k,q]of[[o,(1-a)*(1-b)],[o+1,a*(1-b)],[o+w,(1-a)*b],[o+w+1,a*b]])if(g[k]===g[k]){t+=g[k]*q;n+=q}return n>1e-4?t/n:104}}
+// the castle is the first thing you see from any hill: the haze takes a third as much of it as of the roofs round it
 const HAZE=`
 #ifdef USE_FOG
 diffuseColor.rgb*=.5;
+#define vFogDepth (vFogDepth*.36)
 #endif
 `;
 function distant(scene){const mk=(p,n,c)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));return g},add=(g,m)=>{const M=new THREE.Mesh(g,m);M.matrixAutoUpdate=false;M.userData.noocc=1;scene.add(M);return M};
   // far-off ground: every corner carries its own share of grass, rock and paving
-  {const n=D.nv,p=new Float32Array(n*3),c=new Float32Array(n*3),K=[[.10,.10,.10],[.24,.195,.15],[.058,.085,.026],[.098,.088,.077]];for(let i=0;i<n;i++){p[i*3]=D.X[i]+X0;p[i*3+1]=D.Y[i];p[i*3+2]=D.Z[i]+Z0;const w=[0,1,2,3].map(k=>D.vc[n*k+i]/255),r=Math.max(0,1-w[0]-w[1]-w[2]-w[3]);for(let q=0;q<3;q++)c[i*3+q]=.075*r+w.reduce((a,v,k)=>a+v*K[k][q],0)}
+  {const n=D.nv,p=new Float32Array(n*3),c=new Float32Array(n*3),K=[[.072,.069,.064],[.105,.088,.068],[.046,.056,.022],[.036,.033,.029]];for(let i=0;i<n;i++){p[i*3]=D.X[i]+X0;p[i*3+1]=D.Y[i];p[i*3+2]=D.Z[i]+Z0;const w=[0,1,2,3].map(k=>D.vc[n*k+i]/255),r=Math.max(0,1-w[0]-w[1]-w[2]-w[3]);for(let q=0;q<3;q++)c[i*3+q]=.045*r+w.reduce((a,v,k)=>a+v*K[k][q],0)}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));g.setIndex(new THREE.BufferAttribute(D.I,1));g.computeVertexNormals();
-    const m=dress(new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}),{key:'cfarg',csm:'far',color:'{vec2 a=vec2(vWp.x+vWp.z*.7,vWp.y);float s=texture2D(sootMap,vWp.xz*.031).g+texture2D(sootMap,a*vec2(.043,.012)).g*.8,st=1.-normalize(vWn).y;diffuseColor.rgb*=mix(1.,.45+s*.85,.35+.65*smoothstep(.2,.5,st));}'+HAZE});add(g,m);skirt(scene,m)}
+    const m=dress(new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}),{key:'cfarg',csm:'far',color:'{vec2 a=vec2(vWp.x+vWp.z*.7,vWp.y);float s=texture2D(sootMap,vWp.xz*.031).g+texture2D(sootMap,a*vec2(.043,.012)).g*.8,st=1.-normalize(vWn).y;vec3 k=diffuseColor.rgb;k=mix(k,vec3(.036,.032,.028),smoothstep(.10,.30,st)*(1.-.75*smoothstep(.02,.18,(k.g-k.r)/max(k.g,.001))));diffuseColor.rgb=k*mix(1.,.40+s*.95,.35+.65*smoothstep(.1,.4,st))'+(TILE.k==='arthurs-seat'?'*.42':'')+';}'+HAZE});add(g,m);skirt(scene,m)}
   const S={p:[],n:[],c:[]},COL={slate:[.115,.12,.135],glass:[.045,.05,.06],lead:[.05,.055,.065],sheet:[.16,.17,.18],door:[.05,.05,.05],paint:[.06,.06,.06],road:[.09,.09,.09]};
   kit(X0,Z0,m=>({quad(a,b,c,d,n,u,col){const w=m==='wall'?[col[0]%4,col[1]%4,col[2]].map((v,i)=>v*(.92-.045*Math.floor(col[1]/4+.01))):m==='smooth'||m==='trim'?col.map(v=>v*.33):COL[m]||[.1,.1,.1];for(const q of[a,b,c,a,c,d]){S.p.push(q[0],q[1],q[2]);S.n.push(n[0],n[1],n[2]);S.c.push(...w)}},tri(P,n,u,col){this.quad(P[0],P[1],P[2],P[2],n[0].length?n[0]:n,u,col);for(const k of['p','n','c'])S[k].length-=9}}),coarse());
-  walls();keep();kit(X0,Z0,null);
-  add(mk(S.p,S.n,S.c),dress(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92}),{key:'cfar',csm:'far',color:'{float s=textureLod(sootMap,vec2(vWp.x+vWp.z,vWp.y)/19.,3.-LV).g;diffuseColor.rgb*=.66+.5*s;}'+HAZE}))}
+  tone(SUNNY);walls();keep();tone(null);kit(X0,Z0,null);
+  add(mk(S.p,S.n,S.c),dress(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92}),{key:'cfar',csm:'far',color:'{float s=textureLod(sootMap,vec2(vWp.x+vWp.z,vWp.y)/19.,3.-LV).g;diffuseColor.rgb*=(.30+.34*s)*vec3(1.,.93,.85)'+(TILE.k==='arthurs-seat'?'*.42':'')+';}'+HAZE}))}
 /* ---------- the ramparts ---------- */
 // where the survey has a gun, there is an opening in the parapet for it
 export const GUNS={argyle:[[-139.2,-10.8],[-144,-10.5],[-148.9,-10.2],[-153.8,-9.9],[-158.6,-9.6],[-163.5,-9.3]],fore:[[-104.6,26.1],[-100.2,30.6],[-95.8,34.6],[-91.2,38.9],[-87.6,41.8]],moon:[[-75.2,48.8],[-70.3,52.2],[-66.5,55.2],[-62.7,60.1],[-59.8,64.7],[-58.1,69.4],[-57.9,73.7],[-59.2,77.7],[-61.2,80.9],[-64.4,83.2]]};
-const wall=(id,o={})=>{const w=D.W?.[id];if(w)rampart(w.p,{i:w.i,o:w.o,c:ST('#8d7f6e',5,7),...o})},way=(x,z,hw,h,y,arch)=>Object.assign([x,z],{hw,h,y,arch});
-function walls(){const moon=ST('#a5937e',4,7),fore=ST('#85786a',6,7),lowr=ST('#8d7f6e',5,7),gate=ST('#94836d',4,7),es=ST('#918474',5,7);
-  wall(4,{top:135.5,c:moon,batter:.035,sill:133.25,ports:GUNS.moon,courses:[[1.55,.24,.17],[3.6,.18],[7.2,.18],[10.8,.18],[14.4,.18]],from:1.4,low:ST('#978775',5,7),at:124});
+// the castle's rubble as it looks in sunlight: brown, more ochre at the gate, little of it black any more
+// (the walls that take the full sun, to the south and west, are of darker stone, or they would bleach beside the shaded ones)
+// and what was picked by eye as brown is grey-brown in photographs, with ochre at the gate only; close by, rubble (layers 7 and 14) is drawn block by block, layer 55 (62 is the highest the packed corners can hold)
+const AGED=(r,g,b)=>{if(r<g*1.08)return[r,g,b];if(r>g*1.6)return D.near?[r*1.12,g*1.48,b*1.90]:[r,g,b];const y=(.3*r+.6*g+.1*b)*(D.near?.84:1);return[y*1.154,y*.976,y*.684]};
+const SUNNY=(n,c,m)=>{const w=m==='wall'||m==='round';if(!w&&m!=='smooth'&&m!=='trim')return c;const k=n[1]>.7?0:Math.max(0,n[2]*.853-n[0]*.522),f=1/(1+2.4*k),L=w?Math.floor(c[0]/4+.01):0,S=w?Math.floor(c[1]/4+.01):0,[r,g,b]=AGED(c[0]-4*L,c[1]-4*S,c[2]);return[r*f+4*(m==='wall'&&(L===7||L===14)?55:L),g*f+4*(r>g*1.3?Math.min(S,1):S),b*f]};
+const CS=(r,g,b,s=2,l=7)=>wc0(l,[r,g,b],s),wall=(id,o={})=>{const w=D.W?.[id];if(w)rampart(w.p,{i:w.i,o:w.o,c:CS(.345,.258,.142),cope:[.37,.275,.185],cc:[.40,.275,.165],...o})},way=(x,z,hw,h,y,arch)=>Object.assign([x,z],{hw,h,y,arch});
+function walls(){const moon=CS(.300,.206,.128),fore=CS(.31,.213,.130,3),lowr=CS(.345,.258,.142),gate=CS(.285,.170,.083,1),es=CS(.36,.255,.155);
+  wall(4,{top:135.5,c:moon,batter:.035,ports:GUNS.moon,gap:1.6,pw:.6,courses:[[2.05,.22,.12]],from:1.4,low:CS(.285,.195,.122,3),at:124});
   wall(37,{top:134.7,c:fore,sill:132.75,ports:GUNS.fore,batter:.02,courses:[[1.5,.2,.13]]});
   wall(31,{to:34.4,top:122.5,c:lowr,batter:.03,courses:[[1.1,.18,.12]]});wall(31,{from:34.4,to:86,top:121,c:lowr,batter:.03,ports:GUNS.argyle.map(p=>[p[0],p[1]]),gap:.72,pw:.75,courses:[[1.0,.18,.12]]});
   for(const k of[33,38,1])wall(k,{c:lowr});wall(2,{c:lowr,hi:125.6});wall(3,{c:lowr,hi:125.4});wall(0,{c:lowr,hi:116});wall(39,{c:lowr,hi:111.6});wall(40,{c:lowr,hi:119});
   wall(34,{c:lowr,top:115});wall(26,{c:es,top:(x,z,y)=>Math.min(y,G(x+0,z-1.4)+1.15)+.15});wall(27,{c:es,top:(x,z,y)=>Math.min(y,G(x,z+1.6)+1.25)+.1});wall(9,{c:gate,top:(x,z,y)=>G(x+1.7,z+.2)+1.05});wall(7,{c:gate,to:34.4,top:(x,z,y)=>Math.min(y,110.1)});
   wall(8,{c:gate,to:15.3,from:.9,top:114.9});wall(8,{c:gate,from:15.6,top:109.85,cap:.12});wall(30,{c:lowr,top:114.7});wall(29,{c:lowr,top:114.8});
+  // the end of the terrace beside the moat: a wall with the arch the service road goes through
+  rampart([[-31.55,24.7,114.86],[-30.45,23.2,114.86],[-31.25,16.25,114.86]],{i:-.6,o:.25,raw:1,c:gate,cap:.14,gates:[way(-30.85,19.9,1.35,3.1,108.55,1.3)]});
   wall(5,{c:fore});for(const k of[16,18,19,20])wall(k,{c:lowr});wall(43,{c:lowr,top:(x,z,y)=>Math.max(y,G(x-.2,z-1.3)+.95)});wall(42,{c:fore,top:134.35,gates:[way(-144.6,61.6,1.7,2.75,130.95,1.35)]});wall(36,{c:fore,from:.6,hi:135.4,gates:[way(-113.05,24.95,.95,2.45,131.0,.9)]});wall(32,{c:fore,top:134.8});rampart([[-84.3,59.9,133.7],[-80.2,66.6,133.7],[-75.6,75.2,133.7]],{i:-.25,o:.25,raw:1,c:fore,cap:.14});
   wall(14,{c:lowr});wall(15,{c:lowr,hi:121.7});wall(10,{c:lowr,from:20,hi:127.2});wall(11,{c:lowr,to:13.5,hi:123.2});wall(12,{c:lowr,hi:127.6});wall(24,{c:lowr,hi:118})}
 export async function castle(scene){if(!D)return;if(!D.near){distant(scene);return}
   D.sink=(x,z)=>x>-128&&x<-111&&z>-.8&&z<28.5&&Math.min(...[[-125.2,1.2,-121.3,10.6],[-121.3,10.6,-113,21],[-113,21,-113.1,27]].map(([a,b,c,d])=>{const l=Math.hypot(c-a,d-b),t=Math.max(0,Math.min(1,((x-a)*(c-a)+(z-b)*(d-b))/l/l));return Math.hypot(x-a-(c-a)*t,z-b-(d-b)*t)}))<1.25?.22:0;
-  await ground(scene);kit(X0,Z0,null);walls();keep();W.castle.o=[X0,Z0];arms();D.X=D.Y=D.Z=D.I=null}
+  await ground(scene);kit(X0,Z0,null);tone(SUNNY);walls();keep();tone(null);W.castle.o=[X0,Z0];arms();D.X=D.Y=D.Z=D.I=null}
 /* ---------- leaded glass, and the carved arms ---------- */
 export function leadMat(){MAT.lead=dress(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.3}),{key:'lead',across:1,vpars:'varying vec2 vD;',vbegin:'vD=uv;',fpars:'varying vec2 vD;float HL(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*4375.5);}',
     color:`{vec2 u=vD*vec2(6.4,4.6),id=floor(u),f=fract(u),w=fwidth(u);float h=HL(id),h2=HL(id+31.7),ln=min(min(f.x,1.-f.x)/6.4,min(f.y,1.-f.y)/4.6),fw=max(w.x/6.4,w.y/4.6);vec3 c=mix(vec3(.040,.050,.062),vec3(.085,.105,.125),h)*mix(vec3(1.),vec3(1.05,1.,.9),h2);float bar=min(fract(u.y/4.),1.-fract(u.y/4.))*4./4.6;

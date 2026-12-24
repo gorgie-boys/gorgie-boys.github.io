@@ -12,7 +12,7 @@ import * as S from './sound.js';
 import * as HUD from './hud.js';
 import {SV,save,total,FIFTY} from './save.js';
 import {BK} from './bike.js';
-import {JOBS,WHO,MET,ACTS,PLACES,ONCE,TALES,LAST,TALK} from './lines.js';
+import {JOBS,WHO,MET,ACTS,PLACES,ONCE,TALES,LAST,TALK,OPEN as PRE} from './lines.js';
 export {JOBS};
 import {openAt,scatter,later,on,speak} from './crew.js';
 import {quiet} from './claims.js';
@@ -33,6 +33,8 @@ export class Npc{constructor(key,x,z,yaw=0){const[n,b,s]=WHO[key];Object.assign(
     const ox=this.x,oz=this.z;if(this.path&&!this.wait){const t=this.path[0],dx=t[0]-this.x,dz=t[1]-this.z,l=Math.hypot(dx,dz),m=Math.min(l,this.sp*dt);this.x+=dx/(l||1)*m;this.z+=dz/(l||1)*m;this.yaw+=turn(Math.atan2(dx,dz),this.yaw)*Math.min(1,dt*7);if(l<.25){this.path.shift();if(!this.path.length){this.path=null;this.home=this.yaw;const f=this.done;this.done=null;f&&f()}}}
     else{const w=X.talk===this||d<6&&!this.still?Math.atan2(PL.x-this.x,PL.z-this.z):this.home;this.yaw+=turn(w,this.yaw)*Math.min(1,dt*4)}
     if(d<.75&&d>.01&&PL.down<=0&&!this.path){const k=(.75-d)/d;PL.x-=(this.x-PL.x)*k;PL.z-=(this.z-PL.z)*k}
+    // walk into them, or ring your bell behind them, and they let you by
+    if(d<(BK.on?1.7:.95)&&X.on&&X.talk!==this&&!this.path&&!this.still&&!this.wait&&(!X.job||/^(shutter|guard|big|scarves)$/.test(X.job.g.id))){const mv=keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||X.stick;this.nd=mv?(this.nd||0)+dt:0;if(this.nd>.25){this.nd=0;const u=PL.yaw,fx=-Math.sin(u),fz=-Math.cos(u),dx=this.x-PL.x,dz=this.z-PL.z,s0=dx*fz-dz*fx>0?1:-1;for(const s of[s0,-s0]){const tx=this.x+fz*s*.95,tz=this.z-fx*s*.95;if(cell(tx,tz)!==0)continue;const h=this.home;this.walk([[tx,tz]],2.6,()=>{this.home=h});HUD.bubble(this,pick(['On ye go.','Watch the feet, pal.','Haw, mind yersel.']));break}}}else this.nd=0
     const v=Math.hypot(this.x-ox,this.z-oz)/Math.max(dt,.001);this.v+=(v-this.v)*Math.min(1,dt*8);if(!this.p)return;const p=this.p;p.go(this.v,X.talk===this&&!this.mum?'talk':this.act);if(this.sit)p.sit=1;p.root.position.set(this.x,footY(this.x,this.z),this.z);p.root.rotation.y=this.yaw;p.root.visible=d<140;if(d<45||(this.fr=(this.fr||0)+1)%3===0)p.update(d<45?dt:dt*3,X.me)}
   remove(){this.p&&this.p.dispose();const i=npcs.indexOf(this);if(i>=0)npcs.splice(i,1)}}
 export const who=k=>npcs.find(n=>n.key===k);
@@ -62,10 +64,11 @@ export function targets(){if(X.job)return X.job.t.map(t=>({main:1,...t}));if(X.s
 export function panel(){const J=X.job;if(!J)return X.again?{title:X.again.title,line:`Try again? ${Math.ceil(X.again.t)}`}:null;return{title:J.g.title,nm:J.nm||J.g.title,line:J.line,time:J.time,part:J.part,boss:J.boss>0?J.boss:0,low:J.time<10}}
 export function hint(){const{key,mouse:mb,known}=HUD;if(X.job){const h=X.job.hint;if(h)return typeof h==='function'?h():h;return''}if(X.again)return HUD.touch()?'':`${key('use')}Try again ${key('leave')}Leave it`;const n=who('shug');if(!did('shutter')&&TILE.k==='0_0'&&n)return known('walk',1)?'Big Shug wants a word.':HUD.touch()?'Big Shug wants a word. Left thumb walks, right thumb looks.':`Big Shug wants a word. ${key('fwd')}to walk.`;return''}
 // the thing G would do here, as [words, what happens, works from the bike too]
-export function near(){if(X.talk||X.shot)return null;if(X.again)return['Try again',retry];const J=X.job;if(J)return J.near?J.near():null;for(const j of gv){const n=who(j.who);if(n&&n.p&&!n.hide&&n.d<3.2&&Math.abs(BK.on?BK.v:0)<1.6)return[`Talk to ${n.name}`,()=>offer(j),1]}return null}
+export function near(){if(X.talk||X.shot)return null;if(X.again)return['Try again',retry];const J=X.job;if(J)return J.near?J.near():null;/* nobody chats in the middle of a fight */if(fans.some(f=>f.state==='chase'&&f.tg===PL&&f.d<9))return null;for(const j of gv){const n=who(j.who);if(n&&n.p&&!n.hide&&n.d<3.2&&Math.abs(BK.on?BK.v:0)<1.6)return[`Talk to ${n.name}`,()=>offer(j),1]}return null}
+export const doneJobs=()=>`${Object.keys(SV.done).filter(k=>JOBS.some(j=>j.id===k)).length} of ${JOBS.length}`;
 export function list(){return ACTS.map((a,i)=>({t:typeof a==='string'?a:a[0]||a.t,l:JOBS.filter(j=>j.act===i+1).map(j=>({title:j.title,sub:`${WHO[j.who][0]}, ${PLACES[j.k]?PLACES[j.k][0]:'Haymarket'}`,done:did(j.id),shut:!openJob(j),pay:did(j.id)?Math.ceil(j.pay/2):j.pay}))}))}
 /* ---------- talking ---------- */
-export function talk(key,id,lines,o={}){const n=o.npc||who(key);X.talk=W.room?null:n&&n.p&&n.d<16&&!o.far?n:o.look||null;drop();const end=f=>()=>{X.talk=null;f&&f()};const go=()=>HUD.talk({who:WHO[key]?WHO[key][0]:key,id,lines,yes:o.yes&&end(o.yes),no:end(o.no),end:end(o.end),yesText:o.yesText,noText:o.noText}),met=SV.met||(SV.met={});if(MET[key]&&!met[key]&&n&&X.talk===n&&(!X.test||X.meets)){met[key]=1;X.hold=1;X.intro={t:.8,is:[MET[key][0],WHO[key][0],MET[key][1]],go}}else go()}
+export function talk(key,id,lines,o={}){const n=o.npc||who(key);X.talk=W.room?null:n&&n.p&&n.d<16&&!o.far?n:o.look||null;drop();const end=f=>()=>{X.talk=null;f&&f()};const go=()=>HUD.talk({who:WHO[key]?WHO[key][0]:key,id,lines,near:n&&X.talk===n&&!PL.tp,yes:o.yes&&end(o.yes),no:end(o.no),end:end(o.end),yesText:o.yesText,noText:o.noText}),met=SV.met||(SV.met={});if(MET[key]&&!met[key]&&n&&X.talk===n&&(!X.test||X.meets)){met[key]=1;X.hold=1;X.intro={t:.8,is:[MET[key][0],WHO[key][0],MET[key][1]],go}}else go()}
 // a word in your ear from somebody who isn't here
 export function radio(k,end){const[w,t]=ONCE[k];talk(w,'o_'+k,[{who:WHO[w]?WHO[w][0]:w,t,id:'o_'+k}],{far:1,end})}
 export function offer(j){if(BK.on)BK.v=0;talk(j.who,j.id+'_say',j.say,{yes:()=>start(j),yesText:did(j.id)?'Go again':'I\u2019m in',noText:'No the now'})}
@@ -79,10 +82,10 @@ export function win(){const J=X.job;if(!J)return;const j=J.g;TYPES[j.t].end&&TYP
   setTimeout(()=>{if(!J.quiet&&first&&j.end)talk(J.endWho||j.who,j.id+'_end',j.end,{npc:J.gr,end:()=>after(j,first)});else after(j,first)},J.quiet?0:big?1800:1300);gT=0}
 // what opens up next, and who tells you
 function after(j,first){gather();if(!first)return;const say={derby:'toon',randolph:'leith',hibs:'hill',celtic:'hame'}[j.id];if(say){radio(say);return}if(j.act===1&&openJob(JOBS.find(q=>q.id==='derby'))&&!did('derby')&&!SV.once.kit){SV.once.kit=1;radio('kit')}}
-export function lose(why){const J=X.job;if(!J)return;const j=J.g;TYPES[j.t].end&&TYPES[j.t].end(J,false);wash();for(const f of[...fans])if(f.jobbed||f.boss)f.remove();S.bad();HUD.banner(why||'No luck','',2.4);X.again={j,title:j.title,t:9}}
+export function lose(why){const J=X.job;if(!J)return;const j=J.g;TYPES[j.t].end&&TYPES[j.t].end(J,false);wash();for(const f of[...fans])if(f.jobbed||f.boss)f.remove();S.bad();HUD.banner(why||'No luck','',2.4);X.again={j,title:j.title,t:9,ph:j.t==='boss'?J.ph||0:0}}
 export function leaveJob(){const J=X.job;if(!J)return;TYPES[J.g.t].end&&TYPES[J.g.t].end(J,false);wash();for(const f of[...fans])if(f.jobbed||f.boss)f.remove();HUD.toast('Left it for now.');gather()}
 // straight back in: beside whoever asked you, bars full
-function retry(){const a=X.again;if(!a)return;X.again=null;const j=a.j;HUD.card(j.title,'',.7,()=>{scatter(true);const n=who(j.who),[x,z]=j.xz||(j.xz=place(j)),b=TYPES[j.t].back&&TYPES[j.t].back(j)||openAt(x+1.6,z+1.2);Object.assign(PL,{x:b[0],z:b[1],hp:100,st:100,can:100,heat:0,down:0,vx:0,vz:0,fy:undefined,cd:undefined});if(n){n.x=x;n.z=z;n.path=null;PL.yaw=Math.atan2(-(x-b[0]),-(z-b[1]))}if(BK.on){BK.x=PL.x;BK.z=PL.z;BK.v=0}start(j,1)})}
+function retry(){const a=X.again;if(!a)return;X.again=null;const j=a.j;HUD.card(j.title,'',.7,()=>{scatter(true);const n=who(j.who),[x,z]=j.xz||(j.xz=place(j)),b=TYPES[j.t].back&&TYPES[j.t].back(j)||openAt(x+1.6,z+1.2);Object.assign(PL,{x:b[0],z:b[1],hp:100,st:100,can:100,heat:0,down:0,vx:0,vz:0,fy:undefined,cd:undefined});if(n){n.x=x;n.z=z;n.path=null;PL.yaw=Math.atan2(-(x-b[0]),-(z-b[1]))}if(BK.on){BK.x=PL.x;BK.z=PL.z;BK.v=0}start(j,1+(a.ph||0))})}
 // flat on your back in the middle of a job: you wake up ready for another go at it
 export function fail(kind){const J=X.job;if(!J)return null;const j=J.g,n=who(j.who);lose(kind==='kicked'?'You took a kicking.':kind==='police'||kind==='steward'?'Lifted.':'Down you go.');const b=TYPES[j.t].back&&TYPES[j.t].back(j)||openAt((j.xz||[PL.x,PL.z])[0]+1.6,(j.xz||[PL.x,PL.z])[1]+1.2);void n;return[b[0],b[1],PL.yaw]}
 /* ---------- things that happen anywhere ---------- */
@@ -113,7 +116,7 @@ export function tick(dt,fr){if((gT-=dt)<0){gT=2.5;if(!X.job)gather()}for(const n
 export function titleShot(){if(TILE.k!=='0_0'){const a=PL.yaw+2.6,x=PL.x+Math.sin(a)*5,z=PL.z+Math.cos(a)*5,y=footY(PL.x,PL.z);shot({from:[x,Math.max(y+2.4,H(x,z)+1.6),z],to:[x+Math.cos(a)*1.4,Math.max(y+2.4,H(x,z)+1.6)+.3,z-Math.sin(a)*1.4],look:[PL.x-Math.sin(PL.yaw)*8,y+1.6,PL.z-Math.cos(PL.yaw)*8],dur:40,fov:58});return}
   const c=OPEN.cam,w=OPEN.wall,y=footY(...c);shot({from:[c[0],y+1.55,c[1]],to:[c[0]-1.2,y+1.62,c[1]+.5],look:[w[0]-2.6,y+1.75,w[1]],dur:40,fov:54});if(!X.gone1){X.gone1=1}}
 export function idle(dt){for(const n of[...npcs])n.update(dt)}
-export function opening(){const o=OPEN;X.on=false;X.title=true;Object.assign(PL,{x:o.me[0],z:o.me[1],yaw:o.me[2],pitch:-.02,hp:100,st:100,can:100,heat:0,mode:'can',down:0,tp:0,fy:undefined,cd:undefined,vx:0,vz:0});BK.on=false;Object.assign(BK,{x:o.bike[0],z:o.bike[1],yaw:o.bike[2],v:0});HUD.card('Gorgie','Derby day. Half past one.',2.8,()=>{gather();shot(null);TYPES.shutter.tag()},()=>C.begin())}
+export function opening(){const o=OPEN;X.on=false;X.title=true;Object.assign(PL,{x:o.me[0],z:o.me[1],yaw:o.me[2],pitch:-.02,hp:100,st:100,can:100,heat:0,mode:'can',down:0,tp:0,fy:undefined,cd:undefined,vx:0,vz:0});BK.on=false;Object.assign(BK,{x:o.bike[0],z:o.bike[1],yaw:o.bike[2],v:0});const on9=()=>{X.floor=0;HUD.card('Gorgie','Derby day. Half past one.',2.8,()=>{gather();shot(null);TYPES.shutter.tag()},()=>C.begin())};/* how the last season ended: the noise of the ground, and then none */HUD.words(PRE,i=>{X.floor=[.3,.62,0,0][i];if(i===2)S.hush(3);return[2.4,2.9,2.5,1.7][i]},on9)}
 /* ---------- a proper shower of paper ---------- */
 const CN=700;let conf=null,cd=[],co=new THREE.Object3D();
 export function confetti(n){if(!conf){conf=new THREE.InstancedMesh(new THREE.PlaneGeometry(.05,.075),new THREE.MeshBasicMaterial({side:2}),CN);conf.instanceMatrix.setUsage(THREE.DynamicDrawUsage);conf.frustumCulled=false;conf.castShadow=false;conf.userData.dyn=1;const c=new THREE.Color();for(let i=0;i<CN;i++){conf.setColorAt(i,c.set(['#7c1230','#f3ead9','#c02446','#ffd267'][i%4]).multiplyScalar(1.6));cd.push({t:0})}X.scene.add(conf)}

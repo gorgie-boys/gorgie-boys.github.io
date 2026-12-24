@@ -6,6 +6,8 @@ import {zoneAt} from './stone.js';
 import {T as TILE} from './tile.js';
 import {close,inCastle} from './castle.js';
 const WHITE=[.56,.56,.53],YEL=[.50,.33,.035],PRIM=[.53,.42,.12],RED=[.36,.05,.045],TINT=[.115,.052,.045],Y0=-.106,UV=[0,0,1,0,1,1,0,1];
+// no painted bays on the setts before St Giles' west door
+const QUIET=[[2612,-1210,34]],quiet=(x,z)=>QUIET.some(p=>Math.hypot(x+TILE.o[0]-p[0],z+TILE.o[1]-p[1])<p[2]);
 const DROP=.105,HALF=1.25,FLARE=.9;let drops=new Map();
 const key=(x,z)=>Math.floor(x/8)+'|'+Math.floor(z/8);
 export function setDrops(l){drops=new Map();for(const d of l||[])for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const k=(Math.floor(d[0]/8)+i)+'|'+(Math.floor(d[1]/8)+j);(drops.get(k)||drops.set(k,[]).get(k)).push(d)}}
@@ -54,7 +56,7 @@ export function paint(map){const K=map.mk,S=map.st;if(!K)return;words=null;GS=ma
       // two ticks on the kerb every three metres: no loading either
       if(f&2)for(let s=1.6;s<T-1;s+=3)for(const d of[0,.13]){const q=cutout(p,L,s+d,s+d+.05),n=side(q);if(dropAt(q[0],q[1])>.03)continue;const e=(k,o,Y)=>[q[k]+n[k]*o,H(q[k]+n[k]*o,q[k+1]+n[k+1]*o)+Y,q[k+1]+n[k+1]*o],m=mb('line',q[0],q[1]);m.quad(e(0,-.006,-.11),e(2,-.006,-.11),e(2,-.006,.019),e(0,-.006,.019),[-n[0],0,-n[1]],UV,c);m.quad(e(0,-.006,.019),e(2,-.006,.019),e(2,.15,.019),e(0,.15,.019),[0,1,0],UV,c)}}
     // bus stops: a wide line at the kerb, a broken box, and the words the way the driver reads them
-    for(const[w,p]of S.b){if(shut(p[0],p[1]))continue;const W2=w/100,L=lens(p),T=L[L.length-1],n=p.length-2;run(p,-.36,.2,YEL);broken(p,1,1,-W2,.1,YEL,T%2/2);const N=side(p);for(const i of[0,n]){const e=o=>[p[i]+N[i]*o,p[i+1]+N[i+1]*o];broken([...e(-.5),...e(-W2)],.5,.42,0,.1,YEL)}
+    for(const[w,p]of S.b){if(shut(p[0],p[1]))continue;const W2=w/100,L=lens(p),T=L[L.length-1],n=p.length-2;run(p,-.27,.2,YEL);if(zoneAt(p[0],p[1],TILE.name)==='old')continue;broken(p,1,1,-W2,.1,YEL,T%2/2);const N=side(p);for(const i of[0,n]){const e=o=>[p[i]+N[i]*o,p[i+1]+N[i+1]*o];broken([...e(-.5),...e(-W2)],.5,.42,0,.1,YEL)}
       const q=cutout(p,L,T*.5-1,T*.5+1),l=Math.hypot(q[2]-q[0],q[3]-q[1])||1,k=q.length-2,ux=(q[k]-q[0]),uz=(q[k+1]-q[1]),h=Math.hypot(ux,uz)||1,o=(W2+.45)/2;word('stop',(q[0]+q[k])/2-uz/h*o,(q[1]+q[k+1])/2+ux/h*o,ux/h,uz/h,W2-.75,1.7,YEL)}
     // zigzags: straight two-metre strokes, leaning one way and then the other
     for(const[o,p]of S.z){if(shut(p[0],p[1]))continue;const q=aside(p,-o/100),L=lens(q),T=L[L.length-1],N=side(q);for(let s=0,i=0;s<T-1.4;s+=2.15,i++){const r=cutout(q,L,s,Math.min(T,s+2)),n=side(r),d=i%2?.15:-.15,e=r.length-2;const v=bends([r[0]+n[0]*d,r[1]+n[1]*d,r[e]-n[e]*d,r[e+1]-n[e+1]*d]);ribbon(v,side(v),0,.15,WHITE)}}
@@ -74,9 +76,9 @@ export function paint(map){const K=map.mk,S=map.st;if(!K)return;words=null;GS=ma
     else if(k===2){const n=Math.max(2,Math.round((L-.2)/1.2)),w=(L-.2)/(2*n-1);for(let i=0;i<n;i++){const t=.1+w*(2*i+.5);run([ax+ux*t-nx*1.3,az+uz*t-nz*1.3,ax+ux*t+nx*1.3,az+uz*t+nz*1.3],0,w,WHITE)}}}
   for(const[k,x,z,ux,uz]of K.w){if(k===1)word('lane',x,z,ux,uz,2.3,4.4,WHITE);else if(k===2)word('twenty',x,z,ux,uz,1.5,3.3,WHITE)}
   // residents' bays, where the row is on tar
-  for(const[f,p]of K.p){if(!f)continue;const N=side(p),i=(p.length>>2)*2-(p.length>>2)*2%2,s=cell(p[i]+N[i]*1.7,p[i+1]+N[i+1]*1.7)===1?1:-1,d=f===2?2.4:1.02;broken(p,.6,.6,d*s,.07,WHITE);const e=p.length-2;for(const j of[0,e])line2([p[j]+N[j]*d*s,p[j+1]+N[j+1]*d*s],[p[j]-N[j]*.72*s,p[j+1]-N[j+1]*.72*s],.07,WHITE)}
+  for(const[f,p]of K.p){if(!f||quiet(p[0],p[1]))continue;const N=side(p),i=(p.length>>2)*2-(p.length>>2)*2%2,s=cell(p[i]+N[i]*1.7,p[i+1]+N[i+1]*1.7)===1?1:-1,d=f===2?2.4:1.02;broken(p,.6,.6,d*s,.07,WHITE);const e=p.length-2;for(const j of[0,e])line2([p[j]+N[j]*d*s,p[j+1]+N[j+1]*d*s],[p[j]-N[j]*.72*s,p[j+1]-N[j+1]*.72*s],.07,WHITE)}
   // car parks: one white line between every two places
-  if(map.bays){const q=map.bays,seen=new Map(),key=(x,z)=>Math.floor(x)*8192+Math.floor(z);for(let i=0;i<q.length;i+=5){if(!(q[i+4]&1))continue;const x=q[i]/40,z=q[i+1]/40,a=q[i+2]/1e4,L=Math.min(q[i+3]/200,2.5)-.1,B=(q[i+4]>>1)/100,ux=Math.cos(a),uz=Math.sin(a);
+  if(map.bays){const q=map.bays,seen=new Map(),key=(x,z)=>Math.floor(x)*8192+Math.floor(z);for(let i=0;i<q.length;i+=5){if(!(q[i+4]&1))continue;const x=q[i]/40,z=q[i+1]/40,a=q[i+2]/1e4,L=Math.min(q[i+3]/200,2.5)-.1,B=(q[i+4]>>1)/100,ux=Math.cos(a),uz=Math.sin(a);if(quiet(x,z))continue;
     for(const s of[-1,1]){const X=x-uz*B*s,Z=z+ux*B*s;let dup=false;for(let n=-1;n<2&&!dup;n++)for(let m=-1;m<2&&!dup;m++)for(const p of seen.get(key(X+n,Z+m))||[])if(Math.hypot(p[0]-X,p[1]-Z)<.45&&Math.abs(p[2]*ux+p[3]*uz)>.9)dup=true;
       if(dup||cell(X+ux*L,Z+uz*L)!==1||cell(X-ux*L,Z-uz*L)!==1||cell(X,Z)!==1)continue;const k=key(X,Z);(seen.get(k)||seen.set(k,[]).get(k)).push([X,Z,ux,uz]);run([X-ux*L,Z-uz*L,X+ux*L,Z+uz*L],0,.08,WHITE)}}}
 }

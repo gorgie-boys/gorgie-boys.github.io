@@ -1,6 +1,10 @@
 // Edinburgh Castle, part two: the buildings. Each stands on its surveyed outline at its surveyed height, and its fronts are drawn from photographs.
 import {W} from './world.js';
-import {G,Q,T3,face,win,row,band,turn,ring,box,stack,gable,hip,crenel,spin,prism,vault,steps,seg,rampart,block,floor,base,far,orders,dormer,barrel,ST,DRESS,DARK,IRON,SL,LEAD,COPE} from './masonry.js';
+import {G,Q,T3,face,win as win0,row as row0,band,turn,ring,box,stack,gable,hip,crenel,spin,prism,vault,steps,seg,rampart,block,floor,base,far,orders,dormer,barrel,lin,DARK,IRON,SL,LEAD} from './masonry.js';
+import {wc0} from './stone.js';
+// the castle's stone is brown to ochre in the sun, and its dressings are of the same stone
+const CS=(r,g,b,s=2,l=14)=>wc0(l,[r,g,b],s),ST=(h,s=3,l=14)=>{const c=lin(h),g=c[0]*.3+c[1]*.6+c[2]*.1;return wc0(l,[g*1.56,g*1.04,g*.62],Math.max(1,s-2))},DRESS=[.475,.335,.215],COPE=[.37,.275,.185],
+  win=(s,y,w,h,t,e)=>win0(s,y,w,h,t,{tr:DRESS,...e}),row=(n,a,b,y,w,h,t,e)=>row0(n,a,b,y,w,h,t,{tr:DRESS,...e});
 let C=null;
 const at=(p,l)=>l.map(q=>p(q[0],q[1])),gate=(x,z,hw,h,y,arch)=>Object.assign([x,z],{hw,h,y,arch}),mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
 // a flat thing fixed to a wall, standing a little proud of it
@@ -34,13 +38,13 @@ function gatehouse(){const p=turn([-43.6,48.4],82.8),g=C.gate,f={low:C.gateLow,a
   face(p(7.9,-5.1),p(2.9,-5.1),null,118.7,g,[...slits(2.4,112.9),win(2.4,115.3,.75,1.1),...slits(2.4,107.4,.9)],f);if(!far()){const A=p(7.9,-5.1),B=p(2.9,-5.1);line(A,B,[116.95],.2,.13);box('smooth',mid(p(7.9,-4.92),p(2.9,-4.92)),82.8,5,.42,118.62,118.8,DRESS.map(v=>v*.85))}
   // the bay over the gate
   const b0=2.9,b1=-8.0,vf=-6.2,fr=[p(b0,vf),p(b1,vf)],sf=b0+2.85,top=120.45;
-  face(fr[0],fr[1],null,top,g,[{s0:sf-hw,s1:sf+hw,y0:110.4,y1:y0+1.95+hw,t:'hole',arch:hw,walk:1},...slits(1.35,118.55,.95),...slits(9.75,118.55,.95),win(sf,118.55,.62,1.05),win(sf-3.45,112.35,.92,2.55,'blind',{d:.52,arch:.46,c:C.gate,ledge:1}),win(sf+3.45,112.35,.92,2.55,'blind',{d:.52,arch:.46,c:C.gate,ledge:1})],f);
+  face(fr[0],fr[1],null,top,g,[{s0:sf-hw,s1:sf+hw,y0:110.4,y1:y0+1.95+hw,t:'hole',arch:hw,walk:1},...slits(1.35,119.0,.95),...slits(9.75,119.0,.95),win(sf-3.75,112.15,1.34,3.02,'blind',{d:.60,arch:.67,c:C.gateIn,ledge:1}),win(sf+3.75,112.15,1.34,3.02,'blind',{d:.60,arch:.67,c:C.gateIn,ledge:1})],f);
   face(p(b0,-5.1),p(b0,vf),null,top,g,null,f);face(p(b1,vf),p(b1,-5.1),null,top,g,null,f);
   orders(fr[0],fr[1],sf,110.9,y0+1.95,hw,hw,[[.02,.24,.05,.95],[.24,.46,.14,.80]],DRESS);
-  if(!far()){const fl=Math.hypot(fr[1][0]-fr[0][0],fr[1][1]-fr[0][1]),fx=(fr[1][0]-fr[0][0])/fl,fz=(fr[1][1]-fr[0][1])/fl;W.knights=[[sf-3.45,'bruce'],[sf+3.45,'wallace']].map(([s,k])=>({k,x:fr[0][0]+fx*s+fz*.16,y:112.40,z:fr[0][1]+fz*s-fx*.16,face:Math.atan2(-fz,fx),s:1.14}));}
-  if(!far()){line(fr[0],fr[1],[115.32],.17,.22);line(fr[0],fr[1],[118.05],.18,.15);plaque(...fr,sf,115.50,4.1,.26,.10,'arms',[1,1,1],[0,0,.75,0,.75,.055,0,.055]);
-    plaque(...fr,sf,115.80,4.35,2.05,.10,'smooth',DRESS.map(v=>v*.9));for(const k of[-1,0,1])plaque(...fr,sf+k*1.38,115.98,1.14,1.60,.13,'arms',[1,1,1],cut(1+k));for(const k of[-2.1,-.69,.69,2.1]){plaque(...fr,sf+k,115.80,.15,2.05,.21,'smooth',DRESS.map(v=>v*.82))}plaque(...fr,sf,117.83,4.55,.17,.26,'smooth',DRESS.map(v=>v*.85));
-    for(const k of[-1,1]){plaque(...fr,sf+k*3.45,115.05,1.35,.22,.34,'smooth',DRESS.map(v=>v*.8));plaque(...fr,sf+k*3.45,115.27,1.0,.30,.24,'smooth',DRESS.map(v=>v*.85));plaque(...fr,sf+k*3.45,115.57,.55,.34,.14,'smooth',DRESS.map(v=>v*.85));plaque(...fr,sf+k*3.45,112.08,1.25,.22,.30,'smooth',DRESS.map(v=>v*.8))}}
+  if(!far()){const fl=Math.hypot(fr[1][0]-fr[0][0],fr[1][1]-fr[0][1]),fx=(fr[1][0]-fr[0][0])/fl,fz=(fr[1][1]-fr[0][1])/fl;W.knights=[[sf-3.75,'bruce'],[sf+3.75,'wallace']].map(([s,k])=>({k,x:fr[0][0]+fx*s+fz*.16,y:112.20,z:fr[0][1]+fz*s-fx*.16,face:Math.atan2(-fz,fx),s:1.52}));}
+  if(!far()){line(fr[0],fr[1],[115.32],.17,.22);line(fr[0],fr[1],[118.78],.18,.15);plaque(...fr,sf,115.50,5.5,.32,.10,'arms',[1,1,1],[0,0,.75,0,.75,.055,0,.055]);
+    plaque(...fr,sf,115.84,5.75,2.74,.10,'smooth',DRESS.map(v=>v*.9));for(const k of[-1,0,1])plaque(...fr,sf+k*1.85,116.02,1.58,2.36,.13,'arms',[1,1,1],cut(1+k));for(const k of[-2.79,-.925,.925,2.79]){plaque(...fr,sf+k,115.84,.17,2.74,.21,'smooth',DRESS.map(v=>v*.82))}plaque(...fr,sf,118.56,6.0,.20,.28,'smooth',DRESS.map(v=>v*.85));
+    for(const k of[-1,1]){plaque(...fr,sf+k*3.75,115.20,1.72,.26,.38,'smooth',DRESS.map(v=>v*.8));plaque(...fr,sf+k*3.75,115.46,1.3,.40,.28,'smooth',DRESS.map(v=>v*.85));plaque(...fr,sf+k*3.75,115.86,.74,.50,.16,'smooth',DRESS.map(v=>v*.85));plaque(...fr,sf+k*3.75,111.86,1.66,.29,.36,'smooth',DRESS.map(v=>v*.8))}}
   const cr={out:.24,corb:1,ph:.62,h:.58,m:1.0,g:.55,col:g};crenel(p(b0-1.1,vf),p(b1+1.1,vf),top,cr);floor('sheet',V([[b1,-5.0],[b0,-5.0],[b0,vf],[b1,vf]]),top,roof);
   for(const u of[b0,b1]){const c=p(u,vf);turret(c,1.18,119.2,121.35,g,{cap:'crenel',a:12});pole(c[0],120.6,c[1],.62);crenel(...(u===b0?[p(b0,-5.1),p(b0,vf+1.1)]:[p(b1,vf+1.1),p(b1,-5.1)]),top,{...cr,corb:0})}
   // slates behind: one long roof, and a crow-stepped gable looking out over the gate
@@ -58,7 +62,7 @@ function gatehouse(){const p=turn([-43.6,48.4],82.8),g=C.gate,f={low:C.gateLow,a
   block([[-46,79.3],[-38.4,77.5],[-38.6,64.6],[-46.3,65.3]],115.0,g,{par:.42,rc:roof});block([[-54.5,80.5],[-46,79.3],[-46.3,60.8],[-52.5,61.5]],114.0,g,{par:.3,rc:[.12,.125,.13],ops:(i,L)=>i===2?[win(1.6,111.9,1.0,1.7),win(4.4,111.7,1.0,2.1,'door')]:null});
   for(const x of[-52.0,-48.6])barrel([x,63.4],[x-.6,78.6],1.05,114.0,'smooth',(i,j)=>i%2&&j>1&&j<6?[.07,.085,.10]:[.60,.60,.58],8);
   // tickets: a low wedge of black glass
-  block([[-55.4,23.2],[-55.1,24.6],[-50.8,25.9],[-42.3,21.1],[-42.5,18.9],[-54.4,21.2]],116.35,C.black,{par:.18,rc:[.28,.27,.25],f:{mat:'smooth'},ops:(i,L)=>i===2||i===1?Array.from({length:Math.floor(L/1.5)},(_,k)=>win(.75+k*1.5,113.75,1.36,2.3,'plate',{m:0,d:.05,kind:1})):null})}
+  block([[-55.4,23.2],[-55.1,24.6],[-50.8,25.9],[-42.3,21.1],[-42.5,18.9],[-54.4,21.2]],116.0,[.115,.140,.138],{par:.18,rc:[.28,.28,.27],f:{mat:'smooth'},ops:(i,L)=>L>1.6?Array.from({length:Math.floor(L/1.5)},(_,k)=>win(.75+k*1.5,113.75,1.36,2.3,'plate',{m:0,d:.05,kind:1})):null})}
 
 /* ---------- the road up to the Portcullis Gate ---------- */
 function lower(){const c=C.low,f=C.flat;
@@ -204,7 +208,12 @@ function west(){const s2=(L,y,n=0,w=1.02,h=1.8)=>row(n||Math.max(1,Math.round(L/
   house([-231.3,52.1],50.9,11.4,8.6,114.7,116.6,C.hosp,{ops:[[],s2(8.6,112.9,2,1,1.4),s2(11.4,112.9,3,1,1.4),[]]});{const p=turn([-161,-20.6],-12);block(at(p,[[-4,4],[4,4],[4,-4],[-4,-4]]),114.0,C.lowr,{par:.5,rc:C.flat})}
   // the ruined Wellhouse Tower at the foot of the north crag
   rampart([[-203.4,-76.2,0],[-196.6,-76.4,0],[-196.8,-81.6,0],[-203.2,-81.4,0],[-203.4,-76.2,0]].map((q,i)=>[q[0],q[1],G(q[0],q[1])+[6.5,3.2,4.8,2.4,6.5][i]]),{i:-.6,o:.5,raw:1,c:C.lowr,cap:.1})}
+// the watch-house on the Esplanade's south wall: two metres square, with a stone pyramid for a roof
+// the guides' low hut at the north end of the ditch: the castle's stone under a slate roof
+function roadArch(){Q('paint',[-32.0,107,21.6],[-32.2,107,18.1],[-32.2,112.4,18.1],[-32.0,112.4,21.6],[.012,.011,.010])}
+function sentry(){const c=[3.2,64.1],p=turn(c,-12),r=1.12,y=G(c[0]-.6,c[1]-1.6),c0=CS(.395,.300,.168,2,7),e=1.30,t=y+2.55;ring(p,r*2,r*2).forEach(([A,B])=>{const nz=(B[0]-A[0]),nx=-(B[1]-A[1]);face(A,B,null,t,c0,Math.abs(nx)>Math.abs(nz)?[win(r,y+1.25,.17,.75,'slit',{m:.08})]:nz<0?[win(r,y+.02,.82,1.95,'plank',{c:[.10,.075,.055],m:.16})]:[],{seg:1});band(A,B,t-.02,.17,.13,DRESS.map(v=>v*.82))});
+  const q=[p(-e,e),p(e,e),p(e,-e),p(-e,-e)].map(v=>[v[0],t+.15,v[1]]),a=[c[0],t+1.75,c[1]];for(let i=0;i<4;i++){const u=q[i],v=q[(i+1)%4];T3('wall',u,v,a,CS(.40,.275,.165,2,13))}if(!far())spin(c,[[.05,t+1.62],[.16,t+1.74],[.17,t+1.86],[.02,t+2.02]],8,'smooth',DRESS.map(v=>v*.8))}
 /* ---------- all of it ---------- */
-export function keep(){C={gate:ST('#9c8870',4),gateLow:ST('#8a7d6c',5,7),gateIn:ST('#83725d',5),low:ST('#8b7d6c',5,7),lowr:ST('#8d7f6e',5,7),flat:[.20,.205,.21],black:[.030,.034,.034],argL:ST('#8f806c',4,7),argU:ST('#a08c70',4,2),fore:ST('#85786a',6,7),pal:ST('#8d806f',6,14),mem:ST('#80705f',5,14),apse:ST('#4a443c',7,2),hall:ST('#7f7466',6,14),qa:ST('#8a7e6e',5,2),nb:ST('#96887d',4,2),gov:ST('#6d5b4d',5,0),hosp:ST('#857868',5,0),tank:ST('#8f7f6a',5,14)};
-  if(!far()){W.poles=[];W.dials=[];W.crail=[]}gatehouse();lower();argyle();upper();square();west();
+export function keep(){C={gate:CS(.385,.208,.096),gateLow:CS(.365,.262,.150,2,7),gateIn:CS(.36,.236,.138,4),low:CS(.350,.262,.146,2,7),lowr:CS(.345,.258,.142,2,7),flat:[.20,.205,.21],black:[.030,.034,.034],argL:CS(.385,.285,.165,2,7),argU:CS(.47,.325,.198,2,2),fore:CS(.31,.213,.130,3,7),pal:CS(.365,.256,.162,3),mem:CS(.34,.245,.158,3),apse:ST('#4a443c',7,2),hall:CS(.34,.245,.158,3),qa:CS(.38,.280,.186,2,2),nb:CS(.40,.300,.208,2,2),gov:CS(.30,.208,.142,2,0),hosp:CS(.36,.258,.166,2,0),tank:CS(.38,.266,.166)};
+  if(!far()){W.poles=[];W.dials=[];W.crail=[]}gatehouse();sentry();roadArch();lower();argyle();upper();square();west();
   if(!far())W.castle={paths:[],spots:{gate:[-26,42.7],port:[-103,20],gun:[-180,-14],meg:[-138,19],square:[-106,86],hole:[-219,92],climb:[-201,-78],battery:[-66,66],up:[-125.2,.2],hall:[-107,99]}}}

@@ -37,7 +37,7 @@ export const facing=()=>{const b=ahead(3.4,.8);return b&&(b.f.state==='chase'||X
 export function punch(){if(PL.atk<.3||PL.st<6||PL.down>0||PL.stun>0||PL.mode!=='fists')return;PL.atk=0;PL.side*=-1;PL.st-=8;PL.hitAt=.12;S.whoosh();const b=ahead(3.2,.64);PL.as=b?{f:b.f,t:.28,s:cl(b.d-1.2,0,.6)}:null}
 function strike(){const b=ahead(1.9,.7);if(!b){PL.combo=0;return}PL.combo++;const big=PL.combo%3===0||PL.open>0;const r=b.f.hit(big?26:13+R()*4,b.dx,b.dz,big?7:2.2,PL,PL.open>0?'big':'punch');PL.open=0;did('punch');
   if(r==='cover'){PL.st=Math.max(0,PL.st-10);PL.stun=.35;PL.combo=0;kick(PL.side*.03,.01);nag('He\u2019s covering up. Shove him.',0,9);return}
-  kick(-PL.side*(big?.035:.016),big?.028:.010);jolt(big?.28:.13);X.slow=Math.max(X.slow||0,r==='ko'?.16:big?.10:.045);if(!X.job)PL.heat=Math.min(100,PL.heat+2.2)}
+  kick(-PL.side*(big?.035:.016),big?.028:.010);jolt(big?.28:.13);X.slow=Math.max(X.slow||0,r==='ko'?.16:big?.10:.045);/* the last one going down gets a moment to himself */if(r==='ko'&&!X.boss&&!fans.some(f=>f.state==='chase'&&f.tg===PL&&f.d<16)){X.slow=.62;X.slowK=.3}if(!X.job)PL.heat=Math.min(100,PL.heat+2.2)}
 export function shove(){if(PL.kick>0||PL.st<18||PL.down>0||PL.stun>0||BK.on||W.room)return;PL.kick=.55;PL.st-=18;S.whoosh();const fx=-Math.sin(PL.yaw),fz=-Math.cos(PL.yaw);let n=0;for(const f of fans){const dx=f.x-PL.x,dz=f.z-PL.z,d=Math.hypot(dx,dz)||.01;if(d<2.1&&f.state!=='down'&&f.state!=='sit'&&f.team!=='hearts'&&(dx*fx+dz*fz)/d>.3){f.cv=0;f.hit(4*(f.slope||1),dx/d,dz/d,11*(f.slope||1),PL,'shove');f.open=1.3;f.q=0;f.wu=0;f.tok=0;f.cd=1.3;n++}}PL.arrest=Math.max(0,PL.arrest-.35);if(n){jolt(.15);did('shove')}
   for(const f of folk){const dx=f.x-PL.x,dz=f.z-PL.z,d=Math.hypot(dx,dz)||.01;if(d<1.5&&(dx*fx+dz*fz)/d>.5){f.p.stag=.6;f.x+=dx/d*.3;f.z+=dz/d*.3;f.say('shove');PL.heat=Math.min(100,PL.heat+4)}}}
 // a quick step to the side: nothing lands while you are moving
@@ -63,7 +63,7 @@ export function player(dt){{const k=Math.exp(-dt*11);PL.ky=(PL.ky||0)*k;PL.kp=(P
 const puffs=(dt,r)=>{PL.st=cl(PL.st+dt*r,0,100);PL.regen=(PL.regen||0)-dt;if(PL.regen<0)PL.hp=Math.min(100,PL.hp+dt*5)};
 // one ring in the middle of the screen, whoever needs it most
 const empty9=()=>touch()?'Can\u2019s empty. Hold Shake.':`Can\u2019s empty. Hold ${keyName('shake')} and shake.`;
-function rings(){if(PL.nab>0||PL.arrest>.12)ring(PL.arrest,'#6fb2ff',PL.nab>0?'Struggle':'');else if(X.ring)ring(...X.ring);else ring(0)}
+function rings(){if(PL.nab>0||PL.arrest>.12)ring(PL.arrest,'#6fb2ff',PL.nab>0?'Struggle':'');else if(X.ring)ring(...X.ring);else if(X.sten&&!X.sten.off&&X.sten.g<=0)ring(X.sten.t,'#ffd267');else ring(0)}
 export function struggle(k){if(!(PL.nab>0)||X.strug===k)return;X.strug=k;PL.arrest=Math.max(0,PL.arrest-.075);kick((R()-.5)*.03,.008)}
 /* ---------- the can ---------- */
 const at=(h,x=0,y=0)=>V(h.s.ax+h.s.dx*(h.u+x)+h.s.nx*.02,h.y+y,h.s.az+h.s.dz*(h.u+x)+h.s.nz*.02);
@@ -78,7 +78,7 @@ function begin(E,d){if(X.job&&X.job.floor)return;const o=X.sten;if(o&&o.off&&X.t
   X.sten={h:ft,t:0,size,g:.2,c:at(ft),at:at(ft),T:1.55+.9*size,p:null}}
 function can(dt){const E=PL.eye||X.cam.position,d=aimDir();PL.wall=rayWall(E,d,3.4);X.rattle=Math.max(0,(X.rattle||0)-dt);if(X.rattle>0){PL.can=Math.min(100,PL.can+dt*75);PL.press=1}let now=false;
   if(PL.mode==='can'||X.sten){
-    if(keys.KeyF){if(!PL.fw){PL.fw=1;if(PL.mode!=='can'){PL.mode='can';PL.auto=0}begin(E,d)}}else{PL.fw=0;const s=X.sten;if(s&&!s.off){s.off=X.t;if(s.t>.02)nag(touch()?'Keep Heart held till it\u2019s done.':`Keep ${keyName('heart')} held till it\u2019s done.`)}}
+    if(keys.KeyF){if(!PL.fw){PL.fw=1;if(PL.mode!=='can'){PL.mode='can';PL.auto=0}begin(E,d)}}else{PL.fw=0;const s=X.sten;/* let go just before the end and the last of it goes on by itself */if(s&&!s.off&&!(s.t>.84)){s.off=X.t;if(s.t>.02)nag(touch()?'Keep Heart held till it\u2019s done.':`Keep ${keyName('heart')} held till it\u2019s done.`)}}
     const s=X.sten;if(s&&s.off&&X.t-s.off>10)X.sten=null;
     if(s&&!s.off&&(PL.stun>0||Math.hypot(s.c.x-PL.x,s.c.z-PL.z)>3.8||PL.hurt>.9))s.off=X.t;
     if(s&&!s.off){now=true;look(s,dt);if(s.g>0)s.g-=dt;else{const o=s.t;s.t+=dt/s.T;const q=P.heartStep(s.size),team='hearts';for(let t=s.k??o;t<Math.min(1,s.t);t+=q){s.p=P.heartStroke(s.h,t,s.size,team,.62);s.k=t+q}const[x,y]=P.heartAt(Math.min(.999,s.t),s.size);s.at=at(s.h,x*s.size/2,(y+.06)*s.size/2);PL.can-=dt*27/s.T*[1,.8,.62,.48][up('can')];if(PL.can<=0){PL.can=0;s.off=X.t;now=false;S.dry();nag(empty9())}

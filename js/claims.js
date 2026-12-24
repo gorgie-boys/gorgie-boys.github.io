@@ -16,7 +16,7 @@ export function finish(p,quick){if(!p)return 1;const q=p.heart();
   if(listen.heart(p,q,quick)){P.newStroke();return q}if(p.team==='hearts')return 1;
   if(q<(quick?.45:.6)){if(quick||q<.02)return q;if(p.small)nag('Too wee. Go bigger.',1,10);else nag(q>=.45?'Nearly. Bring the point down.':'That\u2019s no a heart, pal.',1,6);return q}
   const cover=p.team&&p.team!=='hearts',st=streetAt(p.px,p.pz),box=p.box;p.team='hearts';const k=P.keep(box);P.newStroke();if(!X.job)PL.heat=Math.min(100,PL.heat+16);S.good();const first=!SV.hearts.length;
-  let pay=cover?8:5;if(st&&!X.claims[st]){X.claims[st]=p;const n=count(),w=X.win;put(p,st,k);banner(`${st} is Hearts`,n<=w?`${n} of ${w} street${w===1?'':'s'}`:'Another one',2.8);if(n===w&&!X.over)whole()}else pay=Math.ceil(pay/2);
+  let pay=cover?8:5;if(st&&!X.claims[st]){X.claims[st]=p;const n=count(),w=X.win;put(p,st,k);banner(`${st} is Hearts`,n<=w?`${n} of ${w} street${w===1?'':'s'}`:'Another one',2.8,1);if(n===w&&!X.over)whole()}else pay=Math.ceil(pay/2);
   SV.quid+=pay;S.coin();toast(`+\u00a3${pay}  ${cover?'Painted over them.':q>.85?'Belter of a heart.':q>.7?'Nice heart.':'Heart up.'}`);if(P.solid(p.s)<.75&&!quick)nag('You can see the wall through it. Another coat.',0,12);save();if(first)listen.first(p);listen.done(p,q,st);return q}
 function put(p,st,k){const b=p.box;SV.hearts.push({st,k:TILE.k,x:+(p.s.ax+p.s.dx*b.u).toFixed(2),z:+(p.s.az+p.s.dz*b.u).toFixed(2),y:+b.y.toFixed(2),nx:+p.s.nx.toFixed(3),nz:+p.s.nz.toFixed(3),sz:+b.size.toFixed(2),d:k||undefined})}
 function whole(){X.over=true;const f=PLACES[TILE.k];if(!f)return;SV.quid+=50;save();setTimeout(()=>{S.good(1);banner(`${f[0]} is maroon`,`${total()} of ${FIFTY} hearts across the city. +\u00a350`,5);listen.whole&&listen.whole()},2900)}

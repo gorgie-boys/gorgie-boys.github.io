@@ -39,7 +39,6 @@ function shapes(){if(kitted)return kitted;const K=kitted={},fwd=(g,up,y,z)=>g.ro
     K.sign=J([rod([0,0,0],[0,2.75,0],.026,IRON,8),lathe([[.10,0],[.10,.03],[.03,.06]],IRON,10,45),lathe([[.022,2.72],[.045,2.80],[0,2.98]],IRON,8,45),G(f(.034),PALE,0,60),G(f(-.034).rotateY(Math.PI).translate(0,0,0),PALE,0,60),...[.036,-.036].map(z=>G(new THREE.PlaneGeometry(.54,.20).rotateY(z<0?Math.PI:0).translate(0,2.06,z),RED,0,60)),...[.037,-.037].flatMap(z=>[.12,.02,-.08].map((d,i)=>G(new THREE.PlaneGeometry(.34-.05*i,.018).rotateY(z<0?Math.PI:0).translate(0,1.72+d,z),[.12,.12,.12],0,60))),box(.56,.05,.05,0,2.18,0,IRON)])}
   K.basket=J([lathe([[.5,0],[.5,.25],[.34,.30],[.30,.9],[.42,.98],[.42,1.08],[0,1.08]],[.27,.24,.20],10,92),...Array.from({length:10},(_,i)=>{const t=i*.6283,c=Math.cos(t),s=Math.sin(t);return rod([c*.12,1.10,s*.12],[c*.42,1.85,s*.42],.018,IRON,5)}),...[1.4,1.85].map(y=>G(new THREE.TorusGeometry(y>1.5?.42:.24,.02,6,18).rotateX(Math.PI/2).translate(0,y,0),IRON,0,45))]);
   K.urn=J([lathe([[.42,0],[.42,.16],[.20,.24],[.16,.40],[.30,.52],[.44,.78],[.46,1.0],[.54,1.06],[.54,1.14],[.44,1.14],[.40,1.02],[0,1.02]],[.20,.185,.155],14,92)]);
-  K.booth=J([box(1.5,2.3,1.5,0,1.15,0,IRON,0,50),G(new THREE.ConeGeometry(1.25,.6,4).rotateY(Math.PI/4).translate(0,2.6,0),IRON,0,55),box(1.1,.8,.02,0,1.45,.756,[.05,.06,.07],0,20),box(1.3,.05,.32,0,.98,.86,DARK),box(1.3,.24,.02,0,2.08,.757,RED)]);
   return K}
 // a handrail through a list of points [x, y, z]: posts, a top rail and a middle one
 export function rail(P,h=.98,gap=1.35,mid=1){const o=[];for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],L=Math.hypot(b[0]-a[0],b[2]-a[2]),n=Math.max(1,Math.round(L/gap));o.push(rod([a[0],a[1]+h,a[2]],[b[0],b[1]+h,b[2]],.021,IRON,6));for(let k=1;k<=mid;k++)o.push(rod([a[0],a[1]+h*k/(mid+1),a[2]],[b[0],b[1]+h*k/(mid+1),b[2]],.012,IRON,4));for(let k=i?1:0;k<=n;k++){const t=k/n,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,z=a[2]+(b[2]-a[2])*t;o.push(rod([x,y-.05,z],[x,y+h,z],.017,IRON,5))}}return J(o)}
@@ -67,7 +66,6 @@ export function arms(){const K=shapes(),[ox,oz]=W.castle.o,X=W.extra||=[],h=(x,z
   for(const[x,z]of[[-138.6,110.8],[-139.2,101.7],[-139.1,105.2],[-190,8],[-194,12]])if(free(x,z))put('table',x,z,1,0,[.75,.9]);
   put('post',-158.9,10.1,.2,1,[.26,.26]);for(const[x,z]of[[-52,61.2],[-53.2,58.8]])if(free(x,z))put('k6',x,z,.8,-.6,[.46,.46]);
   for(const[x,z]of[[-159,13.5],[-160.7,71],[-118,-6.5],[-107,40.6]])if(free(x,z))put('bin',x,z,0,1,[.29,.29]);
-  for(const[x,z,a]of[[-12.6,20.5,1.7],[-16.8,28.5,1.9]])if(free(x,z))put(K.booth,x,z,Math.sin(a),Math.cos(a),[.8,.8]);
   if(free(-173.6,21))put(K.urn,-173.6,21,0,1,[.45,.45]);put(K.basket,-95.4,33.2,0,1,null,136.1);
   for(let i=0;i<9;i++){const x=-166.5+i*4.6,z=-5.6-(i-4)*.18;if(free(x,z)&&i%2===0)put('boll',x,z,0,1,[.1,.1])}
   // two kings guard the door: Bruce on the left, Wallace on the right

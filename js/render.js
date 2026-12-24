@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {Sun,SU} from './sun.js';
 import {GLH} from './tile.js';
 import {Steady} from './steady.js';
-import {DIR,LITE,LV} from './pix.js';
+import {DIR,LITE,LV,bitmap,load} from './pix.js';
 // one haze for street and skyline: thin close up, blue-grey by the castle, nearly gone by the Pentlands
 THREE.ShaderChunk.fog_fragment=`#ifdef USE_FOG
  float fd_=max(vFogDepth,0.);float fogFactor=.90*(fogDensity<.0004?.2:mix(.42,1.,smoothstep(.0007,.0015,fogDensity)))*(1.-exp(-fd_/4300.))+.26*min(1.,fogDensity/.0017)*(1.-exp(-fd_/900.))*exp(-fd_/2500.);gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor*mix(vec3(1.),vec3(.88,.97,1.12),smoothstep(600.,4000.,fd_)*.7),fogFactor);
@@ -17,10 +17,10 @@ export function makeRenderer(){
   r.setPixelRatio(Math.min(devicePixelRatio,1.5));r.autoClear=false;return r}
 export const SKY={sun:.59672,share:.5397135,gain:3.1,fill:1.25,haze:[.62,.68,.78]};
 export async function sky(renderer,scene){
-  const[t,bg]=await Promise.all(['pix/light.jpg',DIR+'dome.jpg'].map(f=>new THREE.TextureLoader().loadAsync(f)));
+  const bg=load(DIR+'dome.jpg',{srgb:1,an:1,wrap:0}),im=await bitmap('pix/light.jpg',0);await bg.ready;if(!bg.image)throw new Error('the sky');
   // turn the photographed sky so its sun sits where ours does. Edinburgh's is never high: an autumn afternoon, long shadows down the street
   const rot=SKY.sun-Math.atan2(SUN.z,SUN.x);
-  const w=t.image.width,h=t.image.height,cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(t.image,0,0);const d=cx.getImageData(0,0,w,h).data,c=new Float32Array(w*h*4),hf=new Uint16Array(w*h*4);for(let i=0;i<c.length;i++)hf[i]=THREE.DataUtils.toHalfFloat(c[i]=i%4===3?1:(d[i]/255)**2*6);t.dispose();
+  const w=im.width,h=im.height,cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(im,0,0);const d=cx.getImageData(0,0,w,h).data,c=new Float32Array(w*h*4),hf=new Uint16Array(w*h*4);for(let i=0;i<c.length;i++)hf[i]=THREE.DataUtils.toHalfFloat(c[i]=i%4===3?1:(d[i]/255)**2*6);if(im.close)im.close();
   const e=new THREE.DataTexture(hf,w,h,THREE.RGBAFormat,THREE.HalfFloatType);e.mapping=THREE.EquirectangularReflectionMapping;e.minFilter=e.magFilter=THREE.LinearFilter;e.flipY=true;e.needsUpdate=true;
   const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromEquirectangular(e).texture;pm.dispose();e.dispose();scene.environmentIntensity=SKY.fill;scene.environmentRotation.y=rot;
   // the same sky, shrunk, for the light on matt surfaces
@@ -50,8 +50,8 @@ export const U={...SU,held:{value:1},skyT:{value:null},skyK:{value:new THREE.Vec
 // which way a vehicle's flank faces: for what its paint and glass reflect
 export const SIDE={v:'varying vec3 vSd;',b:'vSd=vec3(0.,0.,1.);\n#ifdef USE_INSTANCING\nvSd=mat3(instanceMatrix)*vSd;\n#endif\nvSd=mat3(modelMatrix)*vSd;'};
 let csm;
-export function makeCSM(scene,intensity=11){
-  csm=new Sun(scene,SUN,intensity,LITE?1024:2048);return csm}
+export function makeCSM(scene,r,intensity=11){
+  csm=new Sun(scene,SUN,intensity,LITE?1024:2048);if(r&&!/[?&]sheets=0/.test(location.search))csm.hook(r);return csm}
 // Adds shadows, sky openness, soot and wet ground to a standard material.
 export function dress(m,o={}){if(m.side===0)m.shadowSide=o.solid?null:2;
   if(o.csm!==false)csm.setup(m,o.csm==='far');
@@ -84,25 +84,28 @@ export function dress(m,o={}){if(m.side===0)m.shadowSide=o.solid?null:2;
     s.fragmentShader=f.replace(/BACK/g,`vec3(${(-SUN.x).toFixed(4)},0.,${(-SUN.z).toFixed(4)})`)};
   m.customProgramCacheKey=()=>(o.key||'std')+(o.csm===false?'n':o.csm||'');return m}
 export const SOOT=`{vec2 q=vec2(vWp.x+vWp.z,vWp.y);vec3 big=textureLod(sootMap,q/23.,5.5-LV).rgb;float l=dot(big,vec3(.33));
-  float runs=textureLod(sootMap,vec2(q.x/1.3,q.y/21.+.4),2.-LV).g;vec3 streak=textureLod(sootMap,vec2(q.x/5.,q.y/46.),4.-LV).rgb;float h=vWp.y-gH(vWp.xz);diffuseColor.rgb*=1.-.34*smoothstep(.40,.62,runs)*smoothstep(1.,5.,h);diffuseColor.rgb*=1.-.38*smoothstep(1.5,0.,h+runs*.8-.3);
+  float runs=textureLod(sootMap,vec2(q.x/1.3,q.y/21.+.4),2.-LV).g;vec3 streak=textureLod(sootMap,vec2(q.x/5.,q.y/46.),4.-LV).rgb;float h=vWp.y-gH(vWp.xz);diffuseColor.rgb*=1.-.34*smoothstep(.40,.62,runs)*smoothstep(1.,5.,h);diffuseColor.rgb*=(1.-.46*smoothstep(1.5,0.,h+runs*.8-.3))*(1.-.28*smoothstep(.30,.02,h+runs*.18-.06));
   float soot=clamp((.30-l)*4.6+(.27-dot(streak,vec3(.33)))*3.4+.10+.3*smoothstep(1.2,0.,h),0.,1.);
   diffuseColor.rgb*=mix(vec3(1.),vec3(.34,.33,.34),soot*(.36+.64*hb*hb));}`;
 // along the kerb: a channel full of grit, dust and last year's leaves, and a dark line where the tar meets the stone
 export const GUT=`{float kd=(texture2D(greenMap,(vWp.xz-gb.xz)/(gb.yw-gb.xz)).a-.5)*5.,gt=texture2D(sootMap,vWp.xz*.83).g,g2=texture2D(sootMap,vWp.xz*4.1).r;
   float ch=smoothstep(.46,.20,kd+(gt-.36)*.55);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.66+vec3(.020,.016,.011)*g2,ch);diffuseColor.rgb*=1.-.5*smoothstep(.07,.0,kd);}`;
 // tar and stone underfoot get more of the sky than the walls do, and show it in the shade
-export const LIFT=k=>`{float dl=dot(reflectedLight.directDiffuse,vec3(.33))/max(dot(diffuseColor.rgb,vec3(.33)),.004);reflectedLight.indirectDiffuse*=mix(${k.toFixed(2)},1.08,clamp(dl*.8,0.,1.));}`;
+export const LIFT=k=>`{float dl=dot(reflectedLight.directDiffuse,vec3(.33))/max(dot(diffuseColor.rgb,vec3(.33)),.004);reflectedLight.indirectDiffuse*=mix(vec3(${(k*.985).toFixed(3)},${(k*1.005).toFixed(3)},${(k*.955).toFixed(3)}),vec3(1.08),clamp(dl*.8,0.,1.));}`;
 export const WET=`{float n=textureLod(sootMap,vWp.xz/17.,4.5-LV).g+textureLod(sootMap,vWp.xz/5.3+.37,3.5-LV).g*.6,off_=smoothstep(8.,30.,length(vWp-cameraPosition));
   float mc=dot(texture2D(macro,vWp.xz/9.).rgb,vec3(.33))/.128,m2=dot(textureLod(macro,vWp.xz/41.+.3,3.-LV).rgb,vec3(.33))/.128;
   vec2 cu=mat2(.8,.6,-.6,.8)*vWp.xz/4.6;float ci=floor(textureLod(sootMap,vWp.xz/53.,4.-LV).g*26.);float cr=dot(textureGrad(crackMap,cu+fract(sin(vec2(ci*12.98,ci*78.23))*437.5),dFdx(cu),dFdy(cu)).rgb,vec3(.33))/.098,cm=smoothstep(.44,.66,n+.25*(textureLod(sootMap,vWp.xz/31.+.7,4.-LV).r-.3));
-  float g=dot(diffuseColor.rgb,vec3(.33));diffuseColor.rgb=mix(vec3(g),diffuseColor.rgb,.2)*vec3(.300,.302,.306);
-  diffuseColor.rgb*=mix(1.,mc,mix(.8,.14,off_))*mix(1.,m2,.45)*mix(1.,min(cr,1.25),(.28+.62*cm)*(1.-.75*off_))*mix(1.05,.83,smoothstep(.36,.6,n));
-  float tr=textureLod(sootMap,vWp.xz/2.1,1.-LV).b;diffuseColor.rgb*=1.-.35*smoothstep(.52,.7,tr);
+  float g=dot(diffuseColor.rgb,vec3(.33));diffuseColor.rgb=mix(vec3(g),diffuseColor.rgb,.2)*vec3(.264,.266,.271);
+  diffuseColor.rgb*=mix(1.,mc,mix(.8,.14,off_))*mix(1.,m2,.2)*mix(1.,min(cr,1.25),(.28+.62*cm)*(1.-.75*off_))*mix(1.02,.93,smoothstep(.36,.6,n));
+  float tr=textureLod(sootMap,vWp.xz/2.1,1.-LV).b;diffuseColor.rgb*=1.-.13*smoothstep(.52,.7,tr);
   // where the road has been dug up and put back: squared-off patches along the street, darker or paler, with a tar seam
   {vec2 du=(vWp.xz-gb.xz)/(gb.yw-gb.xz),a=texture2D(dirMap,du).rg*2.-1.;float al=length(a);a/=max(al,.01);vec2 p=vec2(dot(vWp.xz,a),dot(vWp.xz,vec2(-a.y,a.x)))/vec2(9.,3.4),id=floor(p),f=fract(p);float r1=fract(sin(dot(id,vec2(12.98,78.23)))*4375.5),r2=fract(r1*37.7),r3=fract(r1*91.3);
    if(r1<.34){vec2 lo=vec2(.08+.3*r2,.10+.35*r3),hi=lo+vec2(.22+.35*r3,.28+.25*r2);vec2 dd=max(lo-f,f-hi)*vec2(9.,3.4);float e=max(dd.x,dd.y),fw=fwidth(vWp.x)+fwidth(vWp.z)+.004;float in_=smoothstep(fw,-fw,e),sm=smoothstep(.035+fw,.01,abs(e))*clamp(.05/fw,0.,1.);diffuseColor.rgb*=mix(1.,r2<.6?.66:1.22,in_);diffuseColor.rgb*=1.-.55*sm;}}
   // oil and rubber
-  {float o=textureLod(sootMap,vWp.xz/3.1+.6,3.-LV).r*textureLod(sootMap,vWp.xz/13.+.2,4.-LV).g;diffuseColor.rgb*=1.-.26*smoothstep(.16,.30,o);}}`+GUT;
+  {float o=textureLod(sootMap,vWp.xz/3.1+.6,3.-LV).r*textureLod(sootMap,vWp.xz/13.+.2,4.-LV).g;diffuseColor.rgb*=1.-.12*smoothstep(.16,.30,o);}
+  // wear runs with the traffic: long stains down the lane, a line polished by the wheels and drips of oil between them
+  {vec2 du=(vWp.xz-gb.xz)/(gb.yw-gb.xz),a=texture2D(dirMap,du).rg*2.-1.;a/=max(length(a),.01);vec2 q=vec2(dot(vWp.xz,a),dot(vWp.xz,vec2(-a.y,a.x)));float l1=textureLod(sootMap,q/vec2(34.,4.1)+.6,3.-LV).r,l2=textureLod(sootMap,q/vec2(12.,1.3)+.2,2.-LV).g,ko=(texture2D(greenMap,du).a-.5)*5.;
+   diffuseColor.rgb*=1.-.24*smoothstep(.36,.62,l1)-.13*smoothstep(.40,.68,l2);diffuseColor.rgb*=1.+.11*smoothstep(.36,.0,abs(ko-.95))-.20*smoothstep(.45,.0,abs(ko-1.75))*(.35+l2);}}`+GUT;
 
 const V='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}';
 const fs=(f,u)=>new THREE.ShaderMaterial({vertexShader:V,fragmentShader:f,uniforms:u,depthTest:false,depthWrite:false});
@@ -178,12 +181,14 @@ export class Finish{
   // In the shade the eye opens up and the sky is held back by as much, the way a photographer's graduated filter does it.
   meter(el){const r=this.r,street=this.mf.uniforms.lens.value>0,got=()=>{const v=THREE.DataUtils.fromHalfFloat(this.px4[0]);if(v>0)this.E=v},want=()=>street?Math.max(.74,Math.min(2.4,Math.pow(this.K/this.E,.8))):1;
     if(this.hot){this.hot=0;this.cuts=(this.cuts||0)+1;r.readRenderTargetPixels(this.ev[0],0,0,1,1,this.px4);got();this.A=want()}
-    else{if(!this.asked&&(this.nth=(this.nth||0)+1)%4===0){this.asked=1;const c=this.cuts,late=new Uint16Array(4);r.readRenderTargetPixelsAsync(this.ev[0],0,0,1,1,late).then(()=>{if(c===this.cuts){this.px4.set(late);got()}},()=>{}).then(()=>{this.asked=0});const gl=r.getContext();gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null)}this.A+=(want()-this.A)*(1-Math.exp(-el*7))}
+    else{if(!this.fence&&(this.nth=(this.nth||0)+1)%8===0){const gl=r.getContext();r.setRenderTarget(this.ev[0]);if(!this.pbo){this.pbo=gl.createBuffer();gl.bindBuffer(gl.PIXEL_PACK_BUFFER,this.pbo);gl.bufferData(gl.PIXEL_PACK_BUFFER,16,gl.STREAM_READ)}else gl.bindBuffer(gl.PIXEL_PACK_BUFFER,this.pbo);gl.readPixels(0,0,1,1,gl.RGBA,gl.FLOAT,0);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);this.fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);this.fcut=this.cuts;this.fn=0}this.A+=(want()-this.A)*(1-Math.exp(-el*7))}
     U.held.value=Math.pow(Math.max(this.A,1),-.75)}
+  // the meter's number is picked up as a picture begins, while the chip has nothing else to do: asked for in the middle of one, it costs five thousandths of a second
+  fetch(){if(!this.fence||++this.fn<3)return;const gl=this.r.getContext(),s=gl.clientWaitSync(this.fence,0,0);if(s===gl.TIMEOUT_EXPIRED)return;gl.deleteSync(this.fence);this.fence=null;if(s===gl.WAIT_FAILED)return;const v=this.pxf||(this.pxf=new Float32Array(4));gl.bindBuffer(gl.PIXEL_PACK_BUFFER,this.pbo);gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,v);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);if(this.fcut===this.cuts&&v[0]>0&&v[0]<1e4)this.E=v[0]}
   // the light version leaves the corner shading out and takes two samples a point
   light(on){this.lite=on;const n=this.st?0:on||LITE?2:4;if(this.a.samples!==n){this.a.samples=n;this.a.dispose()}}
   go(m,t){this.q.material=m;this.r.setRenderTarget(t);this.r.render(this.q,this.c)}
-  render(scene,cam,vs,vc){const r=this.r,A=this.a,fc=scene.fog&&scene.fog.color;if(fc){if(!this.haze)this.haze=fc.clone();fc.copy(this.haze).multiplyScalar(U.held.value)}const gl=r.getContext(),now=performance.now(),el=Math.min(.2,(now-(this.lt||now))/1e3);this.lt=now;const st=this.st;if(st)st.nudge(this.w,this.h,this.k,cam,vs&&vc);r.setRenderTarget(A);r.clear();
+  render(scene,cam,vs,vc){this.fetch();const r=this.r,A=this.a,fc=scene.fog&&scene.fog.color;if(fc){if(!this.haze)this.haze=fc.clone();fc.copy(this.haze).multiplyScalar(U.held.value)}const gl=r.getContext(),now=performance.now(),el=Math.min(.2,(now-(this.lt||now))/1e3);this.lt=now;const st=this.st;if(st)st.nudge(this.w,this.h,this.k,cam,vs&&vc);r.setRenderTarget(A);r.clear();
     if(vs){const n=A.samples;gl.depthRange(0,.02);A.samples=0;r.render(vs,vc);A.samples=n;gl.depthRange(0,1)}
     r.render(scene,cam);let u;
     if(!this.lite){u=this.mao.uniforms;u.d.value=A.depthTexture;u.ip.value.copy(cam.projectionMatrixInverse);u.px.value.set(1/this.w,1/this.h);u.fy.value=cam.projectionMatrix.elements[5]/2;u.turn.value=st?st.n%16:0;this.go(this.mao,this.ao);

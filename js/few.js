@@ -10,6 +10,7 @@ export const FEW={
   gap:f(.14,.62),   // how much of the rings round the performers stays empty
   near:f(10,3),     // so many of the nearest are whole bodies with fingers and a face, within 13 m
   spare:f(7,2),     // whole bodies kept for the next one
+  first:f(8,5),     // so many of them are there when the curtain goes up
   crew:f(8,2),      // bodies loaded only for rivals and mates
   cars:f(19,6),     // vehicles on the move
   pic:f(512,256),   // the picture of a far-off body, pixels

@@ -5,10 +5,10 @@ import {halts,plates,REGS,shapes as haltKit} from './halt.js';
 import * as THREE from 'three';
 import {mergeGeometries} from '../vendor/jsm/utils/BufferGeometryUtils.js';
 import {dress,U} from './render.js';
-import {W,H,cell,rng} from './world.js';
-import {zoneAt} from './stone.js';
+import {W,H,cell,rng,mb} from './world.js';
+import {zoneAt,wc0} from './stone.js';
 import {T as TILE} from './tile.js';
-const BLK=[.018,.019,.021],GRY=[.085,.09,.095],RED=[.27,.013,.011],WHT=[.60,.60,.58],YEL=[.50,.33,.02],GRN=[.018,.055,.036],STL=[.30,.31,.32],STONE=[.34,.31,.26],BRZ=[.075,.062,.042],WOOD=[.16,.095,.05],GOLD=[.50,.34,.09],BLUE=[.012,.05,.26],SHEL=[.032,.034,.038];
+const BLK=[.018,.019,.021],GRY=[.085,.09,.095],RED=[.27,.013,.011],WHT=[.60,.60,.58],YEL=[.50,.33,.02],GRN=[.018,.055,.036],STL=[.30,.31,.32],STONE=[.34,.31,.26],BRZ=[.075,.062,.042],WOOD=[.16,.095,.05],GOLD=[.50,.34,.09],BLUE=[.012,.05,.26],SHEL=[.032,.034,.038],KSK=[.060,.063,.068];
 // uv carries two small numbers per point: what kind of lamp it is (0 = not one) and how rough the surface is, in hundredths
 export const G=(g,c,k=0,r=55)=>{g=g.index?g.toNonIndexed():g;const n=g.attributes.position.count,a=new Float32Array(n*3),u=new Float32Array(n*2);for(let i=0;i<n;i++){a.set(c,i*3);u[i*2]=k;u[i*2+1]=r}g.setAttribute('color',new THREE.BufferAttribute(a,3));g.setAttribute('uv',new THREE.BufferAttribute(u,2));return g};
 export const box=(x,y,z,a,b,c,col,k,r)=>G(new THREE.BoxGeometry(x,y,z).translate(a,b,c),col,k,r),cyl=(r0,r1,h,a,b,c,col,n=10,k,r)=>G(new THREE.CylinderGeometry(r0,r1,h,n).translate(a,b,c),col,k,r),lathe=(p,col,n=16,r)=>G(new THREE.LatheGeometry(p.map(q=>new THREE.Vector2(...q)),n),col,0,r),disc=(r,x,y,z,col,k,n=14)=>G(new THREE.CircleGeometry(r,n).translate(x,y,z),col,k,20),J=a=>mergeGeometries(a);
@@ -29,7 +29,7 @@ function shapes(){
   // ---- telephone kiosk of 1936
   {const o=[box(.92,.10,.92,0,.05,0,[.12,.12,.12]),box(.90,.30,.90,0,.25,0,RED,0,30)],y0=.42,y1=2.02;for(const x of[-.41,.41])for(const z of[-.41,.41])o.push(box(.085,2.0,.085,x,1.2,z,RED,0,30));o.push(box(.90,.28,.90,0,2.16,0,RED,0,30),box(.80,.10,.80,0,2.35,0,RED,0,30),G(new THREE.SphereGeometry(.56,16,5,0,6.3,0,.78).scale(1,.42,1).translate(0,2.235,0),RED,0,30));
     for(let s=0;s<4;s++){const r=g=>g.rotateY(s*Math.PI/2);o.push(r(box(.60,.115,.012,0,2.165,.452,[.62,.62,.56],5)));o.push(r(box(.44,.045,.004,0,2.165,.46,[.02,.02,.02])));if(s===2){o.push(r(box(.74,1.62,.02,0,1.22,.42,RED,0,30)),r(box(.30,.55,.12,0,1.35,.34,BLK)),r(box(.10,.22,.05,-.13,1.42,.27,[.03,.03,.03])));continue}for(let i=0;i<=8;i++)o.push(r(box(.74,.022,.022,0,y0+(y1-y0)*i/8,.425,RED,0,30)));for(const x of[-.22,.22])o.push(r(box(.022,1.6,.022,x,1.22,.425,RED,0,30)))}KIT.k6=J(o)}
-  {const o=[box(.90,.07,.90,0,2.17,0,STL,0,35),box(.90,.20,.90,0,2.05,0,[.02,.02,.025]),box(.62,.09,.01,0,2.06,.456,[.55,.55,.5],5)];for(const x of[-.42,.42])for(const z of[-.42,.42])o.push(box(.05,2.0,.05,x,1.0,z,STL,0,35));for(let s=1;s<4;s++)for(const y of[.28,1.05])o.push(box(.84,.05,.03,0,y,.42,STL,0,35).rotateY(s*Math.PI/2));o.push(box(.34,.62,.13,0,1.35,-.34,[.03,.03,.035]),box(.1,.2,.05,-.11,1.45,-.25,BLK));KIT.kiosk=J(o)}
+  {const o=[box(.90,.07,.90,0,2.17,0,KSK,0,35),box(.90,.20,.90,0,2.05,0,[.02,.02,.025]),box(.62,.09,.01,0,2.06,.456,[.55,.55,.5],5)];for(const x of[-.42,.42])for(const z of[-.42,.42])o.push(box(.05,2.0,.05,x,1.0,z,KSK,0,35));for(let s=1;s<4;s++)for(const y of[.28,1.05])o.push(box(.84,.05,.03,0,y,.42,KSK,0,35).rotateY(s*Math.PI/2));o.push(box(.34,.62,.13,0,1.35,-.34,[.03,.03,.035]),box(.1,.2,.05,-.11,1.45,-.25,BLK));KIT.kiosk=J(o)}
   // ---- benches
   const slat=(y,z,t=0)=>G(new THREE.BoxGeometry(1.72,.028,.092).rotateX(t).translate(0,y,z),WOOD,0,75);
   const legs=(b)=>[-.68,.68].flatMap(x=>[box(.05,.42,.05,x,.21,.19,BLK),box(.05,.42,.05,x,.21,-.19,BLK),box(.05,.05,.46,x,.40,0,BLK),...(b?[G(new THREE.BoxGeometry(.05,.52,.045).rotateX(-.2).translate(x,.66,-.245),BLK),box(.05,.045,.42,x,.64,.0,BLK),box(.05,.24,.045,x,.53,.2,BLK)]:[])]);
@@ -55,7 +55,7 @@ function shapes(){
   KIT.stone=J([box(.95,1.25,.34,0,.62,0,STONE,0,92),box(.56,.40,.02,0,.86,.175,BRZ,0,45)]);
   KIT.table=J([box(1.8,.045,.74,0,.74,0,WOOD,0,75),box(1.8,.04,.26,0,.45,.62,WOOD,0,75),box(1.8,.04,.26,0,.45,-.62,WOOD,0,75),...[-.6,.6].flatMap(x=>[box(.07,.07,1.5,x,.41,0,WOOD,0,75),G(new THREE.BoxGeometry(.07,.86,.07).rotateX(.42).translate(x,.36,.36),WOOD,0,75),G(new THREE.BoxGeometry(.07,.86,.07).rotateX(-.42).translate(x,.36,-.36),WOOD,0,75)])]);
   KIT.clock=J([lathe([[.20,0],[.20,.35],[.12,.42],[.10,1.1],[.075,1.15],[.07,2.95],[.13,3.0],[.13,3.08],[.06,3.15]],BLK,14,45),G(new THREE.CylinderGeometry(.40,.40,.24,24).rotateX(Math.PI/2).translate(0,3.55,0),BLK,0,45),...[1,-1].flatMap(s=>[disc(.345,0,3.55,.124,[.62,.61,.55],5,24),box(.022,.20,.004,0,3.63,.128,BLK),G(new THREE.BoxGeometry(.018,.27,.004).rotateZ(-1.05).translate(.115,3.61,.129),BLK),...Array.from({length:12},(_,i)=>G(new THREE.BoxGeometry(.012,.045,.003).translate(0,.30,0).rotateZ(i*Math.PI/6).translate(0,3.55,.127),BLK))].map(g=>s>0?g:g.rotateY(Math.PI))),lathe([[.05,3.95],[.09,4.0],[.03,4.12],[0,4.2]],GOLD,10,35)]);
-  KIT.block=box(.95,.52,.55,0,.26,0,[.205,.20,.188],0,92);KIT.plant=J([box(1.25,.52,.55,0,.26,0,WOOD.map(v=>v*.8),0,80),box(1.15,.02,.45,0,.525,0,[.03,.022,.015],0,95)]);
+  KIT.plant=J([box(1.25,.52,.55,0,.26,0,WOOD.map(v=>v*.8),0,80),box(1.15,.02,.45,0,.525,0,[.03,.022,.015],0,95)]);
   KIT.gun=J([G(new THREE.LatheGeometry([[0,-1.1],[.17,-1.08],[.20,-1.0],[.205,-.6],[.17,-.55],[.155,.55],[.12,.95],[.155,1.05],[.155,1.12],[.085,1.13],[.08,.7]].map(q=>new THREE.Vector2(...q)),16).rotateX(Math.PI/2).rotateX(-.06).translate(0,.86,.1),[.025,.027,.026],0,50),...[-.32,.32].flatMap(x=>[box(.12,.55,1.5,x,.42,-.1,[.055,.05,.045],0,80),...[-.55,.45].map(z=>G(new THREE.CylinderGeometry(.22,.22,.10,14).rotateZ(Math.PI/2).translate(x*1.35,.22,z),[.03,.03,.03]))])]);
   KIT.fount=J([lathe([[.24,0],[.24,.1],[.13,.16],[.12,.72],[.25,.86],[.25,.93],[.19,.94],[.17,.89],[0,.88]],[.19,.18,.17],16,60)]);
   // ---- bus shelter: dark frame, flat roof, lit poster at one end
@@ -118,6 +118,10 @@ export function kit(scene,map){shapes();const R=rng(515),A=[],B=[],C=[],solid=(x
   // the cones of the High Street and Waverley Bridge stand in rows along both kerbs
   const cn=map.st&&map.st.cn||[];for(const[x,z]of cn)if(fine(x,z)&&!W.cars.some(c=>Math.hypot(c.x-x,c.z-z)<.7)){put('cone',x,z,(x*7+z*3)%6,.96+((x*13+z*7)%1+1)%1*.12);solid(x,z,.17,.17)}
   const zn=(x,z)=>zoneAt(x,z,TILE.name);W.statue=[];W.hub||=[];
+  // a block of Craigleith stone to sit on, its edges taken off
+  const slab=(x,z,a)=>{const c=Math.cos(a),s=Math.sin(a),y=H(x,z),m=mb('dress',x,z),C=wc0(13,[.185,.174,.155],3),k=(x*3.1+z*1.7)%1,P=(u,h,v)=>[x+u*c+v*s,y+h,z-u*s+v*c],q=(A,B,D,E,n,w,h)=>m.quad(A,B,D,E,[n[0]*c+n[2]*s,n[1],-n[0]*s+n[2]*c],[k,k,k+w,k,k+w,k+h,k,k+h],C),a0=.48,b0=.28,t=.50,e=.028;
+    for(const[u,v,l]of[[0,1,a0],[1,0,b0],[0,-1,a0],[-1,0,b0]]){const d=v?b0:a0,R=(o,h,i)=>v?P(o*v,h,(d-i)*v):P((d-i)*u,h,-o*u);q(R(-l,-.2,0),R(l,-.2,0),R(l,t-e,0),R(-l,t-e,0),[u,0,v],l,.35);q(R(-l,t-e,0),R(l,t-e,0),R(l-e,t,e),R(-l+e,t,e),[u*.7,.7,v*.7],l,.03)}
+    q(P(-a0+e,t,b0-e),P(a0-e,t,b0-e),P(a0-e,t,-b0+e),P(-a0+e,t,-b0+e),[0,1,0],.48,.28)};
   const room=(x,z,r)=>fine(x,z)&&fine(x+r,z)&&fine(x-r,z)&&fine(x,z+r)&&fine(x,z-r);
   for(let[k,x,z,d,v]of map.fur){if(!fine(x,z))continue;const n=toRoad(x,z,22);
     // half a metre clear of the kerb, and a telephone cabinet with its back to the wall
@@ -132,7 +136,7 @@ export function kit(scene,map){shapes();const R=rng(515),A=[],B=[],C=[],solid=(x
     else if(k===6||k===7)W.hub.push([x,z,face,Math.floor(R()*4)]);
     else if(k===8){put('cab',x,z,face,.87);solid(x,z,.40,.2,face)}
     else if(k===9){put('grit',x,z,face);solid(x,z,.46,.33,face)}
-    else if(k===10){if(v){put('finger',x,z,face);solid(x,z,.1,.1)}else{put('totem',x,z,face);B.push(['here',x,H(x,z),z,face]);solid(x,z,.38,.08,face)}}
+    else if(k===10){if(v){put('finger',x,z,face);solid(x,z,.1,.1)}else if(toRoad(x,z,9)){put('totem',x,z,face);B.push(['here',x,H(x,z),z,face]);solid(x,z,.38,.08,face)}}
     else if(k===11){if(v===9){put('bench',x,z,face);solid(x,z,.86,.26,face)}else if(v===1){put('plinth',x,z,face);solid(x,z,1.45,1.45,face);W.statue.push([x,H(x,z)+2.82,z,face])}else{put(v===2?'cross':v===3?'obel':'stone',x,z,face);solid(x,z,v===2?1.3:v===3?1.2:.48,v===2?1.3:v===3?1.2:.2,face)}}
     else if(k===12){put('plant',x,z,face);solid(x,z,.63,.28,face);for(const o of[-.36,0,.36])W.hedge.push([x+Math.cos(face)*o,H(x,z)+.72,z-Math.sin(face)*o,.55+R()*.15,R()*6])}
     else if(k===13){put('flag',x,z);solid(x,z,.1,.1);B.push(['flag',x,H(x,z),z,-.65])}
@@ -140,14 +144,19 @@ export function kit(scene,map){shapes();const R=rng(515),A=[],B=[],C=[],solid=(x
     else if(k===15){put('meter',x,z,d>=0?face:back);solid(x,z,.18,.16,face)}
     else if(k===17){put('charge',x,z,face);solid(x,z,.16,.13,face)}
     else if(k===19){put('clock',x,z,face);solid(x,z,.2,.2)}
-    else if(k===20){put('block',x,z,face);solid(x,z,.47,.27,face)}
+    else if(k===20){slab(x,z,face);solid(x,z,.47,.27,face)}
     else if(k===21){put('gun',x,z,face);solid(x,z,.5,1,face)}
     else if(k===22){put('fount',x,z,face);solid(x,z,.24,.24)}}
+  {const shopAt=(x,z)=>W.shopf.some(s=>{const p=s.P((s.a+s.z)/2,0,.3);return Math.hypot(p[0]-x,p[2]-z)<(s.z-s.a)/2+.6});const have=map.fur.filter(f=>f[0]===1).map(f=>[f[1],f[2]]),free=(x,z,r)=>room(x,z,.34)&&!W.cars.some(c=>Math.hypot(c.x-x,c.z-z)<r+(c.l>1?1.6:.2));
+    for(const r of map.roads){if(!r.n||!/^(primary|secondary|tertiary|trunk)$/.test(r.c))continue;const l=r.l;let s=0,g=14;for(let i=0;i<l.length-2;i+=2){const ax=l[i],az=l[i+1],dx=l[i+2]-ax,dz=l[i+3]-az,L=Math.hypot(dx,dz);if(L<.1)continue;const ux=dx/L,uz=dz/L;for(;g<s+L;g+=26){const x=ax+ux*(g-s),z=az+uz*(g-s);if(x<-440||x>500||z<-350||z>350)continue;const n=Math.round(g/26),sd=n%2?1:-1;
+      let d=1;while(d<13&&cell(x-uz*sd*d,z+ux*sd*d)===1)d+=.2;if(d>12.5)continue;const X=x-uz*sd*(d+.62),Z=z+ux*sd*(d+.62),yaw=Math.atan2(uz*sd,-ux*sd);
+      if(n%4===3){let q=d+1;while(q<d+9&&cell(x-uz*sd*q,z+ux*sd*q)===0)q+=.1;if(q>d+8.8||q<d+2.2)continue;const A=x-uz*sd*(q-.3),B2=z+ux*sd*(q-.3);if(!W.cars.some(c=>Math.hypot(c.x-A,c.z-B2)<1.1)&&fine(A,B2)&&!shopAt(A,B2)){put('cab',A,B2,yaw,.87);solid(A,B2,.40,.2,yaw)}}
+      else if(free(X,Z,.55)&&have.every(h=>Math.hypot(h[0]-X,h[1]-Z)>32)){have.push([X,Z]);put('bin',X,Z,yaw);solid(X,Z,.29,.29)}}s+=L}}}
   if(W.castle){const[ox,oz]=W.castle.o;for(const[x,y,z,s]of W.poles||[]){A.push([KIT.flag,x+ox,y,z+oz,0,s,0]);B.push(['flag',x+ox,y,z+oz,-.65,s])}}for(const e of W.extra||[]){A.push([typeof e[0]==='string'?KIT[e[0]]:e[0],...e.slice(1,6),e[6]||0]);if(e[7])solid(e[1],e[3],e[7][0],e[7][1],e[4])}
   // ---- the paint and metal
-  const mat=dress(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.5,side:2}),{key:'kit',vpars:'attribute float ph;varying vec3 vK;',vbegin:'vK=vec3(uv,ph);',fpars:'varying vec3 vK;'+SIGGL,
+  const mat=dress(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.5,side:2}),{key:'kit',vpars:'attribute float ph;varying vec3 vK;',vbegin:'vK=vec3(uv,ph);',fpars:'varying vec3 vK;uniform float held;'+SIGGL,
     color:'{diffuseColor.rgb*=diffuseColor.rgb;float n=texture2D(sootMap,vec2(vWp.x+vWp.z,vWp.y)*.9).g;if(vK.x<.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.107,.095),smoothstep(.25,.6,n)*.22+.45*smoothstep(.30,.0,vWp.y-gH(vWp.xz))*n);}',rough:'roughnessFactor=vK.y*.01;',
-    emissive:`if(vK.x>.5){int k=int(vK.x+.5);float s=sigS(vK.z);vec3 e=vec3(0.);if(k==1)e=vec3(3.4,.10,.03)*step(s,1.5);else if(k==2)e=vec3(3.,1.05,.03)*(s>.5&&s<1.5||s>2.5?1.:0.);else if(k==3)e=vec3(.05,2.6,1.15)*(s>1.5&&s<2.5?1.:0.);else if(k==4)e=vec3(2.2,.85,.04)*step(.5,fract(time*.62+dot(floor(vWp.xz*.2),vec2(.37,.61))));else if(k==5)e=diffuseColor.rgb*.45;else if(k==6)e=vec3(1.9,.07,.03)*step(.5,s);else e=vec3(.04,1.6,.6)*step(s,.5);totalEmissiveRadiance+=e;}`});
+    emissive:`if(vK.x>.5){int k=int(vK.x+.5);float s=sigS(vK.z);vec3 e=vec3(0.);if(k==1)e=vec3(3.4,.10,.03)*step(s,1.5);else if(k==2)e=vec3(3.,1.05,.03)*(s>.5&&s<1.5||s>2.5?1.:0.);else if(k==3)e=vec3(.05,2.6,1.15)*(s>1.5&&s<2.5?1.:0.);else if(k==4)e=vec3(2.2,.85,.04)*step(.5,fract(time*.62+dot(floor(vWp.xz*.2),vec2(.37,.61))));else if(k==5)e=diffuseColor.rgb*.45;else if(k==6)e=vec3(1.9,.07,.03)*step(.5,s);else e=vec3(.04,1.6,.6)*step(s,.5);totalEmissiveRadiance+=e*held*.62;}`,uniforms:{held:U.held}});
   bake(scene,mat,A,190,52);W.kitMat=mat;
   // pictures and glass
   const t=pictures(map),bm=dress(new THREE.MeshStandardMaterial({map:t,vertexColors:true,roughness:.35,side:2}),{key:'board',color:'float glw=vColor.b*vColor.b;diffuseColor.rgb=texture2D(map,vMapUv).rgb;',emissive:'totalEmissiveRadiance+=diffuseColor.rgb*glw*.9;'});

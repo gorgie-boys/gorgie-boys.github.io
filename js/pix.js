@@ -2,10 +2,12 @@
 import * as THREE from 'three';
 const Q=new URLSearchParams(location.search);
 // the light build: phones and tablets, or anything that asks for it
-export const LITE=Q.has('lite')||!Q.has('full')&&!!(window.LD&&LD.phone);
-export const DIR=LITE?'pix/m/':'pix/';
+export const LITE=Q.has('lite')||!Q.has('full')&&!!(window.LD&&(LD.phone||LD.lite));
+// everything as it is on a big machine, but pictures of half the size: for one with little memory
+export const SMALL=LITE||!!(window.LD&&LD.small);
+export const DIR=SMALL?'pix/m/':'pix/';
 // the shaders were tuned with pictures 2048 points wide; this is how many halvings away these are
-export const LV=LITE?2:1;
+export const LV=SMALL?2:1;
 const DM=THREE.DefaultLoadingManager,made=new Map(),Z=t=>new Promise(r=>setTimeout(r,t));export const lost=[];
 const old=(()=>{const u=navigator.userAgent,s=/^((?!chrome|android).)*safari/i.test(u)&&/Version\/(\d+)/.exec(u),f=/Firefox\/(\d+)/.exec(u);return typeof createImageBitmap==='undefined'||(s&&+s[1]<17)||(f&&+f[1]<98)})();
 export const read=async(u,n=0)=>{try{const r=await fetch(u);if(!r.ok){const e=new Error(u+' '+r.status);e.gone=r.status===404;throw e}return r}catch(e){if(n>2||e.gone)throw e;await Z([800,1600,3200][n]);return read(u,n+1)}};

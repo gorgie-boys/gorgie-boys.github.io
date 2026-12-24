@@ -1,5 +1,5 @@
 // Sound: recorded clips (CC0, see README) with synthesised ones filling the gaps, mixed in six groups through one limiter.
-import {LITE} from './pix.js';
+import {LITE,read} from './pix.js';
 const B={},LP={},V={all:.8,street:1,hits:1,voice:1,music:1};let A,out,mas,G={},nb,hiss,crowd,wind,tyre,road,eng,echo,echoIn,clk=0,duckv=1;
 const now=()=>A.currentTime,R=Math.random;
 export const setVol=v=>mix({all:v});
@@ -12,15 +12,19 @@ export function muffle(on){if(A)out.frequency.setTargetAtTime(on?480:20000,now()
 function cut(b,gap=.35,th=.18){const d=b.getChannelData(0),w=Math.floor(b.sampleRate*.01),o=[];let mx=0;for(let i=0;i<d.length;i++)mx=Math.max(mx,Math.abs(d[i]));let last=-9;for(let i=0;i<d.length;i+=w){let m=0;for(let k=i;k<i+w&&k<d.length;k++)m=Math.max(m,Math.abs(d[k]));const t=i/b.sampleRate;if(m>mx*th){if(t-last>gap)o.push(Math.max(0,t-.012));last=t}}return o.length?o:[0]}
 const CLIPS=['crowd','shake','spray','punch','body','block','step1','step2','step3','freewheel','ride','bell','street'];
 // on a phone the recordings are unpacked at half the rate and in one channel: a quarter of the memory
-const dec=async a=>{if(!LITE)return A.decodeAudioData(a);const b=await new OfflineAudioContext(1,1,24000).decodeAudioData(a);if(b.numberOfChannels<2)return b;const m=A.createBuffer(1,b.length,b.sampleRate),d=m.getChannelData(0),p=b.getChannelData(0),q=b.getChannelData(1);for(let i=0;i<d.length;i++)d[i]=(p[i]+q[i])*.5;return m};
-async function fetchAll(){await Promise.all(CLIPS.map(async n=>{try{const r=await fetch('snd/'+n+'.mp3');if(!r.ok)return;const b=await dec(await r.arrayBuffer());let p=0;for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i+=7)p=Math.max(p,Math.abs(d[i]))}B[n]={b,k:.8/Math.max(.05,p)}}catch{}}));if(B.punch)B.punch.c=cut(B.punch.b);
+// (on a computer at 32 kHz: there is nothing above 16 in these files)
+const dec=async a=>{if(!LITE){try{return await new OfflineAudioContext(2,1,32000).decodeAudioData(a.slice(0))}catch{return A.decodeAudioData(a)}}const b=await new OfflineAudioContext(1,1,24000).decodeAudioData(a);if(b.numberOfChannels<2)return b;const m=A.createBuffer(1,b.length,b.sampleRate),d=m.getChannelData(0),p=b.getChannelData(0),q=b.getChannelData(1);for(let i=0;i<d.length;i++)d[i]=(p[i]+q[i])*.5;return m};
+async function fetchAll(){await Promise.all(CLIPS.map(async n=>{try{const b=await dec(await(await read('snd/'+n+'.mp3')).arrayBuffer());let p=0;for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i+=7)p=Math.max(p,Math.abs(d[i]))}B[n]={b,k:.8/Math.max(.05,p)}}catch{}}));if(B.punch)B.punch.c=cut(B.punch.b);
   loop('spray','sprayL','spray',1.5,7);loop('ride','rideL','world',8,40);loop('freewheel','freeL','world',3,12);loop('crowd','crowdL','world',.3,7.8);loop('street','streetL','world');lv('streetL',on.street,.8)}
 const on={street:1.05};
-function loop(n,k,g,a=0,z=0){const q=B[n];if(!q)return;const s=A.createBufferSource();s.buffer=q.b;s.loop=true;if(z){s.loopStart=Math.min(a,q.b.duration*.3);s.loopEnd=Math.min(z,q.b.duration-.05)}const v=A.createGain();v.gain.value=0;s.connect(v).connect(G[g]);s.start(0,a);LP[k]={s,v,k:q.k}}
+function loop(n,k,g,a=0,z=0){const q=B[n];if(!q)return;const s=A.createBufferSource();s.loop=true;let o=a;
+  // of a recording that only ever goes round, just the part that goes round is kept
+  if(z){const r=q.b.sampleRate,l=Math.min(a,q.b.duration*.3),e=Math.min(z,q.b.duration-.05);if(n!=='crowd'&&e-l>.5){const i=Math.floor(l*r),m=Math.floor((e-l)*r),b=A.createBuffer(q.b.numberOfChannels,m,r);for(let c=0;c<q.b.numberOfChannels;c++)b.copyToChannel(q.b.getChannelData(c).subarray(i,i+m),c);q.b=b;o=Math.max(0,a-l)}else{s.loopStart=l;s.loopEnd=e}}
+  s.buffer=q.b;const v=A.createGain();v.gain.value=0;s.connect(v).connect(G[g]);s.start(0,o);LP[k]={s,v,k:q.k}}
 const lv=(k,g,t=.05,rate)=>{const l=LP[k];if(!l)return false;l.v.gain.setTargetAtTime(g*l.k,now(),t);if(rate)l.s.playbackRate.setTargetAtTime(rate,now(),.1);return true};
 function play(n,g=.5,rate=1,pan=0,off=0,dur=0,grp='hits',wet=0){const q=B[n];if(!A||!q)return false;const s=A.createBufferSource(),v=A.createGain(),p=A.createStereoPanner();s.buffer=q.b;s.playbackRate.value=rate;v.gain.value=g*q.k;p.pan.value=pan;s.connect(v).connect(p).connect(G[grp]);if(wet)send(p,wet);s.start(0,off,dur||undefined);if(dur){v.gain.setValueAtTime(g*q.k,now()+dur*.6);v.gain.linearRampToValueAtTime(0,now()+dur)}return true}
 /* recordings that belong to one place: fetched the first time you come near it, then as loud as you are close to it */
-const PC={};const bring=n=>{const q=PC[n]||(PC[n]={no:0});if(!q.p&&!B[n]&&q.no<3)q.p=fetch('snd/'+n+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(dec).then(b=>{const d=b.getChannelData(0);let p=0;for(let i=0;i<d.length;i+=7)p=Math.max(p,Math.abs(d[i]));B[n]={b,k:.8/Math.max(.05,p)}}).catch(()=>{q.p=null;q.no++});return q};
+const PC={};const bring=n=>{const q=PC[n]||(PC[n]={no:0});if(!q.p&&!B[n]&&q.no<3)q.p=read('snd/'+n+'.mp3').then(r=>r.arrayBuffer()).then(dec).then(b=>{const d=b.getChannelData(0);let p=0;for(let i=0;i<d.length;i+=7)p=Math.max(p,Math.abs(d[i]));B[n]={b,k:.8/Math.max(.05,p)}}).catch(()=>{q.p=null;q.no++});return q};
 export function place(n,g,pan=0,a=.2,z=0){if(!A||g<.004&&!(PC[n]&&PC[n].s))return;const o=bring(n),q=B[n];if(!q)return;if(!o.s){const s=A.createBufferSource();s.buffer=q.b;s.loop=true;s.loopStart=a;s.loopEnd=Math.min(z||q.b.duration,q.b.duration-.02);const v=A.createGain(),p=A.createStereoPanner();v.gain.value=0;s.connect(v).connect(p).connect(G.world);send(p,.12);s.start(0,a+R()*Math.max(0,s.loopEnd-a-1));Object.assign(o,{s,v,w:p,off:0})}
   o.v.gain.setTargetAtTime(g*q.k,now(),.35);o.w.pan.setTargetAtTime(pan,now(),.2);if(g<.004){if(++o.off>30){o.s.stop();o.s=null}}else o.off=0}
 // one of them played through, now and then: false while it is still on its way
@@ -31,6 +35,8 @@ const send=(n,k)=>{const w=A.createGain();w.gain.value=k;n.connect(w).connect(ec
 let ir={};const impulse=(t,dark)=>{const k=t+'|'+dark;if(ir[k])return ir[k];const n=Math.floor(A.sampleRate*t),b=A.createBuffer(2,n,A.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);let y=0;for(let i=0;i<n;i++){const e=Math.pow(1-i/n,2.6),x=(R()*2-1)*e;y+=(x-y)*(dark+(1-dark)*(1-i/n));d[i]=y}}return ir[k]=b};
 let sp='';export function space(k){if(!A||k===sp)return;sp=k;const[t,d,g]={open:[.7,.5,.16],close:[1.1,.4,.5],vault:[4,.16,.95],bowl:[2.1,.25,.5]}[k];echo.buffer=impulse(t,d);echoIn.gain.setTargetAtTime(g,now(),.3)}
 export const desk=()=>A&&{A,G,echo:echoIn};
+// nobody is looking: no sound, and no work for it
+export const hidden=h=>{if(A)(h?A.suspend():A.resume()).catch(()=>0)};
 export function start(){if(A){A.resume();return}A=new(window.AudioContext||window.webkitAudioContext)();const lim=A.createDynamicsCompressor();lim.threshold.value=-12;lim.ratio.value=8;lim.attack.value=.003;lim.release.value=.25;lim.knee.value=6;out=A.createBiquadFilter();out.type='lowpass';out.frequency.value=20000;out.Q.value=.3;mas=A.createGain();mas.gain.value=0;mas.connect(out).connect(lim).connect(A.destination);
   for(const k of['world','steps','hits','voice','spray','ui','music']){G[k]=A.createGain();G[k].connect(mas)}echo=A.createConvolver();echoIn=A.createGain();echoIn.gain.value=0;echoIn.connect(echo).connect(mas);space('open');mix({});fetchAll();
   nb=A.createBuffer(1,A.sampleRate*2,A.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1;

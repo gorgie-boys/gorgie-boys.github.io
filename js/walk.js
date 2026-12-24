@@ -15,10 +15,12 @@ export function begin(map){strips.length=cross.length=0;ends=[];todo=[];job=null
   xs=(map.mk&&map.mk.x||[]).map(x=>({k:x[0],a:[x[1],x[2]],b:[x[3],x[4]],t:-1}))}
 // measure whatever is still missing round a place, a few milliseconds at a time
 export function work(x,z,rad,ms){const t0=performance.now();do{if(!job){let b=-1,bd=rad;for(let i=0;i<todo.length;i++){const t=todo[i],d=Math.hypot(Math.max(t.x0-x,0,x-t.x1),Math.max(t.z0-z,0,z-t.z1));if(d<bd){bd=d;b=i}}if(b<0)return true;const t=todo.splice(b,1)[0];job=t.w?trail(t.w):lay(t.r)}if(job.next().done){job=null;hook()}}while(performance.now()-t0<ms);return false}
+// beside the roads of the park the bank often climbs like a roof: nobody walks along that
+const steep=(x,z)=>!!W.hill&&Math.hypot(H(x+.7,z)-H(x-.7,z),H(x,z+.7)-H(x,z-.7))>.48;
 function*lay(r){const l=r.l,hw=r.w/2;let n=0;for(const sd of[1,-1]){let c=null,gap=0,s=.8;const end=()=>{if(c&&c.x.length>2)finish(c);c=null;gap=0};
   for(let i=0;i<l.length-2;i+=2){const ax=l[i],az=l[i+1],L=Math.hypot(l[i+2]-ax,l[i+3]-az);if(L<.05)continue;const dx=(l[i+2]-ax)/L,dz=(l[i+3]-az)/L,nx=-dz*sd,nz=dx*sd;
     for(;s<L;s+=STEP){if(++n%8===0)yield;const X=ax+dx*s,Z=az+dz*s;let k=-1;for(let o=Math.max(.6,hw-2.4);o<hw+3.2;o+=.25)if(cell(X+nx*o,Z+nz*o)===0){k=o;break}
-      let A=0,B=-1,a=-1,isl=0;if(k>0){for(let o=k+.42;o<k+4.4;o+=.24){const x=X+nx*o,z=Z+nz*o;if(thru(x-nx*.24,z-nz*.24,x,z))break;if(free(x,z,.52)&&free(x+dx*.85,z+dz*.85,.4)&&free(x-dx*.85,z-dz*.85,.4)){if(a<0)a=o;if(o-a>B-A){A=a;B=o}}else{a=-1;if(cell(x,z)!==0)break}}
+      let A=0,B=-1,a=-1,isl=0;if(k>0){for(let o=k+.42;o<k+4.4;o+=.24){const x=X+nx*o,z=Z+nz*o;if(thru(x-nx*.24,z-nz*.24,x,z))break;if(!steep(x,z)&&free(x,z,.52)&&free(x+dx*.85,z+dz*.85,.4)&&free(x-dx*.85,z-dz*.85,.4)){if(a<0)a=o;if(o-a>B-A){A=a;B=o}}else{a=-1;if(cell(x,z)!==0)break}}
         for(let o=k+1;o<k+7.5;o+=.5){const e=cell(X+nx*o,Z+nz*o);if(e===1){isl=1;break}if(e===2)break}}
       if(B<0){if(c&&(k<0||++gap>2))end();continue}
       const o=(A+B)/2;if(c&&Math.abs(o-c.lo)>2.6)end();if(!c)c={r,sd,x:[],z:[],nx:[],nz:[],h:[],i:0,lo:0};gap=0;c.lo=o;c.x.push(X+nx*o);c.z.push(Z+nz*o);c.nx.push(nx);c.nz.push(nz);c.h.push((B-A)/2);c.i+=isl}s-=L}end()}}
@@ -26,7 +28,7 @@ function*lay(r){const l=r.l,hw=r.w/2;let n=0;for(const sd of[1,-1]){let c=null,g
 const PARK=[[/Esplanade/,19],[/Princes Street Gardens/,12],[/^(Grassmarket|Bristo Square|St Andrew Square|Hunter Square|Festival Square|St James|The Mound)/,18],[/^(Calton Hill|The Meadows)/,9],[/George Square|Botanic|Inverleith|Saughton|Palace|Dunbar/,6],[/Holyrood Park|Bruntsfield/,3.6],[/^Square$/,5]];
 const busy=w=>{for(const[r,d]of PARK)if(r.test(w.n))return d;return w.c>9?7:2.2};
 // a path through a park or a lane of a square: where the gravel is wide people spread out, where it is only a line on the map they walk on the grass
-const bare=(x,z,r)=>{if(cell(x,z)!==0)return false;q.x=x;q.z=z;pushOut(q,r);return Math.abs(q.x-x)+Math.abs(q.z-z)<.03},soft=(x,z)=>!!(W.lawnAt&&W.lawnAt(x,z));
+export const bare=(x,z,r)=>{if(cell(x,z)!==0)return false;q.x=x;q.z=z;pushOut(q,r);return Math.abs(q.x-x)+Math.abs(q.z-z)<.03},soft=(x,z)=>!!(W.lawnAt&&W.lawnAt(x,z));
 function*trail(w){const l=w.l,sq=w.c>9?(w.c-10)/2:0,den=busy(w);let n=0,s=.5,c=null,px=0,pz=0;const end=()=>{if(c&&c.x.length>1)finish(c);c=null};
   for(let i=0;i<l.length-2;i+=2){const ax=l[i],az=l[i+1],L=Math.hypot(l[i+2]-ax,l[i+3]-az);if(L<.05)continue;const dx=(l[i+2]-ax)/L,dz=(l[i+3]-az)/L,nx=-dz,nz=dx;
     for(;s<L;s+=STEP){if(++n%6===0)yield;const X=ax+dx*s,Z=az+dz*s;let m=0,g=1;if(!sq&&soft(X,Z)){g=0;for(const o of[.7,-.7,1.4,-1.4,2.1,-2.1])if(!soft(X+nx*o,Z+nz*o)&&bare(X+nx*o,Z+nz*o,.4)){m=o;g=1;break}}

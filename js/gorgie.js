@@ -64,11 +64,16 @@ function tivoli(b,bi){sheet();const o=TILE.o,A=[327.69-o[0],-48.35-o[1]],B=[354.
   const low=(P,y)=>{flat(P,y,[.10,.10,.105]);for(let i=0;i<P.length-1;i++)face(L(...P[i]),L(...P[i+1]),null,g+y+.25,RN,null,{noseg:1})};low([[25.4,6.4],[20.6,18],[16,18]],3.7);flat([[16,6.4],[25.4,6.4],[20.6,18],[16,18]],3.7,[.10,.10,.105]);low([[20.6,18],[17.7,25.2],[15.2,25.2]],2.4);flat([[15.2,18],[20.6,18],[17.7,25.2],[15.2,25.2]],2.4,[.10,.10,.105]);low([[13.4,35.4],[11.6,39.9],[.1,35.6]],3.7);flat([[.1,35.4],[13.4,35.4],[11.6,39.9]],3.7,[.10,.10,.105]);
   wallsOf(b,bi,g+9)}
 /* ---------- the high school's drum: white, two ribbons of windows, an open lookout under a flat round lid ---------- */
-function tower(b){sheet();const o=TILE.o,c=[218.55-o[0],-61.0-o[1]],g=H(c[0]+4,c[1]+9),r=5.42,WH=wc0(10,[.70,.69,.66],1),DK=[.05,.055,.062];
+function tower(b){sheet();const o=TILE.o,c=[218.55-o[0],-61.0-o[1]],g=H(c[0]+4,c[1]+9),r=5.42,WH=wc0(31,[.52,.512,.49],1),DK=[.05,.055,.062];
   // the outline's own small walls round here give way to it
   for(const q of b.r){const p=q.c,m=p.length/2;for(let i=0;i<m;i++){const j=(i+1)%m;if(Math.hypot(p[i*2]-c[0],p[i*2+1]-c[1])<6.6&&Math.hypot(p[j*2]-c[0],p[j*2+1]-c[1])<6.6)q.e[i]|=1}}
-  spin(c,[[r,g-1],[r,g+10.75]],64,'wall',WH);spin(c,[[r+.06,g+10.6],[r+.06,g+10.78],[r-.5,g+10.8]],64,'wall',WH);floor('smooth',ringOf(c,r-.1,40),g+10.7,[.25,.25,.25]);
-  for(const[y0,y1]of[[1.1,2.7],[4.7,6.2],[8.25,9.75]]){const n=30;for(let i=0;i<n;i++){const a=(i/n)*Math.PI*1.45-.5,q=(i+1)/n*Math.PI*1.45-.5,p=(t,k,y)=>[c[0]+Math.cos(t)*k,g+y,c[1]+Math.sin(t)*k];if(i%10===9)continue;Q('paint',p(q,r+.03,y0),p(a,r+.03,y0),p(a,r+.03,y1),p(q,r+.03,y1),DK);const d=(q-a)*.08;Q('glass',p(q-d,r+.045,y0+.08),p(a+d,r+.045,y0+.08),p(a+d,r+.045,y1-.08),p(q-d,r+.045,y1-.08),[.1,.18,1+(i*37%97)/100],[0,0,1,0,1,1,0,1])}}
+  spin(c,[[r+.06,g+10.6],[r+.06,g+10.78],[r-.5,g+10.8]],64,'wall',WH);floor('smooth',ringOf(c,r-.1,40),g+10.7,[.25,.25,.25]);
+  // the ribbons of windows are cut out of the wall and stand a hand's breadth back in it
+  {const BD=[[1.1,2.7],[4.7,6.2],[8.25,9.75]],n=30,A=i=>i/n*Math.PI*1.45-.5,p=(t,k,y)=>[c[0]+Math.cos(t)*k,g+y,c[1]+Math.sin(t)*k],ri=r-.14,arc=(a,q,y0,y1)=>{const m=Math.max(1,Math.round((q-a)/.1));for(let i=0;i<m;i++){const s=a+(q-a)*i/m,e=a+(q-a)*(i+1)/m;Q('wall',p(e,r,y0),p(s,r,y0),p(s,r,y1),p(e,r,y1),WH)}};let y=-1;
+    for(const[y0,y1]of BD){spin(c,[[r,g+y],[r,g+y0]],64,'wall',WH);y=y1;arc(A(n),A(0)+Math.PI*2,y0,y1);
+      for(let i=0;i<n;i++){const a=A(i),q=A(i+1),d=(q-a)*.05;if(i%10===9){arc(a,q,y0,y1);continue}Q('paint',p(q,ri,y0),p(a,ri,y0),p(a,ri,y1),p(q,ri,y1),DK);Q('glass',p(q-d,ri+.015,y0+.06),p(a+d,ri+.015,y0+.06),p(a+d,ri+.015,y1-.06),p(q-d,ri+.015,y1-.06),[.13,.18,1+(i*37%97)/100],[0,0,1,0,1,1,0,1]);
+        Q('paint',p(q,r+.02,y0),p(a,r+.02,y0),p(a,ri,y0+.02),p(q,ri,y0+.02),[.20,.21,.22]);Q('wall',p(q,ri,y1),p(a,ri,y1),p(a,r,y1),p(q,r,y1),WH);if(i%10===8)Q('wall',p(q,r,y0),p(q,ri,y0),p(q,ri,y1),p(q,r,y1),WH);if(i%10===0)Q('wall',p(a,ri,y0),p(a,r,y0),p(a,r,y1),p(a,ri,y1),WH)}}
+    spin(c,[[r,g+y],[r,g+10.75]],64,'wall',WH)}
   // the lookout: four broad piers, a dark slatted ceiling, the lid
   for(const a of[.35,1.95,3.5,5.1]){for(let i=0;i<4;i++){const t=a+i*.09,q=a+(i+1)*.09,p=(t,k,y)=>[c[0]+Math.cos(t)*k,g+y,c[1]+Math.sin(t)*k];Q('wall',p(q,r,10.75),p(t,r,10.75),p(t,r,13.5),p(q,r,13.5),WH);Q('wall',p(t,r-.5,10.75),p(q,r-.5,10.75),p(q,r-.5,13.5),p(t,r-.5,13.5),WH)}for(const[t,s]of[[a,1],[a+.36,-1]]){const p=(k,y)=>[c[0]+Math.cos(t)*k,g+y,c[1]+Math.sin(t)*k];s>0?Q('wall',p(r,10.75),p(r-.5,10.75),p(r-.5,13.5),p(r,13.5),WH):Q('wall',p(r-.5,10.75),p(r,10.75),p(r,13.5),p(r-.5,13.5),WH)}}
   floor('metal',ringOf(c,r+.55,40),g+13.5,[.05,.05,.055],1);spin(c,[[r+.6,g+13.5],[r+.75,g+13.7],[r+.75,g+14.1],[r+.55,g+14.3]],64,'paint',[.42,.44,.46]);spin(c,[[r+.55,g+14.3],[.05,g+14.55]],64,'metal',[.45,.47,.49]);

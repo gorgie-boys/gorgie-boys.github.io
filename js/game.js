@@ -11,7 +11,7 @@ import {tickTram} from './tram.js';
 import * as FR from './fringe.js';
 import {initTouch,isTouch} from './touch.js';
 import * as BM from './map.js';
-import {ready,loadFolk} from './people.js';
+import {ready,loadFolk,restOf,soft} from './people.js';import {prime} from './crowd.js';import {FEW} from './few.js';
 import * as P from './paint.js';
 import * as S from './sound.js';
 import * as HUD from './hud.js';
@@ -20,7 +20,7 @@ import {initTraffic} from './traffic.js';
 import * as KK from './stgiles.js';
 import {T as TILE,INDEX,best,go as travel,CORE} from './tile.js';
 import {SV,loadSave,save,wipe,noSave,saved,kit,buy,onBuy,total,FIFTY} from './save.js';
-import {initCrew,tickCrew,roadTick,streetAt,openAt,scatter,Fan,spawn,clear,rival,later,wanted as crowdNames} from './crew.js';
+import {initCrew,tickCrew,roadTick,streetAt,openAt,scatter,Fan,spawn,clear,rival,later,wanted as crowdNames,strangers,locals} from './crew.js';
 import * as A from './act.js';
 import * as CL from './claims.js';
 import {initBody,dressUp,setSeen} from './body.js';
@@ -59,7 +59,7 @@ const bw=v=>{G.fin.mf.uniforms.bw.value=v},still=()=>{bw(1);for(let i=G.fin.st?8
 export function begin(){X.on=true;X.title=false;X.played=1;wake();HUD.shutMenu();HUD.show(true);S.start();loadVoices();S.muffle(0);S.duck(1);grab()}
 function halt(f){if(!X.on||X.leaving||X.falling||X.intro)return;X.on=false;A.drop();clearKeys();free();S.rideSound(0,1,0,0);S.spray(false);S.duck(.15);keep();save();HUD.show(false);still();f()}
 export const pause=(page='')=>halt(()=>HUD.menu('pause',page));
-function openMap(mode=''){if(W.room){nag('Step outside first.');return}if(PL.down>0||X.talk||X.falling||X.shot&&!X.title)return;if(fans.some(f=>f.state==='chase'&&f.d<20&&f.tg===PL)){nag('No now. You\u2019re busy.');return}wake();X.on=false;A.drop();clearKeys();S.rideSound(0,1,0,0);HUD.shutMenu();HUD.show(false);S.duck(1);HUD.did('map');BM.open(typeof mode==='string'?mode:'')}
+function openMap(mode=''){if(W.room){nag('Step outside first.');return}if(PL.down>0||X.talk||X.falling||X.shot&&!X.title)return;if(scrap()){nag('No now. You\u2019re busy.');return}wake();X.on=false;A.drop();clearKeys();S.rideSound(0,1,0,0);HUD.shutMenu();HUD.show(false);S.duck(1);HUD.did('map');BM.open(typeof mode==='string'?mode:'')}
 function applySet(){const q=SV.set;S.mix({all:q.vol,street:q.street,hits:q.hits,voice:q.voice,music:q.music});G.quality=q.q;HUD.look();if(G.size&&G.qz!==q.q){G.qz=q.q;G.size()}}
 /* ---------- what G does, and the line at the bottom that says so ---------- */
 // in order of what matters: the first that fits is what you get
@@ -70,8 +70,8 @@ function hint(){const n=!BK.on||X.job?near():null;if(n&&!(BK.on&&!n[2]))return H
   if(PL.mode==='can'){if(PL.can<=2)return`${key('shake')}Shake the can`;if(PL.wall&&PL.wall.t<3&&!known('heart')&&!CL.refuse(PL.wall.s))return HUD.touch()?'Hold Heart to paint one':`${key('heart')}Hold to paint a heart`}return''}
 /* ---------- set up ---------- */
 export async function init(g){G=g;X.G=g;scene=X.scene=g.scene;cam=X.cam=g.cam;X.test=g.test;X.home=home;X.open=open;const map=W.map;if(g.test)noSave();else loadSave();
-  X.win=CL.wanted(map.roads,CORE);initCrew(scene,cam,map);arrive();HUD.init({G,PL,BK,SV,touch:isTouch(),pad:usingPad,save,applySet,fans,folk,playing:()=>X.on,targets:()=>JB.targets(),facing:A.facing,aim,noCross:()=>!!(X.sten||HUD.talking()||X.shot||BK.on||PL.mode==='none'||PL.down>0),street:()=>place,count:CL.count,win:()=>X.win,claims:()=>X.claims,job:()=>JB.panel(),hint,saved,city:()=>[total(),FIFTY],kit,jobs:JB.list,busy:()=>X.job&&!X.job.fixed,drop:JB.leaveJob,buy,carry,fresh,map:()=>openMap(),quit});TR.init({halt,go:begin,open,leave,targets:()=>JB.targets(),traffic:()=>G.traffic,cab:()=>openMap('cab'),moved:settle});
-  G.traffic=initTraffic(scene);P.initPaint(scene);P.initAir(scene);initBody(G);
+  X.win=CL.wanted(map.roads,CORE);initCrew(scene,cam,map);arrive();HUD.init({G,PL,BK,SV,touch:isTouch(),pad:usingPad,save,applySet,fans,folk,playing:()=>X.on,targets:()=>JB.targets(),facing:A.facing,aim,noCross:()=>!!(X.sten||HUD.talking()||X.shot||BK.on||PL.mode==='none'||PL.down>0),street:()=>place,count:CL.count,win:()=>TILE.k==='easter-road'&&SV.done.hibs?0:X.win,claims:()=>X.claims,job:()=>JB.panel(),hint,saved,sight,city:()=>[total(),FIFTY],kit:()=>kit().map(k=>k.id==='supper'&&(PL.hp>=100||scrap())?{...k,can:false,d:scrap()?'No in the middle of a fight':'You\u2019re no hungry'}:k),jobs:JB.list,done:JB.doneJobs,busy:()=>X.job&&!X.job.fixed,drop:JB.leaveJob,buy,carry,fresh,map:()=>openMap(),quit});TR.init({halt,go:begin,open,leave,targets:()=>JB.targets(),traffic:()=>G.traffic,cab:()=>openMap('cab'),moved:settle});
+  G.traffic=initTraffic(scene);P.initPaint(scene,G.r);P.initAir(scene);initBody(G);
   // what the others have already sprayed
   const rn=rng(11),words=[['hibs','HIBEES'],['hibs','LEITH'],['celtic','HOOPS'],['hibs','HFC'],['celtic','BHOYS'],['hibs','EASTER RD']];let k=0;const all=[...new Set([...W.segs.values()].flat())].filter(s=>(s.fr&&s.L>5||s.b===-1&&s.hy&&!s.keep&&s.L>3&&s.y1-s.y0>2)&&Math.abs(s.ax-30)<330&&Math.abs(s.az)<260&&!CL.refuse(s));
   // on bare wall or a closed shutter, never across a window or into a doorway
@@ -81,12 +81,18 @@ export async function init(g){G=g;X.G=g;scene=X.scene=g.scene;cam=X.cam=g.cam;X.
   initInput({canvas:g.r.domElement,touch:isTouch(),pause:()=>pause(),map:()=>openMap(),view(){if(W.room)return;PL.tp=PL.tp?0:1;PL.cd=undefined;setSeen()},bike:A.hop,use,swap(){if(BK.on||W.room||X.empty)return;PL.mode=PL.mode==='can'?'fists':'can';PL.auto=0;PL.lock=X.t+4;X.sten=null;S.pick()},shove:A.shove,shake:A.shake,dodge:A.dodge});
   CL.restore();JB.init({G,open,home,leave,begin,streetAt,kirk});applySet();bakeCrowd(G.r,scene);FR.initFringe(G,{bubble:HUD.bubble,toast:HUD.toast,PL,SV,save});
   tch=initTouch({PL,keys,mouse,SV,playing:()=>X.on&&!HUD.M.on&&!BM.M.on,pause:()=>pause(),BK,use:near,press:use});if(tch){g.r.domElement.style.touchAction='none'}
-  loadFolk(crowdNames());BM.initMap({leave,G,PL,BK,win:X.win,streetAt,targets:()=>JB.targets(),traffic:roadTick,claims:()=>X.claims,job:()=>X.job&&X.job.g.title,moved:settle,arrived:n=>HUD.banner(n,'Out the cab',2.8),hud(v){HUD.show(v);if(v)begin()}});
+  for(const n of strangers())soft.add(n);loadFolk(crowdNames(),G.r,FEW.first,locals());prime();BM.initMap({leave,G,PL,BK,win:X.win,streetAt,targets:()=>JB.targets(),traffic:roadTick,claims:()=>X.claims,job:()=>X.job&&X.job.g.title,moved:settle,arrived:n=>HUD.banner(n,'Out the cab',2.8),hud(v){HUD.show(v);if(v)begin()}});
   if(TILE.k==='castle'){W.kirk=KK.door();KK.prep()}Object.assign(G,{TR,PL,X,keys,mouse,fans,folk,BK,P,S,HUD,JB,MI,CL,A,SV,map:BM,tile:TILE,openMap,leave,openAt:open,begin,pause,boot,kirk,streetAt,spawn,Fan,flow:X.flow,shot,on:()=>X.on||PL.down>0,claims:()=>X.claims,finish:CL.finish,respawn:A.respawn,hop:A.hop,scatter})}
+// somebody is after you
+const scrap=()=>fans.some(f=>f.state==='chase'&&f.d<20&&f.tg===PL);
+// can you see their head, or is there a bus or a corner in the way
+function sight(f){const c=cam.position,dx=f.x-c.x,dy=footY(f.x,f.z)+1.8-c.y,dz=f.z-c.z,L=Math.hypot(dx,dy,dz);if(L<2.5)return true;if(rayWall(c,{x:dx/L,y:dy/L,z:dz/L},L-.7))return false;
+  for(const v of G.traffic||[]){if(!v.on||!(v.b||v.tour))continue;const b=v.box,p=c.x-b.x,q=c.z-b.z;let t0=0,t1=1;for(const[o,d,r]of[[p*b.ux+q*b.uz,dx*b.ux+dz*b.uz,b.l],[-p*b.uz+q*b.ux,-dx*b.uz+dz*b.ux,b.w]]){if(Math.abs(d)<1e-6){if(Math.abs(o)>r)t0=2;continue}const m=(-r-o)/d,n=(r-o)/d;t0=Math.max(t0,Math.min(m,n));t1=Math.min(t1,Math.max(m,n))}if(t0<t1)return false}return true}
+const BOWL={'0_0':'Tynecastle Park','easter-road':'Easter Road Stadium',murrayfield:'Murrayfield'};
 const aim=()=>{if(PL.mode!=='can'||!PL.wall||W.room)return 0;const C=P.CAPS[PL.cap],t=PL.wall.t;return 2*(C.a+C.b*t)*1.5/t*.5*cam.projectionMatrix.elements[5]*(PL.tp?t/(t+(PL.cd||2)):1)};
 /* ---------- the start of things ---------- */
 // called once everything is on the screen
-export function boot(){if(X.test){begin();return}if(TILE.at&&TILE.at.play){if(TILE.at.fresh){HUD.shutMenu();X.played=1;JB.opening();return}begin();HUD.banner(TILE.at.stop?TILE.at.n:TILE.name,TILE.at.word||PLACE(),3);JB.arrived();return}title()}
+export function boot(){restOf();if(X.test){begin();return}if(TILE.at&&TILE.at.play){if(TILE.at.fresh){HUD.shutMenu();X.played=1;JB.opening();return}begin();HUD.banner(TILE.at.stop?TILE.at.n:TILE.name,TILE.at.word||PLACE(),3);JB.arrived();return}title()}
 function settle(){scatter(true);for(const f of[...folk])f.remove();later(20)}
 const PLACE=()=>{const n=CL.count();return!X.win?'':n?`${n} of ${X.win} streets are yours`:`${X.win} street${X.win===1?'':'s'} to win`};
 function title(){X.title=true;X.on=false;G.still=1;HUD.show(false);HUD.menu('title')}
@@ -99,14 +105,18 @@ export function tick(dt){pollPad(dt);if(tch)tch(dt);const fr=dt;if(HUD.M.on)retu
   if(X.intro){const q=X.intro;if(q.on){q.t-=dt;HUD.tick(dt);if(q.t<=0){X.intro=null;X.hold=0;HUD.unmeet();wake();q.go()}return}if((q.t-=dt)<=0){q.on=1;q.t=1.7;HUD.meet(...q.is);S.beat();still()}}
   if(BM.M.on){X.t+=dt;BM.tick(dt);return}
   if(X.slow>0){X.slow-=dt;dt*=X.slowK||.15;if(X.slow<=0)X.slowK=0}X.t+=dt;if(W.room){mouse.l=0;PL.buf=0;KK.tickKirk(dt,cam)}
-  if((st-=dt)<0){st=.25;place=W.room?'St Giles\u2019':streetAt(PL.x,PL.z)||'';X.inCastle=TILE.k!=='x'&&inCastle(PL.x,PL.z)>0;X.hill=onHill()&&inPark(PL.x,PL.z);if(X.on)ahead();air()}
+  if((st-=dt)<0){st=.25;place=W.room?'St Giles\u2019':BOWL[TILE.k]&&W.bowlAt?.(PL.x,PL.z)?BOWL[TILE.k]:streetAt(PL.x,PL.z)||'';X.inCastle=TILE.k!=='x'&&inCastle(PL.x,PL.z)>0;X.hill=onHill()&&inPark(PL.x,PL.z);if(X.on)ahead();air()}
   if(X.on&&(sat-=dt)<0){sat=6;keep();save()}
   if(X.on||PL.down>0){player(dt);if(!W.room){FR.tickFringe(dt);JB.tick(dt,fr);TR.tick(dt);CL.tickClaims(dt)}}
-  if(!W.room){tickTram(dt,PL,()=>S.gong(.6));tickCrew(dt);const b=roadTick(dt);if(b)S.passBy(b.d,b.v,b.b);JB.tickConfetti(dt)}P.tickPaint(dt);X.shake=Math.max(0,X.shake-dt*1.8);
+  if(!W.room){tickTram(dt,PL,()=>S.gong(.6));tickCrew(dt);const b=roadTick(dt);if(b)S.passBy(b.d,b.v,b.b);JB.tickConfetti(dt)}P.tickPaint(dt,X.test?null:cam.position);X.shake=Math.max(0,X.shake-dt*1.8);
   camera(dt);arms(dt);HUD.tick(fr);tune(dt)}
 const player=A.player;
 // drums when somebody squares up, claps when there are two of them, and the ground humming when you are nearly done
-function tune(dt){const l=fans.filter(f=>f.state==='chase'&&f.tg===PL&&f.d<16),n=l.length;S.music(n&&X.on?1:0,n>1&&X.on||X.boss?1:0,PL.hp<40&&X.on?1:0);S.tickMusic(dt);S.crowdAt(cl(fans.filter(f=>f.d<30).length/8,0,1),X.floor||0)}
+// a fight has an end: the score, a couple of pounds out of their pockets, and your own pals shouting from the side
+const SIDE9={hibs:'Leith',celtic:'Glasgow'},HOWL=['Get stuck in!','Behind ye!','That\u2019s it! Again!','Haunds up, ya dafty!'];let met9=new Set(),quietT=0,howl=0;
+function score(l,dt){for(const f of l)if(rival(f))met9.add(f);if(l.length){quietT=0;if((howl-=dt)<0){howl=4+R()*3;const p=JB.npcs.find(n=>n.p&&n.d<16&&n.d>1.5&&/shug|tam|deek|kit|isla/.test(n.key));if(p)HUD.bubble(p,HOWL[Math.floor(R()*HOWL.length)])}return}
+  if(!met9.size||(quietT+=dt)<.7)return;const beat=[...met9].filter(f=>f.hurtAt&&(f.state==='down'||f.state==='flee'||f.gone)),t=beat[0]&&beat[0].team;met9.clear();if(!beat.length||PL.down>0||X.job||!X.on)return;const n=beat.length;SV.quid+=2*n;SV.ko=(SV.ko||0)+n;S.cheer(.5);S.once('roar',.22);setTimeout(S.coin,260);HUD.toast(`Gorgie ${n}, ${SIDE9[t]||'them'} 0.  +\u00a3${2*n}`,1);save()}
+function tune(dt){const l=fans.filter(f=>f.state==='chase'&&f.tg===PL&&f.d<16),n=l.length;score(l,dt);S.music(n&&X.on?1:0,n>1&&X.on||X.boss?1:0,PL.hp<40&&X.on?1:0);S.tickMusic(dt);S.crowdAt(cl(fans.filter(f=>f.d<30).length/8,0,1),X.floor||0)}
 // how the place you are standing sounds
 function air(){const s=W.room?'vault':W.bowlAt?.(PL.x,PL.z)?'bowl':tight()?'close':'open';if(s!==room){room=s;S.space(s)}const r=W.room?0:X.hill?.12:X.inCastle?.25:/Road|Place|Walk|Princes|Street/.test(place)?.8:.5;if(r!==lead){lead=r;S.street(r)}if(X.on)tickPlaces(.25,s==='close')}
 const tight=()=>{let n=0;for(let i=0;i<6;i++){const a=i*1.047,h=rayWall({x:PL.x,y:footY(PL.x,PL.z)+2.5,z:PL.z},{x:Math.cos(a),y:0,z:Math.sin(a)},7);if(h)n++}return n>3};

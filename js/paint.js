@@ -3,8 +3,8 @@ import * as THREE from 'three';
 import {dress} from './render.js';
 import {rayWall,W} from './world.js';
 import {LITE} from './pix.js';
-export const patches=[];const QN=96,SZ=2.6,N=LITE?512:768,K=N/SZ,Z=N/768,ZZ=Z*Z,MOST=LITE?22:44,GR=LITE?.62:1;let scene,nm;   // Z: how many of these points to one of the 768 the numbers below were tuned on
-export function initPaint(s){scene=s;nm=W.M.stone.normalMap}
+export const patches=[];const QN=96,SZ=2.6,N=LITE?512:768,K=N/SZ,Z=N/768,ZZ=Z*Z,MOST=LITE?22:44,GR=LITE?.62:1;let scene,nm,chip;const box=new THREE.Box2(),spot=new THREE.Vector2();   // Z: how many of these points to one of the 768 the numbers below were tuned on
+export function initPaint(s,r){scene=s;chip=r;nm=W.M.stone.normalMap}
 const heartIn=(x,y)=>{x*=1.22;y=y*1.18+.13;const a=x*x+y*y-.62;return a*a*a-x*x*y*y*y*1.55<=0}; // x,y in -1..1
 const TPL=new Uint8Array(48*48);{let x0=99,x1=-99,y0=99,y1=-99;for(let i=-60;i<=60;i++)for(let j=-60;j<=60;j++)if(heartIn(i/50,j/50)){x0=Math.min(x0,i/50);x1=Math.max(x1,i/50);y0=Math.min(y0,j/50);y1=Math.max(y1,j/50)}for(let j=0;j<48;j++)for(let i=0;i<48;i++)TPL[j*48+i]=+heartIn(x0+(x1-x0)*(i+.5)/48,y1-(y1-y0)*(j+.5)/48)}
 
@@ -13,8 +13,8 @@ export const CAPS=[{n:'Skinny cap',a:.006,b:.011,q:.075},{n:'Standard cap',a:.01
 const NZ=new Float32Array(65536);for(let i=0;i<65536;i++){let s=0;for(let k=0;k<3;k++)s-=Math.log(1-Math.random()*.9999);NZ[i]=s/3}
 const SCL={wall:1.9,stone:2,rubble:1.7,brick:1.6,smooth:3,dress:3,trim:3},CAV={wall:.6,stone:1,rubble:1,brick:.8,smooth:.3,dress:.3,trim:.3,metal:.15,shutter:.1};
 let np=0;class Patch{
-  constructor(s,u,y){this.s=s;this.u=u;this.y=y;this.px=s.ax+s.dx*u;this.pz=s.az+s.dz*u;this.team=null;this.sk=new Float32Array(QN*QN);this.dr=[];this.wetT=0;this.x0=u-SZ/2;this.y0=y-SZ/2;
-    this.ca=new Uint8Array(N*N*4);this.cb=new Uint8Array(N*N*2);this.ta=new THREE.DataTexture(this.ca,N,N);this.ta.colorSpace=THREE.SRGBColorSpace;this.tb=new THREE.DataTexture(this.cb,N,N,THREE.RGFormat);
+  constructor(s,u,y){this.s=s;this.u=u;this.y=y;this.px=s.ax+s.dx*u;this.pz=s.az+s.dz*u;this.team=null;this.bb=[N,N,-1,-1];this.sk=new Float32Array(QN*QN);this.dr=[];this.wetT=0;this.x0=u-SZ/2;this.y0=y-SZ/2;
+    this.ca=new Uint8Array(N*N*4);this.cb=new Uint8Array(N*N*2);this.ta=new THREE.DataTexture(this.ca,N,N);this.ta.colorSpace=THREE.SRGBColorSpace;this.tb=new THREE.DataTexture(this.cb,N,N,THREE.RGFormat);this.sa=new THREE.DataTexture(this.ca,N,N);this.sb=new THREE.DataTexture(this.cb,N,N,THREE.RGFormat);   // sa, sb: the same numbers again, to send a corner of them
     for(const t of[this.ta,this.tb]){t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.anisotropy=4;t.needsUpdate=true}
     this.wake();this.clean();
     // lay the paint over whatever is there: stone, door, glass, each at its own depth
@@ -32,10 +32,13 @@ let np=0;class Patch{
     // keep memory in check: once there are a lot, the oldest stray marks weather away (hearts stay)
     if(patches.length>MOST){const i=patches.findIndex(p=>p!==this&&p.team!=='hearts'&&!p.dr.length&&p.wetT<=0);if(i>=0){const p=patches[i];patches.splice(i,1);p.m.removeFromParent();p.m.geometry.dispose();p.m.material.dispose();p.ta.dispose();p.tb.dispose()}}}
   clean(){this.d=[N,N,-1,-1]}
-  mark(a,b,c,d){const D=this.d;if(a<D[0])D[0]=Math.max(0,a);if(b<D[1])D[1]=Math.max(0,b);if(c>D[2])D[2]=Math.min(N-1,c);if(d>D[3])D[3]=Math.min(N-1,d)}
+  // what has changed since the last picture, and (bb) everywhere there has ever been paint
+  mark(a,b,c,d){this.wide(this.d,a,b,c,d);this.wide(this.bb,a,b,c,d)}
+  all(){this.d=[0,0,N-1,N-1]}
+  wide(D,a,b,c,d){if(a<D[0])D[0]=Math.max(0,a);if(b<D[1])D[1]=Math.max(0,b);if(c>D[2])D[2]=Math.min(N-1,c);if(d>D[3])D[3]=Math.min(N-1,d)}
   wake(){if(this.cov)return;const n=N*N;this.cov=new Float32Array(n);this.film=new Float32Array(n);this.wet=new Float32Array(n);this.col=new Float32Array(n*3);if(this.used)for(let i=0;i<n;i++){this.cov[i]=this.ca[i*4+3]/255;const f=this.cb[i*2]/255;this.film[i]=f*f*4;this.wet[i]=this.cb[i*2+1]/255;for(let k=0;k<3;k++)this.col[i*3+k]=this.ca[i*4+k]}}
   sleep(){this.cov=this.film=this.wet=this.col=null}
-  first(c){if(this.used)return;this.used=1;for(let i=0;i<N*N;i++){this.col[i*3]=c[0];this.col[i*3+1]=c[1];this.col[i*3+2]=c[2]}this.mark(0,0,N,N)}
+  first(c){if(this.used)return;this.used=1;for(let i=0;i<N*N;i++){this.col[i*3]=c[0];this.col[i*3+1]=c[1];this.col[i*3+2]=c[2]}this.all()}
   put(i,a,c){const e=Math.exp(-2.3*a),o=this.cov[i],n=1-(1-o)*e,s=n>0?(1-e)/n:0;this.cov[i]=n;this.film[i]+=a;const j=i*3,q=this.col;q[j]+=(c[0]-q[j])*s;q[j+1]+=(c[1]-q[j+1])*s;q[j+2]+=(c[2]-q[j+2])*s;if(a>.02)this.wet[i]=Math.min(1,this.wet[i]+a*1.4)}
   // one puff: a gaussian cone, stretched when you spray at an angle, grainy where it is thin, with stray droplets round it
   jet(u,y,sg,peak,c,ax=1,ay=0,st=1){this.wake();this.first(c);this.wetT=26;const X=(u-this.x0)*K,Y=(y-this.y0)*K,S=Math.max(1,sg*K),R=S*2.9*st,x0=Math.max(0,Math.floor(X-R)),x1=Math.min(N-1,Math.ceil(X+R)),y0=Math.max(0,Math.floor(Y-R)),y1=Math.min(N-1,Math.ceil(Y+R));if(x1<x0||y1<y0)return;let r=(Math.random()*65536)|0;const k=1/(2*S*S),is=1/st;
@@ -43,7 +46,7 @@ let np=0;class Patch{
     const n=Math.min(12,peak*S*.9+Math.random());for(let i=0;i<Math.floor(n);i++){const a=Math.random()*6.283,d=S*(.9+2.1*Math.random()*Math.random());this.drop(X+Math.cos(a)*d*st,Y+Math.sin(a)*d,(.05+Math.pow(Math.random(),7)*1.0)*Z,.12+Math.random()*.3,c)}
     {const q=QN/N,rr=Math.min(3.3,Math.max(.6,S*1.25*q)),gn=Math.max(1,S*1.25*q/3.3*1.6),cx=X*q,cy=Y*q,me=c[0]>c[1]*1.6;for(let j=Math.max(0,Math.floor(cy-rr));j<=Math.min(QN-1,cy+rr);j++)for(let i=Math.max(0,Math.floor(cx-rr));i<=Math.min(QN-1,cx+rr);i++){const o=j*QN+i;if(Math.hypot(i+.5-cx,j+.5-cy)<=rr)this.sk[o]=me?Math.min(2,this.sk[o]+peak*gn):Math.max(0,this.sk[o]-peak*2)}}
     if(hot>3&&this.dr.length<26&&Math.random()<hot*.002+.03)this.run(hx,hy,c);this.mark(x0-4,y0-4,x1+4,y1+4)}
-  drop(X,Y,r,a,c){const x0=Math.max(0,Math.floor(X-r-1)),x1=Math.min(N-1,Math.ceil(X+r+1)),y0=Math.max(0,Math.floor(Y-r-1)),y1=Math.min(N-1,Math.ceil(Y+r+1));for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){const d=Math.hypot(i-X,j-Y),v=Math.min(1,Math.max(0,r+.5-d));if(v>0)this.put(j*N+i,a*v,c)}}
+  drop(X,Y,r,a,c){const x0=Math.max(0,Math.floor(X-r-1)),x1=Math.min(N-1,Math.ceil(X+r+1)),y0=Math.max(0,Math.floor(Y-r-1)),y1=Math.min(N-1,Math.ceil(Y+r+1));if(x1<x0||y1<y0)return;this.mark(x0,y0,x1,y1);for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){const d=Math.hypot(i-X,j-Y),v=Math.min(1,Math.max(0,r+.5-d));if(v>0)this.put(j*N+i,a*v,c)}}
   run(x,y,c){for(const d of this.dr)if(Math.abs(d.x-x)<13*Z&&y-d.y<70*Z&&d.y-y<20*Z){if(d.m<62)d.m+=.3;return}this.dr.push({x,y,m:0,v:0,c,age:0,ph:Math.random()*9})}
   // a run gathers wet paint, gets heavier and faster, leaves a thin trail, and stops when it has given it all away
   flow(dt){for(const d of this.dr){d.age+=dt;const w=Math.min(5.2,1.3+Math.sqrt(Math.max(0,d.m))*.42)*Z,R=Math.ceil(w*2.2),X=Math.round(d.x),Y=Math.round(d.y);
@@ -54,11 +57,14 @@ let np=0;class Patch{
       if(!d.dead&&((d.m<3.2&&d.age>.8)||d.age>24)){const b=Math.min(3.6*Z,w*.8);this.drop(d.x,d.y-b*.4,b,.9,d.c);d.dead=1}}
     for(let i=0;i<this.dr.length;i++)for(let j=i+1;j<this.dr.length;j++){const a=this.dr[i],b=this.dr[j];if(!a.dead&&!b.dead&&Math.abs(a.x-b.x)<4*Z&&Math.abs(a.y-b.y)<6*Z){a.m+=b.m;a.v=Math.max(a.v,b.v);b.dead=1}}
     this.dr=this.dr.filter(d=>!d.dead)}
-  tick(dt){if(this.dr.length)this.flow(dt);if(this.wetT>0){this.wetT-=dt;this.wq=(this.wq||0)+dt;if(this.wq>.45){const w=this.wet,k=this.wq/24;for(let i=0;i<w.length;i++)if(w[i]>0)w[i]=Math.max(0,w[i]-k*(1.25-.5*Math.min(1,this.film[i])));this.wq=0;this.mark(0,0,N,N)}}
-    const[a,b,c,d]=this.d;if(c>=a&&d>=b){const A=this.ca,B=this.cb;for(let j=b;j<=d;j++)for(let i=a;i<=c;i++){const o=j*N+i,p=o*4;A[p]=this.col[o*3];A[p+1]=this.col[o*3+1];A[p+2]=this.col[o*3+2];A[p+3]=this.cov[o]*255;B[o*2]=Math.sqrt(Math.min(1,this.film[o]*.25))*255;B[o*2+1]=this.wet[o]*255}this.ta.needsUpdate=this.tb.needsUpdate=true;this.clean()}
+  // drying only touches the wetness, and only where there is paint: everything else on the sheet stays as the chip has it
+  tick(dt){if(this.dr.length)this.flow(dt);let dry=0;if(this.wetT>0){this.wetT-=dt;this.wq=(this.wq||0)+dt;if(this.wq>.45){const w=this.wet,k=this.wq/24,[a,b,c,d]=this.bb,B=this.cb,f=this.film;for(let j=b;j<=d;j++)for(let i=j*N+a,e=j*N+c;i<=e;i++)if(w[i]>0){w[i]=Math.max(0,w[i]-k*(1.25-.5*Math.min(1,f[i])));B[i*2+1]=w[i]*255}this.wq=0;dry=c>=a&&d>=b}}
+    const[a,b,c,d]=this.d,any=c>=a&&d>=b;if(any){const A=this.ca,B=this.cb;for(let j=b;j<=d;j++)for(let i=a;i<=c;i++){const o=j*N+i,p=o*4;A[p]=this.col[o*3];A[p+1]=this.col[o*3+1];A[p+2]=this.col[o*3+2];A[p+3]=this.cov[o]*255;B[o*2]=Math.sqrt(Math.min(1,this.film[o]*.25))*255;B[o*2+1]=this.wet[o]*255}this.send(this.ta,this.sa,this.d)}if(dry&&any){const D=this.bb;this.wide(this.d,D[0],D[1],D[2],D[3])}if(any||dry){this.send(this.tb,this.sb,any?this.d:this.bb);this.up=1;this.clean()}
     if(this.wetT<=0&&!this.dr.length)this.sleep()}
+  // the whole sheet the first time, after that only the corner that has changed
+  send(t,s,[a,b,c,d]){if(!this.up||!chip){t.needsUpdate=true;return}box.min.set(a,b);box.max.set(c+1,d+1);chip.copyTextureToTexture(s,t,box,spot.set(a,b))}
   // dry at once: paint that was already there when you came
-  settle(){if(!this.cov)return;for(let i=0;i<500&&this.dr.length;i++)this.flow(.05);this.dr=[];this.wet.fill(0);this.wetT=0;this.mark(0,0,N,N);this.tick(0)}
+  settle(){if(!this.cov)return;for(let i=0;i<500&&this.dr.length;i++)this.flow(.05);this.dr=[];this.wet.fill(0);this.wetT=0;this.all();this.tick(0)}
   dot(u,y,r,col,flow){this.jet(u,y,r*.46,.52*flow,typeof col==='string'?col.split(',').map(Number):col)}
   // is there a heart on here in this colour? outline or filled, both count
   heart(){const own=this.judge(this.sk,this.u,this.y,SZ),b0=this.box,pt=this.pt;if(STK.s!==this.s||STK.d.length<12)return own;
@@ -120,9 +126,10 @@ let tc;export function rivalTag(h,team,word){const p=new Patch(h.s,h.u,h.y);if(!
 export function scrub(p,team){for(let i=0;i<9;i++){const a=Math.random()*SZ-SZ/2;for(let t=0;t<1;t+=.025)p.dot(p.u+(t-.5)*SZ*.8,p.y+Math.sin(t*9+a)*.35+a*.12,.10,COL[team],1.1)}p.team=team}
 export const tickPaint=dt=>{for(const p of patches)if(p.cov)p.tick(dt)};
 /* paint in the air: droplets fly from the nozzle, slow down, and the finest hang about and drift off */
-let air,ai=0;const AN=900,ap=new Float32Array(AN*3),av=new Float32Array(AN*3),al=new Float32Array(AN),aw=new Float32Array(AN),as=new Float32Array(AN);
+let air,ai=0,fly=0;const AN=900,ap=new Float32Array(AN*3),av=new Float32Array(AN*3),al=new Float32Array(AN),aw=new Float32Array(AN),as=new Float32Array(AN);
 export function initAir(sc){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(ap,3));g.setAttribute('sz',new THREE.BufferAttribute(as,1));g.setAttribute('life',new THREE.BufferAttribute(al,1));
   air=new THREE.Points(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{h:{value:700},lit:{value:1}},vertexShader:'attribute float sz,life;uniform float h;varying float a;void main(){vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;float s=sz*h/-p.z;gl_PointSize=life>0.?clamp(s,1.2,160.):0.;a=life*min(1.,.0045/sz)*smoothstep(.12,.5,-p.z);}',fragmentShader:'varying float a;uniform float lit;void main(){vec2 q=gl_PointCoord-.5;float d=dot(q,q)*4.;if(d>1.)discard;gl_FragColor=vec4(vec3(.16,.012,.03)*lit,a*(1.-d)*(1.-d));}'}));air.frustumCulled=false;air.renderOrder=9;sc.add(air)}
-export function emit(from,dir,dist,cap,n){const C=CAPS[cap];for(let i=0;i<n;i++){const j=ai++%AN,sp=7+Math.random()*4,g=()=>(Math.random()+Math.random()+Math.random()-1.5)*1.3*(C.b*1.4+.012);ap[j*3]=from.x;ap[j*3+1]=from.y;ap[j*3+2]=from.z;av[j*3]=(dir.x+g())*sp;av[j*3+1]=(dir.y+g())*sp;av[j*3+2]=(dir.z+g())*sp;aw[j]=dist/sp*(.8+Math.random()*.25);al[j]=.55+Math.random()*.4;as[j]=.0035+Math.random()*.004}}
-export function tickAir(dt,h){if(!air)return;air.material.uniforms.h.value=h;for(let j=0;j<AN;j++){if(al[j]<=0)continue;const o=j*3;if(aw[j]>0){aw[j]-=dt;if(aw[j]<=0){if(Math.random()>.2){al[j]=0;continue}av[o]=av[o]*-.035+(Math.random()-.5)*.35;av[o+1]=(Math.random()-.4)*.25;av[o+2]=av[o+2]*-.035+(Math.random()-.5)*.35;al[j]=.35;as[j]=.03+Math.random()*.05}}else{const k=Math.exp(-dt*1.6);av[o]=av[o]*k+.22*dt;av[o+1]=av[o+1]*k-.05*dt;av[o+2]=av[o+2]*k+.1*dt;al[j]-=dt*.24;as[j]+=dt*.075}ap[o]+=av[o]*dt;ap[o+1]+=av[o+1]*dt;ap[o+2]+=av[o+2]*dt}
+export function emit(from,dir,dist,cap,n){if(n>0)fly=1;const C=CAPS[cap];for(let i=0;i<n;i++){const j=ai++%AN,sp=7+Math.random()*4,g=()=>(Math.random()+Math.random()+Math.random()-1.5)*1.3*(C.b*1.4+.012);ap[j*3]=from.x;ap[j*3+1]=from.y;ap[j*3+2]=from.z;av[j*3]=(dir.x+g())*sp;av[j*3+1]=(dir.y+g())*sp;av[j*3+2]=(dir.z+g())*sp;aw[j]=dist/sp*(.8+Math.random()*.25);al[j]=.55+Math.random()*.4;as[j]=.0035+Math.random()*.004}}
+// nothing in the air: nothing to work out, nothing to send
+export function tickAir(dt,h){if(!air)return;air.visible=!!fly;if(!fly)return;air.material.uniforms.h.value=h;fly=0;for(let j=0;j<AN;j++){if(al[j]<=0)continue;fly=1;const o=j*3;if(aw[j]>0){aw[j]-=dt;if(aw[j]<=0){if(Math.random()>.2){al[j]=0;continue}av[o]=av[o]*-.035+(Math.random()-.5)*.35;av[o+1]=(Math.random()-.4)*.25;av[o+2]=av[o+2]*-.035+(Math.random()-.5)*.35;al[j]=.35;as[j]=.03+Math.random()*.05}}else{const k=Math.exp(-dt*1.6);av[o]=av[o]*k+.22*dt;av[o+1]=av[o+1]*k-.05*dt;av[o+2]=av[o+2]*k+.1*dt;al[j]-=dt*.24;as[j]+=dt*.075}ap[o]+=av[o]*dt;ap[o+1]+=av[o+1]*dt;ap[o+2]+=av[o+2]*dt}
   for(const k of['position','sz','life'])air.geometry.attributes[k].needsUpdate=true}

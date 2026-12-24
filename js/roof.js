@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {W,H,mb} from './world.js';
 import {kit,face,win,band,spin,crenel,box as block,turn,ring,Q,T3,IRON,DARK} from './masonry.js';
 import {isKirk} from './gothic.js';
-const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),SLATE=[.9,.9,.94],LEAD=[.27,.29,.31];
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),SLATE=[1,1,1],LEAD=[.27,.29,.31],RIDGE=[.215,.222,.232];
 /* ---------- where the roof meets the walls ---------- */
 // one length of wall for each height the roof comes down to, with the line it makes along the top. Splits the map's own outline to suit.
 export function shape(b,shops){const L=b.L;if(b.S)return b.S;const p=L.p,X=i=>p[i*2]/100,Z=i=>p[i*2+1]/100,F=L.f,h=(k,i)=>F[k][0][0]*X(i)+F[k][0][1]*Z(i)+F[k][0][2],lo=b.y0+2.3,E=b.r.map(r=>r.e.map(()=>[])),e0=b.r.map(r=>[...r.e]),done=new Set();
@@ -33,7 +33,7 @@ export function roofs(b,S,wall,o){kit(0,0,null);const L=b.L,{X,Z,h}=S,F=L.f,kirk
   for(const[ri,ei,i,j,k]of L.o)lip(i,j,k,S.e0[ri][ei]&1);
   for(const[i,j,k,m]of L.s){const a=[h(k,i),h(k,j)],c=[h(m,i),h(m,j)],d0=a[0]-c[0],d1=a[1]-c[1],l=Math.hypot(X(j)-X(i),Z(j)-Z(i));if(l<.03)continue;const dx=(X(j)-X(i))/l,dz=(Z(j)-Z(i))/l,nl=[-dz,dx],gk=F[k][0],gm=F[m][0];
     if(Math.abs(d0)<.12&&Math.abs(d1)<.12){const u=gk[0]*nl[0]+gk[1]*nl[1],w=-(gm[0]*nl[0]+gm[1]*nl[1]),y0=Math.max(a[0],c[0]),y1=Math.max(a[1],c[1]);if(l<.4)continue;
-      if(u<-.1&&w<-.1){const r=.15,q=(i2,o,y)=>[X(i2)+nl[0]*o,y,Z(i2)+nl[1]*o];for(const[s,g]of[[1,u],[-1,w]]){const A=q(i,r*s,y0+g*r+.04),B=q(j,r*s,y1+g*r+.04),C=q(j,0,y1+.09),D=q(i,0,y0+.09);s>0?Q('sheet',A,B,C,D,LEAD):Q('sheet',B,A,D,C,LEAD)}}
+      if(u<-.1&&w<-.1){const r=.15,q=(i2,o,y)=>[X(i2)+nl[0]*o,y,Z(i2)+nl[1]*o];for(const[s,g]of[[1,u],[-1,w]]){const A=q(i,r*s,y0+g*r+.04),B=q(j,r*s,y1+g*r+.04),C=q(j,0,y1+.09),D=q(i,0,y0+.09);s>0?Q('sheet',A,B,C,D,RIDGE):Q('sheet',B,A,D,C,RIDGE)}}
       continue}
     // a step: the higher roof stands on a wall over the lower one
     const cut=d0*d1<0?d0/(d0-d1):-1,pt=t=>[X(i)+(X(j)-X(i))*t,Z(i)+(Z(j)-Z(i))*t],mix=(p,t)=>p[0]+(p[1]-p[0])*t;
