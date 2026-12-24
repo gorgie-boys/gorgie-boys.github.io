@@ -54,28 +54,28 @@ let ready;export function wallMat(r){const N=SMALL?512:1024;
   const m=dress(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,metalness:0}),{key:'wall',uniforms:{wA:{value:A},wB:{value:B}},vpars:'varying vec2 wU;',vbegin:'wU=uv;',
     fpars:`varying vec2 wU;uniform mediump sampler2DArray wA,wB;const vec2 WS[${NL}]=vec2[${NL}](${SCALE.map(s=>`vec2(${(1/s[0]).toFixed(4)},${(1/s[1]).toFixed(4)})`).join(',')});const float WK[${NL}]=float[${NL}](${CHROMA.map(v=>v.toFixed(2)).join(',')});vec4 wn_=vec4(0.);float wS=0.;vec3 wT,wb_=vec3(0.);
       float h1_(float a,float b){return fract(sin(a*12.9898+b*78.233)*43758.5453);}`,
-    color:`{float L=floor(vColor.r*.25+.01),S=floor(vColor.g*.25+.01);vec3 tint=vec3(vColor.r-4.*L,vColor.g-4.*S,vColor.b);S/=7.;wS=S;float hb=fract(dot(tint,vec3(91.7,47.3,13.1))*3.);wT=abs(vWn.y)>.9?vec3(1.,0.,0.):normalize(cross(vec3(0.,1.,0.),vWn));
+    color:`{float L=floor(vColor.r*.25+.01),S=floor(vColor.g*.25+.01);vec3 tint=vec3(vColor.r-4.*L,vColor.g-4.*S,vColor.b);S/=7.;wS=S;float hb=fract(dot(tint,vec3(91.7,47.3,13.1))*3.);wT=vWn.y>.9||vWn.y<-.9998?vec3(1.,0.,0.):normalize(cross(vec3(0.,1.,0.),vWn));float wx=dot(vWp,wT),wy=vWp.y;if(vWn.y<-.1){/* round the roof of a passage the courses carry on along the curve */float t=asin(min(1.,-vWn.y));wy+=1.7*(t-sin(t));wx=wU.x;}
       float st=floor(L/16.+.001);L-=16.*st;int li=int(L+.5);float pc=0.;if(li==15){pc=st+1.;st=0.;li=pc<1.5?13:10;L=float(li);}vec2 u=(wU+vec2(0.,hb*3.))*WS[li],bk=vec2(.5);float jn=0.,fw=1.,ct=st>2.5&&li==7?1.:0.;
       if(ct>.5){ // the castle: rough blocks in courses that are never quite level, and every block its own age
-        vec2 q=vec2(dot(vWp,wT),vWp.y);fw=max(length(fwidth(vWp))*.7,.0001);q+=(textureLod(sootMap,q*.19,3.-LV).rg-.34)*vec2(.34,.20);li=13;L=13.;
+        vec2 q=vec2(wx,wy);fw=max(length(fwidth(vWp))*.7,.0001);q+=(textureLod(sootMap,q*.19,3.-LV).rg-.34)*vec2(.34,.20);li=13;L=13.;
         float v=q.y/.34,r=floor(v),ln=.44+.34*h1_(r,2.7),b=q.x/ln+9.*h1_(r,.37),i=floor(b),j0=(h1_(i,r)-.5)*.5,j1=(h1_(i+1.,r)-.5)*.5;if(b<i+j0){i-=1.;j1=j0;j0=(h1_(i,r)-.5)*.5;}else if(b>i+1.+j1){i+=1.;j0=j1;j1=(h1_(i+1.,r)-.5)*.5;}
         vec2 lo=vec2(b-i-j0,fract(v))*vec2(ln,.34),hi=vec2(i+1.+j1-b,1.-fract(v))*vec2(ln,.34),d=min(lo,hi);bk=vec2(h1_(i,r),h1_(r+3.1,i));u=q*WS[li]+bk*7.3;
         jn=(1.-smoothstep(.005,.013+fw,min(d.x,d.y)))*clamp(.022/fw,.08,1.);
         vec2 e=smoothstep(vec2(.055),vec2(.002),d)*(vec2(step(lo.x,hi.x),step(lo.y,hi.y))*-2.+1.)*clamp(.03/fw,0.,1.);wb_=vec3(e*.7+(bk-.5)*.24*clamp(.2/fw,0.,1.),1.);}
       else if(st>.5){ // cut into blocks: level courses, uneven lengths, and every block its own piece of the quarry
-        vec2 q=vec2(dot(vWp,wT),vWp.y);fw=max(length(fwidth(vWp))*.7,.0001);float ch=st<1.5?.315:st<2.5?.345:.40,ln=st<1.5?.66:st<2.5?.84:1.10,v=q.y/ch+hb*7.,r=floor(v),b=q.x/ln+fract(r*.5)+.3*h1_(r,hb),i=floor(b);
+        vec2 q=vec2(wx,wy);fw=max(length(fwidth(vWp))*.7,.0001);float ch=st<1.5?.315:st<2.5?.345:.40,ln=st<1.5?.66:st<2.5?.84:1.10,v=q.y/ch+hb*7.,r=floor(v),b=q.x/ln+fract(r*.5)+.3*h1_(r,hb),i=floor(b);
         float j0=(h1_(i,r)-.5)*.42,j1=(h1_(i+1.,r)-.5)*.42;if(b<i+j0){i-=1.;j1=j0;j0=(h1_(i,r)-.5)*.42;}else if(b>i+1.+j1){i+=1.;j0=j1;j1=(h1_(i+1.,r)-.5)*.42;}
         vec2 lo=vec2(b-i-j0,fract(v))*vec2(ln,ch),hi=vec2(i+1.+j1-b,1.-fract(v))*vec2(ln,ch),d=min(lo,hi);bk=vec2(h1_(i,r),h1_(r+3.1,i));u=q*WS[li]+bk*7.3;
         float wd=st>2.5?.016:.0026;if(st>2.5)d.x=max(d.x,.03);jn=1.-smoothstep(wd,wd*1.8+fw,min(d.x,d.y));jn*=clamp(wd*2.6/fw,.22,1.);
         vec2 e=smoothstep(vec2(st>2.5?.045:.014),vec2(.001),d)*(vec2(step(lo.x,hi.x),step(lo.y,hi.y))*-2.+1.)*clamp(.02/fw,0.,1.);wb_=vec3(e*(st>2.5?.62:.55)+(bk-.5)*.05,1.);}
       vec3 c;
-      if(pc>.5){vec2 q=vec2(dot(vWp,wT),vWp.y);fw=max(length(fwidth(vWp))*.7,.0001);
+      if(pc>.5){vec2 q=vec2(wx,wy);fw=max(length(fwidth(vWp))*.7,.0001);
         if(pc<1.5){ // brick: 215 by 65 millimetres and a centimetre of mortar
           float r=floor(q.y/.075),b=q.x/.225+.5*mod(r,2.),i=floor(b);vec2 lo=vec2(b-i,q.y/.075-r)*vec2(.225,.075),hi=vec2(.225,.075)-lo,d=min(lo,hi);bk=vec2(h1_(i,r),h1_(r+3.1,i));jn=(1.-smoothstep(.0045,.0065+fw,min(d.x,d.y)))*clamp(.013/fw,.20,1.);
           vec2 e=smoothstep(vec2(.013),vec2(.003),d)*(vec2(step(lo.x,hi.x),step(lo.y,hi.y))*-2.+1.)*clamp(.006/fw,0.,1.);wb_=vec3(e*.8+(bk-.5)*.03,1.);u=q*WS[li]+bk*7.3;}
         else u=q*WS[li];}
       if(st<.5&&pc<.5){ // no two stretches of a rubble wall are alike: the picture jumps to another part of itself every few steps, and slides only along the courses where there are courses
-        vec2 q=vec2(dot(vWp,wT),vWp.y);float k=textureLod(sootMap,q/17.+vWn.zx*.37+hb,3.6-LV).g*15.,ix=floor(k),f=k-ix,sy=li==6||li==7||li==8||li==9||li==10||li==13?1.:0.;vec2 oa=vec2(h1_(ix,3.7),h1_(ix,7.1)*sy),ob=vec2(h1_(ix+1.,3.7),h1_(ix+1.,7.1)*sy),gx=dFdx(u),gy=dFdy(u);
+        vec2 q=vec2(wx,wy);float k=textureLod(sootMap,q/17.+vWn.zx*.37+hb,3.6-LV).g*15.,ix=floor(k),f=k-ix,sy=li==6||li==7||li==8||li==9||li==10||li==13?1.:0.;vec2 oa=vec2(h1_(ix,3.7),h1_(ix,7.1)*sy),ob=vec2(h1_(ix+1.,3.7),h1_(ix+1.,7.1)*sy),gx=dFdx(u),gy=dFdy(u);
         vec3 ca=textureGrad(wA,vec3(u+oa,L),gx,gy).rgb,cb=textureGrad(wA,vec3(u+ob,L),gx,gy).rgb;float w=smoothstep(.36,.64,f+dot(ca-cb,vec3(.33))*.8);c=mix(ca,cb,w)/.30;wn_=mix(textureGrad(wB,vec3(u+oa,L),gx,gy),textureGrad(wB,vec3(u+ob,L),gx,gy),w);}
       else{c=texture(wA,vec3(u,L)).rgb/.30;wn_=texture(wB,vec3(u,L));}
       c=mix(vec3(dot(c,vec3(.3,.6,.1))),c,WK[li]);if(pc>1.5)c=mix(vec3(1.),c,.30);else if(pc>.5)c*=(.76+.42*bk.x)*mix(vec3(1.07,.98,.90),vec3(.94,1.,1.06),bk.y)*(1.-.38*step(.93,bk.y));
@@ -83,13 +83,14 @@ let ready;export function wallMat(r){const N=SMALL?512:1024;
         // one block in four is black with soot, one in seven new and pale; at the gatehouse (little soot) half as much
         if(ct>.5){float t=h1_(bk.y*91.7,bk.x*37.3);c*=mix(vec3(1.),t<.25?vec3(.36,.35,.37)*(.70+.85*bk.y):t>.85?vec3(1.85,1.78,1.60)*(.88+.24*bk.y):vec3(.72+.58*bk.y),mix(.45,1.,smoothstep(.15,.28,S))*(1.-.8*smoothstep(.18,.60,fw)));}}
       // the same stone never weathers twice the same way
-      vec2 q=vec2(dot(vWp,wT),vWp.y);float h=vWp.y-gH(vWp.xz);
-      float a1=dot(textureLod(sootMap,q/23.+vWn.xz,5.3-LV).rgb,vec3(.33)),a2=textureLod(sootMap,q/6.1,4.-LV).g,run=textureLod(sootMap,vec2(q.x/1.3,q.y/21.+.4),2.-LV).g,sk=dot(textureLod(sootMap,vec2(q.x/5.,q.y/46.),4.-LV).rgb,vec3(.33));
+      vec2 q=vec2(wx,wy);float h=vWp.y-gH(vWp.xz);
+      float a1=dot(textureLod(sootMap,q/23.+vWn.xz,5.3-LV).rgb,vec3(.33)),a2=textureLod(sootMap,q/6.1,4.-LV).g,// rain runs a yard or two down from where it starts and then dries up; between the runs the wall is only blotched. Fresh render hardly shows any
+      hl=pc>1.5||li==10&&st<.5?1.:0.,rm=smoothstep(.31,.47,textureLod(sootMap,q/vec2(5.3,7.1)+.61+hb,3.4-LV).g)*(1.-.75*hl),run=textureLod(sootMap,vec2(q.x/1.3+(a2-.33)*.09,q.y/8.3+.4),2.-LV).g,sk=dot(textureLod(sootMap,vec2(q.x/6.3,q.y/11.),4.4-LV).rgb,vec3(.33));
       c*=pc>1.5?.90+.28*a2:.80+.62*a2;vec3 al=tint*c;if(pc>.5&&pc<1.5)al=mix(al,vec3(.235,.220,.190)*(.75+.6*a2),jn*.88);
       float g=clamp((.33-a1)*4.2+(.30-sk)*3.+.25+.35*smoothstep(1.4,0.,h),0.,1.);g=clamp(g*(.25+1.05*S)+S*.38,0.,1.);
-      {float mt=texture2D(sootMap,q/2.7+vWn.xz*3.7).g,ms=texture2D(sootMap,vec2(q.x/.9,q.y/9.)+.2).r;g=max(g,(smoothstep(.47,.62,mt)*.8+smoothstep(.50,.68,ms)*.5)*smoothstep(.3,.8,S));}
+      {float mt=texture2D(sootMap,q/2.7+vWn.xz*3.7).g,ms=texture2D(sootMap,vec2(q.x/.9+(a2-.33)*.12,q.y/3.4)+.2).r;g=max(g,(smoothstep(.43,.68,mt)*.7+smoothstep(.50,.68,ms)*.5*rm)*smoothstep(.3,.8,S));g*=1.-.45*hl;}
       vec3 blk=mix(vec3(dot(al,vec3(.3,.55,.15))),al,.35)*vec3(.36,.355,.35)+.004;al=mix(al,blk,g*.92);
-      al*=1.-(.12+.22*S)*smoothstep(.42,.64,run)*smoothstep(.8,4.,h);
+      al*=1.-(.12+.24*S)*rm*smoothstep(.40,.62,run)*smoothstep(.8,4.,h);
       al=mix(al,vec3(.047,.052,.032),.34*smoothstep(1.1,0.,h+run*.8-.25)*smoothstep(.25,.5,a2+S*.12));
       // splashed and trodden-up dirt along the foot of every wall
       al*=1.-.25*smoothstep(.34,.02,h+run*.12-.05);diffuseColor.rgb=al;}`,

@@ -6,6 +6,7 @@ import {W,H,mb,addSeg,cell,rng,MAT} from './world.js';
 import {dress,LIFT} from './render.js';
 import {LITE} from './pix.js';
 import {low} from './bridge.js';
+import {PL} from './state.js';
 import {cast} from './stone.js';
 import {kit,Q,T3,box,band,face,ST,lin} from './masonry.js';
 let R=[];
@@ -38,6 +39,8 @@ function one(r){const rr=rng(Math.round(r.m[0]*31+r.m[1]*17)|0),A=at(r,0),B=at(r
   const arch=r.st===2&&r.cl>4.6&&!r.path,dep=gor?1.45:arch?1.0:Math.min(1.1,Math.max(.7,r.L*.035)),up=gor?.32:1.15,steel=gor?GREEN:PAINT[rr()*PAINT.length|0];
   const seg=(a,b,y0,y1)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.05)return;const dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L;addSeg({ax:a[0],az:a[1],dx,dz,L,nx:-dz,nz:dx,y0,y1,fr:0,b:-1,hy:1})};
   const low=(a,b)=>{let m=1e9;for(let i=0;i<=6;i++)for(const o of[-.3,.6]){const t=i/6,L=Math.hypot(b[0]-a[0],b[1]-a[1])||1;m=Math.min(m,H(a[0]+(b[0]-a[0])*t-(b[1]-a[1])/L*o,a[1]+(b[1]-a[1])*t+(b[0]-a[0])/L*o))}return m-.6};
+  // up on the tracks the girders keep you in
+  for(const[E,f]of[[EL,1],[ER,0]])for(let i=0;i<E.length-1;i++)seg(E[f?i+1:i],E[f?i:i+1],Math.min(Y[i],Y[i+1])-.3,Math.max(Y[i],Y[i+1])+Math.max(up,.8));
   const wall=(a,b,y1,o={})=>{const y0=low(a,b);if(Math.max(...[].concat(y1))-y0<.4)return;face(a,b,y0,y1,stone,null,{noseg:1,...o});seg(a,b,y0,Math.max(...[].concat(y1)))};
   /* the bed the tracks lie on, and what you see from underneath */
   for(let i=0;i<r.c.length-1;i++){const a=EL[i],b=EL[i+1],c=ER[i+1],d=ER[i],y0=Y[i]-.02,y1=Y[i+1]-.02;Q('smooth',[a[0],y0,a[1]],[b[0],y1,b[1]],[c[0],y1,c[1]],[d[0],y0,d[1]],BED);
@@ -101,21 +104,69 @@ function arches(r,EL,ER,Y,stone,trim,cut,A,B,n,seg){const N=Math.max(2,Math.roun
 /* ---------- the tracks themselves ---------- */
 const inb=(x,z)=>x>-560&&x<680&&z>-520&&z<530;
 // stones, sleepers and the oil between the rails are drawn on one strip; the rails stand on it
+// something solid to walk into, from a to b with its face to the left
+const edgeOn=(a,b,y0,y1)=>{const L=Math.hypot(b[0]-a[0],b[2]-a[2]);if(L<.05)return;const dx=(b[0]-a[0])/L,dz=(b[2]-a[2])/L;addSeg({ax:a[0],az:a[2],dx,dz,L,nx:-dz,nz:dx,y0,y1,fr:0,b:-1,hy:1})};
+const block=(a,b,y1)=>{const L=Math.hypot(b[0]-a[0],b[2]-a[2]);if(L<.05)return;const dx=(b[0]-a[0])/L,dz=(b[2]-a[2])/L;addSeg({ax:a[0],az:a[2],dx,dz,L,nx:-dz,nz:dx,y0:Math.min(a[1],b[1])-2,y1,fr:0,b:-1,hy:1})};
 export function track(map){const L=(map.rails||[]).filter(r=>r.k!=='tram');if(!L.length)return;
   MAT.track=dress(new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8}),{key:'track',spec:LIFT(1.4),vpars:'varying vec2 vTk;',vbegin:'vTk=uv;',fpars:'varying vec2 vTk;',color:`{float a=abs(vTk.y),e=texture2D(sootMap,vWp.xz*.9).g,e2=texture2D(sootMap,vWp.xz*.11).r;// loose stones, each its own grey, with the dark between them
     vec2 g=vWp.xz*19.,ic=floor(g),fc=fract(g);float fw=fwidth(g.x)+fwidth(g.y),d=9.,id=.5;if(fw<2.5)for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){vec2 o=vec2(float(i),float(j)),h=fract(sin(vec2(dot(ic+o,vec2(127.1,311.7)),dot(ic+o,vec2(269.5,183.3))))*43758.5453);float w=h.x*6.28;vec2 v=abs(mat2(cos(w),sin(w),-sin(w),cos(w))*(o+h-fc));float q=max(v.x*1.15+v.y*.42,v.y*1.3);if(q<d){d=q;id=fract(h.x*7.31+h.y*3.17);}}
     float nr=1.-smoothstep(.8,2.5,fw),sh=mix(.72,1.15-1.25*smoothstep(.22,.80,d),nr),tn=mix(.95,.42+1.15*id*id+.25*id,nr);vec3 c=mix(vec3(.112,.098,.082),vec3(.118,.114,.110),fract(id*5.3))*sh*tn*(.62+.8*e2);c*=1.-.30*smoothstep(.6,.05,a);
-    float s=abs(fract(vTk.x/.65)-.5)*.65,w=fwidth(vTk.x)+.004,k=(1.-smoothstep(.125-w*.5,.125+w,s))*(1.-smoothstep(1.24,1.30,a))*(1.-smoothstep(.22,.6,w));c=mix(c,vec3(.150,.144,.134)*(.55+.9*e),k*.92);diffuseColor.rgb*=c;}`});
-  const y=(x,z)=>railY(x,z)??low(x,z),STEEL=[.115,.105,.095],RUST=[.060,.036,.025],BD=.24;
-  // a track does not climb over the road that crosses it: where the ground rises faster than a train could, the line is underneath, and goes in and out by a dark opening
-  const ends=new Map(),K2=(x,z)=>Math.round(x*2)+'|'+Math.round(z*2),ST2=LITE?6:3,S2=L.map(r=>{const o=[];for(let i=0;i<r.l.length-2;i+=2){const ax=r.l[i],az=r.l[i+1],l=Math.hypot(r.l[i+2]-ax,r.l[i+3]-az),n=Math.max(1,Math.ceil(l/ST2));if(l<.05)continue;for(let k=o.length?1:0;k<=n;k++){const x=ax+(r.l[i+2]-ax)*k/n,z=az+(r.l[i+3]-az)*k/n,b=railY(x,z),h=b??low(x,z);o.push({x,z,h,q:h,b:b!==null,d:k?l/n:0})}}return o});
-  for(let t=0;t<5;t++)for(const o of S2){if(!o.length)continue;const a=o[0],b=o.at(-1),ka=K2(a.x,a.z),kb=K2(b.x,b.z);a.q=Math.min(a.q,ends.get(ka)??1e9);b.q=Math.min(b.q,ends.get(kb)??1e9);for(let i=1;i<o.length;i++)o[i].q=Math.min(o[i].q,o[i-1].q+.035*(o[i].d||ST2));for(let i=o.length-2;i>=0;i--)o[i].q=Math.min(o[i].q,o[i+1].q+.035*(o[i+1].d||ST2));ends.set(ka,Math.min(a.q,ends.get(ka)??1e9));ends.set(kb,Math.min(b.q,ends.get(kb)??1e9))}
-  const hid=new Set(),kp=(x,z)=>x.toFixed(2)+'|'+z.toFixed(2);for(const o of S2)for(let i=0;i<o.length;i++){const p=o[i];p.u=!p.b&&p.h-p.q>1.1;if(p.u)hid.add(kp(p.x,p.z))}
-  for(const o of S2)for(let i=1;i<o.length;i++){const a=o[i-1],b=o[i];if(a.u===b.u||!inb(a.x,a.z))continue;const f=a.u?b:a,g=a.u?a:b,l=Math.hypot(g.x-f.x,g.z-f.z)||1,ux=(g.x-f.x)/l,uz=(g.z-f.z)/l,C=cast([.075,.068,.058],5),D=[.004,.004,.005],y0=f.h-.3,W3=(o2,h,k)=>[f.x+ux*k-uz*o2,y0+h,f.z+uz*k+ux*o2],N=[-ux,0,-uz],m=mb('dress',f.x,f.z),q4=(M,o0,o1,h0,h1,k,c)=>M.quad(W3(o0,h0,k),W3(o1,h0,k),W3(o1,h1,k),W3(o0,h1,k),N,[o0,h0,o1,h0,o1,h1,o0,h1],c);
-    q4(mb('paint',f.x,f.z),-1.75,1.75,0,4.9,.12,D);q4(m,-2.25,-1.7,0,5.5,0,C);q4(m,1.7,2.25,0,5.5,0,C);q4(m,-1.7,1.7,4.8,5.5,0,C);m.quad(W3(-2.25,5.5,0),W3(2.25,5.5,0),W3(2.25,5.5,9),W3(-2.25,5.5,9),[0,1,0],[0,0,4.5,0,4.5,9,0,9],C);
-    for(const s of[-1,1]){const A=W3(2.25*s,0,0),B=W3(2.25*s,0,9),C2=W3(2.25*s,5.5,9),D2=W3(2.25*s,5.5,0),nn=[-uz*s,0,ux*s];s>0?m.quad(A,B,C2,D2,nn,[0,0,9,0,9,5.5,0,5.5],C):m.quad(B,A,D2,C2,nn,[0,0,9,0,9,5.5,0,5.5],C)}}
-  for(const r of L){let run=0;for(let i=0;i<r.l.length-2;i+=2){const A=[r.l[i],r.l[i+1]],B=[r.l[i+2],r.l[i+3]],l=Math.hypot(B[0]-A[0],B[1]-A[1]),n=Math.max(1,Math.ceil(l/(LITE?6:3))),ux=(B[0]-A[0])/(l||1),uz=(B[1]-A[1])/(l||1);if(l<.05)continue;
-      for(let k=0;k<n;k++){const s0=l*k/n,s1=l*(k+1)/n,p=[A[0]+ux*s0,A[1]+uz*s0],q=[A[0]+ux*s1,A[1]+uz*s1];if(!inb(...p)||hid.has(kp(...p))||hid.has(kp(...q)))continue;const P=(a,o,h)=>{const x=a[0]-uz*o,z=a[1]+ux*o;return[x,y(x,z)+h,z]},w=1.42,w2=2.0;
-        const T=(a,h,b,k,N)=>mb('track',p[0],p[1]).quad(P(p,a,h),P(q,a,h),P(q,b,k),P(p,b,k),N,[run+s0,a,run+s1,a,run+s1,b,run+s0,b],[1,1,1]);T(w,BD,-w,BD,[0,1,0]);T(w2,-.12,w,BD,[-uz*.5,.86,ux*.5]);T(-w,BD,-w2,-.12,[uz*.5,.86,-ux*.5]);
-        for(const o of[-.7525,.7525]){const Z=(o0,h0,o1,h1,N,c)=>mb('paint',p[0],p[1]).quad(P(p,o+o0,h0),P(q,o+o0,h0),P(q,o+o1,h1),P(p,o+o1,h1),N,[0,0,1,0,1,1,0,1],c);Z(.036,BD+.14,-.036,BD+.14,[0,1,0],STEEL);if(LITE)continue;Z(.036,BD,.036,BD+.14,[-uz,0,ux],RUST);{const a=P(q,o-.036,BD),b=P(p,o-.036,BD),c=P(p,o-.036,BD+.14),d=P(q,o-.036,BD+.14);mb('paint',p[0],p[1]).quad(a,b,c,d,[uz,0,-ux],[0,0,1,0,1,1,0,1],RUST)}}}
-      run+=l}}}
+    float s=abs(fract(vTk.x/.65)-.5)*.65,w=fwidth(vTk.x)+.004,k=(1.-smoothstep(.125-w*.5,.125+w,s))*(1.-smoothstep(1.24,1.30,a))*(1.-smoothstep(.22,.6,w));c=mix(c,vec3(.150,.144,.134)*(.55+.9*e),k*.92);
+    // weeds and grass on the bank below the stones
+    float gz=smoothstep(2.2,2.9,a+(e2-.33)*2.2)*step(a,12.);if(gz>0.){float n1=texture2D(sootMap,vWp.xz*2.3).g,n2=texture2D(sootMap,vWp.xz*.23).r;c=mix(c,mix(vec3(.040,.052,.018),vec3(.105,.110,.046),clamp(.5+(n1-.36)*2.2+(n2-.36)*1.2,0.,1.)),gz);}diffuseColor.rgb*=c;}`});
+  const STEEL=[.115,.105,.095],RUST=[.060,.036,.025],BD=.24,up=new Map(),MO=[],SW=ST('#7d7362',5,14);
+  for(const c of profile(L)){let run=0;for(let i=0;i<c.length-1;i++){const p=c[i],q=c[i+1],l=Math.hypot(q.x-p.x,q.z-p.z);if(l<.05)continue;const ux=(q.x-p.x)/l,uz=(q.z-p.z)/l;
+      if(inb(p.x,p.z)&&p.u!==q.u)MO.push([p.u?q:p,p.u?p:q]);
+      if(inb(p.x,p.z)&&!p.u&&!q.u){const P=(a,o,h)=>[a.x-uz*o,a.y+h,a.z+ux*o],w=1.42,span=p.v||q.v,F=[];
+        const T=(a0,a1,h0,h1,b0,b1,k0,k1,N)=>mb('track',p.x,p.z).quad(P(p,a0,h0),P(q,a1,h1),P(q,b1,k1),P(p,b0,k0),N,[run,a0,run+l,a1,run+l,b1,run,b0],[1,1,1]);T(w,w,BD,BD,-w,-w,BD,BD,[0,1,0]);
+        // the shoulders, and below them the bank wherever the line stands above the ground
+        for(const s of[1,-1]){const foot=a=>{if(a.b||span)return[2*s,-.12,-.12];const G=o=>low(a.x-uz*o*s,a.z+ux*o*s)-a.y;let o=2,h=-.12;for(let k=0;k<3;k++){h=Math.min(-.12,G(o)-.06);o=2+Math.min(6,(-.12-h)*1.25)}
+            // a street close by: the bank stops behind a wall
+            for(let v=2;v<o+2.4;v+=.6)if(cell(a.x-uz*v*s,a.z+ux*v*s)===1){const w=Math.max(2,v-2.4);if(w<o){o=w;h=-.12-(w-2)/1.25;return[o*s,h,Math.min(h,G(o+.3)-.4)]}break}return[o*s,h,h]},[a,h,hw]=foot(p),[b,k,kw]=foot(q),N=[-uz*.55*s,.83,ux*.55*s];if(hw<h-.1||kw<k-.1){const z=[P(p,a,hw),P(q,b,kw),P(q,b,k+.06),P(p,a,h+.06)];s>0?Q('wall',...z,SW):Q('wall',z[1],z[0],z[3],z[2],SW);block(s>0?z[0]:z[1],s>0?z[1]:z[0],Math.max(z[2][1],z[3][1]))}F.push([a,h],[b,k]);s>0?T(a,b,h,k,w,w,BD,BD,N):T(-w,-w,BD,BD,a,b,h,k,N)}
+        if(span){const G=PAINT[1],q4=(a0,h0,b0,h1,k,c)=>k?Q('paint',P(p,a0,h0),P(q,a0,h0),P(q,b0,h1),P(p,b0,h1),c):Q('paint',P(q,a0,h0),P(p,a0,h0),P(p,b0,h1),P(q,b0,h1),c);q4(-2.2,-.85,2.2,-.85,1,UNDER);
+          for(const s of[1,-1]){q4(2.2*s,-.95,2.2*s,.45,s>0,G);q4(1.95*s,.45,1.95*s,-.2,s>0,G);q4(2.2*s,.45,1.95*s,.45,s>0,G);q4(1.95*s,-.95,2.2*s,-.95,s>0,G)}
+          for(const[a,k,on]of[[p,1,i?!(c[i-1].v||p.v):1],[q,-1,c[i+2]?!(q.v||c[i+2].v):1]]){if(!on)continue;const e=k>0?c[i-1]:c[i+2],lo=o=>low(a.x-uz*o,a.z+ux*o)-a.y-.5,W2=(o0,h0,o1,h1)=>{const z=[P(a,o0,lo(o0)),P(a,o1,lo(o1)),P(a,o1,h1),P(a,o0,h0)];k>0?Q('wall',z[1],z[0],z[3],z[2],SW):Q('wall',...z,SW)};
+            W2(-2.3,-.15,2.3,-.15);for(const s of[-1,1]){let o=2,h=-.12;if(e&&!e.b)for(let t=0;t<3;t++){h=Math.min(-.12,low(a.x-uz*o*s,a.z+ux*o*s)-a.y-.06);o=2+Math.min(6,(-.12-h)*1.25)}if(o>2.3)s>0?W2(2.3,-.15,o,h):W2(-o,h,-2.3,-.15)}
+            const A=P(a,-3.4,0),B=P(a,3.4,0);k>0?block(B,A,a.y):block(A,B,a.y)}
+          for(const s of[1,-1]){const A=P(p,2.2*s,-.2),B=P(q,2.2*s,-.2);edgeOn(s>0?B:A,s>0?A:B,Math.min(p.y,q.y)-.3,Math.max(p.y,q.y)+.7)}}
+        for(const o of[-.7525,.7525]){const Z=(o0,h0,o1,h1,N,c)=>mb('paint',p.x,p.z).quad(P(p,o+o0,h0),P(q,o+o0,h0),P(q,o+o1,h1),P(p,o+o1,h1),N,[0,0,1,0,1,1,0,1],c);Z(.036,BD+.14,-.036,BD+.14,[0,1,0],STEEL);if(LITE)continue;Z(.036,BD,.036,BD+.14,[-uz,0,ux],RUST);{const a=P(q,o-.036,BD),b=P(p,o-.036,BD),c=P(p,o-.036,BD+.14),d=P(q,o-.036,BD+.14);mb('paint',p.x,p.z).quad(a,b,c,d,[uz,0,-ux],[0,0,1,0,1,1,0,1],RUST)}}
+        if(!(p.b&&q.b)){const e=[p.x,p.z,ux,uz,l,p.y,q.y,span?2.2:Math.max(F[0][0],F[1][0]),span?-2.2:Math.min(F[2][0],F[3][0]),span?1:0];for(let i=Math.floor((Math.min(p.x,q.x)-6)/8);i<=(Math.max(p.x,q.x)+6)/8;i++)for(let j=Math.floor((Math.min(p.z,q.z)-6)/8);j<=(Math.max(p.z,q.z)+6)/8;j++){const k=i*8192+j;up.has(k)?up.get(k).push(e):up.set(k,[e])}}}
+      run+=l}}
+  mouths(MO);
+  // you walk on the stones and the bank, not through them. A bridge has two floors: the upper one is yours only while you are up there
+  if(up.size||R.length){const D0=W.deck,foot=o=>o<1.42?BD:o<2?BD-(o-1.42)*.62:-.12-(o-2)/1.25;W.deck=(x,z)=>{const d=D0?D0(x,z):undefined;if(d!==undefined)return d;const a=up.get(Math.floor(x/8)*8192+Math.floor(z/8)),me=PL.fy!==undefined&&Math.abs(x-PL.x)+Math.abs(z-PL.z)<3.2;let b;
+      if(a)for(const e of a){const X=x-e[0],Z=z-e[1],s=X*e[2]+Z*e[3];if(s<-.4||s>e[4]+.4)continue;const v=-X*e[3]+Z*e[2];if(v>e[7]+.1||v<e[8]-.1)continue;const y=e[5]+(e[6]-e[5])*Math.max(0,Math.min(1,s/e[4]));if(e[9]&&!(me&&PL.fy>y-1.1))continue;const t=y+foot(Math.abs(v));if(b===undefined||t>b)b=t}
+      if(me&&R.length){const y=railY(x,z);if(y!==null&&PL.fy>y-1.1&&(b===undefined||y+BD>b))b=y+BD}
+      if(b!==undefined&&b>H(x,z)+.03)return b}}}
+// where lines do go in under a street: dark openings in one stone face no higher than the ground above it
+function mouths(MO){const C=ST('#8a7c63',5,14),D=[.004,.004,.005],done=new Set();for(let i=0;i<MO.length;i++){if(done.has(i))continue;done.add(i);const dir=([f,g])=>{const l=Math.hypot(g.x-f.x,g.z-f.z)||1;return[(g.x-f.x)/l,(g.z-f.z)/l]},[ux,uz]=dir(MO[i]),M=[MO[i]];
+    for(let grew=1;grew;){grew=0;for(let j=0;j<MO.length;j++){if(done.has(j))continue;const e=dir(MO[j]);if(e[0]*ux+e[1]*uz<.88||!M.some(m=>{const X=MO[j][0].x-m[0].x,Z=MO[j][0].z-m[0].z;return Math.abs(-X*uz+Z*ux)<9&&Math.abs(X*ux+Z*uz)<14}))continue;done.add(j);M.push(MO[j]);grew=1}}
+    const O=M[0][0],R=M.map(([f,g])=>({s:(f.x-O.x)*ux+(f.z-O.z)*uz,o:-(f.x-O.x)*uz+(f.z-O.z)*ux,y:f.y,t:g.top??5})).sort((a,b)=>a.o-b.o),s0=Math.min(...R.map(r=>r.s)),dp=5+Math.max(...R.map(r=>r.s))-s0,y0=Math.min(...R.map(r=>r.y))-.3,top=Math.max(4.1,Math.min(5.5,Math.max(...R.map(r=>r.t))+.9)),W3=(o,h,k)=>[O.x+ux*(s0+k)-uz*o,y0+h,O.z+uz*(s0+k)+ux*o],N=[-ux,0,-uz],m=mb('wall',O.x,O.z),q4=(M,o0,o1,h0,h1,k,c)=>M.quad(W3(o0,h0,k),W3(o1,h0,k),W3(o1,h1,k),W3(o0,h1,k),N,[o0,h0,o1,h0,o1,h1,o0,h1],c),a=R[0].o-2.6,b=R.at(-1).o+2.6;
+    let x=a;for(const r of R){if(r.o-1.7>x)q4(m,x,r.o-1.7,-1.2,top,0,C);q4(mb('paint',O.x,O.z),Math.max(x,r.o-1.75),r.o+1.75,-.6,top-.6,.12,D);x=Math.max(x,r.o+1.7)}q4(m,x,b,-1.2,top,0,C);for(const r of R)q4(m,r.o-1.7,r.o+1.7,top-.7,top,0,C);
+    m.quad(W3(a,top,0),W3(b,top,0),W3(b,top,dp),W3(a,top,dp),[0,1,0],[0,0,b-a,0,b-a,dp,0,dp],C);m.quad(W3(b,-1.2,dp),W3(a,-1.2,dp),W3(a,top,dp),W3(b,top,dp),[ux,0,uz],[0,0,b-a,0,b-a,top,0,top],C);for(const s of[-1,1]){const o=s<0?a:b,A=W3(o,-1.2,0),B=W3(o,-1.2,dp),E=W3(o,top,dp),F=W3(o,top,0),nn=[-uz*s,0,ux*s];s>0?m.quad(A,B,E,F,nn,[0,0,dp,0,dp,top,0,top],C):m.quad(B,A,F,E,nn,[0,0,dp,0,dp,top,0,top],C)}}}
+/* the height of the rails. The survey of the ground dips wherever a street goes under the line and humps wherever one goes over; a railway does neither. So the
+   mapped pieces are joined end to end, the straightest way through every junction, and each line gets the smoothest course that stays closest to the ground: a dip
+   shorter than the bank around it is filled, a hump is cut, and only where a street really lies on top does the line go in underneath */
+export function profile(L){const ST=LITE?6:3,E=new Map(),id=(i,e)=>i*2+e;
+  L.forEach((r,i)=>{const l=r.l,n=l.length;if(n<4)return;for(const e of[0,1]){const a=e?n-2:0,b=e?n-4:2,x=l[a],z=l[a+1],d=Math.hypot(x-l[b],z-l[b+1])||1,k=x.toFixed(1)+'|'+z.toFixed(1),q=E.get(k)||[];q.push({i,e,ux:(x-l[b])/d,uz:(z-l[b+1])/d});E.set(k,q)}});
+  const mate=new Map();for(const q of E.values()){const c=[];for(let a=0;a<q.length;a++)for(let b=a+1;b<q.length;b++){const t=-(q[a].ux*q[b].ux+q[a].uz*q[b].uz);if(t>.9&&q[a].i!==q[b].i)c.push([t,q[a],q[b]])}c.sort((a,b)=>b[0]-a[0]);for(const[,a,b]of c)if(!mate.has(id(a.i,a.e))&&!mate.has(id(b.i,b.e))){mate.set(id(a.i,a.e),b);mate.set(id(b.i,b.e),a)}}
+  const used=new Set(),C=[];L.forEach((r,i)=>{if(used.has(i)||r.l.length<4)return;used.add(i);const T=[[i,0]];let m=mate.get(id(i,1));while(m&&!used.has(m.i)){used.add(m.i);T.push([m.i,m.e]);m=mate.get(id(m.i,1-m.e))}m=mate.get(id(i,0));while(m&&!used.has(m.i)){used.add(m.i);T.unshift([m.i,1-m.e]);m=mate.get(id(m.i,1-m.e))}
+    const P=[];for(const[k,rev]of T){const l=L[k].l,n=l.length/2;for(let j=0;j<n;j++){const q=rev?n-1-j:j,x=l[q*2],z=l[q*2+1],e=P.at(-1);if(!e||Math.hypot(e[0]-x,e[1]-z)>.05)P.push([x,z])}}if(P.length>1)C.push(P)});
+  const out=C.map(P=>{const S=[0];for(let i=1;i<P.length;i++)S.push(S[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const n=Math.max(1,Math.round(S.at(-1)/ST)),o=[];o.len=S.at(-1);o.d=o.len/n;for(let k=0,j=0;k<=n;k++){const s=o.len*k/n;while(j<P.length-2&&S[j+1]<s)j++;const t=Math.min(1,Math.max(0,(s-S[j])/(S[j+1]-S[j]||1))),x=P[j][0]+(P[j+1][0]-P[j][0])*t,z=P[j][1]+(P[j+1][1]-P[j][1])*t,b=railY(x,z),g=low(x,z);o.push({x,z,g,h:b??g,b:b!==null,r:b===null&&cell(x,z)===1})}
+    // a street on top: the pavements and walls beside it count as well
+    const near=Math.ceil(7/o.d);o.forEach((p,i)=>{p.c=p.b?0:o.slice(Math.max(0,i-near),i+near+1).some(q=>q.r)?1:0});return o}).sort((a,b)=>b.len-a.len);
+  const seen=new Map(),K=(x,z)=>Math.floor(x/4)*8192+Math.floor(z/4),pin=p=>{let b=null,bd=2.2;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const q of seen.get(K(p.x+i*4,p.z+j*4))||[]){const d=Math.hypot(q.x-p.x,q.z-p.z);if(d<bd){bd=d;b=q}}return b};
+  for(const o of out){const N=o.length,Q=.1;let lo=1e9,hi=-1e9;for(const p of o){lo=Math.min(lo,p.h);hi=Math.max(hi,p.h)}const e0=pin(o[0]),e1=pin(o[N-1]);for(const e of[e0,e1])if(e){lo=Math.min(lo,e.y);hi=Math.max(hi,e.y)}
+    const n=Math.min(700,Math.ceil((hi-lo)/Q)+1),A=.035*o.d/Q+.05,M=4,mv=[];for(let m=-M;m<=M;m++)mv.push([m,.02*Math.abs(m)+Math.max(0,Math.abs(m)-A)*2.5]);
+    let a=new Float32Array(n),b=new Float32Array(n);const bk=new Int8Array(N*n),cost=(i,y)=>{const p=o[i],e=i?i===N-1?e1:null:e0;return(p.b?30:p.c?.12:1)*Math.abs(y-p.h)+(e?60*Math.abs(y-e.y):0)};
+    for(let j=0;j<n;j++)a[j]=cost(0,lo+j*Q);for(let i=1;i<N;i++){for(let j=0;j<n;j++){let v=1e9,k=0;for(const[m,c]of mv){const f=j-m;if(f<0||f>=n)continue;const t=a[f]+c;if(t<v){v=t;k=m}}b[j]=v+cost(i,lo+j*Q);bk[i*n+j]=k}[a,b]=[b,a]}
+    let j=0;for(let k=1;k<n;k++)if(a[k]<a[j])j=k;const y=new Float32Array(N);for(let i=N-1;i>=0;i--){y[i]=lo+j*Q;if(i)j-=bk[i*n+j]}
+    for(let t=0;t<4;t++)for(let i=1,l=y[0];i<N-1;i++){const v=(l+2*y[i]+y[i+1])/4;l=y[i];y[i]=v}
+    o.forEach((p,i)=>{p.y=p.b?p.h:y[i];p.u=!p.b&&p.g-p.y>1.1});
+    // under the ground only where a street is on top, or where the line leaves the map in a hillside; any other hump the rails go over
+    for(let i=0;i<N;i++){if(!o[i].u)continue;let k=i,c=0,t=0;while(k<N&&o[k].u){c+=o[k].c;t=Math.max(t,o[k].g-o[k].y);k++}const dead=(i===0&&!e0||k===N&&!e1)&&(k-i)*o.d>9;for(let q=i;q<k;q++){o[q].top=t;if(!c&&!dead)o[q].u=false}i=k}
+    for(const p of o)if(!p.u)p.y=Math.max(p.y,p.g);
+    // a street far below, and no bridge for this line on the map: it gets one
+    for(let i=0;i<N;i++){const p=o[i];if(p.b||p.u||p.y-p.g<2.2)continue;const a=o[Math.max(0,i-1)],b=o[Math.min(N-1,i+1)],l=Math.hypot(b.x-a.x,b.z-a.z)||1,ux=(b.x-a.x)/l,uz=(b.z-a.z)/l;for(const v of[-3,0,3])for(const w of[-1.8,0,1.8])if(cell(p.x+ux*v-uz*w,p.z+uz*v+ux*w)===1)p.v=1}
+    for(const p of o){const k=K(p.x,p.z);seen.has(k)?seen.get(k).push(p):seen.set(k,[p])}}
+  return out}

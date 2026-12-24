@@ -1,7 +1,7 @@
 // What you do: walk, ride, spray, fight and spit.
 import * as THREE from 'three';
 import {PL,X,keys,mouse,fans,folk,cl,R,turn} from './state.js';
-import {W,H,cell,footY,rayWall,pushOut} from './world.js';
+import {W,H,cell,footY,rayWall,pushOut,go,inside,outOf} from './world.js';
 import {scale} from './castle.js';
 import {BK,ride} from './bike.js';
 import * as P from './paint.js';
@@ -53,8 +53,9 @@ export function player(dt){{const k=Math.exp(-dt*11);PL.ky=(PL.ky||0)*k;PL.kp=(P
   const[f,s]=X.hold?[0,0]:stick(),L=Math.hypot(f,s)||1,mv=(f||s)&&!(PL.stun>.2),spray=PL.on||!!X.sten&&!X.sten.off,fist=PL.mode==='fists';PL.block=(SV.set.block==='tap'?X.blockT:mouse.r)&&fist&&!(PL.kick>0)?1:0;
   const want=SV.set.run==='tap'?X.runT:keys.ShiftLeft,run=want&&f>.2&&PL.st>2&&!PL.block&&!spray;if(!mv)X.runT=0;PL.run+=((run?1:0)-PL.run)*Math.min(1,dt*8);const sp=(run?5.5:PL.block?1.4:spray?1.1:2.7)*Math.min(1,L);if(run)did('run');
   const sy=Math.sin(PL.yaw),cy=Math.cos(PL.yaw),tx=mv?(-sy*f+cy*s)/L*sp:0,tz=mv?(-cy*f-sy*s)/L*sp:0,k=1-Math.exp(-dt*(mv?7:11));PL.vx+=(tx-PL.vx)*k;PL.vz+=(tz-PL.vz)*k;if(PL.dash>0){const v=12.57*PL.dash/.35;PL.vx=PL.dx*v;PL.vz=PL.dz*v}
+  let wx=PL.x,wz=PL.z;if(inside(wx,wz)){const o=outOf(wx,wz);if(o){PL.x=wx=o.x;PL.z=wz=o.z;PL.fy=undefined}}
   if(PL.as){const a=PL.as;a.t-=dt;if(a.t<=0||a.f.state==='down')PL.as=null;else{const dx=a.f.x-PL.x,dz=a.f.z-PL.z,d=Math.hypot(dx,dz)||1,q=turn(Math.atan2(-dx,-dz),PL.yaw);PL.yaw+=cl(q,-2.44*dt,2.44*dt);if(a.s>0&&d>1.15){const m=Math.min(a.s,2.6*dt);a.s-=m;PL.x+=dx/d*m;PL.z+=dz/d*m}}}
-  const wx=PL.x,wz=PL.z;PL.x+=PL.vx*dt;PL.z+=PL.vz*dt;const q={x:PL.x,z:PL.z};pushOut(q,.36);if(W.wet(q.x,q.z)&&!W.wet(wx,wz)){q.x=wx;q.z=wz}PL.x=q.x;PL.z=q.z;scale(PL,wx,wz);hook.edge(PL,PL.yaw);
+  const q={x:PL.x+PL.vx*dt,z:PL.z+PL.vz*dt};go(q,wx,wz,.36);if(W.wet(q.x,q.z)&&!W.wet(wx,wz)){q.x=wx;q.z=wz}PL.x=q.x;PL.z=q.z;scale(PL,wx,wz);hook.edge(PL,PL.yaw);
   const v=Math.hypot(PL.vx,PL.vz),ob=PL.bob;if(v>.4)did('walk');PL.bob+=v*dt*(run?1.15:1.35);if(Math.floor(PL.bob/Math.PI)!==Math.floor(ob/Math.PI)&&v>.6&&!(PL.dash>0)){S.step(run,ground());PL.kp=(PL.kp||0)-(run?.011:.0045);PL.ky=(PL.ky||0)+(R()-.5)*(run?.006:.002)}
   puffs(dt,run?-5.5/(1+up('legs')*.3):(PL.block?4:17)*(1+up('legs')*.18));if(PL.hitAt>0){PL.hitAt-=dt;if(PL.hitAt<=0)strike()}
   // hands come up when somebody squares up to you, and go back down after
@@ -97,19 +98,19 @@ function mist(dt){const E=PL.eye||X.cam.position,o=nozzle(),t=X.sten&&X.sten.at?
 // over a wall: hands on the top, legs across, down the other side
 export function vault(x,z,h=2.2,done){if(PL.vault)return;drop();S.whoosh();PL.vault={x0:PL.x,z0:PL.z,y0:PL.fy??footY(PL.x,PL.z),x,z,y1:footY(x,z),t:0,d:1.15,h,done}}
 /* ---------- the bike ---------- */
-export function hop(){if(PL.down>0||W.room)return;if(BK.on){BK.on=false;const sx=Math.cos(BK.yaw),sz=-Math.sin(BK.yaw),q={x:BK.x-sx*.75,z:BK.z-sz*.75};pushOut(q,.36);PL.x=q.x;PL.z=q.z;PL.vx=PL.vz=0;BK.v=0;PL.fy=undefined;S.rideSound(0,1,0,0);return}
+export function hop(){if(PL.down>0||W.room)return;if(BK.on){BK.on=false;const sx=Math.cos(BK.yaw),sz=-Math.sin(BK.yaw),q=go({x:BK.x-sx*.75,z:BK.z-sz*.75},BK.x,BK.z,.36);PL.x=q.x;PL.z=q.z;PL.vx=PL.vz=0;BK.v=0;PL.fy=undefined;S.rideSound(0,1,0,0);return}
   if(X.inCastle){nag('No bikes in the castle.');return}if(Math.hypot(BK.x-PL.x,BK.z-PL.z)>3.5){if(X.mine===false){nag('Your bike\u2019s no here.');return}BK.x=PL.x;BK.z=PL.z;BK.yaw=PL.yaw;BK.y=footY(PL.x,PL.z)}BK.on=true;BK.v=Math.max(0,Math.hypot(PL.vx,PL.vz)*.7);BK.lean=0;drop();S.step();did('bike')}
 function riding(dt){const bx=BK.x,bz=BK.z,p=X.stick,K=p&&(p.x||p.y)?{...keys,KeyW:p.t?p.y<.3&&Math.hypot(p.x,p.y)>.4:p.y<-.35,KeyS:p.y>(p.t?.45:.35),KeyA:p.x<-.4,KeyD:p.x>.4,ax:-p.x}:keys;BK.k=1+up('tyres')*.07;const r=ride(dt,K,PL.yaw,PL.st);if(p&&p.t&&Math.abs(p.x)>.1)PL.yaw+=turn(BK.yaw,PL.yaw)*Math.min(1,dt*9);
   // stopped: S backs you off, and A and D swing the bars round on the spot
   if(Math.abs(BK.v)<.9&&!K.KeyW){const t=(K.KeyA?1:0)-(K.KeyD?1:0);if(t){BK.yaw+=t*1.57*dt;PL.yaw+=t*1.57*dt}}
   if(W.wet(BK.x,BK.z)&&!W.wet(bx,bz)){BK.x=bx;BK.z=bz;BK.v=0}hook.edge(BK,BK.yaw);PL.x=BK.x;PL.z=BK.z;PL.vx=-Math.sin(BK.yaw)*BK.v;PL.vz=-Math.cos(BK.yaw)*BK.v;const spr=K.ShiftLeft&&K.KeyW;puffs(dt,spr?-7:15);PL.wall=null;PL.on=false;PL.block=0;PL.run=0;
   S.rideSound(BK.v,BK.ped,BK.skid,dt);if(r.jolt>.2){jolt(.16*r.jolt);S.step()}
-  if(r.bump>1.2){const back=.3;const q={x:BK.x+Math.sin(BK.yaw)*back,z:BK.z+Math.cos(BK.yaw)*back};pushOut(q,.36);BK.x=q.x;BK.z=q.z;BK.v=0;nag(touch()?'Pull down to brake. Keep pulling to back up.':`${keyName('back')} brakes. Hold it to back up.`,0,20)}
+  if(r.bump>1.2){const back=.3;const q=go({x:BK.x+Math.sin(BK.yaw)*back,z:BK.z+Math.cos(BK.yaw)*back},BK.x,BK.z,.36);BK.x=q.x;BK.z=q.z;BK.v=0;nag(touch()?'Pull down to brake. Keep pulling to back up.':`${keyName('back')} brakes. Hold it to back up.`,0,20)}
   if(r.bump>3){jolt(Math.min(.6,r.bump*.06));S.clatter()}if(r.bump>6.3){over(r.bump);return}
   if(mouse.l&&!PL.rang){PL.rang=1;if(hook.throw)hook.throw();else S.bell()}if(!mouse.l)PL.rang=0;
   const fx=-Math.sin(BK.yaw),fz=-Math.cos(BK.yaw);for(const f of fans){if(f.state==='down'||f.state==='sit'||f.team==='hearts'||f.run_>X.t||Math.abs(BK.v)<3.2)continue;const dx=f.x-BK.x,dz=f.z-BK.z,a=dx*fx+dz*fz,b=Math.abs(dx*fz-dz*fx);if(a>-.4&&a<1.25&&b<.62){f.run_=X.t+1.2;f.hit(10+BK.v*4.2,fx,fz,BK.v*.9,PL,'bike');BK.v*=.62;jolt(.35);S.clatter();PL.heat=Math.min(100,PL.heat+7)}}}
 // too fast into a wall and you go over the bars
-function over(v){BK.on=false;BK.v=0;S.rideSound(0,1,0,0);S.fall(0);S.alarm(5,.3);PL.over=.8;PL.stun=.9;PL.hurt=1;PL.hp-=15;PL.regen=5;jolt(.8);kick(0,-.2);const q={x:BK.x,z:BK.z};pushOut(q,.5);PL.x=q.x;PL.z=q.z;PL.vx=PL.vz=0;PL.fy=undefined;if(PL.hp<=0)floored('car')}
+function over(v){BK.on=false;BK.v=0;S.rideSound(0,1,0,0);S.fall(0);S.alarm(5,.3);PL.over=.8;PL.stun=.9;PL.hurt=1;PL.hp-=15;PL.regen=5;jolt(.8);kick(0,-.2);const q={x:BK.x,z:BK.z};pushOut(q,.5);if(inside(q.x,q.z)){q.x=BK.x;q.z=BK.z}PL.x=q.x;PL.z=q.z;PL.vx=PL.vz=0;PL.fy=undefined;if(PL.hp<=0)floored('car')}
 /* ---------- the heart of midlothian, and what you do on it ---------- */
 export const onHeart=()=>HEART&&!W.room&&!BK.on&&Math.hypot(PL.x-HEART[0],PL.z-HEART[1])<2.7;
 export function spit(){if(PL.spit>0||BK.on||PL.down>0||W.room)return;drop();PL.spit=.62;PL.spGo=1;S.spit()}

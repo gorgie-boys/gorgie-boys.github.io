@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {FEW,PHN} from './few.js';
 import {PL,X,fans,folk,cl,R,pick,turn} from './state.js';
-import {W,grid,cell,footY,pushOut,near} from './world.js';
+import {W,grid,cell,footY,pushOut,near,inside,outOf} from './world.js';
 import {T as TILE} from './tile.js';
 import {Person,ready} from './people.js';
 import {TALK,WHO} from './lines.js';
@@ -107,7 +107,7 @@ export class Fan{
     this.x+=this.kx*dt;this.z+=this.kz*dt;this.kx*=Math.exp(-dt*7);this.kz*=Math.exp(-dt*7);
     for(const f of fans)if(f!==this&&f.state!=='down'&&st!=='down'){const ex=this.x-f.x,ez=this.z-f.z,l=Math.hypot(ex,ez);if(l<.62&&l>.001){this.x+=ex/l*(.62-l)*.5;this.z+=ez/l*(.62-l)*.5}}
     {const mn=PL.mode==='fists'&&st==='chase'?.98:.72;if(d<mn&&st!=='down'&&st!=='sit'&&!BK.on){this.x-=dx/d*(mn-d);this.z-=dz/d*(mn-d)}}
-    if(st!=='sit'&&st!=='hold'){const q=this.a;q.x=this.x;q.z=this.z;pushOut(q,.34);this.x=q.x;this.z=q.z}
+    if(st!=='sit'&&st!=='hold'){const q=this.a;q.x=this.x;q.z=this.z;pushOut(q,.34);if(inside(q.x,q.z)){const o=inside(ox,oz)?outOf(ox,oz):null;q.x=o?o.x:ox;q.z=o?o.z:oz}this.x=q.x;this.z=q.z}
     const v=Math.hypot(this.x-ox,this.z-oz)/Math.max(dt,.001);this.v+=(v-this.v)*Math.min(1,dt*8);anim=o.anim;
     const mv=st!=='down'&&st!=='sit';if(!mv)anim='idle';else if(this.state==='chase'&&anim==='idle')anim='angry';if(this.cv>0)o.guard=1;
     this.p.go(mv?this.v:0,anim,ts);this.p.guard+=(o.guard-this.p.guard)*Math.min(1,dt*7);const gy=ground(this.x,this.z);this.hop=(this.hop||0)+((mv&&this.v>2?footY(this.x,this.z)-gy:0)-(this.hop||0))*Math.min(1,dt*9);this.p.root.position.set(this.x,gy+this.hop+(this.lift||0),this.z);this.p.root.rotation.y=this.yaw;

@@ -1,6 +1,6 @@
 // Whose street is it? One good heart claims it; they will try to take it back.
 import {PL,X,fans,cl,R,pick} from './state.js';
-import {W,H,near} from './world.js';
+import {W,H,near,houseOf} from './world.js';
 import {T as TILE} from './tile.js';
 import * as P from './paint.js';
 import * as S from './sound.js';
@@ -11,7 +11,7 @@ import {Fan,Flow,streetAt,clear,on} from './crew.js';
 export const listen={heart(){return false},done(){},first(){}};
 export const count=()=>Object.keys(X.claims).length;
 // walls nobody with any sense would paint
-export function refuse(s){if(s.keep)return ONCE[s.keep]?ONCE[s.keep][1]:null;const b=W.map.B[s.b];if(!b)return null;if(b.t==='cathedral'||/church|chapel|kirk/i.test((b.t||'')+' '+(b.n||'')))return ONCE.kirk[1];return null}
+export function refuse(s){if(s.keep)return ONCE[s.keep]?ONCE[s.keep][1]:null;const b=houseOf(s);if(!b)return null;if(b.t==='cathedral'||/church|chapel|kirk/i.test((b.t||'')+' '+(b.n||'')))return ONCE.kirk[1];return null}
 export function finish(p,quick){if(!p)return 1;const q=p.heart();
   if(listen.heart(p,q,quick)){P.newStroke();return q}if(p.team==='hearts')return 1;
   if(q<(quick?.45:.6)){if(quick||q<.02)return q;if(p.small)nag('Too wee. Go bigger.',1,10);else nag(q>=.45?'Nearly. Bring the point down.':'That\u2019s no a heart, pal.',1,6);return q}

@@ -27,9 +27,11 @@ export class Veil{
   begin(r,cam){this.on=0;if(cam!==this.main||!this.ok)return;const gl=this.gl=r.getContext(),e=cam.matrixWorld.elements,d=Math.hypot(e[12]-this.eye.x,e[13]-this.eye.y,e[14]-this.eye.z);this.eye.set(e[12],e[13],e[14]);this.f++;this.turn+=Math.hypot(e[8]-this.fx,e[9]-this.fy,e[10]-this.fz);this.fx=e[8];this.fy=e[9];this.fz=e[10];
     if(!this.live()||!(d<4)){this.gen++;for(const s of[this.I,this.K]){s.hid.fill(0);s.at.fill(-1e9)}this.trip+=10;if(!this.live())return}
     this.trip+=d;this.a.length=this.b.length=this.c.length=0;this.no=0;this.on=1;const F=this.fly;let h=this.head;
-    while(h<F.length){const q=F[h];if(!gl.getQueryParameter(q.q,gl.QUERY_RESULT_AVAILABLE))break;const seen=gl.getQueryParameter(q.q,gl.QUERY_RESULT);h++;this.free.push(q.q);const s=q.k?this.K:this.I,i=q.i;s.pend[i]=0;if(q.gen!==this.gen)continue;s.at[i]=q.trip;s.cut[i]=q.cut;s.tu[i]=q.turn;
+    while(h<F.length){const q=F[h];if(!gl.getQueryParameter(q.q,gl.QUERY_RESULT_AVAILABLE))break;const seen=gl.getQueryParameter(q.q,gl.QUERY_RESULT);h++;this.free.push(q.q);if(q.k>1){this.bad=seen?0:(this.bad||0)+1;continue}const s=q.k?this.K:this.I,i=q.i;s.pend[i]=0;if(q.gen!==this.gen)continue;s.at[i]=q.trip;s.cut[i]=q.cut;s.tu[i]=q.turn;
       if(!q.k)s.hid[i]=seen?0:1;else if(!seen)s.hid[i]=1;else if(s.hid[i]){this.show(i);s.at[i]=q.trip}}
-    if(h>400){F.splice(0,h);h=0}this.head=h}
+    if(h>400){F.splice(0,h);h=0}this.head=h;
+    // a chip whose answers cannot be trusted would make houses vanish: then nothing is left out at all
+    if(this.bad>5){this.ok=this.on=0;this.I.hid.fill(0);this.K.hid.fill(0)}}
   // is it worth drawing this one?
   sees(i){const I=this.I,K=this.K,g=this.of[i];if(I.X[i*6]>1e8)return true;
     if(g>=0){if(K.fr[g]!==this.f){K.fr[g]=this.f;const gone=this.trip-K.at[g];if(K.hid[g]&&(gone>LIM||K.cut[g]&&this.turn-K.tu[g]>TURN))this.show(g);if(!K.pend[g])(K.hid[g]?this.a:gone>.9?this.c:NIL).push(~g)}if(K.hid[g]){this.no++;return false}}
@@ -47,6 +49,8 @@ export class Veil{
         gl.uniform3f(this.lc,(X[q]+X[q+1])/2,(X[q+2]+X[q+3])/2,(X[q+4]+X[q+5])/2);gl.uniform3f(this.ls,X[q+1]-X[q]+m*2,X[q+3]-X[q+2]+m*2,X[q+5]-X[q+4]+m*2);
         const w=this.free.pop()||gl.createQuery();gl.beginQuery(gl.ANY_SAMPLES_PASSED_CONSERVATIVE,w);gl.drawElements(gl.TRIANGLES,36,gl.UNSIGNED_SHORT,0);gl.endQuery(gl.ANY_SAMPLES_PASSED_CONSERVATIVE);
         s.pend[i]=1;this.fly.push({q:w,k:kk,i,trip:this.trip,turn:this.turn,gen:this.gen,cut:this.edge((X[q]+X[q+1])/2,(X[q+2]+X[q+3])/2,(X[q+4]+X[q+5])/2,(X[q+1]-X[q])/2+m,(X[q+3]-X[q+2])/2+m,(X[q+5]-X[q+4])/2+m)});left--;this.asked++}}
+    // every so often a small box in plain sight, an arm's length off, just to hear that it can be seen
+    if(this.f%24===0){const e=this.main.matrixWorld.elements,w=this.free.pop()||gl.createQuery();gl.uniform3f(this.lc,E.x-e[8]*.45,E.y-e[9]*.45,E.z-e[10]*.45);gl.uniform3f(this.ls,.3,.3,.3);gl.beginQuery(gl.ANY_SAMPLES_PASSED_CONSERVATIVE,w);gl.drawElements(gl.TRIANGLES,36,gl.UNSIGNED_SHORT,0);gl.endQuery(gl.ANY_SAMPLES_PASSED_CONSERVATIVE);this.fly.push({q:w,k:2})}
     gl.uniform3f(this.ls,0,0,0)}
 }
 const NIL=[],T=new THREE.Box3(),PV=new THREE.Matrix4(),TURN=.02;

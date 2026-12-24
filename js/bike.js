@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {pack,pic} from './pix.js';
 import {dress} from './render.js';
-import {W,H,footY,cell,pushOut} from './world.js';
+import {W,H,footY,cell,pushOut,inside,outOf} from './world.js';
 import {scale} from './castle.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const BK={on:false,x:-94,z:146,yaw:-1.3,v:0,lean:0,steer:0,crank:0,roll:0,pitch:0,y:0,wob:0,skid:0};let meta,bin,tex;
@@ -22,7 +22,10 @@ export function ride(dt,keys,look,st){const b=BK,up=keys.KeyW||keys.ArrowUp,br=k
   let a=up&&b.v<max?(sp?5.6:4.2)*(1-Math.pow(cl(b.v/max,0,1),2.2)):0;a-=9.8*Math.sin(slope)*.55;a-=.10+b.v*b.v*.006;if(br)a-=b.v>.3?9.5:(b.v>-1.6?3:0);b.v+=a*dt;if(!br&&b.v<0)b.v=Math.min(0,b.v+4*dt);if(!up&&!br&&Math.abs(b.v)<.15)b.v=0;b.v=cl(b.v,-1.8,17);b.skid=br&&b.v>5?1:0;
   let d=(look-b.yaw+Math.PI*9)%(Math.PI*2)-Math.PI;const key=keys.ax??((keys.KeyA?1:0)-(keys.KeyD?1:0)),av=Math.abs(b.v),grip=8.2,lim=av<2.2?1.9*Math.min(1,av/.8+.15):Math.min(2.3,grip/av);
   const want=cl(key?key*lim:Math.abs(d)<.02?0:d*3.4,-lim,lim)*(b.v<-.1?-1:1);b.om=(b.om||0)+(want-(b.om||0))*Math.min(1,dt*6.5);b.yaw+=b.om*dt;const L=-Math.atan(b.om*b.v/9.8)*.92;b.lean+=(L-b.lean)*Math.min(1,dt*7);b.steer+=(cl(Math.atan(b.om/Math.max(1.3,av)),-.7,.7)-b.steer)*Math.min(1,dt*9);
-  const ox=b.x,oz=b.z;b.x-=Math.sin(b.yaw)*b.v*dt;b.z-=Math.cos(b.yaw)*b.v*dt;const q={x:b.x,z:b.z},e={x:b.x-Math.sin(b.yaw)*.62,z:b.z-Math.cos(b.yaw)*.62},ex=e.x,ez=e.z;pushOut(q,.36);pushOut(e,.24);let px=q.x-b.x+(e.x-ex),pz=q.z-b.z+(e.z-ez);const pl=Math.hypot(px,pz);let bump=0;if(pl>.002){b.x+=px;b.z+=pz;const into=-(px*-Math.sin(b.yaw)+pz*-Math.cos(b.yaw))/pl;if(into>.2){bump=b.v*into;b.v*=1-into*.75;const sd=Math.sign(px*-Math.cos(b.yaw)+pz*Math.sin(b.yaw))||1;b.yaw+=sd*(1-into)*.05}}
+  if(inside(b.x,b.z)){const o=outOf(b.x,b.z,.5);if(o){b.x=o.x;b.z=o.z;b.v=0}}const ox=b.x,oz=b.z,sy=Math.sin(b.yaw),cy=Math.cos(b.yaw),nose=inside(ox-sy*.62,oz-cy*.62),N=Math.max(1,Math.ceil(Math.abs(b.v)*dt/.2)),st_=b.v*dt/N;let px=0,pz=0;
+  // in short steps, both wheels out of whatever is in the way, and neither of them into a house
+  for(let i=0;i<N;i++){const x0=b.x,z0=b.z;b.x-=sy*st_;b.z-=cy*st_;const q={x:b.x,z:b.z},e={x:b.x-sy*.62,z:b.z-cy*.62},ex=e.x,ez=e.z;pushOut(q,.36);pushOut(e,.24);const dx=q.x-b.x+(e.x-ex),dz=q.z-b.z+(e.z-ez);b.x+=dx;b.z+=dz;px+=dx;pz+=dz;if(inside(b.x,b.z)||!nose&&inside(b.x-sy*.62,b.z-cy*.62)){b.x=x0;b.z=z0;px=sy*Math.sign(b.v||1)*.01;pz=cy*Math.sign(b.v||1)*.01;break}}
+  const pl=Math.hypot(px,pz);let bump=0;if(pl>.002){const into=-(px*-Math.sin(b.yaw)+pz*-Math.cos(b.yaw))/pl;if(into>.2){bump=b.v*into;b.v*=1-into*.75;const sd=Math.sign(px*-Math.cos(b.yaw)+pz*Math.sin(b.yaw))||1;b.yaw+=sd*(1-into)*.05}}
   {const x0=b.x,z0=b.z;scale(b,ox,oz);if(Math.hypot(b.x-x0,b.z-z0)>.004){b.v*=.55;bump=Math.max(bump,.5)}}
   const f=k=>footY(b.x-Math.sin(b.yaw)*k,b.z-Math.cos(b.yaw)*k),yf=f(.5),yb=f(-.5),ny=(yf+yb)/2;const jolt=Math.abs(ny-b.y)>.03?1:0;b.y+=(ny-b.y)*Math.min(1,dt*22);b.pitch+=(Math.atan2(yf-yb,1)-b.pitch)*Math.min(1,dt*14);b.roll+=b.v*dt/.35;b.ped=up&&b.v<max+.5;if(b.ped)b.crank+=Math.max(1.2,b.v)*dt/.35*.36;
   return{bump,jolt:jolt*Math.min(1,av/6)}}

@@ -25,8 +25,15 @@ const fit=o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.children.lengt
   return a.position.array instanceof Float32Array&&a.color.array instanceof Float32Array&&a.uv.array instanceof Float32Array&&a.color.itemSize===3&&a.position.count>0&&a.position.array.length>=a.position.count*3};
 export const WALLS=new Set(['wall','civic1wall']);
 export const info={};
+// two faces that only just meet let a dotted line of daylight through once their corners are rounded. So every face with corners of its own is made
+// a few millimetres bigger all round, in its own plane, and laps over its neighbours; the picture on a wall is carried on, so no joint shows
+const LAP=.005,EX=new Float64Array(4),EY=new Float64Array(4),EZ=new Float64Array(4),EU=new Float64Array(4),EV=new Float64Array(4);
+function lap(g,wall){const P=g.attributes.position.array,X=g.index.array,U=g.attributes.uv.array,m=Math.min(X.length,g.index.count),grow=(k,c)=>{
+    for(let i=0;i<c;i++){const a=(k+i)*3,j=k+(i+1)%c,b=j*3,x=P[b]-P[a],y=P[b+1]-P[a+1],z=P[b+2]-P[a+2],l=Math.sqrt(x*x+y*y+z*z),s=l>1e-4?Math.min(LAP,l*.1)/l:0;EX[i]=x*s;EY[i]=y*s;EZ[i]=z*s;EU[i]=(U[j*2]-U[(k+i)*2])*s;EV[i]=(U[j*2+1]-U[(k+i)*2+1])*s}
+    for(let i=0;i<c;i++){const h=(i+c-1)%c,a=(k+i)*3;P[a]+=EX[h]-EX[i];P[a+1]+=EY[h]-EY[i];P[a+2]+=EZ[h]-EZ[i];if(wall){U[(k+i)*2]+=EU[h]-EU[i];U[(k+i)*2+1]+=EV[h]-EV[i]}}};
+  for(let i=0;i<m;){const k=X[i];if(X[i+1]!==k+1||X[i+2]!==k+2){i+=3;continue}if(i+5<m&&X[i+3]===k&&X[i+4]===k+2&&X[i+5]===k+3){grow(k,4);i+=6}else{grow(k,3);i+=3}}}
 export function pack(scene,only){const t0=performance.now(),by=new Map();scene.updateMatrixWorld();
-  scene.traverse(o=>{if(!fit(o))return;const k=o.material.customProgramCacheKey();if(only&&!only(k,o))return;let e=by.get(o.material);if(!e)by.set(o.material,e={k,l:[],n:0});e.l.push(o);e.n+=o.geometry.attributes.position.count});
+  scene.traverse(o=>{if(!fit(o))return;const k=o.material.customProgramCacheKey();if(only&&!only(k,o))return;if(!o.material.transparent&&!o.userData.sliver&&!o.geometry.userData.lap){o.geometry.userData.lap=1;lap(o.geometry,WALLS.has(k))}let e=by.get(o.material);if(!e)by.set(o.material,e={k,l:[],n:0});e.l.push(o);e.n+=o.geometry.attributes.position.count});
   let corners=0,meshes=0;const rows=[];
   for(const[m,e]of by){if(e.n<15000)continue;const wall=WALLS.has(e.k);
     // how far the numbers reach
