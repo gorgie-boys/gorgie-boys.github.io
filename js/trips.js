@@ -32,7 +32,7 @@ export function board(){const p=at,L=linesAt(p.x+TILE.o[0],p.z+TILE.o[1]);BD.sho
 const pay=n=>{SV.quid=Math.max(0,SV.quid-n);save()};
 // up to six names between here and there, for the line across the page
 const way=l=>{if(l.length<7)return l;const o=[];for(let i=0;i<6;i++)o.push(l[Math.round(i*(l.length-1)/5)]);return o};
-function ride(q,i){const s=net().S[q.ids[i]],a=q.here,names=q.ids.slice(Math.min(a,i),Math.max(a,i)+1).map(k=>net().S[k][2]);if(i<a)names.reverse();pay(FARE);S.coin();q.k==='t'?S.gong(.8):S.bell&&S.bell();SV.rides=(SV.rides||0)+1;HUD.did('stop');to(s[0],s[1],{n:s[2],word:`Off the ${q.k==='b'?q.n:WORD[q.k]}`,line:[q.n,...way(names)]})}
+function ride(q,i){const s=net().S[q.ids[i]],a=q.here,names=q.ids.slice(Math.min(a,i),Math.max(a,i)+1).map(k=>net().S[k][2]);if(i<a)names.reverse();pay(FARE);S.coin();q.k==='r'||S.gong(q.k==='t'?.5:.25);SV.rides=(SV.rides||0)+1;HUD.did('stop');to(s[0],s[1],{n:s[2],word:`Off the ${q.k==='b'?q.n:WORD[q.k]}`,line:[q.n,...way(names)]})}
 /* ---------- arriving: on this side of town in a blink, anywhere else by the page with the line on it ---------- */
 export function to(gx,gz,o={}){const x=gx-TILE.o[0],z=gz-TILE.o[1],k=inCore(x,z)?null:best(gx,gz,TILE.k);if(!k){HUD.card(o.n,o.word||'',1.1,()=>{put(cl(x,CORE[0]+12,CORE[1]-12),cl(z,CORE[2]+12,CORE[3]-12));C.moved()},()=>C.go());return}C.leave(k,gx,gz,PL.yaw,{n:o.n,word:o.word,line:o.line,stop:1,bike:0})}
 // somewhere good to step off: room to stand, nothing in your face, and looking along the street
@@ -41,9 +41,9 @@ export function spot(x,z,open=C.open){const[a,b]=open(x,z),O=W.cars.filter(c=>!c
 export function put(x,z){const[a,b,yaw]=spot(x,z);Object.assign(PL,{x:a,z:b,yaw,pitch:0,vx:0,vz:0,fy:undefined,cd:undefined});BK.on=false;const[p,q]=[a+Math.cos(yaw)*1.3,b-Math.sin(yaw)*1.3];BK.x=cell(p,q)===0?p:a;BK.z=cell(p,q)===0?q:b;BK.yaw=yaw;BK.v=0}
 /* ---------- cabs ---------- */
 let ride1=null;
-function cabNear(){if(X.job||BK.on)return null;const c=ride1;if(c&&c.hail>0&&c.v<.6&&Math.hypot(c.box.x-PL.x,c.box.z-PL.z)<4.6)return['Get in',()=>{c.hail=6;C.cab()}];if(c&&c.hail>0)return null;for(const v of C.traffic()||[]){if(!v.cab)continue;const dx=v.box.x-PL.x,dz=v.box.z-PL.z,d=Math.hypot(dx,dz);if(d<26&&d>1&&(dx*v.box.ux+dz*v.box.uz<4)&&(dx*-Math.sin(PL.yaw)+dz*-Math.cos(PL.yaw))/d>.35)return['Hail the cab',()=>{ride1=v;v.hail=14;S.whistle(1);HUD.did('cab')}]}return null}
+function cabNear(){if(X.job||BK.on)return null;const c=ride1;if(c&&c.hail>0&&c.v<.6&&Math.hypot(c.box.x-PL.x,c.box.z-PL.z)<4.6)return['Get in',()=>{c.hail=6;C.cab()}];if(c&&c.hail>0)return null;for(const v of C.traffic()||[]){if(!v.cab)continue;const dx=v.box.x-PL.x,dz=v.box.z-PL.z,d=Math.hypot(dx,dz);if(d<26&&d>1&&(dx*v.box.ux+dz*v.box.uz<4)&&(dx*-Math.sin(PL.yaw)+dz*-Math.cos(PL.yaw))/d>.35)return['Hail the cab',()=>{ride1=v;v.hail=14;S.pick();HUD.did('cab')}]}return null}
 export const cabWord=()=>SV.quid<CAB?'Cab, on Shug':`Cab, \u00a3${CAB}`;
-export function cabTo(gx,gz,n){if(X.job)return false;pay(CAB);S.coin();S.horn(0,0);if(ride1)ride1.hail=0;to(gx,gz,{n,word:'Out the cab'});return true}
+export function cabTo(gx,gz,n){if(X.job)return false;pay(CAB);S.coin();if(ride1)ride1.hail=0;to(gx,gz,{n,word:'Out the cab'});return true}
 export const pay4=()=>{pay(CAB);S.coin();if(ride1)ride1.hail=0};
 /* ---------- your own mark ---------- */
 export function mark(gx,gz,n){SV.pin=n?[Math.round(gx),Math.round(gz),n]:null;save()}

@@ -10,7 +10,7 @@ The city is the real one: every street, building outline, roof shape, hill and t
 Any plain web server will do, for example `python -m http.server` in this folder, then open the address it prints. Nothing to build.
 
 - `index.html`, `ui.css`, `js/` – the game. `js/main.js` starts it, `js/world.js` builds a district, `js/game.js` runs play.
-- `data/t/` – 184 districts, `data/st/` – markings, signs, lamps and furniture for each, `pix/` – pictures and shapes, `snd/` – sound.
+- `data/t/` – 184 districts, `data/st/` – markings, signs, lamps and furniture for each, `pix/` – pictures and shapes, `snd/` – sound (who recorded what: `credits.html` and `snd/voice/CREDITS.md`).
 - `sw.js` keeps what has been downloaded, so a second visit starts from the disk. It goes by the fingerprints in `files.json`.
 - `tools/` – the scripts that made all of it from the source data. They need the originals, which are not in here.
 - `bash tools/publish.sh "what changed" push` stamps the files and puts them online.

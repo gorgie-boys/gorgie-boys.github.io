@@ -9,6 +9,7 @@ import {pack} from './lamps.js';
 import {G} from './kit.js';
 import {T as TILE} from './tile.js';
 import {dress} from './render.js';
+import {gong} from './sound.js';
 let L=[],S=[],LEN=0,car=[],pos=0,v=0,wait=4,box=[],ST=[],nx=0;
 const inb=(x,z,m=0)=>x>-560-m&&x<680+m&&z>-520-m&&z<530+m;
 const STEEL=[.070,.073,.077],SLOT=[.012,.012,.014],BED=[.026,.0265,.028];let SUP=[];
@@ -79,8 +80,12 @@ function make(scene){const mat=dress(new THREE.MeshPhysicalMaterial({roughness:.
   let o=0;LN.forEach((len,i)=>{const end=i===0?1:i===LN.length-1?-1:0,g=body(len,end);g.setAttribute('dc',new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count).fill(DOORS[i]),1));const m=new THREE.Mesh(g,mat);m.castShadow=m.receiveShadow=true;m.frustumCulled=true;m.userData.dyn=1;scene.add(m);o+=len/2;car.push({m,o,len});o+=len/2;const b={x:0,z:1e6,ux:1,uz:0,l:len/2,w:1.33,dyn:1};box.push(b);W.cars.push(b);
     if(i<LN.length-1){const J=new THREE.Mesh(new THREE.BoxGeometry(2.36,2.75,.5).translate(0,1.78,0),dress(new THREE.MeshStandardMaterial({color:0x17181a,roughness:.9}),{}));J.userData.dyn=1;scene.add(J);car.push({m:J,o,len:.5,j:1})}});
   const pan=new THREE.Mesh(mergeGeometries([new THREE.BoxGeometry(1.5,.05,.12).translate(0,5.60,0),new THREE.BoxGeometry(1.5,.26,1.9).translate(0,3.56,0),new THREE.BoxGeometry(1.7,.30,2.6).translate(0,3.55,-5.6),new THREE.BoxGeometry(1.7,.30,2.6).translate(0,3.55,6.0),new THREE.BoxGeometry(.05,.05,1.7).rotateX(-.75).translate(0,4.05,.4),new THREE.BoxGeometry(.05,.05,1.5).rotateX(.85).translate(0,5.05,.45)]),dress(new THREE.MeshStandardMaterial({color:0x222326,roughness:.6}),{}));pan.userData.dyn=1;scene.add(pan);car.push({m:pan,o:21.4,len:1,j:1});pos=Math.min(LEN*.55,LEN);tickTram(0,{x:1e5,z:1e5},null)}
-export function tickTram(dt,pl,ding){if(W.under)W.under();if(!car.length)return;const T=42.8,a=at(pos+2);let stop=false;if(pl){const h=at(pos),k=at(Math.min(LEN,pos+3)),l=Math.hypot(k[0]-h[0],k[1]-h[1])||1,ux=(k[0]-h[0])/l,uz=(k[1]-h[1])/l,dx=pl.x-h[0],dz=pl.z-h[1],f=dx*ux+dz*uz,s=Math.abs(-dx*uz+dz*ux);if(f>-1&&f<6+v*3&&s<2.1){stop=true;if(!make.d&&ding){make.d=1;ding()}}else make.d=0}
-  if(wait>0){wait-=dt;v=0}else{while(nx<ST.length&&ST[nx]<pos-.5)nx++;const g=nx<ST.length?ST[nx]-pos:1e9,lim=Math.min(9,Math.sqrt(Math.max(0,1.5*g)));v+=((stop?0:9)-v)*Math.min(1,dt*(stop?2.4:.35));if(v>lim)v=lim;if(stop&&v<.3)v=0;pos+=v*dt;if(g<.12||g<1&&v<.35){pos=ST[nx];nx++;v=0;wait=13;ding&&pl&&Math.hypot(at(pos-T/2)[0]-pl.x,at(pos-T/2)[1]-pl.z)<45&&ding()}if(pos>LEN+T){pos=0;wait=18;nx=0}}
+// its bell: only when it is close to you, from the side it is on, and then not again for a good while
+let mum=0;const ring=(pl,p,g)=>{const x=p[0]-pl.x,z=p[1]-pl.z,d=Math.hypot(x,z);if(mum>0||d>28)return;mum=75;gong(g*(1-d/40),(x*Math.cos(pl.yaw)-z*Math.sin(pl.yaw))/(d||1)*.8)};
+export function tickTram(dt,pl,ding){if(W.under)W.under();if(!car.length)return;const T=42.8,a=at(pos+2);let stop=false;mum-=dt;
+  // is somebody in front of it? (Once its nose has run off the end of the line there is no front to stand in, and it has to be let go)
+  if(pl&&pos<LEN-1){const h=at(pos),k=at(Math.min(LEN,pos+3)),l=Math.hypot(k[0]-h[0],k[1]-h[1])||1,ux=(k[0]-h[0])/l,uz=(k[1]-h[1])/l,dx=pl.x-h[0],dz=pl.z-h[1],f=dx*ux+dz*uz,s=Math.abs(-dx*uz+dz*ux);if(f>-1&&f<6+v*3&&s<2.1){stop=true;if(ding&&v>.5)ring(pl,h,.7)}}
+  if(wait>0){if(wait>1.3&&wait-dt<=1.3&&ding&&pl)ring(pl,at(pos),.5);wait-=dt;v=0}else{while(nx<ST.length&&ST[nx]<pos-.5)nx++;const g=nx<ST.length?ST[nx]-pos:1e9,lim=Math.min(9,Math.sqrt(Math.max(0,1.5*g)));v+=((stop?0:9)-v)*Math.min(1,dt*(stop?2.4:.35));if(v>lim)v=lim;if(stop&&v<.3)v=0;pos+=v*dt;if(g<.12||g<1&&v<.35){pos=ST[nx];nx++;v=0;wait=13}if(pos>LEN+T){pos=0;wait=18;nx=0}}
   for(const c of car){const s=pos-c.o,ok=s-c.len/2>0&&s+c.len/2<LEN;c.m.visible=ok;if(!ok)continue;const f=at(s+c.len*.42),b=at(s-c.len*.42),x=(f[0]+b[0])/2,z=(f[1]+b[1])/2,hf=carY(...f),hb=carY(...b);c.m.position.set(x,(hf+hb)/2-.1,z);c.m.rotation.set(-Math.atan2(hf-hb,c.len*.84),Math.atan2(f[0]-b[0],f[1]-b[1]),0,'YXZ')}
   let i=0;for(const c of car){if(c.j)continue;const b=box[i++];if(!c.m.visible){b.z=1e6;continue}const y=c.m.rotation.y;b.x=c.m.position.x;b.z=c.m.position.z;b.ux=Math.sin(y);b.uz=Math.cos(y)}}
 // the heart in the setts where the Tolbooth door stood. Folk spit on it for luck.

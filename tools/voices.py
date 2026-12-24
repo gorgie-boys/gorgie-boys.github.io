@@ -405,12 +405,8 @@ REAL={
  'dreich':dict(f='scots/dreich.wav',a=0,n=.84,loud=-18,kbps=64,lo=80),
  'scunner':dict(f='scots/scunner.wav',a=0,n=.74,loud=-18,kbps=64,lo=80),
  'lum':dict(f='scots/lang_may_yer_lum_reek.wav',a=0,n=2.2,loud=-18,kbps=64,lo=80),
- 'train':dict(f='field/scott.mp3',a=2,n=34,fade=(1.5,4),loud=-22,kbps=64,ch=2,lo=50),
- 'tin':dict(f='field/can.mp3',a=15.7,n=9.4,fade=(.1,.8),loud=-24,kbps=48,lo=220),
  'roar':dict(f='field/selhurst.mp3',a=219.3,n=14,fade=(.3,2.5),loud=-18,kbps=64,ch=2,lo=70),
- 'pub':dict(f='field/lamb.mp3',a=(61,136,161),n=22,loop=1.6,loud=-22,kbps=64,ch=2,lo=90),
- 'kirk':dict(f='field/giles.mp3',a=97,n=18,loop=1.6,loud=-23,kbps=64,ch=2,lo=90),
- 'meadows':dict(f='field/meadows.mp3',a=57,n=30,loop=1.6,loud=-23,kbps=64,ch=2,lo=80)}
+ 'kirk':dict(f='field/giles.mp3',a=97,n=18,loop=1.6,loud=-23,kbps=64,ch=2,lo=90),}
 def cutout(f,a,n,ch,sr):
     import av;c=av.open(f);r=av.AudioResampler(format='flt',layout='stereo' if ch==2 else 'mono',rate=sr);o=[];t=0
     for fr in c.decode(audio=0):

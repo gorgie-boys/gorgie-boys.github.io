@@ -110,7 +110,7 @@ function riding(dt){const bx=BK.x,bz=BK.z,p=X.stick,K=p&&(p.x||p.y)?{...keys,Key
   if(mouse.l&&!PL.rang){PL.rang=1;if(hook.throw)hook.throw();else S.bell()}if(!mouse.l)PL.rang=0;
   const fx=-Math.sin(BK.yaw),fz=-Math.cos(BK.yaw);for(const f of fans){if(f.state==='down'||f.state==='sit'||f.team==='hearts'||f.run_>X.t||Math.abs(BK.v)<3.2)continue;const dx=f.x-BK.x,dz=f.z-BK.z,a=dx*fx+dz*fz,b=Math.abs(dx*fz-dz*fx);if(a>-.4&&a<1.25&&b<.62){f.run_=X.t+1.2;f.hit(10+BK.v*4.2,fx,fz,BK.v*.9,PL,'bike');BK.v*=.62;jolt(.35);S.clatter();PL.heat=Math.min(100,PL.heat+7)}}}
 // too fast into a wall and you go over the bars
-function over(v){BK.on=false;BK.v=0;S.rideSound(0,1,0,0);S.fall(0);S.alarm(5,.3);PL.over=.8;PL.stun=.9;PL.hurt=1;PL.hp-=15;PL.regen=5;jolt(.8);kick(0,-.2);const q={x:BK.x,z:BK.z};pushOut(q,.5);if(inside(q.x,q.z)){q.x=BK.x;q.z=BK.z}PL.x=q.x;PL.z=q.z;PL.vx=PL.vz=0;PL.fy=undefined;if(PL.hp<=0)floored('car')}
+function over(v){BK.on=false;BK.v=0;S.rideSound(0,1,0,0);S.fall(0);PL.over=.8;PL.stun=.9;PL.hurt=1;PL.hp-=15;PL.regen=5;jolt(.8);kick(0,-.2);const q={x:BK.x,z:BK.z};pushOut(q,.5);if(inside(q.x,q.z)){q.x=BK.x;q.z=BK.z}PL.x=q.x;PL.z=q.z;PL.vx=PL.vz=0;PL.fy=undefined;if(PL.hp<=0)floored('car')}
 /* ---------- the heart of midlothian, and what you do on it ---------- */
 export const onHeart=()=>HEART&&!W.room&&!BK.on&&Math.hypot(PL.x-HEART[0],PL.z-HEART[1])<2.7;
 export function spit(){if(PL.spit>0||BK.on||PL.down>0||W.room)return;drop();PL.spit=.62;PL.spGo=1;S.spit()}

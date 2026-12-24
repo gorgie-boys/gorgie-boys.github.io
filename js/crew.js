@@ -139,8 +139,9 @@ export function tickCrew(dt){const n=fans.length;if((ff-=dt)<0&&(n||X.flowAll)){
   // the polis: only when they have really got a reason, and only if they can get here
   pt-=dt;const pol=fans.filter(f=>f.team==='police');if(PL.heat>55&&pol.length<2&&pt<0&&X.on&&!X.nopolis&&!X.quiet){pt=8;const l=spawn('police',2);if(l.length){for(const f of l){f.state='chase';f.lost=0}S.siren(1,.13);toast('The polis. Leg it.',1)}}
   if(PL.heat<8)for(const f of pol)if(f.state!=='wander'&&f.state!=='down'&&!f.stay){f.state='wander';f.node=null}if(pol.length&&PL.heat<8)for(const f of pol)if(f.d>60&&!f.stay)f.gone=1;
-  const hot=fans.some(f=>f.law&&f.state==='chase'&&f.los);PL.heat=cl(PL.heat-dt*(PL.on?0:hot?.4:pol.length?4.5:1.6),0,X.boss?50:100);if(pol.some(f=>f.state==='chase'))X.chased=1;else if(X.chased){X.chased=0;S.siren(0);if(PL.down<=0&&PL.heat<40)toast('Lost them.')}}
+  const hot=fans.some(f=>f.law&&f.state==='chase'&&f.los);PL.heat=cl(PL.heat-dt*(PL.on?0:hot?.4:pol.length?4.5:1.6),0,X.boss?50:100);if(pol.some(f=>f.state==='chase'))X.chased=1;else if(X.chased){X.chased=0;if(PL.down<=0&&PL.heat<40)toast('Lost them.')}}
 // clear the street of trouble
 export function scatter(all){for(const f of[...fans])if(all||!f.stay)f.remove()}
 /* ---------- the road ---------- */
-export function roadTick(dt){const m={x:PL.x,z:PL.z,yaw:PL.yaw,v:Math.hypot(PL.vx,PL.vz),ux:0,uz:0};if(m.v>.1){m.ux=PL.vx/m.v;m.uz=PL.vz/m.v}return tickTraffic(dt,m,[...fans,...folk].filter(f=>f.d<60&&(f.road||!f.m)).map(f=>({x:f.x,z:f.z})),(v,dx,dz)=>on.knock(v,dx,dz),(c,big)=>S.horn(pan(c),big))}
+const SETTS=/^(castle|[2-3]_-[0-3])$/;
+export function roadTick(dt){const m={x:PL.x,z:PL.z,yaw:PL.yaw,v:Math.hypot(PL.vx,PL.vz),ux:0,uz:0};if(m.v>.1){m.ux=PL.vx/m.v;m.uz=PL.vz/m.v}const b=tickTraffic(dt,m,[...fans,...folk].filter(f=>f.d<60&&(f.road||!f.m)).map(f=>({x:f.x,z:f.z})),(v,dx,dz)=>on.knock(v,dx,dz),(c,big)=>S.horn(pan(c),big));if(b)S.side(pan(b),SETTS.test(TILE.k));return b}

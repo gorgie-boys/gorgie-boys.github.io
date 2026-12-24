@@ -136,7 +136,7 @@ export const lanes=()=>LA;
 const m4=new THREE.Matrix4(),qt=new THREE.Quaternion(),e=new THREE.Euler(),one=new THREE.Vector3(1,1,1),p3=new THREE.Vector3(),pA={x:0,z:0,tx:0,tz:0},pB={x:0,z:0,tx:0,tz:0},s3=new THREE.Vector3();
 /* ---------- every frame ---------- */
 // people: anything that might be stood in the road; hit(v,dx,dz): called when a car reaches the player
-export function tickTraffic(dt,pl,people,hit,horn){let best=null;if(!V.length)return best;const jump=Math.hypot(pl.x-lx,pl.z-lz)>60;lx=pl.x;lz=pl.z;if(jump)for(const c of V)if(c.on)off(c);if((wt-=dt)<0||jump){wt=1;look(pl)}
+let hoot=0;export function tickTraffic(dt,pl,people,hit,horn){let best=null;if(!V.length)return best;hoot-=dt;const onRoad=cell(pl.x,pl.z)===1;const jump=Math.hypot(pl.x-lx,pl.z-lz)>60;lx=pl.x;lz=pl.z;if(jump)for(const c of V)if(c.on)off(c);if((wt-=dt)<0||jump){wt=1;look(pl)}
   let live=0;for(const c of V)if(c.on)live++;for(const c of V){if(live>=want)break;if(!c.on&&(jump||R()<dt*6)&&place(c,pl,jump))live++}
   const T=U.time.value,mv=W.moving=[],dyn=[];for(const b of W.cars)if(b.dyn&&b.x<9e4&&!V.some(v=>v.box===b))dyn.push(b);for(const c of V)if(c.on)mv.push(c);const fx=-Math.sin(pl.yaw||0),fz=-Math.cos(pl.yaw||0);
   for(const c of V){if(!c.on)continue;const x=c.box,g=c.g,L=G(g,c),front=L.len-(g.sl||0)-c.s-c.L/2;let gap=1e9,lv=0,block=0,lim=Math.min(c.want,g.v||9);c.by=null;c.res=0;const stopAt=(d,v=0,w=null,r=0)=>{if(d<gap){gap=Math.max(.01,d);lv=v;c.by=w;c.res=r}};
@@ -165,7 +165,9 @@ export function tickTraffic(dt,pl,people,hit,horn){let best=null;if(!V.length)re
     if(c.stop>0){c.stop=Math.max(0,c.stop-dt);gap=.01;lv=0}if(c.hail>0){c.hail=Math.max(0,c.hail-dt);gap=.01;lv=0}
     // the usual car-following rule: ease off as the gap closes, brake hard only if you must
     const s0=1.7+Math.max(0,c.v*1.15+c.v*(c.v-lv)/(2*Math.sqrt(1.5*3))),ac=1.5*(1-Math.pow(c.v/Math.max(.5,lim),4)-Math.pow(s0/Math.max(.4,gap),2)),v0=c.v;c.v=Math.max(0,c.v+cl(ac,-8.5,1.5)*dt);
-    c.br+=(((ac<-.9&&c.v>.3||c.v<.25&&gap<14)?1:0)-c.br)*Math.min(1,dt*14);c.wait=block===2&&c.v<.5?(c.wait||0)+dt:0;if(c.wait>2.2&&horn){c.wait=-4;horn(x,c.b)}
+    c.br+=(((ac<-.9&&c.v>.3||c.v<.25&&gap<14)?1:0)-c.br)*Math.min(1,dt*14);
+    // the horn: only if you really stand on the road in front of him and he has been patient, one short one, and then nobody's for a good while
+    c.wait=block===2&&c.v<.5&&onRoad?(c.wait||0)+dt:0;if(c.wait>4&&hoot<0&&horn){hoot=100+R()*80;horn(x,c.b)}
     c.still=c.v<.2&&!c.stop&&!c.red?(c.still||0)+dt:0;c.s+=c.v*dt;c.od+=c.v*dt;c.roll+=c.v*dt/c.wr;if(c.roll>6.2832)c.roll-=6.2832;
     while(c.s>G(c.g,c).len&&c.q.length){c.s-=G(c.g,c).len;c.pv=c.g;c.g=c.q.shift();if(!c.g.turn)for(const e of c.ks)if(e.k.b===c.g)e.out=c.od-c.s}for(const e of[...c.ks])if(c.od-e.out>c.L*.5+.8)drop(c,e);plan(c);
     if(!side)c.off+=(pull-c.off)*Math.min(1,dt*1.3);

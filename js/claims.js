@@ -7,7 +7,7 @@ import * as S from './sound.js';
 import {SV,save,inPlace,total,FIFTY} from './save.js';
 import {PLACES,ONCE} from './lines.js';
 import {banner,toast,nag} from './hud.js';
-import {Fan,Flow,streetAt,clear,on} from './crew.js';
+import {Fan,Flow,streetAt,clear,on,pan} from './crew.js';
 export const listen={heart(){return false},done(){},first(){}};
 export const count=()=>Object.keys(X.claims).length;
 // walls nobody with any sense would paint
@@ -32,4 +32,4 @@ export function tickClaims(dt){const A=X.G.alert;
   if(A){A.t-=dt;const f=A.f;if(!fans.includes(f)||f.state!=='spray'){X.G.alert=null;const l=fans.filter(q=>q.crew===A.crew&&q.state!=='down'&&q.state!=='flee');if(A.p.team==='hearts'&&PL.down<=0){SV.quid+=5;S.coin();save();toast(`+\u00a35  Saved ${A.k}.`)}void l}else if(f.d<6)f.alert();return}
   if(X.job||X.quiet||X.talk||!X.on||PL.down>0||PL.heat>40)return;if((at-=dt)>0||X.t<300&&!X.test||count()<3||X.t-lastA<150)return;at=25;
   const l=Object.entries(X.claims).filter(([,p])=>{const d=Math.hypot(p.px-PL.x,p.pz-PL.z);return d>30&&d<230});if(!l.length||fans.length>5)return;const[k,p]=pick(l);raid(k,p)}
-export function raid(k,p){const c=X.nodes.filter(q=>{const d=Math.hypot(q.x-p.px,q.z-p.pz);return d>18&&d<55&&Math.hypot(q.x-PL.x,q.z-PL.z)>30&&!clear(q.x,q.z,PL.x,PL.z)});if(!c.length)return false;const s=pick(c),t=R()<.65?'hibs':'celtic',fl=new Flow(),id='raid'+Math.round(X.t);fl.to(p.px+p.s.nx*1.2,p.pz+p.s.nz*1.2,60);let f0=null;for(let i=0;i<2;i++){const f=new Fan(t,s.x+i*.8,s.z,id);f.stay=1;if(!i){f0=f;f.state='spray';f.job=p;f.fl=fl}else{f.state='spray2';f.pal=f0}}lastA=X.t;X.G.alert={p,k,t:40,f:f0,crew:id};S.whistle(2);toast(`${t==='hibs'?'Hibs':'Celtic'} fans are after your heart on ${k}.`,1);return true}
+export function raid(k,p){const c=X.nodes.filter(q=>{const d=Math.hypot(q.x-p.px,q.z-p.pz);return d>18&&d<55&&Math.hypot(q.x-PL.x,q.z-PL.z)>30&&!clear(q.x,q.z,PL.x,PL.z)});if(!c.length)return false;const s=pick(c),t=R()<.65?'hibs':'celtic',fl=new Flow(),id='raid'+Math.round(X.t);fl.to(p.px+p.s.nx*1.2,p.pz+p.s.nz*1.2,60);let f0=null;for(let i=0;i<2;i++){const f=new Fan(t,s.x+i*.8,s.z,id);f.stay=1;if(!i){f0=f;f.state='spray';f.job=p;f.fl=fl}else{f.state='spray2';f.pal=f0}}lastA=X.t;X.G.alert={p,k,t:40,f:f0,crew:id};S.alert(1,pan({x:p.px,z:p.pz}));toast(`${t==='hibs'?'Hibs':'Celtic'} fans are after your heart on ${k}.`,1);return true}
