@@ -119,7 +119,9 @@ button{font-family:var(--f);border-radius:0}
 .calm #menu *,.calm #ui *{animation:none!important;transition:none!important}
 
 /* ---------- a phone held upright ---------- */
-@media(max-aspect-ratio:1/1){#menu{--u:.2vw}#menu .top{bottom:46%}#menu .band{height:46%}#menu.next .band{height:100%}.crew{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr}#menu h1{font-size:16.4vw}#menu nav,#menu .say{left:calc(28*var(--u));top:calc(150*var(--u))}#menu .say span{width:86vw}#menu .ld{bottom:calc(50*var(--u))}.cols{columns:1}#tl{max-width:64vw}}
+@media(max-aspect-ratio:1/1){#menu{--u:min(.2vw,.1vh)}#menu .top{bottom:46%}#menu .band{height:46%}#menu.next .band{height:100%}.crew{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr}#menu h1{font-size:min(16.4vw,10.3vh)}#menu nav,#menu .say{left:calc(28*var(--u));top:calc(150*var(--u))}#menu .say span{width:86vw}#menu .ld{bottom:calc(50*var(--u))}.cols{columns:1}#tl{max-width:64vw}}
+/* an upright window on a computer is wider than a phone: keep the heads in the picture */
+@media(min-aspect-ratio:11/20) and (max-aspect-ratio:1/1){.crew img{object-position:50% 0}}
 #hud.fz{visibility:hidden}
 
 /* ---------- thumbs ---------- */
