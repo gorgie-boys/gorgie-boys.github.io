@@ -115,7 +115,7 @@ function waiting(p){
   l.push(onWall(p.ws[0],{r:6,h:.5,fov:44}));return l;
 }
 SD.person('sd_rhona',{n:'Rhona',no:17,met:'Art school. Twice.',g:'f',
-  b:['Female_Adult_08','Female_Adult_01','Female_Adult_05','Female_Adult_03','Female_Adult_15']});
+  b:['Female_Adult_08']});
 SD.kind('stencil',{
   form:'stand',who:'sd_rhona',title:'Neat edges',pay:9,
   spot(d,rnd){
@@ -339,9 +339,12 @@ function passing(e){
   const to=m=>along([[e.x,e.z],...e.left],m)[0],a=to(e.sp*1.6),b=to(e.sp*3.4),l=gap(e.x,e.z,...b),off=(c,q,r)=>Math.abs(Math.atan2((q[0]-c[0])*(r[1]-c[1])-(q[1]-c[1])*(r[0]-c[0]),(q[0]-c[0])*(r[0]-c[0])+(q[1]-c[1])*(r[1]-c[1])));
   if(l>3){
     const ux=(b[0]-e.x)/l,uz=(b[1]-e.z)/l;
-    for(const k of[3.4,2.7,4.4])for(const s of[1.15,-1.15,.7,-.7]){
-      const c=[e.x-ux*k-uz*s,e.z-uz*k+ux*s];if(gap(...c,PL.x,PL.z)<1||off(c,a,b)>.4||off(c,a,[e.x,e.z])>.4||!seen(c,[e.x,e.z],a,b)||W.cars.some(q=>Math.hypot(q.x-c[0],q.z-c[1])<(q.tree?.8:q.l+.5)))continue;
-      return from(a,c,{y:1.2,h:.45,fov:44,push:.12})}}
+    // (not over a parked car, if it can be helped)
+    const car=(c,q)=>W.cars.some(v=>{if(v.tree)return false;for(let i=0;i<=8;i++){const x=c[0]+(q[0]-c[0])*i/8-v.x,z=c[1]+(q[1]-c[1])*i/8-v.z;if(Math.abs(x*v.ux+z*v.uz)<v.l+.15&&Math.abs(-x*v.uz+z*v.ux)<v.w+.15)return true}return false});
+    for(const free of[1,0])for(const k of[3.4,2.7,4.4])for(const s of[1.15,-1.15,.7,-.7,.35,-.35]){
+      const c=[e.x-ux*k-uz*s,e.z-uz*k+ux*s];if(gap(...c,PL.x,PL.z)<1||off(c,a,b)>.4||off(c,a,[e.x,e.z])>.4||!seen(c,[e.x,e.z],a,b)||W.cars.some(q=>Math.hypot(q.x-c[0],q.z-c[1])<(q.tree?.8:q.l+.5))||free&&(car(c,[e.x,e.z])||car(c,a)||car(c,b)))continue;
+      // (he stands between the lens and the place it looks at, and that is the picture: he is not in the way of it)
+      e.hide=1;return from(a,c,{y:1.2,h:.45,fov:44,push:.12})}}
   const q=[e.x+Math.sin(e.yaw)*2.2,e.z+Math.cos(e.yaw)*2.2];let dx=PL.x-q[0],dz=PL.z-q[1];const d=Math.hypot(dx,dz)||1;dx/=d;dz/=d;
   const cam=s=>[PL.x+dx*3-dz*1.5*s,PL.z+dz*3+dx*1.5*s],s=[1,-1].find(s=>seen(cam(s),[e.x,e.z],q))||1;
   return from(q,cam(s),{y:1.25,h:.75,fov:46,push:.04});

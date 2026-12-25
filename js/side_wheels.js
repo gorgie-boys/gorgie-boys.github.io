@@ -140,7 +140,7 @@ function marks(J){
   for(let i=q.next;i<q.doors.length&&n<3;i++){const p=q.doors[i];if(p.done)continue;SD.mark(J,p.x,p.z,n?'':`Door ${i+1}`,{y:2.5,main:n?0:1,r:1.6});n++}}
 
 SD.person('sd_papers',{n:'The Paper Wifie',no:13,met:'Reads it a\u2019 afore ye do.',g:'f',
-  b:['Female_Adult_09','Female_Adult_14','Business_Female_03','Female_Adult_01','Female_Adult_08'],s:.97});
+  b:['Female_Adult_09'],s:.97});
 SD.kind('paper',{
   form:'stand',who:'sd_papers',title:'The paper round',pay:8,food:'roll',
   spot(d,rnd){
@@ -421,7 +421,7 @@ if(SD.LIVE!==false)ticks.push(stands);
 
 /* ---------- the time trial ---------- */
 SD.person('sd_courier',{n:'Skid',no:14,met:'Nae brakes. Nae regrets.',g:'m',
-  b:['Male_Adult_12','Male_Adult_06'],s:1});
+  b:['Male_Adult_12'],s:1});
 // (a rider who only holds W beats the first pace by about a quarter of the time, and the last one, falls and all, by a tenth)
 const paceNow=()=>6*Math.min(1.18,Math.pow(1.03,wins('sprint')));
 // he rides: where he should be by now, a body on a bike, out round whatever is coming

@@ -104,7 +104,7 @@ function pavement(a,b){
 
 /* ---------- a mate, cornered ---------- */
 SD.person('sd_gav',{n:'Wee Gav',no:20,met:'Quick mooth. Slow feet.',g:'m',s:.95,b:['Male_Adult_02','Male_Adult_07','Male_Adult_12','Male_Adult_09']});
-const GAV=['Male_Adult_02','Male_Adult_07','Male_Adult_12','Male_Adult_09','Male_Adult_16','Male_Adult_01'];
+const GAV=['Male_Adult_02','Male_Adult_16','Male_Adult_01','Male_Adult_07','Male_Adult_12','Male_Adult_09'];
 // not Rab's face, the same one every time you meet him, and from now on nobody's in the street
 const gavFace=()=>{const w=WHO.sd_gav,a=WHO.sd_scarf&&WHO.sd_scarf[1];let b=w[1];if(!b||!ready(b)){b=GAV.find(b=>ready(b)&&b!==a)||GAV.find(ready);if(b)w[1]=b}if(b)mine(b);return b};
 // Gav against the wall, the rest round him in an open half ring with room for a camera in it
@@ -161,7 +161,7 @@ SD.kind('mate',{
   end(J){J.m=null}});
 
 /* ---------- the scarf seller ---------- */
-SD.person('sd_scarf',{n:'Scarf Rab',no:19,met:'Three for a tenner. Nae returns.',g:'m',s:1,b:['Male_Adult_08','Male_Adult_02']});
+SD.person('sd_scarf',{n:'Scarf Rab',no:19,met:'Three for a tenner. Nae returns.',g:'m',s:1,b:['Male_Adult_08']});
 // his pole, with a bar across the top and the scarves over it. It goes with his hand, and he has it at his pitch as well as on the road
 const TEN=10,GRIP={r:{w:[31,30,13],e:[.7,-.7,-.3],d:[-.16,.08,.98],p:[-1,0,-.1],g:[.85]}},v0=new THREE.Vector3(),v1=new THREE.Vector3(),M4=new THREE.Matrix4(),E3=new THREE.Euler(),Q4=new THREE.Quaternion(),ONE=new THREE.Vector3(1,1,1),LONG=[];
 let RK=null;
