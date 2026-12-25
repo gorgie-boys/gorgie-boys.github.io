@@ -162,15 +162,20 @@ export class Finish{
     // the camera meters the scene the way a body-worn one does: slowly, and mostly from the middle
     this.mev=fs(`varying vec2 v;uniform sampler2D t,p;uniform highp sampler2D d;uniform float k;void main(){float s=0.,w=0.;for(int i=0;i<8;i++)for(int j=0;j<8;j++){vec2 u=(vec2(i,j)+.5)/8.;vec2 q=u-.5;float z=texture2D(d,u).x,g=(1.-1.5*dot(q,q))*(1.1-.5*u.y)*step(${HAND},z)*(z<1.?1.:.10);vec3 c=clamp(texture2D(t,u).rgb,0.,6.);s+=log(dot(c,vec3(.25,.65,.1))+.01)*g;w+=g;}gl_FragColor=vec4(mix(texture2D(p,vec2(.5)).r,exp(s/max(w,.001)),k),0.,0.,1.);}`,{t:T(),p:T(),d:T(),k:{value:1}});
     this.E=.3;this.A=1;this.K=.31;this.px4=new Uint16Array(4);this.asked=0;this.ev=[0,1].map(()=>new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,...near}));this.fwd=new THREE.Vector3();this.hot=1;
-    // the street behind a face, at half size: first what lies behind the face and nothing else, then that, smeared
-    this.mfa=fs(`varying vec2 v;uniform sampler2D t;uniform highp sampler2D d;uniform vec2 sz,px,jt;${FAR_}
-      void main(){vec3 c=vec3(0.);float w=0.,m=0.;ivec2 mx=ivec2(sz)-1;for(int i=0;i<4;i++){vec2 q=v+(vec2(i&1,i>>1)-.5)*px;float k=coc(texelFetch(d,clamp(ivec2(q*sz+jt),ivec2(0),mx),0).x),s=step(.0004,k);c+=clamp(textureLod(t,q,0.).rgb,0.,12.)*s;w+=s;m+=k*s;}
-       gl_FragColor=w>0.?vec4(c/w,m/w*64.):vec4(0.);}`,{t:T(),d:T(),sz:V2(),px:V2(),jt:V2(),foc:{value:new THREE.Vector4()},zz:V2()});
+    // film shots, first of all: which points lie behind the face. The view is nudged by part of a point every picture, so an outline would
+    // shiver: the answer is kept from picture to picture, and may never stray from what the points close by say now
+    this.mfk=fs(`varying vec2 v;uniform sampler2D was;uniform highp sampler2D d;uniform vec2 sz,jt;uniform float now;${FAR_}
+      void main(){ivec2 i=ivec2(v*sz+jt),mx=ivec2(sz)-1;float k=0.,lo=1.,hi=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){float s=smoothstep(.0006,.0026,coc(texelFetch(d,clamp(i+ivec2(x,y),ivec2(0),mx),0).x));k+=s*(x==0?.5:.25)*(y==0?.5:.25);lo=min(lo,s);hi=max(hi,s);}
+       gl_FragColor=vec4(mix(clamp(texture2D(was,v).r,lo,hi),k,now),0.,0.,1.);}`,{was:T(),d:T(),sz:V2(),jt:V2(),now:{value:1},foc:{value:new THREE.Vector4()},zz:V2()});
+    // then the street behind it, at half size: what lies behind the face and nothing else, and that, smeared
+    this.mfa=fs(`varying vec2 v;uniform sampler2D t;uniform highp sampler2D d;uniform vec2 sz,px,jt;uniform sampler2D mk;${FAR_}
+      void main(){vec3 c=vec3(0.);float w=0.,m=0.;ivec2 mx=ivec2(sz)-1;for(int i=0;i<4;i++){vec2 q=v+(vec2(i&1,i>>1)-.5)*px;float k=coc(texelFetch(d,clamp(ivec2(q*sz+jt),ivec2(0),mx),0).x),s=step(.0004,k)*smoothstep(.55,.95,textureLod(mk,q,0.).r);c+=clamp(textureLod(t,q,0.).rgb,0.,12.)*s;w+=s;m+=k*s;}
+       gl_FragColor=w>.05?vec4(c/w,m/w*64.):vec4(0.);}`,{t:T(),mk:T(),d:T(),sz:V2(),px:V2(),jt:V2(),foc:{value:new THREE.Vector4()},zz:V2()});
     this.mfb=fs(`varying vec2 v;uniform sampler2D t;uniform vec4 foc;uniform float asp;
       void main(){vec4 c=textureLod(t,v,0.);float R=c.a>0.?c.a/64.:foc.z,w=0.;vec3 s=vec3(0.);
-       for(int i=0;i<${LITE?10:22};i++){float r=sqrt((float(i)+.5)/${LITE?10:22}.)*R,a=float(i)*2.39996;vec4 q=textureLod(t,v+vec2(cos(a)/asp,sin(a))*r,0.);float k=q.a>0.?clamp((q.a/64.-r)/max(foc.w,1e-5)+1.,0.,1.):0.;s+=q.rgb*k;w+=k;}
+       for(int i=0;i<${LITE?10:16};i++){float r=sqrt((float(i)+.5)/${LITE?10:16}.)*R,a=float(i)*2.39996;vec4 q=textureLod(t,v+vec2(cos(a)/asp,sin(a))*r,0.);float k=q.a>0.?clamp((q.a/64.-r)/max(foc.w,1e-5)+1.,0.,1.):0.;s+=q.rgb*k;w+=k;}
        gl_FragColor=w>0.?vec4(s/w,1.):vec4(0.);}`,{t:T(),foc:{value:new THREE.Vector4()},asp:{value:1.6}});
-    this.mf=fs(`varying vec2 v;uniform sampler2D t,ao,bl,df;uniform vec2 sz,jt;${FAR_}uniform highp sampler2D d;uniform float time,hurt,exposure,lens,asp,hands,bw,grain,edge;uniform vec2 px,vel,tone;
+    this.mf=fs(`varying vec2 v;uniform sampler2D t,ao,bl,df,mk;uniform float soft;uniform highp sampler2D d;uniform float time,hurt,exposure,lens,asp,hands,bw,grain,edge;uniform vec2 px,vel,tone;
       vec3 agx(vec3 c){const mat3 m=mat3(.842479062253094,.0423282422610123,.0423756549057051,.0784335999999992,.878468636469772,.0784336,.0792237451477643,.0791661274605434,.879142973793104);
        c=m*c;c=clamp((log2(max(c,1e-10))+12.47393)/(4.026069+12.47393),0.,1.);vec3 x2=c*c,x4=x2*x2;
        c=15.5*x4*x2-40.14*x4*c+31.96*x4-6.868*x2*c+.4298*x2+.1191*c-.00232;
@@ -184,8 +189,7 @@ export class Finish{
        // turning quickly: a short, even smear, nine looks close together, so an upright edge goes soft and not ragged
        float mb=smoothstep(.0006,.0035,length(vel));if(mb>0.&&hand<.5){vec3 s=c;float w=1.;float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;for(int i=-4;i<=4;i++){vec2 q=u+vel*(float(i)+j)/9.;float k=hands>.5?1.-step(texture2D(d,q).x,${HAND}):1.;s+=min(texture2D(t,q).rgb,vec3(12.))*k;w+=k;}c=mix(c,s/w,mb);}else mb=0.;
        vec3 nb=(texture2D(t,u+vec2(px.x,0.)).rgb+texture2D(t,u-vec2(px.x,0.)).rgb+texture2D(t,u+vec2(0.,px.y)).rgb+texture2D(t,u-vec2(0.,px.y)).rgb)*.25;c=max(c+clamp((c0-nb)*edge*(1.-mb),-.2*(c0+nb),.2*(c0+nb)),0.);
-       // a point is as soft as the points round it say, so that the outline of a head is never cut out
-       if(foc.y>0.){vec4 b=texture2D(df,u);if(b.a>0.){ivec2 i=ivec2(u*sz+jt),mx=ivec2(sz)-1;float k=0.,W=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){float w=(x==0?2.:1.)*(y==0?2.:1.);k+=w*smoothstep(.0006,.0026,coc(texelFetch(d,clamp(i+ivec2(x,y),ivec2(0),mx),0).x));W+=w;}c=mix(c,b.rgb/b.a,k/W);}}
+       if(soft>0.){vec4 b=texture2D(df,u);if(b.a>0.)c=mix(c,b.rgb/b.a,texture2D(mk,u).r);}
        // the wall's corner shading belongs to the wall, never to the hand in front of it
        c*=mix(1.,texture2D(ao,u).r,.92*(1.-hand));c+=texture2D(bl,u).rgb*.05;c*=exposure*(lens>0.?${COOL}:vec3(1.));vec2 q=v-.5;c*=1.-(lens>0.?${CORNER}*smoothstep(.35,1.25,r2):dot(q,q)*.4);c=agx(c);
        if(lens>0.){float l=dot(c,vec3(.25,.65,.1));c=mix(vec3(l),c,.95);c=mix(c,c*vec3(.995,1.,1.0),1.-l);c*=1.+${WHITE}*smoothstep(.76,.96,l);c=clamp((c-.010)*1.085,0.,1.);
@@ -194,7 +198,7 @@ export class Finish{
        c=mix(c,vec3(dot(c,vec3(.3,.6,.1)))*vec3(1.1,.7,.7),hurt*.5*smoothstep(.1,.7,length(q)));float gl=dot(c,vec3(.3,.6,.1));c+=(h(floor(gl_FragCoord.xy/1.5))-.5)*mix(.020,.007,smoothstep(0.,.6,gl))*(lens>0.?1.:.5)*grain;
        // black and white: hard film, blown skies, a bit of grain
        if(bw>0.){float l=dot(c,vec3(.34,.56,.10));l=clamp((l-.05)*1.16,0.,1.);l=mix(l,l*l*(3.-2.*l),.85);l+=(h(floor(gl_FragCoord.xy/1.7))-.5)*.11*(1.-l*.72);c=mix(c,vec3(clamp(l,0.,1.)),bw);}
-       gl_FragColor=vec4(c,1.);}`,{t:T(),ao:T(),bl:T(),time:{value:0},hurt:{value:0},exposure:{value:1.44},px:V2(),d:T(),lens:{value:.09},asp:{value:1},hands:{value:0},bw:{value:0},tone:{value:new THREE.Vector2(.62,.95)},vel:V2(),grain:{value:1},edge:{value:.1},df:T(),sz:V2(),jt:V2(),foc:{value:new THREE.Vector4()},zz:V2()});
+       gl_FragColor=vec4(c,1.);}`,{t:T(),ao:T(),bl:T(),time:{value:0},hurt:{value:0},exposure:{value:1.44},px:V2(),d:T(),lens:{value:.09},asp:{value:1},hands:{value:0},bw:{value:0},tone:{value:new THREE.Vector2(.62,.95)},vel:V2(),grain:{value:1},edge:{value:.1},df:T(),mk:T(),soft:{value:0}});
     // When the picture is drawn smaller than the screen this blows it up along its edges instead of across them (after AMD's FSR 1, MIT):
     // twelve points round the pixel tell which way an edge runs, and the filter is stretched along it.
     this.mfs=fs(`varying vec2 v;uniform sampler2D t;uniform vec2 sz;uniform float time;
@@ -224,12 +228,14 @@ export class Finish{
   light(on){this.lite=on;const n=this.st?0:on||LITE?2:4;if(this.a.samples!==n){this.a.samples=n;this.a.dispose()}}
   go(m,t){this.q.material=m;this.r.setRenderTarget(t);this.r.render(this.q,this.c)}
   // film shots: what is behind the one the lens is set on. True when there is something to blur
-  behind(cam,pic,d){const s=X.shot,f=this.mf.uniforms.foc.value;f.set(0,0,0,0);if(!LENS||!s||!s.look||this.lite||cam.fov>=44||this.mf.uniforms.lens.value<=0)return;
+  behind(cam,pic,d){const s=X.shot,m=this.mf.uniforms,f=this.foc||(this.foc=new THREE.Vector4());m.soft.value=0;if(!LENS||!s||!s.look||this.lite||cam.fov>=44||this.mf.uniforms.lens.value<=0)return;
     let l=s.look;if(typeof l==='function'){const k=Math.max(0,Math.min(1,s.k?s.k():s.t/s.dur));l=l(k*k*(3-2*k))}if(!l||l.length<3)return;const F=Math.max(.4,Math.hypot(l[0]-cam.position.x,l[1]-cam.position.y,l[2]-cam.position.z)),e=Math.max(0,Math.min(1,(44-cam.fov)/12));
-    const y=LENS*e/(4*F*Math.tan(cam.fov*Math.PI/360));if(y<.0012)return;const w=this.w>>1,h=this.h>>1;if(!this.fa)this.fa=[0,1].map(()=>new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,depthBuffer:false}));for(const t of this.fa)t.setSize(w,h);
-    f.set(F+BEHIND,y,.0125,1/h);const j=this.st?[this.st.jx,this.st.jy]:[0,0],a=this.mfa.uniforms,b=this.mfb.uniforms,m=this.mf.uniforms;for(const u of[a,m]){u.sz.value.set(this.w,this.h);u.jt.value.set(...j);u.zz.value.set(cam.near,cam.far)}
-    a.foc.value.copy(f);b.foc.value.copy(f);a.t.value=pic;a.d.value=d;a.px.value.set(1/this.w,1/this.h);this.go(this.mfa,this.fa[0]);b.t.value=this.fa[0].texture;b.asp.value=this.w/this.h;this.go(this.mfb,this.fa[1]);m.df.value=this.fa[1].texture}
-  render(scene,cam,vs,vc){this.fetch();const r=this.r,A=this.a,fc=scene.fog&&scene.fog.color;if(fc){if(!this.haze)this.haze=fc.clone();fc.copy(this.haze).multiplyScalar(U.held.value)}const gl=r.getContext(),now=performance.now(),el=Math.min(.2,(now-(this.lt||now))/1e3);this.lt=now;const st=this.st;if(st)st.nudge(this.w,this.h,this.k,cam,vs&&vc);r.setRenderTarget(A);r.clear();
+    const y=LENS*e/(4*F*Math.tan(cam.fov*Math.PI/360));if(y<.0012)return;const w=this.w>>1,h=this.h>>1;if(!this.fa){this.fa=[0,1].map(()=>new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,depthBuffer:false}));this.fk=[0,1].map(()=>new THREE.WebGLRenderTarget(4,4,{format:THREE.RedFormat,depthBuffer:false}))}
+    const cut=this.fs!==s||this.fn_!==this.n_-1||this.fk[0].width!==this.w||this.fk[0].height!==this.h;this.fs=s;this.fn_=this.n_;for(const t of this.fa)t.setSize(w,h);for(const t of this.fk)t.setSize(this.w,this.h);
+    f.set(F+BEHIND,y,.0125,1/h);const o=this.mfk.uniforms,a=this.mfa.uniforms,b=this.mfb.uniforms;for(const u of[o,a]){u.sz.value.set(this.w,this.h);u.jt.value.set(this.st?this.st.jx:0,this.st?this.st.jy:0);u.zz.value.set(cam.near,cam.far);u.foc.value.copy(f);u.d.value=d}
+    o.was.value=this.fk[0].texture;o.now.value=cut||!this.st?1:.1;this.go(this.mfk,this.fk[1]);this.fk.reverse();m.mk.value=a.mk.value=this.fk[0].texture;
+    a.t.value=pic;a.px.value.set(1/this.w,1/this.h);this.go(this.mfa,this.fa[0]);b.foc.value.copy(f);b.t.value=this.fa[0].texture;b.asp.value=this.w/this.h;this.go(this.mfb,this.fa[1]);m.df.value=this.fa[1].texture;m.soft.value=1}
+  render(scene,cam,vs,vc){this.n_=(this.n_||0)+1;this.fetch();const r=this.r,A=this.a,fc=scene.fog&&scene.fog.color;if(fc){if(!this.haze)this.haze=fc.clone();fc.copy(this.haze).multiplyScalar(U.held.value)}const gl=r.getContext(),now=performance.now(),el=Math.min(.2,(now-(this.lt||now))/1e3);this.lt=now;const st=this.st;if(st)st.nudge(this.w,this.h,this.k,cam,vs&&vc);r.setRenderTarget(A);r.clear();
     if(vs){const n=A.samples;gl.depthRange(0,.02);A.samples=0;r.render(vs,vc);A.samples=n;gl.depthRange(0,1)}
     r.render(scene,cam);let u;
     if(!this.lite){u=this.mao.uniforms;u.d.value=A.depthTexture;u.ip.value.copy(cam.projectionMatrixInverse);u.px.value.set(1/this.w,1/this.h);u.fy.value=cam.projectionMatrix.elements[5]/2;u.turn.value=st?st.n%16:0;this.go(this.mao,this.ao);
