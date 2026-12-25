@@ -152,7 +152,7 @@ function materials(r){if(/^(-?[01]_-?[01]|murrayfield|easter-road)$/.test(TILE.k
       vec2 r=vec2(atan(h.x,h.z)/3.14159+.5,.5-atan(h.y,length(h.xz))/1.5708),m=exp2(lod)*(flat4?vec2(.001,.002):vec2(.0005,.001));r=clamp(r,m,1.-m);
       float c=shop&&ty<14.5?ty:8.;r=flat4?(vec2(1.,7.)+(r+vec2(step(.5,fract(sd*7.7)),step(.5,fract(sd*15.4))))*.5)/vec2(2.,8.):(r+vec2(mod(c,2.),floor(c*.5+.01)))/vec2(2.,8.);
       room=textureLod(rooms,vec2(r.x,1.-r.y),lod).rgb;if(flat4)room=mix(vec3(dot(room,vec3(.3,.6,.1))),room,.5);}
-     room*=kd==1||wide?.10+.22*step(.6,fract(sd*9.1)):shop?(ty<1.5||ty==3.||ty==5.||ty==8.||ty==11.?.34:ty==9.?.14:.27)*(.8+.4*k2):.016+.034*fract(sd*5.3);
+     room*=kd==1||wide?.10+.22*step(.6,fract(sd*9.1)):shop?(ty<1.5||ty==3.||ty==5.||ty==8.||ty==11.?.34:ty==9.?.14:.27)*(.8+.4*k2):.05+.10*fract(sd*5.3);
      if(shop){// what stands in the window, a step behind the glass, and a notice or two stuck to the inside of it
       if(ds<90.){if(ty==9.){if(k<.6&&p.y<sz.y-.12){vec2 c=p*1.5+sd*9.;c+=.7*sin(c.yx*1.9+vec2(0.,1.3));float n=sin(c.x*5.+2.6*sin(c.y*2.1))*.5+sin(c.y*6.3+2.2*sin(c.x*1.7))*.5+.35*sin(dot(c,vec2(19.,-13.))+3.*sin(c.y*7.));cu=.60+.20*clamp(n,-1.,1.)*clamp(.05/fw.x,0.,1.);cc=vec3(.60,.60,.57);}}
        else if(ty<14.5&&sz.x>1.35){float w=q.x-sz.x*.5+(sz.x<4.2?(k-.5)*max(0.,4.-sz.x):2.);vec2 g=vec2(sz.x<4.2?clamp(w/4.+.5,0.,1.):fract(w/4.),(q.y-.015)/1.25);if(g.y>0.&&g.y<1.){float l=log2(max(1.,fw.y*256.));vec2 m=exp2(l)*vec2(.0005,.0016);g=clamp(g,m,1.-m);vec4 t=textureLod(goods,vec2((g.x+mod(ty,2.))*.5,1.-(1.-g.y+floor(ty*.5+.01))/8.),l);cu=t.a;cc=t.rgb/max(t.a,.02)*1.35;}}
