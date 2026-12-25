@@ -102,10 +102,10 @@ export function cullPeople(l,cam){EYE.copy(cam.position);if(after.cull&&l===(aft
 let SPK=null;
 const GREY=new Set(['Female_Adult_12','Business_Female_02']),CROP=new Set(['Male_Adult_03']);
 // the colour of the hair of two men the camera goes close to: yours, and Big Shug's, as grey as his beard is getting
-const OWNHAIR={Male_Adult_10:[.026,.017,.011,.35],Male_Adult_05:[.088,.080,.074,.5]};
+const OWNHAIR={Male_Adult_10:[.026,.017,.011,.35],Male_Adult_05:[.088,.080,.074,.7]};
 // hair painted on the head shines no more than the strands that lie on it. hr_: how much of this spot is hair: dark, and behind the face or above the forehead (hz: how high that begins on this head)
 const BROW={},browOf=(n,sk)=>BROW[n]||(BROW[n]=new THREE.Vector3().setFromMatrixPosition(sk.boneInverses[sk.bones.findIndex(b2=>b2.name==='Bip01_REye')].clone().invert()).y+4.8);
-const SCALP={fpars:'uniform float hz;float hr_=0.;',color:'vec3 hb_=vec3(vB.x,mix(vB.y,max(vB.y,0.),smoothstep(hz,hz+1.4,vB.z)),vB.z);hr_=(1.-smoothstep(.028,.075,dot(diffuseColor.rgb,vec3(.3,.6,.1))))*smoothstep(-6.,-3.5,hb_.y);',spec:'reflectedLight.indirectSpecular*=1.-.85*hr_;reflectedLight.directSpecular*=1.-.7*hr_;reflectedLight.indirectDiffuse*=1.-.3*hr_;'};
+const SCALP={fpars:'uniform float hz;float hr_=0.;',color:'vec3 hb_=vec3(vB.x,mix(vB.y,max(vB.y,0.),smoothstep(hz,hz+1.4,vB.z)),vB.z);hr_=(1.-smoothstep(.028,.105,dot(diffuseColor.rgb,vec3(.3,.6,.1))))*smoothstep(-6.,-3.5,hb_.y);',spec:'reflectedLight.indirectSpecular*=1.-.85*hr_;reflectedLight.directSpecular*=1.-.7*hr_;reflectedLight.indirectDiffuse*=1.-.3*hr_;'};
 // What a face does (cm): [up, out to its own side] for a smile, for worry, for anger and for surprise, and how far it goes up with a stressed word
 const FACE={InnerEyebrow:[[.03,0],[.36,-.04],[-.30,-.12],[.42,0],.26],MiddleEyebrow:[[0,0],[.20,0],[-.32,0],[.38,0],.20],OuterEyebrow:[[-.03,0],[-.10,0],[.12,0],[.42,0],.17],Cheek:[[.30,.05],[0,0],[.10,0],[0,0],0],
   Caninus:[[.16,.10],[0,0],[.10,0],[0,0],0],MouthCorner:[[.42,.28],[-.17,0],[-.13,-.05],[-.05,-.08],0],Upperlip:[[.10,.03],[0,0],[.12,0],[.04,0],0]};
