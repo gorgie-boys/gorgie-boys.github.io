@@ -6,19 +6,44 @@ import {decks} from './deck.js';
 import {byHand} from './byhand.js';
 import {morePubs} from './pubdata.js';
 export const CORE=[-425,485,-335,335];
-export async function gz(u){const r=await read(u);const b=new Uint8Array(await r.arrayBuffer());if(b[0]!==0x1f||b[1]!==0x8b)return b.buffer;return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
+// a file two of us want while a district loads: the first keeps it for the second
+const KEPT=new Map();
+export async function gz(u){if(KEPT.has(u)){const b=KEPT.get(u);KEPT.delete(u);return b}const r=await read(u);const b=new Uint8Array(await r.arrayBuffer());if(b[0]!==0x1f||b[1]!==0x8b)return b.buffer;return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
 export let INDEX=null,T=null;
 const qs=new URLSearchParams(location.search);
 // which district this is: known straight away, before its streets have arrived
 export const where=(async()=>{INDEX=await(await read('data/t/index.json')).json();let k=qs.get('d');if(!k&&!qs.has('test'))try{k=JSON.parse(localStorage.getItem('gorgie-boys-1')).at.k}catch{}return INDEX[k]?k:'0_0'})();where.catch(()=>0);
 // the city's footpaths and squares, those of this district, in its own metres
 function nearWays(j,J){const o=[];if(!j)return o;const[ox,oz]=J.o,b=J.b;for(const r of j.w){let x=r[2]/10-ox,z=r[3]/10-oz;if(x<b[0]-600||x>b[1]+600||z<b[2]-600||z>b[3]+600)continue;const l=[x,z];let on=x>b[0]&&x<b[1]&&z>b[2]&&z<b[3];for(let i=4;i<r.length;i+=2){x+=r[i]/10;z+=r[i+1]/10;l.push(x,z);on||=x>b[0]&&x<b[1]&&z>b[2]&&z<b[3]}if(on)o.push({n:j.n[r[0]],c:r[1],l})}return o}
-export async function loadTile(){const k=await where,st=layer(k,gz);
+/* Houses on the rim. A district's own ground ends at the edge of its grid, but it holds every house that reaches to within sixty metres of that edge.
+   The importer (tools/build_tile.py, H) ran the last slope of the grid on under those, up to three hundred metres up or down, and so gave them a street
+   that is not there: 846 of them became a bare lid two metres over a wall of eight metres or more (Parliament House, the National Library),
+   others hang in the air or lie buried. rimHouses reads that same slope back out of the height on file, which leaves the true height of the walls;
+   onRim sets them down on the ground the city itself draws out there (city.js: the hem, then data/ground.gz). A house that stands wholly on the grid is not touched. */
+const HILLS='data/ground.gz',GW=580,GH=406,GS=30,GX=-7185,GZ=-6785;
+const corners=(q,f)=>{const c=q.r[0].c,n=c.length/2;let hi=-1e9,lo=1e9,m=0;for(let i=0;i<c.length;i+=2){const y=f(c[i],c[i+1]);m+=y/n;if(y>hi)hi=y;if(y<lo)lo=y}return{hi,lo,m}};
+function rimHouses(J){const{hw:w,hh:n,hs:s,hg:g,b,B}=J,out=[],cl=(v,k)=>v<0?0:v>k?k:v;
+  const ran=(x,z)=>{x=(x-b[0])/s;z=(z-b[2])/s;const i=cl(Math.trunc(x),w-2),j=cl(Math.trunc(z),n-2),u=x-i,v=z-j,o=j*w+i,p=g[o+1],q=g[o+w];
+    if(u+v<=1)return g[o]+(p-g[o])*u+(q-g[o])*v;const d=g[o+w+1];return d+(q-d)*(1-u)+(p-d)*(1-v)};
+  for(const q of B){const c=q.r[0].c;let past=false;for(let i=0;i<c.length&&!past;i+=2)past=c[i]<b[0]||c[i]>b[1]||c[i+1]<b[2]||c[i+1]>b[3];if(!past)continue;
+    const r=corners(q,ran);if(Math.abs(r.hi-q.y)>4)continue;
+    // eaves above the middling ground. Where the file only says "two metres", they were lost: go by the storeys, but never higher than the lid
+    const e=q.h+q.y-r.m;out.push([q,q.h>2.01?e:Math.max(2.1,Math.min(e,q.lv>=1?q.lv*3.1+.9:3))])}
+  return out}
+function onRim(J,R,buf){if(!R.length)return;const[ox,oz]=J.o,b=J.b,H=heights(J),row=new Map(),D=buf&&new Int16Array(buf);
+  // the city's ground, thirty metres to a step; only the rows that are asked for are unpacked
+  const line=j=>{let r=row.get(j);if(!r){r=new Float32Array(GW);let a=0;for(let i=0;i<GW;i++)r[i]=(a+=D[j*GW+i])/20;row.set(j,r)}return r};
+  const far=(x,z)=>{x=Math.max(0,Math.min(GW-1.01,(x+ox-GX)/GS));z=Math.max(0,Math.min(GH-1.01,(z+oz-GZ)/GS));const i=x|0,j=z|0,u=x-i,v=z-j,p=line(j),q=line(j+1);return(p[i]*(1-u)+p[i+1]*u)*(1-v)+(q[i]*(1-u)+q[i+1]*u)*v};
+  const at=(x,z)=>{const a=Math.max(b[0]+.1,Math.min(b[1]-.1,x)),c=Math.max(b[2]+.1,Math.min(b[3]-.1,z)),d=Math.hypot(x-a,z-c),y=H(a,c);return!D||d<.2?y:far(x,z)+(y-far(a,c))*(1-Math.min(1,d/44))**2};
+  const two=v=>Math.round(v*100)/100;
+  // where the file has the street right to within a metre it is left as it is
+  for(const[q,e]of R){const{hi,lo,m}=corners(q,at);if(Math.abs(hi-q.y)<1&&Math.abs(lo-q.y0)<1)continue;q.y=two(hi);q.y0=two(lo);q.h=two(Math.max(2,e-(hi-m)))}}
+export async function loadTile(){const k=await where,st=layer(k,gz),hills=gz(HILLS).then(b=>(KEPT.set(HILLS,b),b)).catch(()=>null);
   const td=b=>JSON.parse(new TextDecoder().decode(b)),[J,land,L,mt,bays,ways]=await Promise.all([gz(`data/t/${k}.json.gz`).then(td),gz(`data/t/${k}.land.gz`).then(td).catch(()=>({})),read('data/lines.json').then(r=>r.json()).catch(()=>null),read('data/trees.json').then(r=>r.json()).then(j=>j[k]?Uint8Array.from(atob(j[k]),c=>c.charCodeAt(0)):null).catch(()=>null),read(`data/t/${k}.bays`).then(r=>r.ok?r.arrayBuffer():null).then(b=>b&&new Int16Array(b)).catch(()=>null),gz('data/ways.gz').then(td).catch(()=>null)]);J.bays=bays;J.ways=nearWays(ways,J);for(const i in land)if(J.B[i]&&J.B[i].k!=='stand')J.B[i].L=land[i];if(J.trees)J.trees.forEach((t,i)=>{t[3]=!mt||i>>3>=mt.length?1:mt[i>>3]>>(i&7)&1});T={k,o:J.o,name:INDEX[k].n,J,L};
   const pair=(v,s)=>{const o=new Float32Array(v.length);let a=0,b=0;for(let i=0;i<v.length;i+=2){a+=v[i];b+=v[i+1];o[i]=a/s;o[i+1]=b/s}return o};
   for(const g in J.G){const q=J.G[g];if(!q)continue;q.v=pair(q.v,50);let a=0;q.i=Int32Array.from(q.i,d=>a+=d)}J.G.grass||={v:[],i:[]};J.G.yard||={v:[],i:[]};
   J.kerb=J.kerb.map(k=>pair(k,50));{const m=J.mk||={};for(const k of['e','c','p'])m[k]=(m[k]||[]).map(a=>[a[0],Array.from(pair(a.slice(1),200))]);for(const k of['s','g','x','w','z','q','d','i'])m[k]||=[];J.fur||=[]}for(const b of J.B)b.tv=b.i?b.i.c:b.r.flatMap(r=>r.c);
-  const W=J.hw,Hh=J.hh,h=new Float32Array(W*Hh);for(let j=0;j<Hh;j++){let a=0;for(let i=0;i<W;i++)h[j*W+i]=(a+=J.hg[j*W+i])/50}J.hg=h;lay(J,await st);decks(J);byHand(J,heights(J));morePubs(J);
+  const W=J.hw,Hh=J.hh,h=new Float32Array(W*Hh);for(let j=0;j<Hh;j++){let a=0;for(let i=0;i<W;i++)h[j*W+i]=(a+=J.hg[j*W+i])/50}J.hg=h;const R=rimHouses(J);lay(J,await st);onRim(J,R,await hills);decks(J);byHand(J,heights(J));morePubs(J);
   // one entry for wherever you were heading, kept through the change of district
   let at=null;try{at=JSON.parse(sessionStorage.getItem('gb-at')||'null');sessionStorage.removeItem('gb-at')}catch{}if(at&&at.k===k)T.at=at;return J}
 export function heights(J){const{hw:w,hh:n,hs:s,hg:g,b}=J;return(x,z)=>{x=(x-b[0])/s;z=(z-b[2])/s;let i=Math.floor(x),j=Math.floor(z);i=i<0?0:i>w-2?w-2:i;j=j<0?0:j>n-2?n-2:j;let u=x-i,v=z-j;u=u<0?0:u>1?1:u;v=v<0?0:v>1?1:v;const o=j*w+i,B=g[o+1],C=g[o+w];if(u+v<=1){const A=g[o];return A+(B-A)*u+(C-A)*v}const D=g[o+w+1];return D+(C-D)*(1-u)+(B-D)*(1-v)}}

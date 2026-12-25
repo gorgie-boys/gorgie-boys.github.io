@@ -4,7 +4,7 @@ export const WHO={shug:['Big Shug','Male_Adult_05',1.07],isla:['Wee Isla','Femal
 export const MET={shug:[2,'Has a cousin for everything.'],isla:[3,'Never aff her phone.'],tam:[4,'Was there in \u201998. Was there in \u201986 and a\u2019.'],deek:[5,'Knows every polis by first name.'],jean:[6,'Up the hill before her tea.'],kit:[7,'Counts every sock.'],gran:[8,'Ninety-one. Knitted the scarf.'],eck:[9,'Leith born. Cannae be helped.'],big:[10,'Through for the day. Brought his pals.']};
 export const ACTS=['Oor end','Up the toon','Doon Leith','The hill','Hame'];
 // the few words before it all starts
-export const OPEN=['16 May. The last day of the season.','Hearts have been top for 250 days. They need a draw.','87 minutes. It\u2019s a draw.','Autumn. Derby week.'];
+export const OPEN=['16 May. The last day of the season.','Hearts have been top for 250 days. They need a draw.','87 minutes. It\u2019s a draw.','August. Derby week. The Festival\u2019s on.'];
 // the places that count, and how many hearts each one wants: fifty in all, one for every five days at the top
 export const PLACES={'0_0':['Gorgie',8,1],'1_-1':['Dalry and Haymarket',5,1],murrayfield:['Murrayfield',4,2],'2_-1':['Lothian Road',5,2],'3_-3':['New Town',5,2],castle:['Old Town',6,2],'4_-3':['Abbeyhill',4,3],'4_-5':['Leith Walk',6,3],'easter-road':['Easter Road',1,3],'4_-2':['Holyrood',4,4],'arthurs-seat':['Arthur\u2019s Seat',1,4],hame:['Tynecastle',1,5]};
 /* the jobs, in story order. k: district; need: jobs that must be done first; bit: which fifth of the 1914 flag it brings home */
@@ -85,20 +85,20 @@ export const TALK={hibs:['Hibees! Come on then!','Away back tae Gorgie!','That\u
  flee:['Ma good trainers!','I\u2019m telling ma maw!','It\u2019s only a shutter!','No the coupon!','Ma pie\u2019s getting cauld!'],
  eck:['Ye\u2019re in Leith noo, pal!','Ma granny hits harder!','Away hame tae yer bed!','Get up, jambo!'],big:['Long way doon, pal!','Mind yer footing!','Enjoy the view!','Is that aw ye\u2019ve got?'],
  steward:['Hey! You! That\u2019s a scheduled monument!','Where\u2019s your ticket?','Stop! There\u2019s a queue!'],
- folk:['Is that allowed?','That\u2019s ma council tax, that.','C\u2019mon the Hearts!','Nice heart, pal.','I\u2019m phoning the polis.','That\u2019s ma mum\u2019s wall!','Bit wonky.'],bike:['Watch it!','Get aff the pavement!','Ya wee toerag!'],shove:['Dinnae mind me!','Oot ma road!','Whit was that for?'],
+ folk:['Is that allowed?','That\u2019s ma council tax, that.','C\u2019mon the Hearts!','Nice heart, pal.','I\u2019m phoning the polis.','That\u2019s ma mum\u2019s wall!','Bit squint, that, ken.'],bike:['Watch it!','Get aff the pavement!','Ya radge!'],shove:['Dinnae mind me!','Oot ma road!','Here, that\u2019s shan.'],
  catch:['Lovely! Cheers!','Aw, barry!','Maroon! Ma colour!','Good arm!','That\u2019ll dae!','Ye\u2019re a gem!'],wave:['Ower here!','Is that ma scarf?','Here! Scarf!'],down:['Whit happened tae you?','Are ye awright? Ye dinnae look it.','Up ye get.'],
  spit:['Aye, that\u2019s lucky, that.','I dae that every morning.','Did you just spit on that?','Good shot.'],
- tour:['On your left, the castle. On your right, somebody with a spray can.','This castle\u2019s been besieged twenty-six times. Now it\u2019s coach parties.','If you can see Fife, it\u2019s going to rain. If you can\u2019t, it\u2019s raining.','People ask me what time the one o\u2019clock gun goes off.','The trams were five years late. Don\u2019t bring it up with the driver.'],
- cab:['Where tae, pal?','Twenty mile an hour. I\u2019ve been overtaken by a pram.','Dinnae get me started on the trams.','Nice heart, that. Keep it aff ma cab.','I went tae the Fringe once. The boy was a tree for an hour.','Quiet the day. Quiet every day.']};
+ tour:['On your left, the castle. On your right, somebody with a spray can.','This castle\u2019s been besieged twenty-six times. Now it\u2019s coach parties.','If you can see Fife, it\u2019s going to rain. If you can\u2019t, it\u2019s raining.','People ask me what time the one o\u2019clock gun goes off.','There are dozens of closes off the High Street. I\u2019ve lost folk down most of them.'],
+ cab:['Where tae, pal?','Twenty mile an hour. I\u2019ve been overtaken by a pram.','Dinnae get me started on the Sheriffhall roundabout.','Nice heart, that. Keep it aff ma cab.','I went tae the Fringe once. The boy was a tree for an hour.','Quiet the day. Quiet every day.']};
 // lines somebody says once, at a certain moment
 export const ONCE={mine:['hibs','Hey! That was mine!'],flag:['isla','Somebody\u2019s away wi\u2019 ma flag! Get ower here!'],kit:['kit','It\u2019s the kitman. Come and see me at Tynecastle. Bring the paint.'],toon:['isla','That\u2019s Gorgie done. Noo the rest o\u2019 the toon. Open the map.'],leith:['tam','Time we went doon Leith.'],hill:['jean','You wi\u2019 the paint. Fancy a hill?'],hame:['isla','That\u2019s the five. Come hame.'],
  castle:['tam','No on the castle. It\u2019s suffered enough.'],kirk:['tam','No on a kirk. Yer granny would ken.'],stone:['tam','No on that. That\u2019s for the lads that never came hame.']};
 /* true stories, told on the spot where they happened. at: [lat, lon] */
 export const TALES=[
  ['tyne','Tynecastle',[55.9393,-3.2318],['Hearts moved in here in 1886.','The new stand was late in 2017. Somebody forgot tae order the seats.']],
- ['diggers','The Diggers',[55.9377,-3.2219],['There\u2019s a graveyard either side o\u2019 this pub.','The gravediggers came in here when they were done. So it\u2019s The Diggers.']],
- ['farm','Gorgie Farm',[55.9384,-3.2371],['Folk roon here cleared this yard theirsels and made a farm.','It\u2019s been shut mair than once. They keep fighting for it.']],
- ['fifteen','The clock',[55.9459,-3.2185],['Hearts were top when the team joined up.','Soldiers a\u2019 week, then a match on the Saturday. They came second.']],
+ ['diggers','The Diggers',[55.93901,-3.22373],['There\u2019s a graveyard either side o\u2019 this pub.','The gravediggers came in here when they were done. So it\u2019s The Diggers.']],
+ ['farm','Gorgie Farm',[55.93880,-3.22836],['Folk roon here cleared this yard theirsels and made a farm.','It\u2019s been shut mair than once. They keep fighting for it.']],
+ ['fifteen','The clock',[55.94629,-3.21650],['Hearts were top when the team joined up.','Soldiers a\u2019 week, then a match on the Saturday. They came second.']],
  ['murray','Murrayfield',[55.9422,-3.2408],['1975. Scotland against Wales. A hunner and fower thousand folk.','Ma uncle Jim never got his airms doon.']],
  ['witch','The Witches\u2019 Well',[55.94884,-3.19615],['They burned folk for witches up here. Maistly women. Hunners o\u2019 them.','This wee well\u2019s a\u2019 they got.']],
  ['honours','A box in the castle',[55.94855,-3.19955],['The crown jewels were lost for a hunner and eleven years.','They were in a box. In here. Walter Scott opened it.','Same Scott that wrote The Heart of Midlothian.']],
@@ -123,7 +123,7 @@ export const TALES=[
 /* Everybody's voice is a real person's: sentences cut from public recordings (who, where and under which licence: credits.html, snd/voice/CREDITS.md, tools/voices.json). What is written over a head in the street is word for word what is heard.
    First the body that says it (F15 is Female_Adult_15; GD the guide on the tour bus, CB the cabbie), then one line for each sentence: its number in that person's file, when it fits, the words. A line without words is a laugh.
    f sees your paint   k nearly hit by your bike   s walked into   d after you took a kicking   p you spat for luck   c talk between two   o said alone, or to you   a answers somebody   h football, among fans
-   m your own lot in a fight   r a rival   x running away   t steward or polis   g caught a scarf   w wants a scarf   q behind a stall   e b Eck and the Big Man in their fights   - only opens one of the story lines below
+   m your own lot in a fight   r a rival   x running away   t steward or polis   g caught a scarf   w wants a scarf   q behind a stall   e b Eck and the Big Man in their fights   - only opens one of the story lines below, or is not used (what a visitor would say)
    @m only in the middle of town, @l only in Leith, @g only in Gorgie. After a change here: tools/voices.py
    The people of the story keep their voices to themselves (heard.js): what they have here only opens their own lines, or is theirs in a fight (m e b). A passer-by who has the same body is read, not heard.
    Nobody here reads from a page: the eleven studio readers who used to be in this list are gone, and with them the voices of the polis and the stewards, who are only read now */
@@ -140,13 +140,13 @@ export const CLIPS=`F15
 12 ks I just wasn\u2019t expecting it.
 14 k People shouldn\u2019t be on their bikes!
 15 a That\u2019s a fair point, actually.
-16 co@m Edinburgh really is a lovely place.
+16 - Edinburgh really is a lovely place.
 17 ch We\u2019ll get there, little by little, hopefully.
 18 k Cyclists aren\u2019t really allowed on the pavement.
 19 fg That\u2019s great, that\u2019s lovely there.
 20 ks I actually got a fright.
 21 c We\u2019re really, really lucky.
-22 co@m I do really like Edinburgh.
+22 - I do really like Edinburgh.
 23 fp That\u2019s amazing, really, isn\u2019t it?
 DM01
 1 fg It\u2019s lovely.
@@ -161,7 +161,7 @@ DM01
 11 a It sounds very nice, actually.
 12 c What a lovely place that was!
 13 c Yeah, I\u2019ve certainly not seen one, though.
-14 c@m I love all parts of Scotland.
+14 - I love all parts of Scotland.
 15 ks You need to have eyes in the back of your head!
 16 cd Hopefully they get it sorted soon.
 17 c You always get a good deal, too.
@@ -169,9 +169,9 @@ DM01
 20 c Well, not yet, anyway.
 21 ch A blip in the road.
 22 c I\u2019ll let you know how I get on.
-24 co@m Personally, I prefer Edinburgh.
+24 - Personally, I prefer Edinburgh.
 25 ch@g Do you remember we used to play football out there?
-27 co@m Edinburgh is absolutely lovely anyway.
+27 - Edinburgh is absolutely lovely anyway.
 M08
 1 fg That\u2019s pretty good.
 2 a That sounds good.
@@ -246,8 +246,8 @@ M09
 3 hmg I think we\u2019ve got it!
 4 r Whatever you like, it doesn\u2019t matter.
 6 hmg Yeah, that\u2019s us! Yeah, we\u2019ve done it!
-7 r This is... this is lousy!
-8 g Oh wow! Oh, groovy!
+7 - This is... this is lousy!
+8 - Oh wow! Oh, groovy!
 M11
 1 rha Aye, that\u2019s wrong.
 2 x Sorry, I\u2019ve done it wrong.
@@ -334,7 +334,7 @@ F14
 6 c Is that what you\u2019re saying?
 7 f Oh, I see.
 8 f Is that someone\u2019s?
-9 a That\u2019s a super idea.
+9 - That\u2019s a super idea.
 10 f Is that okay?
 11 a Right, okay, got you.
 13 a Absolutely, yeah.
@@ -480,7 +480,6 @@ thief_say_0 F04.7
 thief_end_0 F04.1
 thief_end_2 F04.10
 rugby_say_0 F04.6
-rugby_end_0 F04.3
 tram_say_0 F04.7 F04.3
 tram_end_0 F04.2
 randolph_say_0 F04.9
@@ -567,7 +566,7 @@ t_tour_0 GD.6 GD.13 GD.10 GD.2
 t_tour_1 GD.3
 t_tour_2 GD.7 GD.4
 t_tour_3 GD.1
-t_tour_4 GD.15 GD.5
+t_tour_4 GD.5
 t_cab_0 CB.4 CB.3
 t_cab_1 CB.2
 t_cab_3 CB.1
