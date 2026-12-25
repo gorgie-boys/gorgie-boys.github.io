@@ -9,6 +9,7 @@ import {KIT,prams,dogs,PAD,MOV,COATS} from './carry.js';
 import {speak,clear} from './say.js';
 import {notice,busy,mild,tut} from './polis.js';
 import {BK} from './bike.js';
+import {spill} from './bump.js';
 import * as K from './walk.js';
 import {FEW} from './few.js';
 import {keepOff} from './shut.js';
@@ -109,7 +110,7 @@ export class Walker{
     const on=BK.on,sp=on?Math.abs(BK.v):Math.hypot(PL.vx,PL.vz),still=this.sat||this.fixed||this.stay;
     if(on||sp>.4){const g=BK.v<0?-1:1,fx=on?-Math.sin(BK.yaw)*g:PL.vx/sp,fz=on?-Math.cos(BK.yaw)*g:PL.vz/sp,a=-(dx*fx+dz*fz),b=dx*fz-dz*fx,wide=on?.8:.62,far=on?1.2+Math.min(7,sp*.9):.6+Math.min(6,sp)*.42;
       if(sp>.4&&!still&&a>-.2&&a<far&&Math.abs(b)<wide){const s=b<0?-1:1,k=Math.min(wide-Math.abs(b),dt*Math.min(2.4,1.1+sp*.25));this.x-=fz*s*k;this.z+=fx*s*k;this.mv=1}
-      if(on&&a>-.3&&a<1.1&&Math.abs(b)<.45){if(sp>1.2&&!(this.cr>X.t)){this.cr=X.t+1.5;BK.v*=.55;this.p.stag=.7;X.shake=Math.max(X.shake||0,.2);this.say('bike')}if(still&&a>0&&BK.v*g>0){BK.v=0;if(a<.9){const q=walkTo({x:BK.x-fx*(.9-a),z:BK.z-fz*(.9-a)},BK.x,BK.z,.36);BK.x=PL.x=q.x;BK.z=PL.z=q.z}}}}
+      if(on&&a>-.3&&a<1.1&&Math.abs(b)<.45){if(sp>1.2&&!(this.cr>X.t)){this.cr=X.t+1.5;BK.v*=.55;this.p.stag=.7;X.shake=Math.max(X.shake||0,.2);this.say('bike')}if(still&&a>0&&BK.v*g>0){if(on&&g>0&&sp>4.5){spill(sp*.7,fx,fz,'man');return}BK.v=0;if(a<.9){const q=walkTo({x:BK.x-fx*(.9-a),z:BK.z-fz*(.9-a)},BK.x,BK.z,.36);BK.x=PL.x=q.x;BK.z=PL.z=q.z}}}}
     else if(d<.7&&!still){const k=Math.min(.7-d,dt*1.2);this.x-=dx/d*k;this.z-=dz/d*k;this.mv=1}
     // up against each other: held at arm's length. Keep pushing at somebody who cannot move and after a second or two you squeeze past, so that nobody can shut you in
     const c=-(PL.vx*dx+PL.vz*dz)/d;if(!on&&d<.55&&c>.01)this.bump+=dt;else this.bump=Math.max(0,this.bump-dt);

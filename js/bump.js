@@ -45,10 +45,24 @@ export function spill(v,ux,uz,why){if(!BK.on)return;const sy=Math.sin(BK.yaw),cy
 // B. Lying on the road: no. The bike lying a few steps off: walk over and pick it up. Out of sight or a minute gone: it comes to you as it always did
 export function pickUp(){if(PL.flat>0)return true;if(!BK.dn||BK.on)return false;const d=Math.hypot(BK.x-PL.x,BK.z-PL.z);
   if(d>3.5&&d<45&&X.t-(BK.dnT||0)<60&&X.mine!==false){nag(LYING,1,3);return true}BK.dn=0;BK.lean=0;BK.sx=BK.sz=0;BK.yaw=PL.yaw;BK.y=footY(BK.x,BK.z);return false}
+// over an edge you fall; in the air you keep your own height, whatever the ground does under you
+function fallen(ox,oz,dt){if(!(dt>0)||W.room||PL.fy===undefined)return;const y=footY(PL.x,PL.z),d=footY(ox,oz)-y,v=Math.hypot(PL.vx,PL.vz);let up=0;
+  // a step of up to .6 is taken in the knees (the rows of a stand are .22 to .58). Steeper than 53 degrees both behind and in front is no step: there is nothing to stand on
+  if(PL.jy>0)up=Math.max(1e-4,PL.jy+d)-PL.jy;
+  else if(v>.6&&d>.02){const a=PL.vx/v*.15,b=PL.vz/v*.15;if(d>.6||footY(PL.x-a,PL.z-b)-y>.2&&y-footY(PL.x+a,PL.z+b)>.2){up=d;PL.jv=0}}
+  if(up){PL.jy=(PL.jy||0)+up;PL.fy-=up}
+  if(PL.jy>0)PL.fv=PL.jv;else{if(PL.fv<-5){jolt(.35);S.fall(0)}PL.fv=0}}
 // what stops you takes your speed as well: nobody walks on the spot against a wall
-export function halted(ox,oz,dt){if(!(dt>0)||PL.dash>0)return;const ax=(PL.x-ox)/dt,az=(PL.z-oz)/dt;if(ax*ax+az*az<PL.vx*PL.vx+PL.vz*PL.vz){PL.vx=ax;PL.vz=az}}
-// at the water's edge you keep the part of the step that runs along the bank
-export function bank(q,ox,oz){const X=!W.wet(q.x,oz),Z=!W.wet(ox,q.z);if(X&&(!Z||Math.abs(q.x-ox)>=Math.abs(q.z-oz)))q.z=oz;else if(Z)q.x=ox;else{q.x=ox;q.z=oz}go(q,ox,oz,.36);if(W.wet(q.x,q.z)){q.x=ox;q.z=oz}}
+export function halted(ox,oz,dt){fallen(ox,oz,dt);if(!(dt>0))return;if(PL.dash>0){/* a quick step ends standing: what is left of it is not carried on, or its length hangs on the screen */if(PL.dash<=dt)PL.vx=PL.vz=0;return}const ax=(PL.x-ox)/dt,az=(PL.z-oz)/dt;if(ax*ax+az*az<PL.vx*PL.vx+PL.vz*PL.vz){PL.vx=ax;PL.vz=az}}
+// a hill is felt on foot: a tenth slower up a steep one, a touch quicker down. Not while a job is on: its times and its chases stay as they are
+export function climb(dt){const v=Math.hypot(PL.vx,PL.vz);let g=0;if(v>.5&&!W.room&&!X.job&&!(PL.jy>0)){const a=PL.vx/v*1.5,b=PL.vz/v*1.5;g=(footY(PL.x+a,PL.z+b)-footY(PL.x-a,PL.z-b))/3}
+  PL.gr=(PL.gr||0)+(g-(PL.gr||0))*(1-Math.exp(-dt*1.5));return Math.max(.9,Math.min(1.04,1-1.2*PL.gr))}
+// at the water's edge you keep the part of the step that runs along the bank: which way the water lies is asked in a ring round you
+export function bank(q,ox,oz){let nx=0,nz=0;for(let i=0;i<16;i++){const a=i*.3927,x=Math.cos(a),z=Math.sin(a);for(const r of[.7,1.4])if(W.wet(ox+x*r,oz+z*r)){nx+=x;nz+=z}}
+  const l=Math.hypot(nx,nz);let tx=q.x-ox,tz=q.z-oz,mx=0,mz=0;const r=Math.hypot(PL.vx,PL.vz)/(Math.hypot(tx,tz)||1);if(l>.1){nx/=l;nz/=l;const k=Math.max(0,tx*nx+tz*nz);tx-=nx*k;tz-=nz*k}
+  const L=Math.hypot(tx,tz),dry=(x,z)=>!W.wet(ox+x,oz+z),X=Math.sign(tx)*L,Z=Math.sign(tz)*L,f=Math.abs(tx)>=Math.abs(tz);
+  if(dry(tx,tz)){mx=tx;mz=tz}else if(f&&dry(X,0))mx=X;else if(dry(0,Z)&&Z)mz=Z;else if(dry(X,0))mx=X;
+  /* the speed you keep is the speed along the bank, not along the side of a square of the map */PL.vx=tx*r*.9999;PL.vz=tz*r*.9999;q.x=ox+mx;q.z=oz+mz;go(q,ox,oz,.36);if(W.wet(q.x,q.z)){q.x=ox;q.z=oz}}
 // the driver: stops dead, and once he has stopped, says his piece. cv: how fast he met you
 export function driver(c,cv){c.stop=Math.max(c.stop||0,cv<2.4?1.6:3.6+R()*1.4);const b=c.box,w=c.who||(c.who={x:0,z:0,stay:1,tall:1});w.x=b.x+b.ux*(b.l+.5);w.z=b.z+b.uz*(b.l+.5);w.tall=c.b?1.25:.82;
   say(w,cv<2.4?'slow':BUMP.last&&BUMP.last.t===X.t&&BUMP.last.bike?'bike':c.b?'bus':c.cab?'cab':'car')}
