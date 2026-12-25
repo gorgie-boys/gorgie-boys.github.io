@@ -5,6 +5,7 @@ import {dress} from './render.js';
 import {mergeGeometries} from '../vendor/jsm/utils/BufferGeometryUtils.js';
 import {W,H,footY,cell,pushOut,inside,outOf} from './world.js';
 import {scale} from './castle.js';
+import * as S from './sound.js';
 import {PL,turn} from './state.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const BK={on:false,x:-94,z:146,yaw:-1.3,v:0,lean:0,steer:0,crank:0,roll:0,pitch:0,y:0,wob:0,skid:0};let meta,bin,tex;
@@ -40,13 +41,15 @@ export function ride(dt,keys,look,st){const b=BK,up=keys.KeyW||keys.ArrowUp,br=k
   // in short steps, both wheels out of whatever is in the way, and neither of them into a house
   for(let i=0;i<N;i++){const x0=b.x,z0=b.z;b.x-=sy*st_;b.z-=cy*st_;const q={x:b.x,z:b.z},e={x:b.x-sy*.62,z:b.z-cy*.62},ex=e.x,ez=e.z;pushOut(q,.36);pushOut(e,.24);const dx=q.x-b.x+(e.x-ex),dz=q.z-b.z+(e.z-ez);b.x+=dx;b.z+=dz;px+=dx;pz+=dz;if(inside(b.x,b.z)||!nose&&inside(b.x-sy*.62,b.z-cy*.62)){b.x=x0;b.z=z0;px=sy*Math.sign(b.v||1)*.01;pz=cy*Math.sign(b.v||1)*.01;break}}
   // something solid alongside: the bike is turned along it and rubs, it does not slide sideways down it; met more squarely it stops you
-  const pl=Math.hypot(px,pz);let bump=0;if(pl>.03*dt){const into=-(px*-Math.sin(b.yaw)+pz*-Math.cos(b.yaw))/pl*Math.sign(b.v||1),sd=Math.sign(px*-Math.cos(b.yaw)+pz*Math.sin(b.yaw))||1;
-    if(into>0){b.yaw+=sd*Math.min(Math.asin(Math.min(1,into)),4*dt)*(into>.2?.5:1)*Math.sign(b.v||1);b.om*=.6}if(into>.2){bump=Math.abs(b.v)*into;b.v*=Math.pow(1-into*.75,dt*30)}else b.v*=1-Math.min(.3,.5*dt)}
-  {const x0=b.x,z0=b.z;scale(b,ox,oz);if(Math.hypot(b.x-x0,b.z-z0)>.004){b.v*=.55;bump=Math.max(bump,.5)}}
+  const pl=Math.hypot(px,pz);let bump=0,thump=0;const bv=b.v;if(pl>1e-5){const into=-(px*-Math.sin(b.yaw)+pz*-Math.cos(b.yaw))/pl*Math.sign(b.v||1),sd=Math.sign(px*-Math.cos(b.yaw)+pz*Math.sin(b.yaw))||1;
+    if(into>0){b.yaw+=sd*Math.min(Math.asin(Math.min(1,into)),4*dt)*(into>.2?.5:1)*Math.sign(b.v||1);b.om*=Math.pow(.6,dt*60)}if(into>.2){bump=Math.abs(b.v)*into;b.v*=Math.pow(1-into*.75,Math.min(dt,(Math.asin(Math.min(1,into))-.2)/2)*30)}else b.v*=1-.3*dt}
+  // a brush at a slant scrapes and goes on; square on, or hard, riding() stops you, and pushing on against the wall does not clatter again
+  b.rub=Math.max(0,(b.rub||0)-dt);if(bump>1.2&&bump<=3.6){if(bump>.7*Math.abs(bv)){if(b.rub<=.4){thump=(.1+.08*bump)/.16;S.clatter()}b.rub=1.2}else{bump=0;if(!b.rub){b.rub=.4;thump=1.25;S.clatter()}}}
+  {const x0=b.x,z0=b.z;scale(b,ox,oz);if(Math.hypot(b.x-x0,b.z-z0)>.004){b.v*=Math.pow(.55,dt*60);bump=Math.max(bump,.5)}}
   // the ground under both wheels; a hop is on top of that, and comes down at the rate everything does
   const f=k=>footY(b.x-Math.sin(b.yaw)*k,b.z-Math.cos(b.yaw)*k),yf=f(.5),yb=f(-.5),ny=(yf+yb)/2;let g=b.y-(b.jy||0),land=0;const kq=yf+yb-2*f(0),ks=Math.abs(kq)>.045&&!air?Math.sign(kq):0,jolt=ks&&ks!==b.ks?1:0;b.ks=ks;g+=(ny-g)*Math.min(1,dt*22);
   if(air){b.jy+=b.jv*dt-4.905*dt*dt;b.jv-=9.81*dt;if(b.jy<=0){b.jy=0;b.jv=0;land=1}}const rat=b.sett&&av>1.5&&!air?Math.min(1,av/6):0;b.y=g+(b.jy||0)+(rat?Math.sin(b.roll*9.1)*.003*rat:0);
   b.pitch+=(Math.atan2(yf-yb,1)+(air?cl(b.jv*.05,-.1,.14):0)-b.pitch)*Math.min(1,dt*14);b.roll+=b.v*dt/.35;b.rr=(b.rr||0)+(b.skid?0:b.v*dt/.35);b.ped=up&&b.v<max+.5&&!air;if(b.ped)b.crank+=Math.max(1.2,b.v)*dt/.35*.36;
   // A or D turns you as well as the bike, so it stays turned when you let go; hands off, it steers to where you look
   b.kt=Math.abs(key)>.1?.35:Math.max(0,(b.kt||0)-dt);if(b.kt>0){PL.yaw+=turn(b.yaw,y0);if(Math.abs(key)>.1)PL.yaw+=turn(b.yaw,PL.yaw)*(1-Math.exp(-dt*5))}
-  return{bump,jolt:jolt*Math.min(1,av/6),land,rat}}
+  return{bump,jolt:Math.max(jolt*Math.min(1,av/6),thump),land,rat}}
