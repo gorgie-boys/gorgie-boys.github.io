@@ -92,10 +92,12 @@ export const GUT=`{float kd=(texture2D(greenMap,(vWp.xz-gb.xz)/(gb.yw-gb.xz)).a-
   float ch=smoothstep(.46,.20,kd+(gt-.36)*.55);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.66+vec3(.020,.016,.011)*g2,ch);diffuseColor.rgb*=1.-.5*smoothstep(.07,.0,kd);}`;
 // tar and stone underfoot get more of the sky than the walls do, and show it in the shade
 export const LIFT=k=>`{float dl=dot(reflectedLight.directDiffuse,vec3(.33))/max(dot(diffuseColor.rgb,vec3(.33)),.004);reflectedLight.indirectDiffuse*=mix(vec3(${(k*.985).toFixed(3)},${(k*1.005).toFixed(3)},${(k*.955).toFixed(3)}),vec3(1.08),clamp(dl*.8,0.,1.));}`;
+// the colour of dry tar
+const TAR='vec3(.235,.237,.241)';
 export const WET=`{float n=textureLod(sootMap,vWp.xz/17.,4.5-LV).g+textureLod(sootMap,vWp.xz/5.3+.37,3.5-LV).g*.6,off_=smoothstep(8.,30.,length(vWp-cameraPosition));
   float mc=dot(texture2D(macro,vWp.xz/9.).rgb,vec3(.33))/.128,m2=dot(textureLod(macro,vWp.xz/41.+.3,3.-LV).rgb,vec3(.33))/.128;
   vec2 cu=mat2(.8,.6,-.6,.8)*vWp.xz/4.6;float ci=floor(textureLod(sootMap,vWp.xz/53.,4.-LV).g*26.);float cr=dot(textureGrad(crackMap,cu+fract(sin(vec2(ci*12.98,ci*78.23))*437.5),dFdx(cu),dFdy(cu)).rgb,vec3(.33))/.098,cm=smoothstep(.44,.66,n+.25*(textureLod(sootMap,vWp.xz/31.+.7,4.-LV).r-.3));
-  float g=dot(diffuseColor.rgb,vec3(.33));diffuseColor.rgb=mix(vec3(g),diffuseColor.rgb,.2)*vec3(.264,.266,.271);
+  float g=dot(diffuseColor.rgb,vec3(.33));diffuseColor.rgb=mix(vec3(g),diffuseColor.rgb,.2)*${TAR};
   diffuseColor.rgb*=mix(1.,mc,mix(.8,.14,off_))*mix(1.,m2,.2)*mix(1.,min(cr,1.25),(.28+.62*cm)*(1.-.75*off_))*mix(1.02,.93,smoothstep(.36,.6,n));
   float tr=textureLod(sootMap,vWp.xz/2.1,1.-LV).b;diffuseColor.rgb*=1.-.13*smoothstep(.52,.7,tr);
   // where the road has been dug up and put back: squared-off patches along the street, darker or paler, with a tar seam
@@ -118,6 +120,8 @@ const SHADE=[.9,3.2];
 const WHITE='.07';
 // how dark the corners of the picture go
 const CORNER='.26';
+// the film's balance out of doors: a touch cooler, so that dry tar in the sun is grey and not sand. vec3(1.) takes it back
+const COOL='vec3(.94,1.,1.07)';
 export class Finish{
   constructor(r){this.r=r;this.k=1;const flt=r.extensions.has('EXT_color_buffer_float'),o=flt?{type:THREE.HalfFloatType,format:THREE.RGBFormat,internalFormat:'R11F_G11F_B10F'}:{type:THREE.HalfFloatType},no={depthBuffer:false};this.o=o;
     const ask=new URLSearchParams(location.search).get('taa');this.st=(ask?ask==='1':!LITE)?new Steady(fs):null;this.movers=[];this.a=new THREE.WebGLRenderTarget(4,4,{...o,samples:this.st?0:LITE?2:4});this.a.depthTexture=new THREE.DepthTexture(4,4,THREE.UnsignedIntType);
@@ -165,7 +169,7 @@ export class Finish{
        float mb=smoothstep(.0006,.0035,length(vel));if(mb>0.&&hand<.5){vec3 s=c;float w=1.;float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;for(int i=-4;i<=4;i++){vec2 q=u+vel*(float(i)+j)/9.;float k=hands>.5?1.-step(texture2D(d,q).x,${HAND}):1.;s+=min(texture2D(t,q).rgb,vec3(12.))*k;w+=k;}c=mix(c,s/w,mb);}else mb=0.;
        vec3 nb=(texture2D(t,u+vec2(px.x,0.)).rgb+texture2D(t,u-vec2(px.x,0.)).rgb+texture2D(t,u+vec2(0.,px.y)).rgb+texture2D(t,u-vec2(0.,px.y)).rgb)*.25;c=max(c+clamp((c0-nb)*edge*(1.-mb),-.2*(c0+nb),.2*(c0+nb)),0.);
        // the wall's corner shading belongs to the wall, never to the hand in front of it
-       c*=mix(1.,texture2D(ao,u).r,.92*(1.-hand));c+=texture2D(bl,u).rgb*.05;c*=exposure;vec2 q=v-.5;c*=1.-(lens>0.?${CORNER}*smoothstep(.35,1.25,r2):dot(q,q)*.4);c=agx(c);
+       c*=mix(1.,texture2D(ao,u).r,.92*(1.-hand));c+=texture2D(bl,u).rgb*.05;c*=exposure*(lens>0.?${COOL}:vec3(1.));vec2 q=v-.5;c*=1.-(lens>0.?${CORNER}*smoothstep(.35,1.25,r2):dot(q,q)*.4);c=agx(c);
        if(lens>0.){float l=dot(c,vec3(.25,.65,.1));c=mix(vec3(l),c,.95);c=mix(c,c*vec3(.995,1.,1.0),1.-l);c*=1.+${WHITE}*smoothstep(.76,.96,l);c=clamp((c-.010)*1.085,0.,1.);
         // deeper shade and mid tones, the lights left alone: measured against photographs of the same streets
         c-=tone.x*c*(1.-c)*(1.-c)*(1.-c);l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,tone.y);c*=mix(vec3(.984,1.004,.990),vec3(1.),smoothstep(.35,.70,l));}
