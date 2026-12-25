@@ -127,22 +127,22 @@ guard:{begin(J){const g=who('tam')||PL,h=J.h=facade(g.x,g.z,3,60)||facade(g.x,g.
 /* one big heart in one go */
 big:{begin(J){const g=who('deek')||PL,h=J.h=facade(g.x,g.z,3,90,1.2)||facade(g.x,g.z,2,130,.6);J.size=J.g.size;J.time=80;J.gap=9;PL.can=100},
   tick(J,dt){const h=J.h;J.t=[mark(h.x,h.z,'That wall',3)];J.line='One big heart, in one go';J.hint=far(h.x,h.z)<4.2&&!X.sten?K('heart','Hold'):'';if((J.gap-=dt)<0&&!J.sent&&far(h.x,h.z)<16){J.sent=1;gang('hibs',2,corner(h.x,h.z,20,50))}},
-  heart(J,p,q){if(Math.hypot(p.px-J.h.x,p.pz-J.h.z)>3.4)return false;if(q<.45)return false;p.team='hearts';win();return true},
+  heart(J,p,q,quick){if(Math.hypot(p.px-J.h.x,p.pz-J.h.z)>3.4)return false;if(q<(quick?.45:.56))return false;p.team='hearts';win();return true},
   back:()=>{const n=who('deek');return n?openAt(n.x+1.4,n.z+1):null}},
 /* a minute at the clock */
 quiet:{begin(J){J.w=0;X.empty=true;J.at=who('tam')||PL},tick(J,dt){const d=far(J.at.x,J.at.z);J.t=d>5?[mark(J.at.x,J.at.z,'The clock',4.6)]:[];J.line=d>5?'Go back to the clock':'Stand a minute';if(d<5&&Math.hypot(PL.vx,PL.vz)<.6){if(!J.w)S.hush(14);J.w+=dt}J.part=J.w/12;if(J.w>12){J.done='1914';win()}}},
 /* the biggest heart in the town, while they try to stop you */
 derby:{begin(J){const h=J.h=facade(70,30,0,140,1.6)||facade(PL.x,PL.z,2,160,1);J.size=J.g.size;J.time=140;J.gap=3;J.wave=0;PL.can=100;mate('shug',0);mate('deek',1);J.late='The teams are out. Too late.'},
   tick(J,dt){const h=J.h,l=foes(),d=far(h.x,h.z);J.t=[mark(h.x,h.z,'The big wall',3.4)];J.line='The biggest heart in town';J.hint=d<4.4&&!X.sten&&!l.some(f=>f.d<5)?K('heart','Hold'):'';if(d<32&&l.length<2&&(J.gap-=dt)<0&&J.wave<5){J.wave++;J.gap=7;gang('hibs',2,corner(h.x,h.z,18,55));S.alert(1)}},
-  heart(J,p,q){if(Math.hypot(p.px-J.h.x,p.pz-J.h.z)>3.6||q<.45)return false;p.team='hearts';J.done=TILE.name+' is ours';S.swell&&S.swell(1,6);win();return true},
+  heart(J,p,q,quick){if(Math.hypot(p.px-J.h.x,p.pz-J.h.z)>3.6||q<(quick?.45:.56))return false;p.team='hearts';J.done=TILE.name+' is ours';S.swell&&S.swell(1,6);win();return true},
   back:()=>{const n=who('kit');return n?openAt(n.x+1.4,n.z+1):null}},
 /* three hearts by Murrayfield, and nobody phones the polis */
 quietly:{begin(J){J.n=0;J.ps=[];PL.heat=0},tick(J,dt){J.t=[];const near=folk.filter(f=>f.d<11).length;if(PL.on||X.sten)PL.heat=Math.min(100,PL.heat+dt*(2+near*3.2));J.part=cl(PL.heat/50,0,1);J.line=`${J.n} of 3 hearts. `+(PL.heat>34?'Folk are staring':PL.heat>15?'Folk are looking':'Naebody\u2019s bothered');if(PL.heat>=50)lose('Somebody phoned the polis.')},
-  heart(J,p,q){if(q<.45)return false;if(J.ps.some(o=>Math.hypot(o.px-p.px,o.pz-p.pz)<14)){HUD.nag('Too close to the last one.');return true}p.team='hearts';J.ps.push(p);J.n++;PL.heat+=12;S.good();HUD.toast(`${J.n} of 3`);if(J.n>=3)win();return true}},
+  heart(J,p,q,quick){if(q<(quick?.45:.56))return false;if(J.ps.some(o=>Math.hypot(o.px-p.px,o.pz-p.pz)<14)){HUD.nag('Too close to the last one.');return true}p.team='hearts';J.ps.push(p);J.n++;PL.heat+=12;S.good();HUD.toast(`${J.n} of 3`);if(J.n>=3)win();return true}},
 /* three tags along the tram line, before he comes back round */
 cover:{begin(J){J.tags=[];J.time=J.g.time;J.late='He\u2019s back round. And he\u2019s laughing.';const nm=[...new Set(W.map.roads.map(r=>r.n))].filter(n=>/Shandwick|Princes Street|Atholl|West Maitland|Queensferry Street/.test(n||''));for(const t of[.12,.5,.88]){const q=along(nm.includes('Shandwick Place')?'Shandwick Place':nm[0],t);const h=q&&(facade(q[0],q[1],2,60)||facade(q[0],q[1],1,120))||facade(PL.x,PL.z,10,150);if(!h)continue;J.tags.push({h,p:P.rivalTag({s:h.s,u:h.u,y:h.y},'hibs',['LEITH','HIBEES','HFC'][J.tags.length])})}},
   tick(J){J.t=J.tags.filter(t=>t.p.team!=='hearts').map(t=>mark(t.h.x,t.h.z,'Tag',2.7));J.line=`${J.tags.filter(t=>t.p.team==='hearts').length} of ${J.tags.length} covered`;if(!J.t.length)win()},
-  heart(J,p,q){const t=J.tags.find(t=>t.p===p);if(!t||q<.45)return false;p.team='hearts';S.good();S.coin();return true}},
+  heart(J,p,q,quick){const t=J.tags.find(t=>t.p===p);if(!t||q<(quick?.45:.56))return false;p.team='hearts';S.good();S.coin();return true}},
 /* what you do on the Heart of Midlothian */
 spit:{begin(J){J.t=[mark(HEART[0],HEART[1],'The Heart',1.4)];J.line='Spit on it. For luck';J.near=()=>onHeart()?['Spit for luck',spit]:null},spat(J){if(J.st)return;J.st=1;setTimeout(()=>X.job===J&&win(),900)}},
 /* round the castle with Tam, like tourists */
@@ -177,7 +177,7 @@ race:{begin(J){lend();J.pts=[];for(let t=.12;t<=.97;t+=.17){const q=along(J.g.ro
 /* three walls to paint, then three lots of them to keep off */
 walls:{begin(J){const n=who('tam')||PL;J.ws=[];for(const r of[[4,40],[14,80],[20,130]]){const h=facade(n.x,n.z,...r);if(h)J.ws.push({h,p:null})}J.time=999;J.wave=0;J.gap=5;mate('shug',0);mate('deek',1)},
   tick(J,dt){const n=J.ws.filter(w=>w.p&&w.p.team==='hearts').length,l=foes();J.t=J.ws.map(w=>mark(w.h.x,w.h.z,w.p&&w.p.team==='hearts'?'':'Paint this',2.7,{main:w.p&&w.p.team==='hearts'?0:1})).concat(l.filter(f=>f.state==='spray').map(f=>mark(f.x,f.z,'Stop him',2.2)));if(!J.wave&&n<J.ws.length){J.line=`${n} of ${J.ws.length} walls`;return}J.line=l.length?`Lot ${J.wave} of 3`:n<J.ws.length?'Paint it again':'Hold them';if(l.length){muster(l,dt,J.wh);return}if(J.wave===3){if(n===J.ws.length)win();return}if((J.gap-=dt)>0)return;J.wave++;J.gap=5;const w=pick(J.ws.filter(q=>q.p&&q.p.team==='hearts'));if(!w)return;J.wh=w.h;const at=corner(w.h.x,w.h.z,20,60),fl=new Flow();fl.to(w.h.x+w.h.s.nx*1.2,w.h.z+w.h.s.nz*1.2,90);gang('hibs',2+J.wave,at).forEach((f,i)=>{if(!i){f.state='spray';f.job=w.p;f.fl=fl}});S.alert(1)},
-  heart(J,p,q){const w=J.ws.find(w=>Math.hypot(w.h.x-p.px,w.h.z-p.pz)<3);if(!w||q<.45)return false;p.team='hearts';w.p=p;S.good();return true},
+  heart(J,p,q,quick){const w=J.ws.find(w=>Math.hypot(w.h.x-p.px,w.h.z-p.pz)<3);if(!w||q<(quick?.45:.56))return false;p.team='hearts';w.p=p;S.good();return true},
   back:()=>{const n=who('tam');return n?openAt(n.x+1.4,n.z+1):null}},
 /* the two big ones */
 boss:{mid(j){if(j.id==='hibs'&&GROUND.p)return GROUND.p.m;const t=hillTop();return[t[0]-4,t[1]+2]},
