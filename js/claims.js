@@ -28,7 +28,7 @@ export function restore(){for(const h of SV.hearts){if((h.k||'0_0')!==TILE.k||h.
 let at=150,lastA=-999;
 export const quiet=s=>{at=Math.max(at,s)};
 on.scrubbed=(p,f)=>{const k=Object.keys(X.claims).find(k=>X.claims[k]===p);if(X.G.alert&&X.G.alert.p===p)X.G.alert=null;if(!k)return;const o=P.patches.find(q=>q!==p&&q.team==='hearts'&&streetAt(q.px,q.pz)===k);if(o)X.claims[k]=o;else{delete X.claims[k];const i=SV.hearts.findIndex(h=>h.st===k&&(h.k||'0_0')===TILE.k);if(i>=0)SV.hearts.splice(i,1);X.over=false;save();S.bad();banner(k+' is lost','They painted over your heart. Get it back.',3)}};
-export function tickClaims(dt){const A=X.G.alert;
+export function tickClaims(dt){const A=X.G.alert;if(!A)for(const q of fans)if(q.stay===1&&/^raid/.test(q.crew))q.stay=0;
   if(A){A.t-=dt;const f=A.f;if(!fans.includes(f)||f.state!=='spray'){X.G.alert=null;const l=fans.filter(q=>q.crew===A.crew&&q.state!=='down'&&q.state!=='flee');if(A.p.team==='hearts'&&PL.down<=0){SV.quid+=5;S.coin();save();toast(`+\u00a35  Saved ${A.k}.`)}void l}else if(f.d<6)f.alert();return}
   if(X.job||X.quiet||X.talk||!X.on||PL.down>0||PL.heat>40)return;if((at-=dt)>0||X.t<300&&!X.test||count()<3||X.t-lastA<150)return;at=25;
   const l=Object.entries(X.claims).filter(([,p])=>{const d=Math.hypot(p.px-PL.x,p.pz-PL.z);return d>30&&d<230});if(!l.length||fans.length>5)return;const[k,p]=pick(l);raid(k,p)}

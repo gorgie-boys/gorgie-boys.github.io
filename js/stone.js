@@ -1,5 +1,5 @@
 // Real walls: fourteen photographed materials in one stack, and the rules for which Edinburgh building wears which.
-import {DIR,SMALL,bitmap,lost} from './pix.js';
+import {DIR,SMALL,bitmap,lost,old} from './pix.js';
 import * as THREE from 'three';
 import {dress} from './render.js';
 import {T as TILE} from './tile.js';
@@ -46,7 +46,7 @@ export function wear(b,R,name){const x=b.r[0].c[0],z=b.r[0].c[1],zone=zoneAt(x,z
 export const HARL=['#b9ae98','#c0b7a5','#a99e8b','#988c7c','#bdb093','#b7a797','#aba79d'].map(lin);
 export const BRICKC=['#8f5a42','#7c4a38','#a0674a','#8a6550'].map(lin);
 let ready;export function wallMat(r){const N=SMALL?512:1024;
-  const arr=(k,srgb)=>{const t=new THREE.DataArrayTexture(null,N,N,NL);t.source.dataReady=false;t.needsUpdate=true;t.format=THREE.RGBAFormat;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=srgb?6:2;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.k=k;return t},A=arr('c',1),B=arr('n');
+  const arr=(k,srgb)=>{const t=new THREE.DataArrayTexture(null,N,N,NL);t.source.dataReady=false;t.needsUpdate=true;t.format=THREE.RGBAFormat;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=srgb?6:2;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.k=k;t.flipY=old;return t},A=arr('c',1),B=arr('n');
   // each layer goes straight from the unpacked picture to its place on the chip, one at a time
   const left=new Map([[A,NL],[B,NL]]);r.initTexture(A);r.initTexture(B);A.generateMipmaps=B.generateMipmaps=false;
   const one=async(t,i)=>{const u=DIR+'w'+i+'_'+t.k+(t.k==='c'?'.webp':'.jpg');THREE.DefaultLoadingManager.itemStart(u);const im=await bitmap(u).catch(()=>{lost.push(u);const c=document.createElement('canvas'),g=c.getContext('2d');c.width=c.height=N;g.fillStyle=t.k==='c'?'#8a8378':'#8080ff';g.fillRect(0,0,N,N);return c});const n=left.get(t)-1;left.set(t,n);t.generateMipmaps=!n;r.copyTextureToTexture({isTexture:true,image:im},t,null,{x:0,y:0,z:i});if(im.close)im.close();THREE.DefaultLoadingManager.itemEnd(u)};

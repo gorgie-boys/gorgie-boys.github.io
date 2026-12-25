@@ -5,4 +5,4 @@ export const fans=[],folk=[];
 // t: seconds played; on: somebody is playing; nodes: road corners; claims: street -> the heart on it; win: streets wanted here
 export const X={G:null,scene:null,cam:null,t:0,on:false,nodes:[],claims:{},flow:null,win:8,test:false,quiet:false,shake:0};
 export const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),R=Math.random,pick=a=>a[Math.floor(R()*a.length)];
-export const turn=(a,b)=>(a-b+Math.PI*9)%(Math.PI*2)-Math.PI;
+export const turn=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
