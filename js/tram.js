@@ -10,6 +10,7 @@ import {G} from './kit.js';
 import {T as TILE} from './tile.js';
 import {dress} from './render.js';
 import {gong} from './sound.js';
+import {fans,folk} from './state.js';
 let L=[],S=[],LEN=0,car=[],pos=0,v=0,wait=4,box=[],ST=[],nx=0;
 const inb=(x,z,m=0)=>x>-560-m&&x<680+m&&z>-520-m&&z<530+m;
 const STEEL=[.070,.073,.077],SLOT=[.012,.012,.014],BED=[.026,.0265,.028];let SUP=[];
@@ -82,12 +83,38 @@ function make(scene){const mat=dress(new THREE.MeshPhysicalMaterial({roughness:.
   const pan=new THREE.Mesh(mergeGeometries([new THREE.BoxGeometry(1.5,.05,.12).translate(0,5.60,0),new THREE.BoxGeometry(1.5,.26,1.9).translate(0,3.56,0),new THREE.BoxGeometry(1.7,.30,2.6).translate(0,3.55,-5.6),new THREE.BoxGeometry(1.7,.30,2.6).translate(0,3.55,6.0),new THREE.BoxGeometry(.05,.05,1.7).rotateX(-.75).translate(0,4.05,.4),new THREE.BoxGeometry(.05,.05,1.5).rotateX(.85).translate(0,5.05,.45)]),dress(new THREE.MeshStandardMaterial({color:0x222326,roughness:.6}),{}));pan.userData.dyn=1;scene.add(pan);car.push({m:pan,o:21.4,len:1,j:1});pos=Math.min(LEN*.55,LEN);tickTram(0,{x:1e5,z:1e5},null)}
 // its bell: only when it is close to you, from the side it is on, and then not again for a good while
 let mum=0;const ring=(pl,p,g)=>{const x=p[0]-pl.x,z=p[1]-pl.z,d=Math.hypot(x,z);if(mum>0||d>28)return;mum=75;gong(g*(1-d/40),(x*Math.cos(pl.yaw)-z*Math.sin(pl.yaw))/(d||1)*.8)};
-export function tickTram(dt,pl,ding){if(W.under)W.under();if(!car.length)return;const T=42.8,a=at(pos+2);let stop=false;mum-=dt;
+// the nearest person or vehicle on the track ahead: f0 metres from its nose, going fv the same way. Nobody at all: f0 is 1e9
+let f0=1e9,fv=0,stuck=0,pass=0;
+function see(pl){f0=1e9;fv=0;if(pos>=LEN-1)return;const n=at(pos),P=[],C=[];if(pl)P.push([pl.x,pl.z,1.72]);
+  for(const l of[fans,folk])for(const f of l)if((f.road||!f.m)&&Math.hypot(f.x-n[0],f.z-n[1])<48)P.push([f.x,f.z,1.63]);
+  if(pass<=0)for(const c of W.moving||[])if(Math.hypot(c.box.x-n[0],c.box.z-n[1])<54)C.push(c);
+  if(!P.length&&!C.length)return;
+  for(let d=0;d<45&&f0>1e8;d+=2){const a=at(pos+d),b=at(pos+d+2),l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.1)break;
+    const ux=(b[0]-a[0])/l,uz=(b[1]-a[1])/l;
+    for(const p of P){const dx=p[0]-a[0],dz=p[1]-a[1],f=dx*ux+dz*uz;
+      if(f>=(d?0:-1)&&f<2.05&&Math.abs(dz*ux-dx*uz)<p[2]&&d+f<f0){f0=d+f;fv=0}}
+    for(const c of C){const q=c.box,k=Math.abs(ux*q.ux+uz*q.uz),s=Math.abs(ux*q.uz-uz*q.ux);
+      const on=e=>{const g=at(pos+e),x=g[0]-q.x,z=g[1]-q.z;
+        return Math.abs(x*q.ux+z*q.uz)<q.l+1.33*s+.3&&Math.abs(x*q.uz-z*q.ux)<q.w+1.33*k+.1};
+      if(!on(d))continue;let e=d;for(let h=1;d&&h>.03;h/=2)if(on(e-h))e-=h;
+      if(e<f0){f0=e;fv=Math.max(0,c.v*(ux*q.ux+uz*q.uz))}}}}
+export function tickTram(dt,pl,ding){if(W.under)W.under();if(!car.length)return;const T=42.8;mum-=dt;pass-=dt;if(wait>0)f0=1e9;else see(pl);
   // is somebody in front of it? (Once its nose has run off the end of the line there is no front to stand in, and it has to be let go)
-  if(pl&&pos<LEN-1){const h=at(pos),k=at(Math.min(LEN,pos+3)),l=Math.hypot(k[0]-h[0],k[1]-h[1])||1,ux=(k[0]-h[0])/l,uz=(k[1]-h[1])/l,dx=pl.x-h[0],dz=pl.z-h[1],f=dx*ux+dz*uz,s=Math.abs(-dx*uz+dz*ux);if(f>-1&&f<6+v*3&&s<2.1){stop=true;if(ding&&v>.5)ring(pl,h,.7);if(v>2.4&&f>-.4&&f<1.5&&s<1.45&&W.bump&&W.bump.struck(v,ux,uz)){v*=.3;W.bump.say({x:h[0]+ux*1.5,z:h[1]+uz*1.5,tall:1.1},'tram')}}}
-  if(wait>0){if(wait>1.3&&wait-dt<=1.3&&ding&&pl)ring(pl,at(pos),.5);wait-=dt;v=0}else{while(nx<ST.length&&ST[nx]<pos-.5)nx++;const g=nx<ST.length?ST[nx]-pos:1e9,lim=Math.min(9,Math.sqrt(Math.max(0,1.5*g)));v+=((stop?0:9)-v)*Math.min(1,dt*(stop?2.4:.35));if(v>lim)v=lim;if(stop&&v<.3)v=0;pos+=v*dt;if(g<.12||g<1&&v<.35){pos=ST[nx];nx++;v=0;wait=13}if(pos>LEN+T){pos=0;wait=18;nx=0}}
+  if(pl&&pos<LEN-1){const h=at(pos),k=at(Math.min(LEN,pos+3)),l=Math.hypot(k[0]-h[0],k[1]-h[1])||1,ux=(k[0]-h[0])/l,uz=(k[1]-h[1])/l,dx=pl.x-h[0],dz=pl.z-h[1],f=dx*ux+dz*uz,s=Math.abs(-dx*uz+dz*ux);if(ding&&v>.5&&v>fv&&f0<6+v*3)ring(pl,h,.7);
+    if(v>2.4&&f>-.4&&f<1.5&&s<1.45&&W.bump&&W.bump.struck(v,ux,uz)){v*=.6;W.bump.say({x:h[0]+ux*1.5,z:h[1]+uz*1.5,tall:1.1},'tram')}
+    // held up by a jam that does not clear, and you are not there to see it: it goes on through
+    stuck=v<.1&&f0<4.3&&!(wait>0)?stuck+dt:0;if(stuck>40&&Math.hypot(dx,dz)>40){stuck=0;pass=8}}
+  if(wait>0){if(wait>1.3&&wait-dt<=1.3&&ding&&pl)ring(pl,at(pos),.5);wait-=dt;v=0}else{while(nx<ST.length&&ST[nx]<pos-.5)nx++;const g=nx<ST.length?ST[nx]-pos:1e9;
+    // sixty tonnes: 1.1 m/s2 away, 1.3 to 1.5 for whatever it saw in good time, 3 when it must, 5 when somebody lies in front of it
+    // (a second behind whoever drives in front, three and a half metres from whoever stands; once still, it waits until there is room)
+    const F=Math.max(0,f0-3.5-fv),need=f0<1e8&&v>fv?v*v/(2*Math.max(.05,F)):0,
+      lim=!v&&f0<4.2&&fv<.4?0:Math.min(9,Math.sqrt(Math.max(0,1.5*g)),Math.sqrt(fv*fv+2.6*F));
+    v=Math.max(0,v+Math.max(-(pl&&pl.flat>0?5:need>1.5?3:1.5)*dt,Math.min(1.1*dt,lim-v)));
+    pos+=v*dt;if(g<1&&!v){nx++;wait=13}if(pos>LEN+T){pos=0;wait=18;nx=0}}
   for(const c of car){const s=pos-c.o,ok=s-c.len/2>0&&s+c.len/2<LEN;c.m.visible=ok;if(!ok)continue;const f=at(s+c.len*.42),b=at(s-c.len*.42),x=(f[0]+b[0])/2,z=(f[1]+b[1])/2,hf=carY(...f),hb=carY(...b);c.m.position.set(x,(hf+hb)/2-.1,z);c.m.rotation.set(-Math.atan2(hf-hb,c.len*.84),Math.atan2(f[0]-b[0],f[1]-b[1]),0,'YXZ')}
-  let i=0;for(const c of car){if(c.j)continue;const b=box[i++];if(!c.m.visible){b.z=1e6;continue}const y=c.m.rotation.y;b.x=c.m.position.x;b.z=c.m.position.z;b.ux=Math.sin(y);b.uz=Math.cos(y)}}
+  let i=0;for(const c of car){if(c.j)continue;const b=box[i++];b.v=v;if(!c.m.visible){b.z=1e6;continue}const y=c.m.rotation.y;b.x=c.m.position.x;b.z=c.m.position.z;b.ux=Math.sin(y);b.uz=Math.cos(y)}
+  // whoever wants to cross the road looks out for it (walk.js, quiet)
+  W.tram=box.map(b=>({v,box:b}))}
 // the heart in the setts where the Tolbooth door stood. Folk spit on it for luck.
 export let HEART=null;
 function heart(scene){if(TILE.k!=='castle')return;const x0=399.4,z0=-59.6,c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),R=rng(1817),
