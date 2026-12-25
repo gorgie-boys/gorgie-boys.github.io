@@ -37,7 +37,7 @@ export function open(m=''){if(M.on)return;M.on=true;mode=m;unpick();const PL=C.P
   fly={t:0,d:1.5,a:{p:cam.position.clone(),r:[cam.rotation.x,cam.rotation.y]},up:1};el.style.display='block';document.querySelector('#ui').classList.add('mapup');C.hud(false);roads();document.exitPointerLock?.();
   relabel();
   const cl2=C.claims();let won=0;for(const l of labs)if(l.st){const w=!!cl2[l.st];won+=w;l.e.classList.toggle('won',w);l.e.firstChild.textContent=l.t}
-  el.querySelector('h2').textContent=mode==='cab'?'Whaur tae, pal?':TILE.name;help()}
+  el.querySelector('h2').textContent=mode==='cab'?'Where tae, pal?':TILE.name;help()}
 function help(){const j=C.job();el.querySelector('p').textContent=j?'Finish the job first. Then a cab.':mode==='cab'?'Pick anywhere in Edinburgh.':HUD.touch()?'Pick a spot. Pinch to see the whole city.':'Pick a spot. Drag to move, scroll to see the whole city.'}
 function lens(up){const cs=G.csm;cam.near=up?12:save.near;cs.wide(up,null,1100);G.fin.mf.uniforms.lens.value=up?0:.09;G.scene.environmentIntensity=up?.95:save.env;G.scene.fog.density=up?.0002:save.fog;G.fin.mf.uniforms.exposure.value=up?1.68:save.exp;cam.updateProjectionMatrix();M.wide=up;M.moved=3}
 export const focus=()=>V(T.x,G0(T.x,T.z),T.z);
