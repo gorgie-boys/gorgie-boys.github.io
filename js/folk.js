@@ -1,7 +1,7 @@
 // Everybody who is just out and about: on their own or in twos and threes, along the pavements, over the crossings, at the bus stop, outside the pub, on a bench.
 // Far away they are part of the crowd (crowd.js); whoever comes within a few steps of you gets a full body until you have passed.
 import {PL,X,fans,folk,cl,R,pick,turn} from './state.js';
-import {W,H,cell,pushOut,near as walls} from './world.js';
+import {W,H,cell,pushOut,near as walls,go as walkTo} from './world.js';
 import {T as TILE} from './tile.js';
 import {Person,ready,isFem,CLUB,HOLD} from './people.js';
 import {Mob,legOf,DRESS,free,take,hang} from './crowd.js';
@@ -67,17 +67,17 @@ export class Walker{
   join(far=30){const y=K.locate(this.x,this.z,far);if(!y){if(unseen(this.x,this.z,this.d))this.gone=1;else{this.rest=5;this.does='lookabout'}return}this.way={s:y.s,u:y.u,dir:R()<.5?1:-1};if(this.goal)this.head();this.o=this.lane(this.way)}
   // which way is the ground from here?
   head(){const y=this.way,s=y.s,g=this.goal;if(g.s===s){y.dir=g.u>y.u?1:-1;return}let a=0,b=0;for(let i=0;i<s.n-1;i++)i<y.u?a+=s.d[i]:b+=s.d[i];y.dir=b+s.E[1].D<a+s.E[0].D?1:-1}
-  along(pace,dt=1/60){const y=this.way;if(!y)return this.join();let tx,tz;const L=1.2+pace*.55;
+  along(pace){const y=this.way;if(!y)return this.join();let tx,tz;const L=1.2+pace*.55;
     if(!y.l){const s=y.s,i=cl(Math.floor(y.u),0,s.n-2),ex=s.x[i+1]-s.x[i],ez=s.z[i+1]-s.z[i],t=((this.x-s.x[i])*ex+(this.z-s.z[i])*ez)/s.d[i]/s.d[i];y.u=cl(i+cl(t,-1,2),0,s.n-1);
       for(const c of s.xs){const g=(c[0]-y.u)*y.dir*2.4;if(g>-.3&&g<1.6&&y.seen!==c[1]){y.seen=c[1];const x=c[1],B=c[2]?x.A:x.B;if(this.goal?K.far(B.s,B.u,this.goal)+x.L+9<K.far(s,y.u,this.goal)-1:R()<.2&&!this.fear){const a=c[2]?x.b:x.a,b=c[2]?x.a:x.b,q=c[2]?-1:1,P=K.spot(B.s,B.u,0);y.l={p:[[a[0]-x.ux*q*.75,a[1]-x.uz*q*.75],[b[0]+x.ux*q*.8,b[1]+x.uz*q*.8],[P.x,P.z]],i:0,x,s:B.s,u:B.u,dir:R()<.5?1:-1,k:'x'};break}}}
       if(this.goal&&this.goal.s===s&&Math.abs(this.goal.u-y.u)<1.5&&day.gate)for(const f of this.grp||[this]){if(f.gone)continue;f.pal=null;f.way={s,u:y.u,dir:y.dir,l:day.gate(f)};f.o=0}if(this.way!==y)return;
       const e=(y.dir>0?s.n-1-y.u:y.u)*2.4;if(!y.l&&e<.7){const E=s.E[y.dir>0?1:0],n=K.after(E,this.goal);if(n)y.l={p:[[n.t.x,n.t.z]],i:0,s:n.t.s,u:n.t.e?n.t.s.n-1:0,dir:n.t.e?-1:1,k:n.k,from:[this.x,this.z]};else{y.dir*=-1;this.o=this.lane(y)}}
-      if(!y.l){const P=K.spot(s,y.u+y.dir*L/s.d[i],this.o);tx=P.x;tz=P.z;this.room=P.h;this.road=0;let sk=0;for(const c of day.rings){const dx=tx-c.x,dz=tz-c.z,e=c.r+3;if(dx*dx+dz*dz>e*e)continue;const a=dx*P.tx+dz*P.tz,b=dx*P.nx+dz*P.nz,h=c.r*Math.sqrt(Math.max(0,1-a*a/e/e));if(this.rc!==c){this.rc=c;this.rs=Math.abs(b)>.5?Math.sign(b):this.side}if(b*this.rs<h){tx+=P.nx*(h*this.rs-b);tz+=P.nz*(h*this.rs-b);sk=1}}if(!sk&&!s.open){const lo=(this.x-s.x[i])*s.nx[i]+(this.z-s.z[i])*s.nz[i],h=P.h+.2;if(lo>h||lo<-h){const k=(lo>0?lo-h:lo+h)*.25;this.x-=s.nx[i]*k;this.z-=s.nz[i]*k}}}}
+      if(!y.l){const P=K.spot(s,y.u+y.dir*L/s.d[i],this.o);tx=P.x;tz=P.z;this.room=P.h;this.road=0;let sk=0;for(const c of day.rings){const dx=tx-c.x,dz=tz-c.z,e=c.r+3;if(dx*dx+dz*dz>e*e)continue;const a=dx*P.tx+dz*P.tz,b=dx*P.nx+dz*P.nz,h=c.r*Math.sqrt(Math.max(0,1-a*a/e/e));if(this.rc!==c){this.rc=c;this.rs=Math.abs(b)>.5?Math.sign(b):this.side}if(b*this.rs<h){tx+=P.nx*(h*this.rs-b);tz+=P.nz*(h*this.rs-b);sk=1}}if(!sk&&!s.open){const lo=(this.x-s.x[i])*s.nx[i]+(this.z-s.z[i])*s.nz[i],h=P.h+.2;if(lo>h||lo<-h){const k=(lo>0?lo-h:lo+h)*(1-Math.pow(.75,(this.tk||.0167)*60));this.x-=s.nx[i]*k;this.z-=s.nz[i]*k}}}}
     if(y.l){const l=y.l,p=l.p[l.i];tx=p[0];tz=p[1];const d=Math.hypot(tx-this.x,tz-this.z);this.room=.9;
       // wait at the kerb till it is your turn
-      if(l.k==='x'&&l.i===0&&d<.8){l.x.t=clk+.6;l.w=(l.w||0)+dt;if(!K.mayCross(l.x)&&l.w<40){this.want=0;const b=l.p[1];this.ty=Math.atan2(b[0]-this.x,b[1]-this.z);this.does='wait';this.wait=1;return}this.wait=0;l.i=1;this.road=1;return this.along(pace,dt)}
+      if(l.k==='x'&&l.i===0&&d<.8){l.x.t=clk+.6;l.w=(l.w||0)+(this.tk||0);if(!K.mayCross(l.x)&&l.w<95){this.want=0;const b=l.p[1];this.ty=Math.atan2(b[0]-this.x,b[1]-this.z);this.does='wait';this.wait=1;return}this.wait=0;l.i=1;this.road=1;return this.along(pace)}
       if(l.k==='x'&&l.i===1){l.x.t=clk+.6;pace=Math.max(pace,1.3)}
-      if(l.k==='m'&&!l.ok){l.w=(l.w||0)+dt;if(l.w<7&&!this.fear&&!K.quiet(this.x,this.z,tx,tz)){this.want=0;this.ty=Math.atan2(tx-this.x,tz-this.z);this.does='wait';return}l.ok=1;this.road=1}
+      if(l.k==='m'&&!l.ok){l.w=(l.w||0)+(this.tk||0);if(l.w<12&&!this.fear&&!K.quiet(this.x,this.z,tx,tz)){this.want=0;this.ty=Math.atan2(tx-this.x,tz-this.z);this.does='wait';return}l.ok=1;this.road=1}
       if(l.k==='g'&&l.i===l.p.length-1&&d<1.3)this.fixed=1;if(d<(l.k==='g'?.35:.75)){if(++l.i>=l.p.length){if(l.k==='g'){this.gone=1;l.i--;return}y.s=l.s;y.u=l.u;y.dir=l.dir;y.l=null;y.seen=l.x;this.road=0;if(this.goal)this.head();this.o=this.lane(y)}else if(l.i===2)this.road=0}}
     this.ty=Math.atan2(tx-this.x,tz-this.z);this.want=pace}
   // beside whoever you are out with; behind them where it is narrow; round them when they stop
@@ -91,25 +91,33 @@ export class Walker{
   // round each other, you, and anybody standing about
   dodge(){const s=Math.sin(this.yaw),c=Math.cos(this.yaw),gr=this.pal||this;let st=0,k=1;for(const p of about){if(p===this||p===gr||p.pal===gr)continue;const rx=p.x-this.x,rz=p.z-this.z,a=rx*s+rz*c;if(a<-.1||a>3.3)continue;const b=rx*c-rz*s,w=.6+(p.big||0);if(b>w||b<-w)continue;if(a>.7&&this.sp-(p.sp||0)*Math.cos((p.yaw||0)-this.yaw)<.2)continue;st+=(b>.04?-1:1)*(1-a/3.4)*(1-Math.abs(b)/w*.55);if(a<.7&&Math.abs(b)<.36)k=.2}
     if(st){this.ty=this.yaw+turn(this.ty,this.yaw)*.5+cl(st*1.25,-.95,.95);this.want*=k}}
-  think(dt){const d=this.d;this.wait=0;
-    if(this.fear>0){this.fear-=dt;const y=this.way;if(y&&!y.l&&!this.fled){this.fled=1;const P=K.spot(y.s,y.u,0);y.dir=(P.tx*(this.x-PL.x)+P.tz*(this.z-PL.z))>0?1:-1}this.pal=null;this.fixed=0;this.along(3.1,dt);return}this.fled=0;
+  think(dt){const d=this.d;this.tk=dt;this.wait=0;
+    if(this.fear>0){this.fear-=dt;const y=this.way;if(y&&!y.l&&!this.fled){this.fled=1;const P=K.spot(y.s,y.u,0);y.dir=(P.tx*(this.x-PL.x)+P.tz*(this.z-PL.z))>0?1:-1}this.pal=null;this.fixed=0;this.along(3.1);return}this.fled=0;
     if(this.gawk>0){this.gawk-=dt;this.want=0;this.ty=Math.atan2(PL.x-this.x,PL.z-this.z);return}
     if(this.rest>0){this.rest-=dt;this.want=0;if(this.stand&&!(this.ch>clk)){this.ch=clk+6+R()*9;this.does=pick(this.stand)}if(this.rest<=0&&!this.stay){this.fixed=0;this.lift=0;this.act=null;if(this.sat){this.sat=0;this.x+=Math.sin(this.yaw)*.5;this.z+=Math.cos(this.yaw)*.5}}return}
-    const l=this.pal;if(l&&!l.gone&&l.fear<=0)this.follow(l);else{if(l)this.pal=null;this.along(this.pace,dt);
+    const l=this.pal;if(l&&!l.gone&&l.fear<=0)this.follow(l);else{if(l)this.pal=null;this.along(this.pace);
       // now and then somebody stops: a message, a look in a window, a word with a friend
       if((this.idle-=dt)<0&&!this.goal){this.idle=22+R()*50;const y=this.way;if(y&&!y.l&&R()<.6&&d>7){const P=K.spot(y.s,y.u,9);this.rest=keepOff(this.x,this.z)?0:6+R()*10;this.does=pick(TILE.k==='castle'||TILE.k==='2_-1'?['photo','lookabout','text','pocket','photo']:['text','text','phone','lookabout','pocket','stand']);this.ty=Math.atan2(-P.nx,-P.nz)+(R()-.5)*1.6+(this.does==='lookabout'?Math.PI:0);this.o=9}}}
     if(this.want>0&&d<46)this.dodge()}
   // what they make of you
   mind(dt){const d=this.d,dx=PL.x-this.x,dz=PL.z-this.z;
     if(d<14&&!this.stay&&(PL.atk<1||fight&&fight.near))this.fear=Math.max(this.fear,4+R()*2);else if(this.fear<=0&&d>=14&&d<34&&(PL.atk<1||fight)&&!(this.g0>clk)&&!this.sat){this.g0=clk+20;if(cell(this.x,this.z)!==1&&R()<(this.goal?.4:.75)){this.gawk=5+R()*6;this.does=pick(['lookabout','wait','stand','photo','phone'])}}
-    if(BK.on&&Math.abs(BK.v)>3&&d<1.1&&!(this.cr>X.t)){this.cr=X.t+4;BK.v*=.55;this.p.stag=.7;this.say('bike')}
     // anybody who can really see what you are at says so, and may phone (polis.js)
     if(X.on&&d<24&&this.fear<=0&&!this.sat)notice(this,d,dt);
     if(X.on&&d<9&&this.fear<=0){if(PL.on){if(!(this.g1>clk)&&!this.sat){this.g1=clk+30;const r=R();if(r<.6&&!this.stay&&cell(this.x,this.z)!==1&&!keepOff(this.x,this.z)){this.gawk=4+R()*6;this.does=pick(['wait','lookabout','stand','photo','text'])}else if(r<.8)this.pace*=1.2}if(d<7&&!(this.tut>X.t)&&R()<dt*.25&&!busy(this)){this.tut=X.t+30;this.say('folk',mild());tut()}}else if(d<7&&X.spat>X.t-1.2&&!(this.tut>X.t)&&R()<.6&&!busy(this)){this.tut=X.t+20;this.say('spit')}}
-    // whoever stands or walks where you are going steps aside
-    if(d<1.5&&!this.sat&&!this.fixed&&!this.stay&&!BK.on){const v=me.sp>.4?1/me.sp:0,s=v?Math.sign(dz*PL.vx-dx*PL.vz)||1:0,k=Math.min(1.5-d,dt*(1.2+(1.5-d)*5)),a=v?.5:1;this.x+=(-dx/d*a+PL.vz*v*s*.9)*k;this.z+=(-dz/d*a-PL.vx*v*s*.9)*k}
-    // walked into: they say so, and get out of your way
-    if(d<.66&&!BK.on){this.bump+=dt;const k=(.66-d)*(this.sat?0:.6);this.x-=dx/d*k;this.z-=dz/d*k;if(this.bump>.22&&!(this.b0>clk)){this.b0=clk+5;this.p.stag=Math.max(this.p.stag,.3);if(X.on)this.say('shove');if(!this.sat&&!this.stay){this.rest=0;this.gawk=0;this.sp=Math.max(this.sp,.8);if(this.way)this.o=-this.o||.6}}}else this.bump=Math.max(0,this.bump-dt);
+    // you are solid and so are they: whoever can steps out of your line in good time, whoever cannot (on a bench, at a post) stops you
+    const on=BK.on,sp=on?Math.abs(BK.v):Math.hypot(PL.vx,PL.vz),still=this.sat||this.fixed||this.stay;
+    if(on||sp>.4){const g=BK.v<0?-1:1,fx=on?-Math.sin(BK.yaw)*g:PL.vx/sp,fz=on?-Math.cos(BK.yaw)*g:PL.vz/sp,a=-(dx*fx+dz*fz),b=dx*fz-dz*fx,wide=on?.8:.62,far=on?1.2+Math.min(7,sp*.9):.6+Math.min(6,sp)*.42;
+      if(sp>.4&&!still&&a>-.2&&a<far&&Math.abs(b)<wide){const s=b<0?-1:1,k=Math.min(wide-Math.abs(b),dt*Math.min(2.4,1.1+sp*.25));this.x-=fz*s*k;this.z+=fx*s*k;this.mv=1}
+      if(on&&a>-.3&&a<1.1&&Math.abs(b)<.45){if(sp>1.2&&!(this.cr>X.t)){this.cr=X.t+1.5;BK.v*=.55;this.p.stag=.7;X.shake=Math.max(X.shake||0,.2);this.say('bike')}if(still&&a>0&&BK.v*g>0){BK.v=0;if(a<.9){const q=walkTo({x:BK.x-fx*(.9-a),z:BK.z-fz*(.9-a)},BK.x,BK.z,.36);BK.x=PL.x=q.x;BK.z=PL.z=q.z}}}}
+    else if(d<.7&&!still){const k=Math.min(.7-d,dt*1.2);this.x-=dx/d*k;this.z-=dz/d*k;this.mv=1}
+    // up against each other: held at arm's length. Keep pushing at somebody who cannot move and after a second or two you squeeze past, so that nobody can shut you in
+    const c=-(PL.vx*dx+PL.vz*dz)/d;if(!on&&d<.55&&c>.01)this.bump+=dt;else this.bump=Math.max(0,this.bump-dt);
+    if(!on&&d<.55){if(still){const r=.55*cl((1.8-this.bump)/.6,0,1);if(d<r){const q=walkTo({x:PL.x+dx/d*(r-d),z:PL.z+dz/d*(r-d)},PL.x,PL.z,.36);PL.x=q.x;PL.z=q.z}}
+      else{const o=(.55-d)*(1-Math.exp(-dt*25));this.x-=dx/d*o;this.z-=dz/d*o;this.mv=1}
+      if(c>0&&this.bump<1.8){const q=still?Math.max(0,c-(this.bump<1.2?0:.9)):c*(1-Math.exp(-dt*8));PL.vx+=dx/d*q;PL.vz+=dz/d*q}
+      // walked into: they say so, and get out of your way
+      if(this.bump>.22&&!(this.b0>clk)){this.b0=clk+5;this.p.stag=Math.max(this.p.stag,.3);if(X.on)this.say('shove');if(!this.sat&&!this.stay){this.rest=0;this.gawk=0;this.sp=Math.max(this.sp,.8);if(this.way)this.o=-this.o||.6}}}
     // a look at you as you go by; at each other the rest of the time
     let t=0;const r=turn(Math.atan2(dx,dz),this.yaw);if(d<4.6&&this.nosy&&Math.abs(r)<1.35||this.b0>clk+2)t=cl(r,-1.1,1.1);else{const p=this.pal||this.grp&&this.grp[1];if(p&&p.d<30&&gap(p,this)<1.6&&(clk+this.i*2.3)%6.5<3.2)t=cl(turn(Math.atan2(p.x-this.x,p.z-this.z),this.yaw),-1,1);else if(!/text|phone|photo|sit/.test(this.does)||this.sp>.3){if(!(this.lk>clk)){this.lk=clk+.9+R()*4;this.lt=R()<.4?0:(R()-.5)*(this.sp>.3?1.35:2)}t=this.lt}}this.hy+=(t-this.hy)*Math.min(1,dt*5)}
   // just put down: nobody starts inside a pavement table, a bench or the corner of a house
@@ -117,7 +125,7 @@ export class Walker{
   update(dt){if(!this.set)this.settle();const ox=this.x,oz=this.z,d=this.d=Math.hypot(this.x-PL.x,this.z-PL.z)||.01,m=this.m;this.acc=(this.acc||0)+dt;
     if(this.net)this.round(dt);else{if(d<42||(this.fr=(this.fr||0)+1)%3===0){this.think(this.acc);if(d<36)this.mind(this.acc);this.acc=0}
       const e=turn(this.ty,this.yaw);this.yaw+=cl(e,-dt*3.2,dt*3.2);const v=this.want*(Math.abs(e)>.7?Math.max(.15,Math.cos(e)):1);this.sp+=(v-this.sp)*Math.min(1,dt*4.5);if(this.sp<.02)this.sp=0;this.x+=Math.sin(this.yaw)*this.sp*dt;this.z+=Math.cos(this.yaw)*this.sp*dt}
-    if(d<72&&!this.fixed&&(this.sp>.05||d<1)){const q=this.a;q.x=this.x;q.z=this.z;pushOut(q,.3);if(!(cell(q.x,q.z)===2&&cell(ox,oz)!==2)){this.x=q.x;this.z=q.z}else{this.x=ox;this.z=oz}}
+    if(d<72&&!this.fixed&&(this.sp>.05||d<1||this.mv)){const q=this.a;q.x=this.x;q.z=this.z;pushOut(q,.3);if(!(cell(q.x,q.z)===2&&cell(ox,oz)!==2)){this.x=q.x;this.z=q.z}else{this.x=ox;this.z=oz}}this.mv=0;
     const v=dt?Math.hypot(this.x-ox,this.z-oz)/dt:0;this.v+=(v-this.v)*Math.min(1,dt*9);
     m.go(this.v,this.how(this.does||'idle'));m.step(dt);m.x=this.x;m.z=this.z;if(d<60||this.y===undefined||this.fr%3===0)this.y=(this.fy??ground(this.x,this.z))+this.lift;m.y=this.y;m.up=this.lift;m.sat=this.lift<-.3;m.yaw=this.yaw;m.hy=this.hy;
     // stuck behind something
@@ -125,7 +133,7 @@ export class Walker{
     if(!this.p.stub){this.show();this.p.hy=this.hy;if(this.p.act[m.k]&&!m.bl&&Math.abs(this.p.act[m.k].time-m.ph)>.12)this.p.act[m.k].time=m.ph;this.p.update(dt);if(HOLD[m.k])this.p.hold(HOLD[m.k],this.p.w[m.k]||0);if(!this.p.gear&&m.look.sc>=4&&!(this.gk>clk)){this.gk=clk+.5;hang(this.p,this.name,this.kit,m.look.sc)}if(this.pose)this.pose(this.p,dt)}else if(this.p.stag>0)this.p.stag=Math.max(0,this.p.stag-dt)}
   show(){const p=this.p,m=this.m;p.play(m.k,m.ts);p.root.position.set(this.x,this.y??ground(this.x,this.z),this.z);p.root.rotation.y=this.yaw}
   // round the castle there are paths of its own
-  round(dt){const d=this.d;if(d<14&&(PL.atk<1||fight))this.fear=5;this.fear=Math.max(0,this.fear-dt);const l=this.pal;if(this.fear<=0&&this.rest>0){this.rest-=dt;this.sp*=.8}else if(l&&!l.gone&&this.fear<=0){this.follow(l);const e=turn(this.ty,this.yaw);this.yaw+=cl(e,-dt*3.2,dt*3.2);this.sp+=(this.want-this.sp)*Math.min(1,dt*4.5);this.x+=Math.sin(this.yaw)*this.sp*dt;this.z+=Math.cos(this.yaw)*this.sp*dt}
+  round(dt){const d=this.d;if(d<14&&(PL.atk<1||fight))this.fear=5;this.fear=Math.max(0,this.fear-dt);const l=this.pal;if(this.fear<=0&&this.rest>0){this.rest-=dt;this.sp*=Math.pow(.8,dt*60)}else if(l&&!l.gone&&this.fear<=0){this.follow(l);const e=turn(this.ty,this.yaw);this.yaw+=cl(e,-dt*3.2,dt*3.2);this.sp+=(this.want-this.sp)*Math.min(1,dt*4.5);this.x+=Math.sin(this.yaw)*this.sp*dt;this.z+=Math.cos(this.yaw)*this.sp*dt}
     else{const n=this.node;this.want=this.fear>0?3.3:this.pace;this.path(dt,this.want);if(this.node!==n&&this.fear<=0&&R()<.14){this.rest=5+R()*9;this.want=0;this.does=pick(['photo','photo','lookabout','wait','text'])}}if(d<36)this.mind(dt)}
   remove(){if(!this.p.stub){const p=this.p;back(this)}this.m.off();this.gone=1;const i=folk.indexOf(this);if(i>=0)folk.splice(i,1)}}
 /* ---------- how many, and where they come from ---------- */
@@ -212,7 +220,7 @@ export function folkTick(dt){K.clock.t=clk+=dt;made=0;const hop=Math.hypot(PL.x-
     if(done&&X.on&&(folk.length-kept>=want-2&&clk-since>.5&&faces().filter(ready).length>9||clk-since>15))fresh=0}
   for(const f of[...folk]){f.update(dt);if(f.gone||f.d>112)f.remove()}
   // whoever still ends up at the tip of your nose is not drawn at all: never a face that fills the picture, never one you can see through
-  for(const f of folk){if(!(f.d<1.6)&&!f.m.hid)continue;const h=Math.hypot(f.x-PL.x,f.z-PL.z,(f.y||0)+(f.sat?1.25:1.6)*f.m.sc-(PL.y||H(PL.x,PL.z))-1.66)<(f.m.hid?1.42:1.3);f.m.hid=h;if(!f.p.stub)f.p.root.visible=!h}
+  for(const f of folk){if(!(f.d<1.6)&&!f.m.hid)continue;const h=Math.hypot(f.x-PL.x,f.z-PL.z,(f.y||0)+(f.sat?1.25:1.6)*f.m.sc-(PL.y||H(PL.x,PL.z))-1.66)<(f.m.hid?.60:.50);f.m.hid=h;if(!f.p.stub)f.p.root.visible=!h}
   PAD.length=MOV.length=0;if(X.G)X.G.carried=MOV;prams(X.scene,W.room?[]:folk.filter(f=>f.pram!==undefined&&f.d<90),ground);dogs(X.scene,W.room?[]:folk.filter(f=>f.dog&&f.d<90),ground,dt);
   if(folk.length-folk.filter(f=>f.keep).length>want+5){let b=null;for(const f of folk)if(!f.stay&&!f.keep&&(!b||f.d>b.d)&&unseen(f.x,f.z,f.d))b=f;if(b)b.remove()}
   // the closest get real bodies
