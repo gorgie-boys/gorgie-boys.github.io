@@ -28,7 +28,9 @@ function index(n,bb){const s=new Int32Array(NC+1);for(let i=0;i<n;i++){const a=c
   return{s,l,m:new Uint32Array(n),t:0}}
 function each(ix,x0,z0,x1,z1,f){const a=ci(x0),b=ci(x1),d=cj(z1),t=++ix.t,s=ix.s,l=ix.l,m=ix.m;for(let j=cj(z0);j<=d;j++)for(let q=a;q<=b;q++)for(let p=s[j*NX+q],e=s[j*NX+q+1];p<e;p++){const i=l[p];if(m[i]!==t){m[i]=t;f(i)}}}
 const line=(c,F,i)=>{const P=F.P;let p=F.o[i]*2;const e=F.o[i+1]*2;c.moveTo(P[p],P[p+1]);for(p+=2;p<e;p+=2)c.lineTo(P[p],P[p+1])};
-const poly=(c,i)=>{const P=D.poly;for(let r=P.ro[i];r<P.ro[i+1];r++){line(c,P.F,r);c.closePath()}};
+// back to where the ring began. Not closePath(): a browser measures the whole path again at every one, which is most of a second for a city
+const shutp=(c,p,i)=>c.lineTo(p[i],p[i+1]);
+const poly=(c,i)=>{const P=D.poly;for(let r=P.ro[i];r<P.ro[i+1];r++){line(c,P.F,r);shutp(c,P.F.P,P.F.o[r]*2)}};
 let relief=null;
 async function hills(){const W=580,H=406,g=new Int16Array(await gz('data/ground.gz')),h=new Float32Array(W*H);for(let j=0;j<H;j++){let a=0;for(let i=0;i<W;i++)h[j*W+i]=(a+=g[j*W+i])/20}
   const c=cv(W,H),x=c.getContext('2d'),im=x.createImageData(W,H),d=im.data;for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){const o=j*W+i,s=(h[o+1]-h[o-1]+h[o+W]-h[o-W])/60,v=.62*(1-Math.exp(-Math.max(0,Math.abs(s)-.03)*2.6));if(!v)continue;const q=o*4;if(s<0){d[q]=74;d[q+1]=58;d[q+2]=44;d[q+3]=v*255}else{d[q]=d[q+1]=255;d[q+2]=240;d[q+3]=v*255}}
@@ -69,7 +71,7 @@ function plan(c,x0,z0,x1,z1,k,all){const S=[],px=1/k,P=D.poly,R=D.road,B=D.blk,K
   const water=()=>{const F=D.ww;for(const q of[0,1,2]){c.beginPath();let n=0;const f=i=>{if(F.wc[i]===q){line(c,F,i);n++}};if(all)for(let i=0;i<F.n;i++)f(i);else each(F.ix,x0,z0,x1,z1,f);if(!n)continue;c.strokeStyle=FILL.water;c.lineWidth=Math.max([2.6,2.1,.7][q]*px,[11,9,2.5][q]);c.stroke()}};
   for(const kn of ORDER){const ki=K.indexOf(kn);if(kn==='sea')S.push(water);S.push(()=>{c.beginPath();let n=0;if(all)for(let i=P.ks[ki];i<P.ks[ki+1];i++){poly(c,i);n++}else for(const i of hit)if(P.pk[i]===ki){poly(c,i);n++}if(!n)return;c.fillStyle=FILL[kn];c.fill('evenodd');if(ki<2){c.strokeStyle=SHORE;c.lineWidth=px*.9;c.stroke()}})}
   if(relief)S.push(()=>{c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(relief,-7200,-6800,17400,12180)});
-  if(B&&k>=.09){const L=[];if(!all)each(B.ix,x0,z0,x1,z1,i=>L.push(i));const n=all?B.n:L.length,q=B.q;for(let a=0;a<n;a+=5000)S.push(()=>{c.beginPath();for(let j=a,e=Math.min(n,a+5000);j<e;j++){const o=(all?j:L[j])*8;c.moveTo(q[o],q[o+1]);c.lineTo(q[o+2],q[o+3]);c.lineTo(q[o+4],q[o+5]);c.lineTo(q[o+6],q[o+7]);c.closePath()}c.fillStyle=BLD;c.fill();if(k>=1.5){c.strokeStyle=BLDE;c.lineWidth=px*.7;c.stroke()}})}
+  if(B&&k>=.09){const L=[];if(!all)each(B.ix,x0,z0,x1,z1,i=>L.push(i));const n=all?B.n:L.length,q=B.q;for(let a=0;a<n;a+=5000)S.push(()=>{c.beginPath();for(let j=a,e=Math.min(n,a+5000);j<e;j++){const o=(all?j:L[j])*8;c.moveTo(q[o],q[o+1]);c.lineTo(q[o+2],q[o+3]);c.lineTo(q[o+4],q[o+5]);c.lineTo(q[o+6],q[o+7]);shutp(c,q,o)}c.fillStyle=BLD;c.fill();if(k>=1.5){c.strokeStyle=BLDE;c.lineWidth=px*.7;c.stroke()}})}
   if(!all&&k>=.4)S.push(()=>{const F=D.path;c.beginPath();each(F.ix,x0,z0,x1,z1,i=>line(c,F,i));c.strokeStyle='#fbf8f1';c.lineWidth=Math.max(px,1.7);c.stroke()});
   const by=[[],[],[],[],[],[]];if(all)for(let q=0;q<6;q++)for(let i=R.cs[q];i<R.cs[q+1];i++){if(!(R.rc[i]&8))by[q].push(i)}else each(R.ix,x0,z0,x1,z1,i=>{const f=R.rc[i];if(!(f&8))by[f&7].push(i)});
   const road=(q,w,col)=>{const l=by[q];for(let a=0;a<l.length;a+=2500)S.push(()=>{c.beginPath();for(let j=a,e=Math.min(l.length,a+2500);j<e;j++)line(c,R,l[j]);c.strokeStyle=col;c.lineWidth=w;c.stroke()})},wd=q=>Math.max(RMIN[q]*px,RW[q]);
@@ -245,7 +247,7 @@ function shut(){for(let i=Q.length-1;i>=0;i--)if(Q[i].own)Q.splice(i,1);djob=0;f
 always.push(function atlas(dt){
   if(!el&&!dom())return;if(!hook)little();
   if(GR.rev!==rev0){rev0=GR.rev;wdirty=1;dirty=1;if(on&&!selWas)aw.textContent=GR.line();if(mm)mini(mm.bs,mm.bx,mm.bz,mm.BM,mm.BP)}
-  if(!MAP.on){if(was){was=0;if(on)leave();shut()}if(Q.length)if(HUD.M.on&&!LITE)work(6);else if(Q[0].bg)work(1.2);if((wayT-=dt)<0){wayT=1;along()}return}
+  if(!MAP.on){if(was){was=0;if(on)leave();shut()}if(Q.length)if(HUD.M.on&&!LITE)work(6);else if(!LITE||Q[0].bg)work(1.2);if((wayT-=dt)<0){wayT=1;along()}return}
   if(!MAP.v||!D.ok)return;const s=MAP.v();
   if(!was){was=1;GR.refresh();begin(s)}
   if(s.fly&&!s.fly.up){if(on)leave();return}if(!base)mkBase();
@@ -266,7 +268,7 @@ function mini(bs,bx,bz,BM,BP){const c=bs.getContext('2d'),r=BM/2,ox=TILE.o[0],oz
   if(D.ok){const P=D.poly,K=D.meta.kinds,hit=[],a=x0+ox,b=z0+oz,d=x1+ox,e=z1+oz;c.save();c.translate(-ox,-oz);each(P.ix,a,b,d,e,i=>hit.push(i));
     for(const kn of ORDER){const ki=K.indexOf(kn);c.beginPath();let n=0;for(const i of hit)if(P.pk[i]===ki){poly(c,i);n++}if(n){c.fillStyle=FILL[kn];c.fill('evenodd')}
       if(kn==='rock'){const F=D.ww;c.beginPath();each(F.ix,a,b,d,e,i=>line(c,F,i));c.strokeStyle=FILL.water;c.lineWidth=6;c.stroke()}}c.restore()}
-  c.beginPath();for(const B of W.map.B){if(!B.r||!B.r[0]||B.void)continue;const q=B.r[0].c;if(q[0]<x0-90||q[0]>x1+90||q[1]<z0-90||q[1]>z1+90)continue;for(const g of B.r){const p=g.c;c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.closePath()}}
+  c.beginPath();for(const B of W.map.B){if(!B.r||!B.r[0]||B.void)continue;const q=B.r[0].c;if(q[0]<x0-90||q[0]>x1+90||q[1]<z0-90||q[1]>z1+90)continue;for(const g of B.r){const p=g.c;c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);shutp(c,p,0)}}
   c.fillStyle=st===2?'#cba3b0':st===3?mix(mix(HUD.rival(),'#ffffff',.5),BLD,.45):BLD;c.fill('evenodd');c.strokeStyle=st===2?'#a97f8d':BLDE;c.lineWidth=.6;c.stroke();
   const rs=W.map.roads.filter(o=>{for(let i=0;i<o.l.length;i+=2)if(Math.abs(o.l[i]-bx)<r+40&&Math.abs(o.l[i+1]-bz)<r+40)return true}),small=o=>/service|foot|path|steps|cycle|pedes/.test(o.c);
   for(const pass of[0,1])for(const o of rs){const sm=small(o),w=sm?Math.min(3,(o.w||3)*.7):o.w||5;c.strokeStyle=pass?(sm?'#faf6ee':ROAD):sm?EDGE2:EDGE;c.lineWidth=w+(pass?0:sm?1:1.7);c.beginPath();for(let i=0;i<o.l.length;i+=2)c.lineTo(o.l[i],o.l[i+1]);c.stroke()}
