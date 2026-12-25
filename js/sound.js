@@ -49,7 +49,7 @@ export function start(){if(A){if(A.state!=='running')woke=performance.now();A.re
   for(const k of['world','steps','hits','voice','spray','ui','music']){G[k]=A.createGain();G[k].connect(mas)}G.car=A.createStereoPanner();G.car.connect(G.world);echo={};for(const k in ROOM){const c=echo[k]=A.createConvolver();c.buffer=impulse(...ROOM[k]);c.connect(mas)}echoIn=A.createGain();echoIn.gain.value=0;space('open');mix({});fetchAll();
   nb=A.createBuffer(1,A.sampleRate*2,A.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1;
   const lp=(f,t,g,q,grp)=>{const s=A.createBufferSource();s.buffer=nb;s.loop=true;const b=A.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q;const v=A.createGain();v.gain.value=g;s.connect(b).connect(v).connect(G[grp]);s.start(0,R());return v};
-  hiss=lp(5200,'highpass',0,1,'spray');lp(180,'lowpass',.035,1,'world');crowd=lp(620,'bandpass',.010,1.4,'world');wind=lp(480,'bandpass',0,.6,'world');tyre=lp(1500,'bandpass',0,.8,'world');road=lp(900,'bandpass',0,.4,'car');eng=lp(105,'lowpass',0,2,'car');const l=A.createOscillator(),lg=A.createGain();l.frequency.value=.13;lg.gain.value=.006;l.connect(lg).connect(crowd.gain);l.start()}
+  hiss=lp(5200,'highpass',0,1,'spray');lp(180,'lowpass',.035,1,'world');crowd=lp(620,'bandpass',.010,1.4,'world');wind=lp(480,'bandpass',0,.6,'world');tyre=lp(1500,'bandpass',0,.8,'world');road=lp(900,'bandpass',0,.4,'car');eng=lp(240,'lowpass',0,.9,'car');const l=A.createOscillator(),lg=A.createGain();l.frequency.value=.13;lg.gain.value=.006;l.connect(lg).connect(crowd.gain);l.start()}
 export const ready=()=>!!A;
 export const spray=(o,cap=1)=>{if(!A)return;const r=lv('sprayL',o?.9:0,o?.02:.06,[1.25,1,.8][cap]);hiss.gain.setTargetAtTime(o?(r?.05:.2):0,now(),.025)};
 // a can running dry: the hiss drops away over a good half second
@@ -125,6 +125,6 @@ let stone=0;export const side=(p,s)=>{stone=s;if(A)G.car.pan.setTargetAtTime(p,n
 const held=(q,g,c)=>{const t=now();q.cancelScheduledValues(t);q.setTargetAtTime(g,t,c);q.setTargetAtTime(0,t+.7,.3)};
 export function passBy(d,v,big){if(!A)return;const k=1/(1+d*d*.02),g=Math.min(.95,k*v*.09),r=.8+Math.min(.22,v*.022),a=LP.tarL,b=LP.settL;
   if(a&&b){held(a.v.gain,stone?0:g*a.k,.12);held(b.v.gain,stone?g*1.2*b.k:0,.12);(stone?b:a).s.playbackRate.setTargetAtTime(r,now(),.1)}
-  held(road.gain,a&&b?0:Math.min(.24,k*v*.022),.12);held(eng.gain,k*(big?.75:.34)*(.5+v*.06),.15)}
+  held(road.gain,a&&b?0:Math.min(.24,k*v*.022),.12);held(eng.gain,k*(big?.5:.23)*(.5+v*.06),.15)}
 export const horn=(p,big)=>play('horn',.28,big?.74:.97+R()*.06,p,0,0,'world',.3);
 export const gun=()=>{burst(120,'lowpass',1.6,1.2,1,0,0,'world',1);burst(900,'lowpass',.7,.25,1,0,0,'world',.8);tone(70,28,1.2,.9,'sine',0,0,'world',.8)};
