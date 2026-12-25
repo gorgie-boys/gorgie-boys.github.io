@@ -22,13 +22,13 @@ const painting=()=>!!(PL.on||X.sten&&!X.sten.off);
 // a camera target on a wall: straight out from the paint
 const onWall=(w,o)=>SD.at(w.x,w.z,{y:w.y-H(w.x+w.s.nx*.6,w.z+w.s.nz*.6),dir:[w.s.nx,w.s.nz],h:.1,...o});
 // somebody who is only in the picture: walks a line of points for as long as the scene lasts
-function walkOn(c,body,team,pts,sp=1.6,dress){
+function walkOn(c,body,team,pts,sp=1.6,dress,wait=0){
   if(!ready(body)||!pts||pts.length<2)return null;
   const p=new Person(body,team,X.scene,true),w=pts.slice(1);p.g.scale.setScalar(.01);if(dress)dress(p);
   const e={x:pts[0][0],z:pts[0][1],tall:1,yaw:Math.atan2(w[0][0]-pts[0][0],w[0][1]-pts[0][1]),
     tick(dt){
-      const q=w[0];let v=0;
-      if(q){const dx=q[0]-e.x,dz=q[1]-e.z,l=Math.hypot(dx,dz);if(l<.2)w.shift();else{const m=Math.min(l,sp*dt);e.x+=dx/l*m;e.z+=dz/l*m;e.yaw=Math.atan2(dx,dz)}v=sp}
+      const q=w[0];let v=0;wait-=dt;
+      if(q&&wait<=0){const dx=q[0]-e.x,dz=q[1]-e.z,l=Math.hypot(dx,dz);if(l<.2)w.shift();else{const m=Math.min(l,sp*dt);e.x+=dx/l*m;e.z+=dz/l*m;e.yaw=Math.atan2(dx,dz)}v=sp}
       p.go(v,'idle');p.root.position.set(e.x,footY(e.x,e.z),e.z);p.root.rotation.y=e.yaw;p.update(dt,X.me);
     },dispose(){p.dispose()}};
   c.s.extras.push(e);e.tick(.001);return e;
@@ -201,7 +201,8 @@ SD.kind('stencil',{
 });
 
 /* ---------- 2. the sweep: two polis on your street, and you with paint on your hands ---------- */
-const STILL=14;
+// how long they keep it up: running after you, and all told. Then they have had enough, and you have won
+const STILL=14,CHASE=38,ALL=95,PAINT=32;
 // They are the game's own polis (polis.js): the same eyes, the same legs, the same cells. This only sends them, and says when it is over.
 const lawOff=()=>{
   for(const f of LAW.cops){LAW.old.push(f);if(f.state!=='down'){f.state='off';f.t=0;f.node=null;f.act=null;f.was=null}}
@@ -212,7 +213,8 @@ const lawOff=()=>{
 function bring(J){
   const l=X.nodes.filter(k=>{const g=gap(k.x,k.z,PL.x,PL.z);return g>44&&g<115});
   l.sort((a,b)=>(clear(a.x,a.z,PL.x,PL.z)?1:0)-(clear(b.x,b.z,PL.x,PL.z)?1:0)||R()-.5);
-  const me=[PL.x,PL.z];
+  // to where you were told on you, as the others do; to you yourself only if you never left it (or are streets away)
+  const o=[J.x0,J.z0],me=J.far<STILL||SD.dist(...o)>80?[PL.x,PL.z]:o;
   for(const k of l.slice(0,10)){
     if(!isFinite(SD.reach(me,[k.x,k.z],240)))continue;
     const at=SD.safe(k.x,k.z,12),c=at?SD.gang(J,'police',2,at,{state:'scene',exact:1}):[];if(!c.length)continue;
@@ -225,16 +227,18 @@ function send(c,to){
   if(!LAW.fl)LAW.fl=new Flow();LAW.fl.to(to[0],to[1],120);LAW.x=to[0];LAW.z=to[1];
   c.forEach((f,i)=>{if(f.state==='down')return;Object.assign(f,{state:'scene',t:0,to,fl:LAW.fl,arr:2.4+i*1.4,pace:3.2,act:null,look:Math.atan2(to[0]-f.x,to[1]-f.z)})});
 }
+// away with it
+const over=J=>SD.done(J,{pay:J.saw?8:12,line:SD.L('sweep','win'+J.plan.v),who:'deek',banner:J.saw?'Gave them the slip':'Never saw you'});
 SD.kind('sweep',{
-  form:'event',who:'deek',title:'Paint on your hands',pay:9,
+  form:'call',who:'deek',title:'Paint on your hands',pay:9,ask:['Get oot o\u2019 sight','Ma hands are clean'],
   plan(){return W.room||PL.down>0?null:{x:PL.x,z:PL.z,yaw:PL.yaw,street:SD.streetOf(PL.x,PL.z)||'your street',v:variant('sweep')}},
-  cue:p=>SD.LL('sweep','cue'+p.v,p),
-  // down the street they are coming by: the two of them, if anybody has the bodies for it yet
+  say:p=>SD.LL('sweep','cue'+p.v,p),
+  // Deek on the phone, wherever he is; then what he is looking at, down the street they are coming by: the two of them, if their body is here yet
   scene(c,p){
-    need('Police_Male_03');
+    need('Police_Male_03');const deek=c.A;
     const d=W.dirAt?W.dirAt(p.x,p.z):[1,0],me=[p.x,p.z];let t=null,q=null;
     for(const k of[42,-42,30,-30]){q=SD.safe(p.x+d[0]*k,p.z+d[1]*k,10);if(q&&gap(...q,...me)>20&&(t=SD.trail(q,me))&&t.length>4)break;t=null}
-    if(!t)return[c.Q('me',.6),c.L(0,'est',{o:{me:1,fov:50},cut:[.6,'me']}),c.L(1,'me')];
+    if(!t)return deek?[c.L(0,'cu',{cut:[.6,'est',{me:1,fov:50}]}),c.L(1,'cu',{cut:[.55,'me']})]:[c.Q('me',.6),c.L(0,'est',{o:{me:1,fov:50},cut:[.6,'me']}),c.L(1,'me')];
     // from behind them, one a step back from the other: there is one body for the polis, and two of it side by side is one man twice
     // the first stretch of their way with room for the camera at their backs
     let g=null;const dirOf=(p,q)=>{const l=gap(...p,...q)||1;return[(q[0]-p[0])/l,(q[1]-p[1])/l]};
@@ -242,32 +246,46 @@ SD.kind('sweep',{
       const p=along(t,m)[0],q=along(t,m+8)[0],[ux,uz]=dirOf(p,q),to=[q[0]-uz*.4*s,q[1]+ux*.4*s],eye=[p[0]-uz*1.5*s,p[1]+ux*1.5*s];
       if(gap(...p,...q)>6.5&&seen(eye,to,along(t,m+4.6)[0])){g={m,s,ux,uz,to,eye};break}
     }
-    const{ux,uz}=g||{},way=along(t,g?g.m+4.6:5),a=g&&walkOn(c,'Police_Male_03','police',way,1.35);
-    if(a)walkOn(c,'Police_Male_03','police',way.map(q=>[q[0]+uz*.85*g.s-ux*1.1,q[1]-ux*.85*g.s-uz*1.1]),1.35);
+    const{ux,uz}=g||{},way=along(t,g?g.m+4.6:5),wait=deek?2.4:0,a=g&&walkOn(c,'Police_Male_03','police',way,1.35,null,wait);
+    if(a)walkOn(c,'Police_Male_03','police',way.map(q=>[q[0]+uz*.85*g.s-ux*1.1,q[1]-ux*.85*g.s-uz*1.1]),1.35,null,wait);
     const at=a?from(g.to,g.eye,{y:1.3,h:.35,fov:40,push:.05}):SD.at(...along(t,8)[0],{y:1.35,r:12,h:1.2,fov:46,push:.05});
+    // his face while he says who it is; the street while he says what is in it; his face again, and then you, who had better move
+    if(deek)return[c.L(0,'cu',{cut:[.4,'at',at,a?undefined:'[Naebody. That\u2019s how good they are.]'],tail:.9}),c.L(1,'cu',{cut:[.5,'est',{me:1,fov:50}]})];
     return[c.Q('me',.6),c.L(0,'at',{o:at,cut:a?[.72,'me']:[.55,'at',{...at,r:9},'[Naebody. That\u2019s how good they are.]'],tail:a?0:.7}),
       c.L(1,'est',{o:{me:1,fov:50},cut:[.5,'me']})];
   },
+  // the two of them walking off, from behind: looked for at the cut, for they do not stand still for it. If they are gone by then it stays on Deek
   close(){
-    const f=LAW.old.find(f=>fans.includes(f)&&f.d<70&&f.state!=='down');
-    return f?SD.at(f.x+Math.sin(f.yaw)*2,f.z+Math.cos(f.yaw)*2,{y:1.3,r:6,h:.4,fov:34}):null;
-  },
+    const off=()=>{
+      const f=LAW.old.find(f=>fans.includes(f)&&f.d<80&&f.state!=='down');if(!f)return null;
+      const x=Math.sin(f.yaw),z=Math.cos(f.yaw),q=[f.x+x*2.5,f.z+z*2.5],room=seen([f.x-x*4,f.z-z*4],[f.x,f.z],q);
+      return SD.at(q[0],q[1],{y:1.25,r:6.3,h:.5,fov:36,push:.04,...(room?{dir:[-x,-z]}:{})})},t=off();
+    return t&&Object.assign(off,t)},
   begin(J){
-    need('Police_Male_03');X.nopolis=false;J.time=999;J.on=0;J.saw=0;J.sw=0;J.own=0;J.c=0;J.far=0;J.x0=PL.x;J.z0=PL.z;J.part=1;
-    Object.assign(LAW,{st:'coming',t:0,eta:4,try:0,sir:0,w:null,k:1,x:PL.x,z:PL.z,street:J.plan.street,hit:0,twice:0,cool:0,
+    need('Police_Male_03');X.nopolis=false;J.time=999;J.on=0;J.saw=0;J.sw=0;J.own=0;J.c=0;J.far=0;J.x0=PL.x;J.z0=PL.z;J.part=1;J.all=0;J.run=0;
+    // the can goes in your pocket: with it in your hand they would know you from the far end of the street
+    J.put=PL.mode==='can';if(J.put){PL.mode='fists';PL.auto=0}
+    Object.assign(LAW,{st:'coming',t:0,eta:10,try:0,sir:0,w:null,k:1,x:PL.x,z:PL.z,street:J.plan.street,hit:0,twice:0,cool:0,
       see:0,none:0,look:0,q:0,lost:0});
-    J.hint=()=>LAW.st==='chase'?'':'A close, a kirkyard, a pub, round a corner: anywhere they cannae see.';
+    J.hint=()=>LAW.st==='chase'?'Run. Round a corner, and round another.':LAW.st==='coming'?'They want whoever is standing here. Go round a corner.':'They only ken paint up close. A close, a pub, round a corner: anywhere they cannae see.';
   },
   tick(J,dt){
     const st=LAW.st;J.far=Math.max(J.far,SD.dist(J.x0,J.z0));
-    // wet paint on your hands for as long as this lasts: if they see you, they want you
-    LAW.wet=X.t;LAW.wx=PL.x;LAW.wz=PL.z;
+    // wet paint on your hands for as long as this lasts: if they see you, and are near enough to tell what it is, they want you
+    let near=99;for(const f of LAW.cops)if(f.state!=='down'&&f.d<near)near=f.d;
+    LAW.wet=near<PAINT?X.t:-999;LAW.wx=PL.x;LAW.wz=PL.z;
+    // (out of a pub again, it stays there)
+    if(J.put&&PL.mode==='can'&&J.pm==='none')PL.mode='fists';J.pm=PL.mode;
+    // it is over in a minute and a half, whatever they do: nobody runs for ever, and their piece is in the van
+    J.all+=dt;if(st==='chase'||st==='search')J.run+=dt;const left=Math.ceil(Math.max(0,Math.min(ALL-J.all,J.run>0?CHASE-J.run:ALL)));
+    if(left<=0&&!(PL.nab>0)){
+      if(!J.saw&&J.far<STILL)SD.fail(J,'That\u2019s no hiding. That\u2019s standing.');else over(J);return}
     if(st!=='idle')J.c=0;
     if(st==='coming'){
-      J.line='Get off this street';J.part=1;
+      J.line=`Get off this street. ${Math.max(1,Math.ceil(LAW.eta-LAW.t))}`;J.part=1;
       if(LAW.t>LAW.eta+5&&!J.own){J.own=1;bring(J)}
     }else if(st==='scene'){
-      J.on=1;J.line='Stay out of sight';J.part=.75;
+      J.on=1;J.line=`Stay out of sight. ${left}`;J.part=.75;
       // a look at where you were, and then a look round where you might be; whoever has not moved at all is walked up to,
       // and whoever has hidden well hears them go by round the corner
       const up=LAW.cops.filter(f=>f.state!=='down'),c=up[0];
@@ -279,8 +297,8 @@ SD.kind('sweep',{
         }
         if(to){send(up,to);LAW.look=0;LAW.q=0;LAW.t=0;if(c.d<60)SD.bark(c,SD.L('sweep','round').t)}
       }
-    }else if(st==='chase'){J.on=1;J.saw=1;J.line='They\u2019ve seen ye. Leg it.';J.part=PL.heat/100}
-    else if(st==='search'){J.on=1;J.line='Lie low';J.part=PL.heat/100}
+    }else if(st==='chase'){J.on=1;J.saw=1;J.line=`They\u2019ve seen ye. Leg it. ${left}`;J.part=PL.heat/100}
+    else if(st==='search'){J.on=1;J.line=`Lie low. ${left}`;J.part=PL.heat/100}
     else{
       // they have given it up. (If they never came at all and you never moved, that was no sweep: two are sent.)
       J.part=Math.max(0,J.part-dt);
@@ -288,11 +306,11 @@ SD.kind('sweep',{
       if((J.c+=dt)>1){
         if(!J.on&&J.far<45){SD.fail(J,'They drove right past.');return}
         if(!J.saw&&J.far<STILL){SD.fail(J,'That\u2019s no hiding. That\u2019s standing.');return}
-        SD.done(J,{pay:J.saw?8:12,line:SD.L('sweep','win'+J.plan.v),who:'deek',banner:J.saw?'Gave them the slip':'Never saw you'});
+        over(J);
       }
     }
   },
-  end(){lawOff()},
+  end(J){lawOff();if(J.put&&PL.mode==='fists')PL.mode='can'},
   words:{
     cue0:['It\u2019s Deek. The polis are daein\u2019 your street. Lifting anybody wi\u2019 paint on their hands.',
       'So that\u2019s you. Get oot o\u2019 sight and stay oot o\u2019 sight.'],
@@ -306,7 +324,7 @@ SD.kind('sweep',{
 });
 
 /* ---------- 3. the tail: follow him to his wall and dinnae get clocked ---------- */
-const NEAR=12,FAR=38,LOST=46,BODIES=['Male_Adult_17','Male_Adult_06','Male_Adult_11','Male_Adult_16','Male_Adult_09','Male_Adult_01','Male_Adult_08'];
+const NEAR=12,FAR=36,LOST=48,GONE=10,BODIES=['Male_Adult_17','Male_Adult_06','Male_Adult_11','Male_Adult_16','Male_Adult_09','Male_Adult_01','Male_Adult_08'];
 // the one man, in the film and in the job: the same body, the same clothes, the same height
 function same(p,m,f){
   if(!m||!m.mesh)return;const v=p.vv||(p.vv={i:0,r:R(),s:R(),t:R(),h:R(),q:R(),tall:.98+R()*.04});
@@ -326,7 +344,8 @@ function stake(p){
 }
 // the way there as somebody walks it: along the pavement, and over the road where he has to. Null if it leaves the district.
 function kerbed(a,b){
-  const l=SD.trail(a,b);if(!l||l.some(q=>!SD.inIN(q[0],q[1])))return null;
+  // (asked for the other way round: the steps out from where you stand are worked out once, and serve for every wall that is tried)
+  const l=SD.trail(b,a);if(l)l.reverse();if(!l||l.some(q=>!SD.inIN(q[0],q[1])))return null;
   const open=(p,q)=>{const n=Math.ceil(gap(...p,...q));for(let i=1;i<n;i++)if(cell(p[0]+(q[0]-p[0])*i/n,p[1]+(q[1]-p[1])*i/n)===2)return false;return true};
   const o=[l[0]];let on=0,all=0;
   l.forEach((q,i)=>{
@@ -348,7 +367,8 @@ function stride(J,f,dt){
 }
 function onto(J,f,w,dt){
   if(f.state!=='to'){f.state='to';f.t=0}
-  f.to=w[0];f.then='to';f.pace=2.15;
+  // slower than your walk; and he dawdles when you have dropped well back, so that somebody who is trying does not lose him
+  f.to=w[0];f.then='to';f.pace=J.d>FAR?1.2:J.d>28?1.7:2.15;
   if(J.lx===undefined||gap(f.x,f.z,J.lx,J.lz)>.7){J.lx=f.x;J.lz=f.z;J.stk=0;return}
   if((J.stk+=dt)>1.1&&!J.nud){J.nud=1;const dx=w[0][0]-f.x,dz=w[0][1]-f.z,l=Math.hypot(dx,dz)||1,s=R()<.5?1:-1;f.kx+=-dz/l*4*s;f.kz+=dx/l*4*s}
   if(J.stk>2){J.stk=0;J.nud=0;J.lx=undefined;if(w.length>1)w.shift();if((J.jam=(J.jam||0)+1)>1){J.jam=0;f.x=w[0][0];f.z=w[0][1]}}
@@ -419,15 +439,16 @@ SD.kind('tail',{
     letGo();X.nopolis=true;
     // you have wandered off since she rang: he is wherever you are now
     if(gap(PL.x,PL.z,p.a[0],p.a[1])>25){const q=kerbed([PL.x,PL.z],p.f);if(q&&q.length>26)Object.assign(p,{path:q,a:[PL.x,PL.z]})}
-    stake(p);keep(p.p);J.p=p.p;J.sus=0;J.part=0;J.gone=0;J.st='walk';J.next=7;J.stk=0;J.k=0;J.be=0;J.been=[];J.say='';J.time=999;
+    stake(p);keep(p.p);J.p=p.p;J.sus=0;J.part=0;J.gone=0;J.st='wait';J.next=5;J.stk=0;J.k=0;J.be=0;J.been=[];J.say='That\u2019s him. Let him set off.';J.time=999;J.on=0;
     J.late='He finished it. And signed it.';
     // about twenty metres ahead of you on his way there
     let i=0,l=0;while(i<p.path.length-14&&l<21){l+=gap(...p.path[i],...p.path[i+1]);i++}
     J.way=p.path.slice(i);const at=J.way[0],f=J.f=SD.gang(J,p.team,1,at,{state:'hold',exact:1,r:0,kind:'painter',shirt:true,...(p.body?{name:p.body}:{})})[0]||null;
-    if(f){Object.assign(f,{x:at[0],z:at[1],stay:1,calm:1,state:'hold',look:Math.atan2(J.way[1][0]-at[0],J.way[1][1]-at[1])});f.yaw=f.look;same(p,f.p,f)}
+    if(f){Object.assign(f,{x:at[0],z:at[1],stay:1,calm:1,state:'hold',look:Math.atan2(J.way[1][0]-at[0],J.way[1][1]-at[1])});f.yaw=f.look;f.act='phone';same(p,f.p,f)}
     J.m=SD.mark(J,at[0],at[1],'Him',{y:2.2,r:4,main:1});
     J.hint=()=>J.st==='paint'?'Get in about him.':J.st==='look'||J.st==='slow'?'Stand still.':J.st==='back'?'Back off, or get round a corner.':
-      J.d>FAR?'He\u2019s getting away.':HUD.known('tail',3)?'':'Stay back. Stand still when he looks round.';
+      J.st==='wait'?'Walk after him, about twenty metres back. He\u2019s under the marker.':J.d>FAR?'Walk faster. He\u2019s getting away.':J.d<NEAR+3?'Drop back a bit.':
+      HUD.known('tail',3)&&J.on>20?'':'Walk when he walks. Stand still when he looks round.';
   },
   tick(J,dt){
     const f=J.f,p=J.plan;
@@ -440,7 +461,10 @@ SD.kind('tail',{
     }
     // you went for him, or he has gone for you
     if(f.state==='chase'||f.state==='flee'||f.state==='down'){clocked(J,f.state==='down'?'That\u2019s no following. That\u2019s battering.':'');return}
-    if(J.st==='walk'){if((J.next-=dt)<0)stop(J,f);else stride(J,f,dt)}
+    J.on+=dt;
+    // on his phone till you have seen him, or till you are ready
+    if(J.st==='wait'){if((J.next-=dt)<0||d>30){J.st='walk';J.next=8;J.stk=0;J.lx=undefined;f.act=null}}
+    else if(J.st==='walk'){if((J.next-=dt)<0)stop(J,f);else stride(J,f,dt)}
     else if(J.st==='back'){
       const w=J.home;while(w.length&&gap(f.x,f.z,...w[0])<1.3){J.way.unshift(w[0]);J.been.pop();w.shift()}
       if(!w.length||(J.next-=dt)<0)turned(J,f,'back');else onto(J,f,w,dt);
@@ -451,13 +475,13 @@ SD.kind('tail',{
     let up=-.045;
     if(see){
       if(J.st==='look'&&d<34&&(speed()>.7||painting()))up=d<20?1:.75;
-      if(d<NEAR)up=Math.max(up,(J.st==='look'?.9:.32)*(1.25-d/NEAR*.5));
+      if(d<NEAR&&J.st!=='wait')up=Math.max(up,(J.st==='look'?.9:.32)*(1.25-d/NEAR*.5));
     }
     J.sus=cl(J.sus+up*dt,0,1);J.part=J.sus;
     J.gone=d>LOST?J.gone+dt:Math.max(0,J.gone-dt*2);
-    J.line=J.st!=='walk'?J.say:d<NEAR?'Too close':d>LOST?`Losing him: ${Math.max(0,Math.ceil(7-J.gone))}`:
-      d>FAR?'Too far back':'Follow him';
-    if(J.sus>=1)clocked(J,'');else if(J.gone>7)SD.fail(J,'You lost him.');
+    J.line=J.st!=='walk'?J.say:d<NEAR?`Too close. ${Math.round(d)} m`:d>LOST?`Losing him: ${Math.max(0,Math.ceil(GONE-J.gone))}`:
+      d>FAR?`Too far back. ${Math.round(d)} m`:`Follow him. ${Math.round(d)} m`;
+    if(J.sus>=1)clocked(J,'');else if(J.gone>GONE)SD.fail(J,'You lost him.');
   },
   end(){X.nopolis=false},
   words:{
