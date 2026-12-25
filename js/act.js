@@ -4,7 +4,7 @@ import {PL,X,keys,mouse,fans,folk,cl,R,turn} from './state.js';
 import {W,H,cell,footY,rayWall,pushOut,go,inside,outOf} from './world.js';
 import {scale} from './castle.js';
 import {BK,ride} from './bike.js';
-import {BUMP,struck,spill,bumpTick,pickUp} from './bump.js';
+import {BUMP,struck,spill,bumpTick,pickUp,halted,bank} from './bump.js';
 import {stepsPerM} from './body.js';
 import * as P from './paint.js';
 import * as S from './sound.js';
@@ -67,7 +67,7 @@ export function player(dt){{const k=Math.exp(-dt*11);PL.ky=(PL.ky||0)*k;PL.kp=(P
   const sy=Math.sin(PL.yaw),cy=Math.cos(PL.yaw),tx=mv?(-sy*f+cy*s)/L*sp:0,tz=mv?(-cy*f-sy*s)/L*sp:0;weigh(tx,tz,dt);if(PL.dash>0){const v=12.57*PL.dash/.35;PL.vx=PL.dx*v;PL.vz=PL.dz*v}
   let wx=PL.x,wz=PL.z;if(inside(wx,wz)){const o=outOf(wx,wz);if(o){PL.x=wx=o.x;PL.z=wz=o.z;PL.fy=undefined}}
   if(PL.as){const a=PL.as;a.t-=dt;if(a.t<=0||a.f.state==='down')PL.as=null;else{const dx=a.f.x-PL.x,dz=a.f.z-PL.z,d=Math.hypot(dx,dz)||1,q=turn(Math.atan2(-dx,-dz),PL.yaw);PL.yaw+=cl(q,-2.44*dt,2.44*dt);if(a.s>0&&d>1.15){const m=Math.min(a.s,2.6*dt);a.s-=m;PL.x+=dx/d*m;PL.z+=dz/d*m}}}
-  const q={x:PL.x+PL.vx*dt,z:PL.z+PL.vz*dt};go(q,wx,wz,.36);if(W.wet(q.x,q.z)&&!W.wet(wx,wz)){q.x=wx;q.z=wz}PL.x=q.x;PL.z=q.z;scale(PL,wx,wz);hook.edge(PL,PL.yaw);
+  const q={x:PL.x+PL.vx*dt,z:PL.z+PL.vz*dt};go(q,wx,wz,.36);if(W.wet(q.x,q.z)&&!W.wet(wx,wz))bank(q,wx,wz);PL.x=q.x;PL.z=q.z;scale(PL,wx,wz);halted(wx,wz,dt);hook.edge(PL,PL.yaw);
   const v=Math.hypot(PL.vx,PL.vz),ob=PL.bob;if(v>.4)did('walk');if(!(PL.jy>0))PL.bob+=v*dt*Math.PI*stepsPerM(v);if(Math.floor(PL.bob/Math.PI)!==Math.floor(ob/Math.PI)&&v>.6&&!(PL.dash>0)){S.step(run,ground());PL.kp=(PL.kp||0)-(run?.008:.003);PL.ky=(PL.ky||0)+(R()-.5)*(run?.006:.002)}
   puffs(dt,run?-5.5/(1+up('legs')*.3):(PL.block?4:17)*(1+up('legs')*.18));if(PL.hitAt>0){PL.hitAt-=dt;if(PL.hitAt<=0)strike()}
   // hands come up when somebody squares up to you, and go back down after

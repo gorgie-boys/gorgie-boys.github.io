@@ -45,6 +45,10 @@ export function spill(v,ux,uz,why){if(!BK.on)return;const sy=Math.sin(BK.yaw),cy
 // B. Lying on the road: no. The bike lying a few steps off: walk over and pick it up. Out of sight or a minute gone: it comes to you as it always did
 export function pickUp(){if(PL.flat>0)return true;if(!BK.dn||BK.on)return false;const d=Math.hypot(BK.x-PL.x,BK.z-PL.z);
   if(d>3.5&&d<45&&X.t-(BK.dnT||0)<60&&X.mine!==false){nag(LYING,1,3);return true}BK.dn=0;BK.lean=0;BK.sx=BK.sz=0;BK.yaw=PL.yaw;BK.y=footY(BK.x,BK.z);return false}
+// what stops you takes your speed as well: nobody walks on the spot against a wall
+export function halted(ox,oz,dt){if(!(dt>0)||PL.dash>0)return;const ax=(PL.x-ox)/dt,az=(PL.z-oz)/dt;if(ax*ax+az*az<PL.vx*PL.vx+PL.vz*PL.vz){PL.vx=ax;PL.vz=az}}
+// at the water's edge you keep the part of the step that runs along the bank
+export function bank(q,ox,oz){const X=!W.wet(q.x,oz),Z=!W.wet(ox,q.z);if(X&&(!Z||Math.abs(q.x-ox)>=Math.abs(q.z-oz)))q.z=oz;else if(Z)q.x=ox;else{q.x=ox;q.z=oz}go(q,ox,oz,.36);if(W.wet(q.x,q.z)){q.x=ox;q.z=oz}}
 // the driver: stops dead, and once he has stopped, says his piece. cv: how fast he met you
 export function driver(c,cv){c.stop=Math.max(c.stop||0,cv<2.4?1.6:3.6+R()*1.4);const b=c.box,w=c.who||(c.who={x:0,z:0,stay:1,tall:1});w.x=b.x+b.ux*(b.l+.5);w.z=b.z+b.uz*(b.l+.5);w.tall=c.b?1.25:.82;
   say(w,cv<2.4?'slow':BUMP.last&&BUMP.last.t===X.t&&BUMP.last.bike?'bike':c.b?'bus':c.cab?'cab':'car')}
