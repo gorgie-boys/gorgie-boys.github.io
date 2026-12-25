@@ -566,13 +566,13 @@ What anybody in the street says out loud was really said by somebody, somewhere 
 
 And these are written. They are only read, when nobody near you has anything of his own left to say:
 
-**Passers-by, while you paint:** Is that allowed? / That’s ma council tax, that. / C’mon the Hearts! / Nice heart, pal. / I’m phoning the polis. / That’s ma mum’s wall! / Bit wonky.
+**Passers-by, while you paint:** Is that allowed? / That’s ma council tax, that. / C’mon the Hearts! / Nice heart, pal. / I’m phoning the polis. / That’s ma mum’s wall! / Bit squint, that, ken.
 
 **When you spit on the Heart:** Aye, that’s lucky, that. / I dae that every morning. / Did you just spit on that? / Good shot.
 
-**The guide on the open-top bus:** *Hello everybody.* On your left, the castle. On your right, somebody with a spray can. / *It’s madness.* This castle’s been besieged twenty-six times. Now it’s coach parties. / *That’s lovely.* If you can see Fife, it’s going to rain. If you can’t, it’s raining. / *Strange.* People ask me what time the one o’clock gun goes off. / *We just do the best we can.* The trams were five years late. Don’t bring it up with the driver.
+**The guide on the open-top bus:** *Hello everybody.* On your left, the castle. On your right, somebody with a spray can. / *It’s madness.* This castle’s been besieged twenty-six times. Now it’s coach parties. / *That’s lovely.* If you can see Fife, it’s going to rain. If you can’t, it’s raining. / *Strange.* People ask me what time the one o’clock gun goes off. / *We just do the best we can.* There are dozens of closes off the High Street. I’ve lost folk down most of them.
 
-**Cab drivers:** *So there you are.* Where tae, pal? / *Not fast enough.* Twenty mile an hour. I’ve been overtaken by a pram. / Dinnae get me started on the trams. / *That’s just grand.* Nice heart, that. Keep it aff ma cab. / I went tae the Fringe once. The boy was a tree for an hour. / Quiet the day. Quiet every day.
+**Cab drivers:** *So there you are.* Where tae, pal? / *Not fast enough.* Twenty mile an hour. I’ve been overtaken by a pram. / Dinnae get me started on the Sheriffhall roundabout. / *That’s just grand.* Nice heart, that. Keep it aff ma cab. / I went tae the Fringe once. The boy was a tree for an hour. / Quiet the day. Quiet every day.
 
 **Castle stewards:** Hey! You! That’s a scheduled monument! / Where’s your ticket? / Stop! There’s a queue!
 
