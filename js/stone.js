@@ -94,5 +94,7 @@ let ready;export function wallMat(r){const N=SMALL?512:1024;
       al=mix(al,vec3(.047,.052,.032),.34*smoothstep(1.1,0.,h+run*.8-.25)*smoothstep(.25,.5,a2+S*.12));
       // splashed and trodden-up dirt along the foot of every wall
       al*=1.-.25*smoothstep(.34,.02,h+run*.12-.05);diffuseColor.rgb=al;}`,
-    rough:'roughnessFactor=mix(.55,1.,wn_.b);',normal:`{vec3 up=abs(vWn.y)>.9?vec3(0.,0.,-1.):vec3(0.,1.,0.),T=normalize(cross(up,vWn));vec2 n=(wn_.xy*2.-1.)*1.05+wb_.xy;vec3 w=normalize(vWn*sqrt(max(.05,1.-dot(n,n)))+T*n.x+cross(vWn,T)*n.y);normal=normalize((viewMatrix*vec4(w,0.)).xyz);}`});return m}
+    rough:'roughnessFactor=mix(.55,1.,wn_.b);',
+    // a front with its back to the sun is lit by the bright street before it. The more open the street the more of it there is: at the foot of a close there is hardly any
+    spec:'reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.42,.39,.36)*op*smoothstep(-.1,.7,dot(normalize(vWn),BACK))*(1.-abs(normalize(vWn).y));',normal:`{vec3 up=abs(vWn.y)>.9?vec3(0.,0.,-1.):vec3(0.,1.,0.),T=normalize(cross(up,vWn));vec2 n=(wn_.xy*2.-1.)*1.05+wb_.xy;vec3 w=normalize(vWn*sqrt(max(.05,1.-dot(n,n)))+T*n.x+cross(vWn,T)*n.y);normal=normalize((viewMatrix*vec4(w,0.)).xyz);}`});return m}
 export const wallsReady=()=>ready;
