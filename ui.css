@@ -43,6 +43,9 @@ button{font-family:var(--f);border-radius:0}
 #menu.busy .bar{display:block}
 #menu footer{position:absolute;left:calc(40*var(--u));right:calc(40*var(--u));bottom:calc(26*var(--u));font-size:calc(14*var(--u))}#menu footer button{border:0;background:none;padding:0;margin-left:calc(16*var(--u));font:700 calc(14*var(--u)) var(--f);color:inherit;text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
 #menu.pause footer,#menu.next footer{display:none}
+/* the dedication: on the title sheet only, on a line of its own under the name, from the first moment on */
+#menu .ded{display:none;position:absolute;left:calc(40*var(--u));bottom:calc(113*var(--u));margin:0;font-size:calc(30*var(--u));font-weight:400;line-height:1.15;letter-spacing:-.02em;white-space:nowrap}
+#menu.title .ded{display:block}#menu.title .top{bottom:43%}#menu.title .band{height:43%}#menu.title h1,#menu.title nav,#menu.title .say{top:calc(28*var(--u))}
 /* the way to the next district */
 #menu.next .top{display:none}#menu.next .band{height:100%}
 #menu.next h1{top:calc(150*var(--u))}#menu.next h1::before{content:"Next stop";position:absolute;left:calc(8*var(--u));top:calc(-96*var(--u));font-size:calc(44*var(--u));letter-spacing:-.04em;line-height:1}
@@ -177,3 +180,9 @@ button{font-family:var(--f);border-radius:0}
 #big .go b{display:block;padding:calc(11*var(--u)) calc(14*var(--u));font-size:calc(24*var(--u))}
 #big .go button{position:static;display:block;width:100%;border:0;margin:0;background:#000;color:#fff;font:inherit;text-align:left;padding:calc(11*var(--u)) calc(14*var(--u)) calc(12*var(--u));cursor:pointer;box-shadow:none}#big .go button:hover{background:var(--o);color:#fff}
 @media(max-aspect-ratio:1/1){#menu.stops nav{width:92vw;left:calc(28*var(--u))}#menu.ride .ln{font-size:calc(15*var(--u))}}
+/* the title on a phone held sideways, before the thumbs are there and after: words that can be read, and clear of the notch */
+@media(max-height:520px) and (min-aspect-ratio:1/1){#menu.title{--in:env(safe-area-inset-left)}#menu.title h1{top:calc(20*var(--u));left:calc(32*var(--u) + var(--in));font-size:min(calc(162*var(--u)),9.8vw)}#menu.title .ded{left:calc(38*var(--u) + var(--in));bottom:calc(128*var(--u));font-size:max(calc(37*var(--u)),14px)}
+#menu.title .ld{left:calc(38*var(--u) + var(--in));bottom:calc(74*var(--u));font-size:calc(27*var(--u))}#menu.title footer{left:calc(38*var(--u) + var(--in));font-size:calc(20*var(--u))}#menu.title footer button{font-size:calc(20*var(--u));padding:calc(12*var(--u)) 0}
+#menu.door .ld{left:calc(66.667% + 4*var(--u));right:calc(24*var(--u));bottom:auto;top:calc(168*var(--u));max-width:none;font-size:calc(30*var(--u));line-height:1.25}}
+/* the title held upright */
+@media(max-aspect-ratio:1/1){#menu.title .top{bottom:52%}#menu.title .band{height:52%}#menu.title h1{top:calc(22*var(--u))}#menu.title nav,#menu.title .say{top:calc(148*var(--u))}#menu.title .ded{left:calc(32*var(--u));right:calc(32*var(--u));bottom:calc(84*var(--u));font-size:calc(28*var(--u));white-space:normal;text-wrap:balance}#menu.title .ld{left:calc(32*var(--u));right:calc(32*var(--u))}#menu.title footer{left:calc(32*var(--u))}#menu.door .ld{bottom:calc(62*var(--u))}#menu.door .ded{bottom:calc(188*var(--u))}}
