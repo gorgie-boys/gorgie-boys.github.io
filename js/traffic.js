@@ -136,6 +136,7 @@ export const lanes=()=>LA;
 const m4=new THREE.Matrix4(),qt=new THREE.Quaternion(),e=new THREE.Euler(),one=new THREE.Vector3(1,1,1),p3=new THREE.Vector3(),pA={x:0,z:0,tx:0,tz:0},pB={x:0,z:0,tx:0,tz:0},s3=new THREE.Vector3();
 /* ---------- every frame ---------- */
 // people: anything that might be stood in the road; hit(v,dx,dz): called when a car reaches the player
+const reach=(f,p,X,Z,d,v)=>{const la=(f.x-X)*p.tz-(f.z-Z)*p.tx,lv=(f.v||0)*((f.ux||0)*p.tz-(f.uz||0)*p.tx);return la*lv<0?Math.min(2.6,Math.abs(lv)*Math.min(1.6,d/Math.max(2,v))):0};
 let hoot=0;export function tickTraffic(dt,pl,people,hit,horn){let best=null;if(!V.length)return best;hoot-=dt;const onRoad=cell(pl.x,pl.z)===1;const jump=Math.hypot(pl.x-lx,pl.z-lz)>60;lx=pl.x;lz=pl.z;if(jump)for(const c of V)if(c.on)off(c);if((wt-=dt)<0||jump){wt=1;look(pl)}
   let live=0;for(const c of V)if(c.on)live++;for(const c of V){if(live>=want)break;if(!c.on&&(jump||R()<dt*6)&&place(c,pl,jump))live++}
   const T=U.time.value,mv=W.moving=[],dyn=[];for(const b of W.cars)if(b.dyn&&b.x<9e4&&!V.some(v=>v.box===b))dyn.push(b);for(const c of V)if(c.on)mv.push(c);const fx=-Math.sin(pl.yaw||0),fz=-Math.cos(pl.yaw||0);
@@ -158,7 +159,7 @@ let hoot=0;export function tickTraffic(dt,pl,people,hit,horn){let best=null;if(!
     // the corners of its own nose: a long one swings out further than the line it follows
     if(cand.length&&!(c.gh>T))for(const s of[-1,0,1]){const X=x.x+x.ux*(x.l+.3)-x.uz*x.w*s,Z=x.z+x.uz*(x.l+.3)+x.ux*x.w*s;for(let i=0;i<cand.length;i+=2){const b=cand[i],dx=X-b.x,dz=Z-b.z;if(cand[i+1]&&Math.abs(dx*b.ux+dz*b.uz)<b.l+.1&&Math.abs(dx*b.uz-dz*b.ux)<b.w+.1)stopAt(.1,Math.max(0,cand[i+1].v*(b.ux*x.ux+b.uz*x.uz)),cand[i+1])}}
     if(cand.length||ppl.length)for(let d=.25;d<see;d+=1.1){const p=ahead(c,c.L/2+d,pA);let h=0;const sx=p.tz*(c.off||0)*2,sz=-p.tx*(c.off||0)*2,X=p.x+sx,Z=p.z+sz;for(let i=0;i<cand.length;i+=2){const b=cand[i],on1=(X,Z)=>{const dx=X-b.x,dz=Z-b.z;return Math.abs(dx*b.ux+dz*b.uz)<b.l+.15&&Math.abs(dx*b.uz-dz*b.ux)<b.w+x.w+.12};if(on1(X,Z)||c.off>.04&&cand[i+1]&&on1(p.x,p.z)){const v=cand[i+1],al=b.ux*p.tx+b.uz*p.tz;if(v&&c.gh>T)continue;stopAt(d-.9,v?Math.max(0,v.v*al):0,v);h=1}}
-        for(const f of ppl)if(Math.abs((f.x-X)*p.tx+(f.z-Z)*p.tz)<.8&&Math.abs((f.x-X)*p.tz-(f.z-Z)*p.tx)<x.w+.55){const al=f.v===undefined?0:f.v*(f.ux*p.tx+f.uz*p.tz);if(d-1.2<gap)block=f===pl?2:1;stopAt(d-1.2,Math.max(0,al));h=1}if(h)break}
+        for(const f of ppl)if(Math.abs((f.x-X)*p.tx+(f.z-Z)*p.tz)<.8&&Math.abs((f.x-X)*p.tz-(f.z-Z)*p.tx)<x.w+.55+(f===pl?reach(f,p,X,Z,d,c.v):0)){const al=f.v===undefined?0:f.v*(f.ux*p.tx+f.uz*p.tz);if(d-1.2<gap)block=f===pl?2:1;stopAt(d-1.2,Math.max(0,al));h=1}if(h)break}
     // nobody moves because each waits for the next one: then the first who only waits for a turn goes, and if there is none, the first of them all
     if(c.v<.15&&c.by&&!c.red&&(c.still||0)>4&&!(c.pass>T)&&!(c.gh>T)){let u=c.by,n=0,r=c.res?c:null,m=c;while(u&&u!==c&&n++<9){if(u.res&&(!r||(u.pt||0)<(r.pt||0)||(u.pt||0)===(r.pt||0)&&u.id<r.id))r=u;if(u.id<m.id)m=u;u=u.v<.2?u.by:null}if(u===c){if(r===c){c.pass=T+5;c.pt=T}else if(!r&&m===c&&c.still>6)c.gh=c.pass=T+4}}
     const pull=(c.stop>0||c.hail>0||c.b&&g.st&&g.st.some(s=>c.done!==g&&s-c.s>0&&s-c.s<15))?1:0;let side=0;if(!pull&&c.off>.04&&!(c.gh>T))for(let i=0;i<cand.length;i+=2){const b=cand[i];if(!cand[i+1])continue;const rx=b.x-x.x,rz=b.z-x.z,la=rz*x.ux-rx*x.uz;if(Math.abs(rx*x.ux+rz*x.uz)<x.l+b.l+.8&&la>0&&la<x.w+b.w+(c.pw||0)+.15){side=1;stopAt(.01,0,cand[i+1])}}
@@ -178,7 +179,7 @@ let hoot=0;export function tickTraffic(dt,pl,people,hit,horn){let best=null;if(!
     let bl=0;if(c.g.turn)bl=c.g.side;else if(c.q[0]&&c.q[0].turn&&L.len-c.s<34)bl=c.q[0].side;if(!bl&&c.b){if(pull&&c.stop<=1.6)bl=c.stop>0?-1:1;else if(c.off>.25&&!pull)bl=-1}if(!bl&&c.hail>0)bl=1;c.ind=bl;
     const D=Math.hypot(X-pl.x,Z-pl.z),bh=(X-pl.x)*fx+(Z-pl.z)*fz;if(!best||D<best.d)best={d:D,v:c.v,b:c.b,x:X,z:Z};
     if(D>262||D>95&&!c.q.length&&c.s>G(c.g,c).len-2||c.still>26&&D>40&&(bh<-10||D>150||!clear(X,Z,pl.x,pl.z))||live>want+1&&D>120&&bh<-20){off(c);live--;continue}
-    if(hit&&c.v>2.4){const ex=pl.x-X,ez=pl.z-Z,A=ex*dx+ez*dz,q=-ex*dz+ez*dx;if(A>x.l-.9&&A<x.l+.55&&Math.abs(q)<x.w+.3)hit(c.v,dx,dz)&&(c.v*=.35)}
+    if(hit&&c.v>2.4){const ex=pl.x-X,ez=pl.z-Z,A=ex*dx+ez*dz,q=-ex*dz+ez*dx;if(A>x.l-.9&&A<x.l+.55&&Math.abs(q)<x.w+.3){const cv=c.v-(pl.v||0)*((pl.ux||0)*dx+(pl.uz||0)*dz);if(hit(cv,dx,dz)){c.v*=.3;if(W.bump)W.bump.driver(c,cv)}}}
     const hf=H(X+dx*c.L*.3,Z+dz*c.L*.3),hb=H(X-dx*c.L*.3,Z-dz*c.L*.3),y=(hf+hb)/2-.12;e.set(0,Math.atan2(dz,-dx),-Math.atan2(hf-hb,c.L*.6)+cl((c.v-v0)/(dt||1),-4,1.6)*.0035,'YXZ');m4.compose(p3.set(X,y,Z),qt.setFromEuler(e),one);(c.mx||(c.mx=new Float32Array(16))).set(m4.elements);c.bl=bl&&(T*1.45+c.id*.37)%1<.55?(bl>0?2:3):1}
   return best}
 // just before the picture: whoever is in it, near or far, and the shadows of those close by

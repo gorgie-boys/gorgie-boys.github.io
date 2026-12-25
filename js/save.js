@@ -1,7 +1,7 @@
 // The save: money, kit, jobs done, tales heard, the hearts on the walls, and where you were standing.
 import {PLACES} from './lines.js';
 const KEY='gorgie-boys-1';
-const BASE=()=>({quid:0,ko:0,up:{can:0,legs:0,fists:0,tyres:0},own:{},wear:{paint:'maroon',top:'home',bike:'blue'},done:{},best:{},tales:{},hint:{},bits:{},once:{},met:{},rides:0,hearts:[],at:null,pin:null,barred:0,banner:0,
+const BASE=()=>({quid:0,ko:0,up:{can:0,legs:0,fists:0,tyres:0},own:{},wear:{paint:'maroon',top:'home',bike:'blue'},done:{},best:{},tales:{},lore:{},hint:{},pubs:{},pints:0,bits:{},once:{},met:{},rides:0,hearts:[],at:null,pin:null,barred:0,banner:0,
   set:{vol:.8,sens:1,inv:0,q:'auto',pics:'auto',fov:64,lens:0,blur:1,shake:1,run:'hold',block:'hold',text:1,rival:'green',calm:0,street:1,hits:1,voice:1,music:1,bind:{}}});
 export const SV=BASE();let off=false;
 export const noSave=()=>{off=true};

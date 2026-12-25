@@ -4,6 +4,8 @@ import {PL,X,keys,mouse,fans,folk,cl,R,turn} from './state.js';
 import {W,H,cell,footY,rayWall,pushOut,go,inside,outOf} from './world.js';
 import {scale} from './castle.js';
 import {BK,ride} from './bike.js';
+import {BUMP,struck,spill,bumpTick,pickUp} from './bump.js';
+import {stepsPerM} from './body.js';
 import * as P from './paint.js';
 import * as S from './sound.js';
 import {toast,nag,ring,flashRing,card,hurtFrom,bubble,did,touch,keyName} from './hud.js';
@@ -23,8 +25,8 @@ on.hurt=(d,f,ux,uz,heavy)=>{if(PL.down>0||!X.on)return'none';if(PL.safe>0)return
   // guard up at the last moment and you catch him cold
   if(!heavy&&PL.block&&PL.bt<.32){S.block();f.open=1.4;f.hit(9,-ux,-uz,3,PL,'counter');f.p.stag=1;f.cd=1.9;f.tok=0;PL.st=Math.min(100,PL.st+18);PL.atk=9;X.slow=.11;jolt(.1);did('block');nag('Counter! Hit him now.',0,8);PL.open=1.4;return'counter'}
   if(!heavy&&PL.block&&PL.st>8){PL.st-=14;jolt(.12);S.block();did('block');PL.hp-=d*.12;f.cd+=.25;return'block'}
-  jolt(heavy?.75:.45);PL.hurt=1;S.hit(0,1);PL.combo=0;PL.hp-=d*(PL.block?.55:1);PL.regen=5;kick((R()-.5)*.10,heavy?.10:.05);PL.vx+=ux*(heavy?6.5:1.6);PL.vz+=uz*(heavy?6.5:1.6);if(f)hurtFrom(f.x,f.z);if(PL.hp<=0)floored('kicked');return'hit'};
-on.knock=(v,dx,dz)=>{if(PL.down>0||PL.crash>X.t||PL.safe>0)return false;PL.crash=X.t+1.5;S.hit(0,1);S.clatter();jolt(.6);PL.hurt=1;PL.hp-=v*6;PL.regen=5;if(BK.on&&v>4)BK.on=false;PL.vx+=dx*v;PL.vz+=dz*v;if(PL.hp<=0)floored('car');return true};
+  jolt(heavy?.75:.45);PL.hurt=1;S.hit(0,1);PL.combo=0;PL.hp-=d*(PL.block?.55:1);PL.regen=5;kick((R()-.5)*.10,heavy?.10:.05);PL.vx+=ux*(heavy?5.4:2.2);PL.vz+=uz*(heavy?5.4:2.2);if(BK.on&&PL.hp>0)spill(Math.max(BK.v*.6,heavy?5:0),ux,uz,'hit');if(f)hurtFrom(f.x,f.z);if(PL.hp<=0)floored('kicked');return'hit'};
+on.knock=(v,dx,dz)=>struck(v,dx,dz);BUMP.floored=k=>floored(k);BUMP.drop=()=>drop();
 const FELL={kicked:['You took a kicking.',n=>n?`They went through your pockets. \u2212\u00a3${n}`:'There was nothing in them.',10],car:['Knocked down.',()=>'Look both ways.',0],police:['Lifted.',n=>'A night in the cells.'+(n?` Fine \u00a3${n}.`:' They let you off the fine.'),25],steward:['Huckled.',()=>'Out the castle gate by the ear.',0],fell:['That was a long way down.',()=>'You landed on a tourist. They were very nice about it.',0]};
 // you go down: slow, muffled, then a card, then you wake up somewhere
 export function floored(kind){if(PL.down>0||X.falling)return;X.falling=1;if(BK.on){BK.on=false;S.rideSound(0,1,0,0)}drop();PL.down=4;PL.hp=0;PL.nab=0;PL.arrest=0;ring(0);X.slow=.5;X.slowK=.25;S.muffle(1);S.duck(.6);S.bad();const[a,b,c]=FELL[kind],n=Math.min(c,SV.quid);SV.quid-=n;save();
@@ -41,22 +43,31 @@ function strike(){const b=ahead(1.9,.7);if(!b){PL.combo=0;return}PL.combo++;cons
 export function shove(){if(PL.kick>0||PL.st<18||PL.down>0||PL.stun>0||BK.on||W.room)return;PL.kick=.55;PL.st-=18;S.whoosh();const fx=-Math.sin(PL.yaw),fz=-Math.cos(PL.yaw);let n=0;for(const f of fans){const dx=f.x-PL.x,dz=f.z-PL.z,d=Math.hypot(dx,dz)||.01;if(d<2.1&&f.state!=='down'&&f.state!=='sit'&&f.team!=='hearts'&&(dx*fx+dz*fz)/d>.3){f.cv=0;f.hit(4*(f.slope||1),dx/d,dz/d,11*(f.slope||1),PL,'shove');f.open=1.3;f.q=0;f.wu=0;f.tok=0;f.cd=1.3;n++}}PL.arrest=Math.max(0,PL.arrest-.35);if(n){jolt(.15);did('shove')}
   for(const f of folk){const dx=f.x-PL.x,dz=f.z-PL.z,d=Math.hypot(dx,dz)||.01;if(d<1.5&&(dx*fx+dz*fz)/d>.5){f.p.stag=.6;f.x+=dx/d*.3;f.z+=dz/d*.3;f.say('shove');PL.heat=Math.min(100,PL.heat+4)}}}
 // a quick step to the side: nothing lands while you are moving
-export function dodge(){if(BK.on||PL.down>0||PL.dash>0||PL.st<12||PL.stun>0||W.room)return;let[f,s]=stick();if(!f&&!s){const b=ahead(5,-1);s=b&&(b.dx*Math.cos(PL.yaw)-b.dz*Math.sin(PL.yaw))>0?-1:1}const l=Math.hypot(f,s),sy=Math.sin(PL.yaw),cy=Math.cos(PL.yaw);PL.dx=(-sy*f+cy*s)/l;PL.dz=(-cy*f-sy*s)/l;PL.dash=.35;PL.safe=.24;PL.st-=12;S.step(1,ground());S.whoosh();did('step')}
+export function dodge(){if(PL.down>0||PL.stun>0||W.room||PL.vault||PL.flat>0)return;if(BK.on){if(!(BK.jy>0)&&BK.v>1.5&&PL.st>=5){BK.jv=2.1;BK.jy=1e-4;PL.st-=5;S.whoosh()}return}if(PL.jy>0||PL.dash>0)return;
+  if(!fans.some(f=>f.state==='chase'&&f.tg===PL&&f.d<6)){if(PL.st<4||X.hold)return;PL.jv=2.8+Math.min(5.5,Math.hypot(PL.vx,PL.vz))*.06;PL.jy=1e-4;PL.st-=4;PL.kp=(PL.kp||0)+.01;S.step(1,ground());return}
+  if(PL.st<12)return;let[f,s]=stick();if(!f&&!s){const b=ahead(5,-1);s=b&&(b.dx*Math.cos(PL.yaw)-b.dz*Math.sin(PL.yaw))>0?-1:1}const l=Math.hypot(f,s),sy=Math.sin(PL.yaw),cy=Math.cos(PL.yaw);PL.dx=(-sy*f+cy*s)/l;PL.dz=(-cy*f-sy*s)/l;PL.dash=.35;PL.safe=.24;PL.st-=12;S.step(1,ground());S.whoosh();did('step')}
 const stick=()=>{const p=X.stick;if(p&&(p.x||p.y))return[-p.y,p.x];return[(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)]};
 // what is under your feet, for the sound of it
 const ground=()=>{if(W.room)return'stone';if(X.inCastle)return'sett';const c=cell(PL.x,PL.z);if(X.hill)return'grass';return c===1?(/^(castle|[2-3]_-[0-3])$/.test(TILE.k)?'sett':'road'):'slab'};
 /* ---------- every frame, on foot ---------- */
-export function player(dt){{const k=Math.exp(-dt*11);PL.ky=(PL.ky||0)*k;PL.kp=(PL.kp||0)*k}PL.atk+=dt;for(const k of['kick','stun','safe','spit','over','dash'])PL[k]=Math.max(0,(PL[k]||0)-dt);PL.hurt=Math.max(0,PL.hurt-dt*1.3);rings(dt);
+// weight. Nobody is at a run in a third of a second or stops from one inside a pace: speed builds at what legs can give (less the faster you are going, less
+// uphill), comes off at what shoes will hold, and a turn at a run is a curve. In the air there is next to nothing to push against.
+function weigh(tx,tz,dt){const dx=tx-PL.vx,dz=tz-PL.vz,dn=Math.hypot(dx,dz);if(dn<1e-4)return;const v=Math.hypot(PL.vx,PL.vz),al=v>.05?(dx*PL.vx+dz*PL.vz)/(v*dn):1;let g=0;
+  if(v>.3){const ux=PL.vx/v*.7,uz=PL.vz/v*.7;g=cl((footY(PL.x+ux,PL.z+uz)-footY(PL.x,PL.z))/.7,-.12,.12)}
+  const cap=(al>0?26+(Math.max(1.5,6.5-.6*v-9.8*g)-26)*al:26+(12+9.8*g-26)*-al)*(PL.jy>0?.12:1),m=Math.min(dn*(1-Math.exp(-dt*8)),cap*dt)/dn;PL.vx+=dx*m;PL.vz+=dz*m}
+export function player(dt){{const k=Math.exp(-dt*11);PL.ky=(PL.ky||0)*k;PL.kp=(PL.kp||0)*k;PL.ld=(PL.ld||0)*Math.exp(-dt*9)}
+  // off the ground: up at what the legs gave it, down at what everything comes down at
+  if(PL.jy>0){PL.jy+=PL.jv*dt-4.905*dt*dt;PL.jv-=9.81*dt;if(PL.jy<=0){PL.ld=Math.min(.1,-PL.jv*.028);PL.jy=PL.jv=0;PL.kp=(PL.kp||0)-.012;if(!(PL.down>0)&&!BK.on)S.step(1,ground())}}PL.atk+=dt;for(const k of['kick','stun','safe','spit','over','dash'])PL[k]=Math.max(0,(PL[k]||0)-dt);PL.hurt=Math.max(0,PL.hurt-dt*1.3);rings(dt);if(bumpTick(dt))return;
   if(PL.down>0)return;if(PL.nab>0){PL.nab-=dt;PL.arrest+=dt/3;if(PL.arrest>=1){floored(PL.nabBy||'police');return}}else PL.arrest=Math.max(0,PL.arrest-dt*.45);
   if(PL.vault){const q=PL.vault;q.t+=dt/q.d;const k=Math.min(1,q.t),e=k*k*(3-2*k);PL.x=q.x0+(q.x-q.x0)*e;PL.z=q.z0+(q.z-q.z0)*e;q.y=q.y0+(q.y1-q.y0)*e+Math.sin(Math.PI*k)*q.h;PL.vx=PL.vz=0;PL.kp=(PL.kp||0)-.02*Math.sin(Math.PI*2*k);if(k>=1){PL.vault=null;S.fall(0);jolt(.25);q.done&&q.done()}return}
   if(PL.spit>0&&PL.spGo&&PL.spit<.34){PL.spGo=0;gob()}gobTick(dt);if(BK.on){riding(dt);return}
   const[f,s]=X.hold?[0,0]:stick(),L=Math.hypot(f,s)||1,mv=(f||s)&&!(PL.stun>.2),spray=PL.on||!!X.sten&&!X.sten.off,fist=PL.mode==='fists';PL.block=(SV.set.block==='tap'?X.blockT:mouse.r)&&fist&&!(PL.kick>0)?1:0;
   const want=SV.set.run==='tap'?X.runT:keys.ShiftLeft,run=want&&f>.2&&PL.st>2&&!PL.block&&!spray;if(!mv)X.runT=0;PL.run+=((run?1:0)-PL.run)*Math.min(1,dt*8);const sp=(run?5.5:PL.block?1.4:spray?1.1:2.7)*Math.min(1,L);if(run)did('run');
-  const sy=Math.sin(PL.yaw),cy=Math.cos(PL.yaw),tx=mv?(-sy*f+cy*s)/L*sp:0,tz=mv?(-cy*f-sy*s)/L*sp:0,k=1-Math.exp(-dt*(mv?7:11));PL.vx+=(tx-PL.vx)*k;PL.vz+=(tz-PL.vz)*k;if(PL.dash>0){const v=12.57*PL.dash/.35;PL.vx=PL.dx*v;PL.vz=PL.dz*v}
+  const sy=Math.sin(PL.yaw),cy=Math.cos(PL.yaw),tx=mv?(-sy*f+cy*s)/L*sp:0,tz=mv?(-cy*f-sy*s)/L*sp:0;weigh(tx,tz,dt);if(PL.dash>0){const v=12.57*PL.dash/.35;PL.vx=PL.dx*v;PL.vz=PL.dz*v}
   let wx=PL.x,wz=PL.z;if(inside(wx,wz)){const o=outOf(wx,wz);if(o){PL.x=wx=o.x;PL.z=wz=o.z;PL.fy=undefined}}
   if(PL.as){const a=PL.as;a.t-=dt;if(a.t<=0||a.f.state==='down')PL.as=null;else{const dx=a.f.x-PL.x,dz=a.f.z-PL.z,d=Math.hypot(dx,dz)||1,q=turn(Math.atan2(-dx,-dz),PL.yaw);PL.yaw+=cl(q,-2.44*dt,2.44*dt);if(a.s>0&&d>1.15){const m=Math.min(a.s,2.6*dt);a.s-=m;PL.x+=dx/d*m;PL.z+=dz/d*m}}}
   const q={x:PL.x+PL.vx*dt,z:PL.z+PL.vz*dt};go(q,wx,wz,.36);if(W.wet(q.x,q.z)&&!W.wet(wx,wz)){q.x=wx;q.z=wz}PL.x=q.x;PL.z=q.z;scale(PL,wx,wz);hook.edge(PL,PL.yaw);
-  const v=Math.hypot(PL.vx,PL.vz),ob=PL.bob;if(v>.4)did('walk');PL.bob+=v*dt*(run?1.15:1.35);if(Math.floor(PL.bob/Math.PI)!==Math.floor(ob/Math.PI)&&v>.6&&!(PL.dash>0)){S.step(run,ground());PL.kp=(PL.kp||0)-(run?.011:.0045);PL.ky=(PL.ky||0)+(R()-.5)*(run?.006:.002)}
+  const v=Math.hypot(PL.vx,PL.vz),ob=PL.bob;if(v>.4)did('walk');if(!(PL.jy>0))PL.bob+=v*dt*Math.PI*stepsPerM(v);if(Math.floor(PL.bob/Math.PI)!==Math.floor(ob/Math.PI)&&v>.6&&!(PL.dash>0)){S.step(run,ground());PL.kp=(PL.kp||0)-(run?.008:.003);PL.ky=(PL.ky||0)+(R()-.5)*(run?.006:.002)}
   puffs(dt,run?-5.5/(1+up('legs')*.3):(PL.block?4:17)*(1+up('legs')*.18));if(PL.hitAt>0){PL.hitAt-=dt;if(PL.hitAt<=0)strike()}
   // hands come up when somebody squares up to you, and go back down after
   const foe=fans.some(f=>f.state==='chase'&&f.tg===PL&&f.d<5);if(foe)PL.near=X.t;if(!W.room&&!X.empty){if(foe&&PL.mode!=='fists'&&!spray&&!(PL.lock>X.t)&&!X.sten)PL.mode='fists',PL.auto=1;else if(PL.auto&&PL.mode==='fists'&&X.t-(PL.near||-9)>6){PL.mode='can';PL.auto=0}else if(PL.mode==='none')PL.mode='can'}else PL.mode='none';
@@ -96,19 +107,19 @@ function look(s,dt){const E=PL.eye||X.cam.position,t=s.c.clone().lerp(s.at,.22),
 function faces(d){const E=PL.eye||X.cam.position;for(const f of fans){if(f.state==='down'||f.state==='sit'||f.team==='hearts'||f.d>2.4||f.eye>X.t)continue;const x=f.x-E.x,y=footY(f.x,f.z)+1.62-E.y,z=f.z-E.z,l=Math.hypot(x,y,z);if((x*d.x+y*d.y+z*d.z)/l>.965){f.eye=X.t+3.5;f.p.stag=1;f.cd=2.4;f.tok=0;f.wu=0;f.open=1.6;f.kx+=x/l*2;f.kz+=z/l*2;f.p.blind=2.2;PL.heat=Math.min(100,PL.heat+4);S.shout(pan(f),.2);toast('Right in the coupon!');if(f.state!=='chase')f.alert()}}}
 function mist(dt){const E=PL.eye||X.cam.position,o=nozzle(),t=X.sten&&X.sten.at?X.sten.at:null;let to,h;if(t){to=t;h=t.distanceTo(E)}else{const d=aimDir();h=PL.wall?PL.wall.t:3.2;to=V(E.x+d.x*h,E.y+d.y*h,E.z+d.z*h)}P.emit(o,to.clone().sub(o).normalize(),h,PL.cap,Math.ceil(dt*[260,480,900][PL.cap]))}
 // over a wall: hands on the top, legs across, down the other side
-export function vault(x,z,h=2.2,done){if(PL.vault)return;drop();S.whoosh();PL.vault={x0:PL.x,z0:PL.z,y0:PL.fy??footY(PL.x,PL.z),x,z,y1:footY(x,z),t:0,d:1.15,h,done}}
+export function vault(x,z,h=2.2,done){if(PL.vault)return;PL.jy=PL.jv=0;drop();S.whoosh();PL.vault={x0:PL.x,z0:PL.z,y0:PL.fy??footY(PL.x,PL.z),x,z,y1:footY(x,z),t:0,d:1.15,h,done}}
 /* ---------- the bike ---------- */
-export function hop(){if(PL.down>0||W.room)return;if(BK.on){BK.on=false;const sx=Math.cos(BK.yaw),sz=-Math.sin(BK.yaw),q=go({x:BK.x-sx*.75,z:BK.z-sz*.75},BK.x,BK.z,.36);PL.x=q.x;PL.z=q.z;PL.vx=PL.vz=0;BK.v=0;PL.fy=undefined;S.rideSound(0,1,0,0);return}
-  if(X.inCastle){nag('No bikes in the castle.');return}if(Math.hypot(BK.x-PL.x,BK.z-PL.z)>3.5){if(X.mine===false){nag('Your bike\u2019s no here.');return}BK.x=PL.x;BK.z=PL.z;BK.yaw=PL.yaw;BK.y=footY(PL.x,PL.z)}BK.on=true;BK.v=Math.max(0,Math.hypot(PL.vx,PL.vz)*.7);BK.lean=0;drop();S.step();did('bike')}
-function riding(dt){const bx=BK.x,bz=BK.z,p=X.stick,K=p&&(p.x||p.y)?{...keys,KeyW:p.t?p.y<.3&&Math.hypot(p.x,p.y)>.4:p.y<-.35,KeyS:p.y>(p.t?.45:.35),KeyA:p.x<-.4,KeyD:p.x>.4,ax:-p.x}:keys;BK.k=1+up('tyres')*.07;const r=ride(dt,K,PL.yaw,PL.st);if(p&&p.t&&Math.abs(p.x)>.1)PL.yaw+=turn(BK.yaw,PL.yaw)*Math.min(1,dt*9);
-  // stopped: S backs you off, and A and D swing the bars round on the spot
-  if(Math.abs(BK.v)<.9&&!K.KeyW){const t=(K.KeyA?1:0)-(K.KeyD?1:0);if(t){BK.yaw+=t*1.57*dt;PL.yaw+=t*1.57*dt}}
+export function hop(){if(PL.down>0||W.room||pickUp())return;if(BK.on){BK.on=false;const sx=Math.cos(BK.yaw),sz=-Math.sin(BK.yaw),q=go({x:BK.x-sx*.75,z:BK.z-sz*.75},BK.x,BK.z,.36);PL.x=q.x;PL.z=q.z;PL.vx=PL.vz=0;BK.v=0;PL.fy=undefined;S.rideSound(0,1,0,0);return}
+  if(X.inCastle){nag('No bikes in the castle.');return}if(Math.hypot(BK.x-PL.x,BK.z-PL.z)>3.5){if(X.mine===false){nag('Your bike\u2019s no here.');return}BK.x=PL.x;BK.z=PL.z;BK.yaw=PL.yaw;BK.y=footY(PL.x,PL.z)}BK.on=true;BK.v=Math.max(0,Math.hypot(PL.vx,PL.vz)*.7);BK.lean=0;BK.jy=BK.jv=0;PL.jy=PL.jv=0;drop();S.step();did('bike')}
+function riding(dt){const bx=BK.x,bz=BK.z,p=X.stick,K=p&&(p.x||p.y)?{...keys,KeyW:p.t?p.y<.3&&Math.hypot(p.x,p.y)>.4:p.y<-.35,KeyS:p.y>(p.t?.45:.35),KeyA:p.x<-.4,KeyD:p.x>.4,ax:-p.x}:keys;BK.k=1+up('tyres')*.07;BK.sett=ground()==='sett'?1:0;const r=ride(dt,K,PL.yaw,PL.st);if(p&&p.t&&Math.abs(p.x)>.1)PL.yaw+=turn(BK.yaw,PL.yaw)*Math.min(1,dt*9);
+  // stopped: S backs you off, and A and D walk the bike round on the spot, feet down, no faster than feet can
+  {const t=Math.abs(BK.v)<.9&&!K.KeyW?(K.KeyA?1:0)-(K.KeyD?1:0):0;BK.sh=(BK.sh||0)+(t-(BK.sh||0))*Math.min(1,dt*6);if(Math.abs(BK.sh)>.02){BK.yaw+=BK.sh*.95*dt;PL.yaw+=BK.sh*.95*dt}}
   if(W.wet(BK.x,BK.z)&&!W.wet(bx,bz)){BK.x=bx;BK.z=bz;BK.v=0}hook.edge(BK,BK.yaw);PL.x=BK.x;PL.z=BK.z;PL.vx=-Math.sin(BK.yaw)*BK.v;PL.vz=-Math.cos(BK.yaw)*BK.v;const spr=K.ShiftLeft&&K.KeyW;puffs(dt,spr?-7:15);PL.wall=null;PL.on=false;PL.block=0;PL.run=0;
-  S.rideSound(BK.v,BK.ped,BK.skid,dt);if(r.jolt>.2){jolt(.16*r.jolt);S.step()}
+  S.rideSound(BK.v,BK.ped,BK.skid,dt);if(r.jolt>.2){jolt(.16*r.jolt);S.step()}if(r.land){jolt(.14);S.step(1,ground());PL.kp=(PL.kp||0)-.012}
   if(r.bump>1.2){const back=.3;const q=go({x:BK.x+Math.sin(BK.yaw)*back,z:BK.z+Math.cos(BK.yaw)*back},BK.x,BK.z,.36);BK.x=q.x;BK.z=q.z;BK.v=0;nag(touch()?'Pull down to brake. Keep pulling to back up.':`${keyName('back')} brakes. Hold it to back up.`,0,20)}
-  if(r.bump>3){jolt(Math.min(.6,r.bump*.06));S.clatter()}if(r.bump>6.3){over(r.bump);return}
+  if(r.bump>3.6){spill(r.bump,-Math.sin(BK.yaw),-Math.cos(BK.yaw),'wall');return}
   if(mouse.l&&!PL.rang){PL.rang=1;if(hook.throw)hook.throw();else S.bell()}if(!mouse.l)PL.rang=0;
-  const fx=-Math.sin(BK.yaw),fz=-Math.cos(BK.yaw);for(const f of fans){if(f.state==='down'||f.state==='sit'||f.team==='hearts'||f.run_>X.t||Math.abs(BK.v)<3.2)continue;const dx=f.x-BK.x,dz=f.z-BK.z,a=dx*fx+dz*fz,b=Math.abs(dx*fz-dz*fx);if(a>-.4&&a<1.25&&b<.62){f.run_=X.t+1.2;f.hit(10+BK.v*4.2,fx,fz,BK.v*.9,PL,'bike');BK.v*=.62;jolt(.35);S.clatter();PL.heat=Math.min(100,PL.heat+7)}}}
+  const fx=-Math.sin(BK.yaw),fz=-Math.cos(BK.yaw);for(const f of fans){if(f.state==='down'||f.state==='sit'||f.team==='hearts'||f.run_>X.t||Math.abs(BK.v)<3.2)continue;const dx=f.x-BK.x,dz=f.z-BK.z,a=dx*fx+dz*fz,b=Math.abs(dx*fz-dz*fx);if(a>-.4&&a<1.25&&b<.62){f.run_=X.t+1.2;f.hit(10+BK.v*4.2,fx,fz,BK.v*.9,PL,'bike');BK.v*=.62;jolt(.35);S.clatter();PL.heat=Math.min(100,PL.heat+7);if(BK.v>2.2){spill(BK.v,fx,fz,'man');return}}}}
 // too fast into a wall and you go over the bars
 function over(v){BK.on=false;BK.v=0;S.rideSound(0,1,0,0);S.fall(0);PL.over=.8;PL.stun=.9;PL.hurt=1;PL.hp-=15;PL.regen=5;jolt(.8);kick(0,-.2);const q={x:BK.x,z:BK.z};pushOut(q,.5);if(inside(q.x,q.z)){q.x=BK.x;q.z=BK.z}PL.x=q.x;PL.z=q.z;PL.vx=PL.vz=0;PL.fy=undefined;if(PL.hp<=0)floored('car')}
 /* ---------- the heart of midlothian, and what you do on it ---------- */
