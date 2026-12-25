@@ -53,7 +53,7 @@ function fallen(ox,oz,dt){if(!(dt>0)||W.room||PL.fy===undefined)return;const y=f
   if(up){PL.jy=(PL.jy||0)+up;PL.fy-=up}
   if(PL.jy>0)PL.fv=PL.jv;else{if(PL.fv<-5){jolt(.35);S.fall(0)}PL.fv=0}}
 // what stops you takes your speed as well: nobody walks on the spot against a wall
-export function halted(ox,oz,dt){fallen(ox,oz,dt);if(!(dt>0)||PL.dash>0)return;const ax=(PL.x-ox)/dt,az=(PL.z-oz)/dt;if(ax*ax+az*az<PL.vx*PL.vx+PL.vz*PL.vz){PL.vx=ax;PL.vz=az}}
+export function halted(ox,oz,dt){fallen(ox,oz,dt);if(!(dt>0))return;if(PL.dash>0){/* a quick step ends standing: what is left of it is not carried on, or its length hangs on the screen */if(PL.dash<=dt)PL.vx=PL.vz=0;return}const ax=(PL.x-ox)/dt,az=(PL.z-oz)/dt;if(ax*ax+az*az<PL.vx*PL.vx+PL.vz*PL.vz){PL.vx=ax;PL.vz=az}}
 // a hill is felt on foot: a tenth slower up a steep one, a touch quicker down. Not while a job is on: its times and its chases stay as they are
 export function climb(dt){const v=Math.hypot(PL.vx,PL.vz);let g=0;if(v>.5&&!W.room&&!X.job&&!(PL.jy>0)){const a=PL.vx/v*1.5,b=PL.vz/v*1.5;g=(footY(PL.x+a,PL.z+b)-footY(PL.x-a,PL.z-b))/3}
   PL.gr=(PL.gr||0)+(g-(PL.gr||0))*(1-Math.exp(-dt*1.5));return Math.max(.9,Math.min(1.04,1-1.2*PL.gr))}

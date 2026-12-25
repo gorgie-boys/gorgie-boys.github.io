@@ -64,7 +64,7 @@ export function player(dt){{const k=Math.exp(-dt*11);PL.ky=(PL.ky||0)*k;PL.kp=(P
   if(PL.spit>0&&PL.spGo&&PL.spit<.34){PL.spGo=0;gob()}gobTick(dt);if(BK.on){riding(dt);return}
   const[f,s]=X.hold?[0,0]:stick(),L=Math.hypot(f,s)||1,mv=(f||s)&&!(PL.stun>.2),spray=PL.on||!!X.sten&&!X.sten.off,fist=PL.mode==='fists';PL.block=(SV.set.block==='tap'?X.blockT:mouse.r||keys.KeyC)&&fist&&!(PL.kick>0)?1:0;
   const want=SV.set.run==='tap'?X.runT:keys.ShiftLeft,run=want&&f>.2&&!(PL.puff=PL.st<=2||PL.puff&&PL.st<35)&&!PL.block&&!spray;if(!mv)X.runT=0;PL.run+=((run?1:0)-PL.run)*Math.min(1,dt*8);const sp=(run?5.5:PL.block?1.4:spray?1.1:2.7)*Math.min(1,L)*climb(dt);if(run)did('run');
-  const sy=Math.sin(PL.yaw),cy=Math.cos(PL.yaw),tx=mv?(-sy*f+cy*s)/L*sp:0,tz=mv?(-cy*f-sy*s)/L*sp:0;weigh(tx,tz,dt);if(PL.dash>0){const v=12.57*PL.dash/.35;PL.vx=PL.dx*v;PL.vz=PL.dz*v}
+  const sy=Math.sin(PL.yaw),cy=Math.cos(PL.yaw),tx=mv?(-sy*f+cy*s)/L*sp:0,tz=mv?(-cy*f-sy*s)/L*sp:0;weigh(tx,tz,dt);if(PL.dash>0){const v=12*(PL.dash+dt*.5)/.35;PL.vx=PL.dx*v;PL.vz=PL.dz*v}
   let wx=PL.x,wz=PL.z;if(inside(wx,wz)){const o=outOf(wx,wz);if(o){PL.x=wx=o.x;PL.z=wz=o.z;PL.fy=undefined}}
   if(PL.as){const a=PL.as;a.t-=dt;if(a.t<=0||a.f.state==='down')PL.as=null;else{const dx=a.f.x-PL.x,dz=a.f.z-PL.z,d=Math.hypot(dx,dz)||1,q=turn(Math.atan2(-dx,-dz),PL.yaw);PL.yaw+=cl(q,-2.44*dt,2.44*dt);if(a.s>0&&d>1.15){const m=Math.min(a.s,2.6*dt);a.s-=m;PL.x+=dx/d*m;PL.z+=dz/d*m}}}
   const q={x:PL.x+PL.vx*dt,z:PL.z+PL.vz*dt};go(q,wx,wz,.36);if(W.wet(q.x,q.z)&&!W.wet(wx,wz))bank(q,wx,wz);PL.x=q.x;PL.z=q.z;scale(PL,wx,wz);halted(wx,wz,dt);hook.edge(PL,PL.yaw);
