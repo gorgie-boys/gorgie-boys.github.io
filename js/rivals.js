@@ -68,7 +68,7 @@ export const KINDS={
     lines:['I saw the real thing, son, and it wasnae you.','In my day we painted wi\u2019 a brush and we were grateful.','Away hame and ask yer faither who won.','I mind when this was all terracing, son.','Ye call that a heart? I\u2019ve seen better on a butcher\u2019s tray.']},
   wee:{name:'The Wee Team',bodies:['Male_Adult_16','Male_Adult_01','Male_Adult_02'],tall:[.85,.89],wide:[.86,.9],top:(S,n,v)=>({a:v.i%2?BLK:S.g,b:WH,pat:6}),long:1,legs:[BLK,[.016,.02,.034]],shoes:1,way:[0,0,1],hat:[['cap','k','w'],null,['cap','g','g']],walk:'cool',rest:'text',
     hp:[30,38],sp:4.8,reach:1.5,dmg:[3,5],cour:[.4,.55],wind:.7,rec:.55,orb:.9,kick:1,role:'two of them, round and round you, boots at your shins; gone when one drops',
-    lines:['Ma big brother\u2019s in the Casuals, by the way.','Haw, mister. Mister. Yer heart\u2019s squint.','We\u2019re wee, no young. There\u2019s a difference.','Mind yer shins.','Two against wan. That\u2019s just maths.']},
+    lines:['Ma big brother\u2019s in the Casuals, by the way.','Here, mister. Mister. Yer heart\u2019s squint.','We\u2019re wee, no young. There\u2019s a difference.','Mind yer shins.','Two against yin. That\u2019s just maths.']},
   top:{name:'The Top Boy',bodies:['Male_Adult_07','Male_Adult_12','Male_Adult_08'],tall:[1.04,1.08],wide:[1.03,1.07],top:()=>({a:BLK,b:BLK,pat:0}),long:1,legs:[BLK],way:[2],more:['mask'],walk:'cool',rest:'cross',lean:-.06,
     hp:[95,110],sp:4.7,reach:1.8,dmg:[10,14],cour:[1,1],wind:.8,rec:.75,guard:.5,role:'the leader and the best of them: his hands are up before yours, and he hits back; when he falls the rest scatter',
     lines:['You\u2019ll have had your wee walk, then.','I don\u2019t run. I\u2019ve folk for that.','Tell Gorgie I was asking for it.','Is that you finished? I\u2019ve no started.','Nice try. Everybody gets the one.']},
@@ -205,7 +205,7 @@ const LINE={shame:['That\u2019s somebody\u2019s grandad!','Hitting an auld man. 
   waver:['Who\u2019s got the words now?','It\u2019s gone awfy quiet.','I only ken the chorus.'],top:['That\u2019s the Top Boy down. I\u2019m away.','Naebody telt me this could happen.','Every man for himsel\u2019!'],
   quit:['Ach. I\u2019ve a bus to catch.','Away ye go. I\u2019ve said ma piece.'],fetch:'Ye want it? Fetch.'};
 const pk=a=>a[Math.floor(R()*a.length)],NAMED={},BARE={};
-function tell(f,t,hold){bubble(f,t,hold);if(f.p)f.p.tk=1+t.length*.045;S.shout(pan(f),.16*cl(1.3-f.d/30,.1,1),f.p?f.p.g.scale.x*100:1,f.d)}
+function tell(f,t,hold){bubble(f,t,hold);if(f.p)f.p.tk=1+t.length*.045;/* he who only argues does not bawl */if(!(f.kd&&f.kd.id==='auld'))S.shout(pan(f),.16*cl(1.3-f.d/30,.1,1),f.p?f.p.g.scale.x*100:1,f.d)}
 export function say(f){const k=f.kd;if(!k||k.boss||!k.lines.length||R()<.4)return false;tell(f,pk(k.lines));return true}
 // the others of his lot who are still at it, near enough to matter
 const rouse=f=>{for(const g of fans)if(g.crew===f.crew&&g!==f&&(g.state==='wander'||g.state==='spray2'||g.state==='watch')&&Math.hypot(g.x-f.x,g.z-f.z)<30){g.state='chase';g.lost=0;g.t=-R()*.6}};

@@ -218,7 +218,7 @@ function film(p,text,water,three){const G=X.G;if(!grp)make();dress(p);const y=H(
   sc.environmentIntensity=cut.env*.24;li.color.setRGB(1,.70,.42);li.intensity=cut.int*.50;if(u){u.lens.value=0;u.exposure.value=cut.exp*LIFT}S.street(0);HUD.cine(true);card(p.name,water?'Tap water':`A pint  \u00a3${p.cost}`);X.skip=()=>{if(cut&&cut.t>.35)end()};
   shot({from:L(-2.28,1.47,.20),to:L(-2.02,1.44,.34),look:L(.06,1.37,.64),dur:99,fov:42})}
 const A_drop=()=>{X.sten=null;S.spray(false);PL.on=PL.was=false;PL.block=0},LIFT=1.12;
-function roll(dt){const c=cut,G=X.G,me=G.me,t=c.t+=dt;S.place('pub',.5,0,.3,18.3);if(!me)return end();const r=me.root;r.position.copy(c.o);r.rotation.set(0,c.yaw,0);r.updateMatrixWorld(true);
+function roll(dt){const c=cut,G=X.G,me=G.me,t=c.t+=dt;S.place('pub',.9,0,.3,18.3);if(!me)return end();const r=me.root;r.position.copy(c.o);r.rotation.set(0,c.yaw,0);r.updateMatrixWorld(true);
   // up to the mouth, back it goes, and down on the bar
   const up=sm(t/.55)*(1-sm((t-2.15)/.45)),dr=sm((t-.6)/1.5),tilt=up*(.38+1.10*dr),hb=up*dr;me.rot('Spine',-.10*hb,0);me.rot('Neck',-.34*hb,0);me.rot('Head',-.22*hb,0);
   me.B.Head.getWorldPosition(v1);r.worldToLocal(v1);v1.y+=.045;v1.z+=.115;ax.set(0,Math.cos(tilt),-Math.sin(tilt));v2.copy(v1).addScaledVector(ax,-GH);v2.lerpVectors(P0,v2,up);pint.position.copy(v2);pint.rotation.x=-tilt;

@@ -19,6 +19,6 @@ export function tickPlaces(dt,close=false){if(!S.ready())return;const inn=!!W.ro
   // grass nearly all round you, not just a strip with a tree on it: the quiet of a park, folk and the town a long way off
   let g=0;if(!inn)for(let i=0;i<8;i++){const a=i*.785,d=i%2?16:7;if(W.turf(PL.x+Math.cos(a)*d,PL.z+Math.sin(a)*d))g++}S.place('meadows',inn?0:X.hill?.24:g>5?.05*(g-3):0,0,.3,18.5);
   const p=!inn&&near(pubs,30);S.place('pub',p?.42*(1-p[1]/30)**1.6:0,p?pan(p[0])*.8:0,.3,18.3);
-  const o=TILE.o,q=!inn&&!X.boss&&near(PIPES.map(p=>({x:p[0]-o[0],z:p[1]-o[1]})),170);S.place('piper',q?.75*(1-q[1]/170)**2:0,q?pan(q[0])*.8:0,.2,41.55);
+  const o=TILE.o,q=!inn&&!X.boss&&near(PIPES.map(p=>({x:p[0]-o[0],z:p[1]-o[1]})),170);S.place('piper',q?.55*(1-q[1]/170)**2:0,q?pan(q[0])*.8:0,.2,41.55);
   if(inn)return;
   if((train-=dt)<0){const r=near(rail,110);if(!r)train=15;else train=S.once('train',.28*(1-r[1]/130),pan(r[0])*.7)?240+R()*240:2}}
