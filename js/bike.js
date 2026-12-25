@@ -5,6 +5,7 @@ import {dress} from './render.js';
 import {mergeGeometries} from '../vendor/jsm/utils/BufferGeometryUtils.js';
 import {W,H,footY,cell,pushOut,inside,outOf} from './world.js';
 import {scale} from './castle.js';
+import {PL,turn} from './state.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const BK={on:false,x:-94,z:146,yaw:-1.3,v:0,lean:0,steer:0,crank:0,roll:0,pitch:0,y:0,wob:0,skid:0};let meta,bin,tex;
 export async function loadBike(){const[h,b,at]=await pack('pix/bike.gz');meta=h;bin=b.slice(at);tex=pic('bike_c',{flip:0,wrap:0})}
@@ -28,7 +29,7 @@ export class Bike{constructor(csm=true){this.g=new THREE.Group();this.g.userData
 // second and stop you at about 0.6 g (more than that and a bike goes over its front wheel); the back wheel locks. The bars cannot turn tighter than a bike can
 // (RMIN), the tyres cannot hold more than GRIP sideways, so the circle grows with the square of the speed, and the lean is the lean that speed and bend ask for.
 const C0=.08,C2=.004,TOP=8.46,FAST=12.1,BRK=6.2,GRIP=6.8,RMIN=1.7;
-export function ride(dt,keys,look,st){const b=BK,up=keys.KeyW||keys.ArrowUp,br=keys.KeyS||keys.ArrowDown,sp=keys.ShiftLeft&&st>2&&up,max=(sp?FAST:TOP)*(b.k||1),slope=b.pitch,air=b.jy>0,v0=b.v;
+export function ride(dt,keys,look,st){const b=BK,up=keys.KeyW||keys.ArrowUp,br=keys.KeyS||keys.ArrowDown,sp=keys.ShiftLeft&&st>2&&up,max=(sp?FAST:TOP)*(b.k||1),slope=b.pitch,air=b.jy>0,v0=b.v,y0=b.yaw;
   let a=0;if(!air){if(up&&b.v>-.3)a=Math.min(sp?3.3:2.7,(C0+C2*max*max)*max*(1+2*(1-cl(b.v/max,0,1)))/Math.max(b.v,.8));a-=9.8*Math.sin(slope)+Math.sign(b.v)*(C0*(b.sett?1.5:1)+C2*b.v*b.v)}
   b.bk=(b.bk||0)+((br&&!air?1:0)-(b.bk||0))*Math.min(1,dt*10);if(br&&!air)a-=b.v>.3?BRK*b.bk:(b.v>-1.4?2:0);b.v+=a*dt;if(!br&&b.v<0)b.v=Math.min(0,b.v+4*dt);if(!up&&!br&&Math.abs(b.v)<.15)b.v=0;b.v=cl(b.v,-1.6,17);b.skid=b.bk>.8&&b.v>4.5?1:0;b.brk=br?1:0;
   b.ac=(b.ac||0)+((b.v-v0)/Math.max(dt,.001)-(b.ac||0))*Math.min(1,dt*4);
@@ -46,4 +47,6 @@ export function ride(dt,keys,look,st){const b=BK,up=keys.KeyW||keys.ArrowUp,br=k
   const f=k=>footY(b.x-Math.sin(b.yaw)*k,b.z-Math.cos(b.yaw)*k),yf=f(.5),yb=f(-.5),ny=(yf+yb)/2;let g=b.y-(b.jy||0),land=0;const jolt=Math.abs(ny-g)>.03&&!air?1:0;g+=(ny-g)*Math.min(1,dt*22);
   if(air){b.jy+=b.jv*dt-4.905*dt*dt;b.jv-=9.81*dt;if(b.jy<=0){b.jy=0;b.jv=0;land=1}}const rat=b.sett&&av>1.5&&!air?Math.min(1,av/6):0;b.y=g+(b.jy||0)+(rat?Math.sin(b.roll*9.1)*.003*rat:0);
   b.pitch+=(Math.atan2(yf-yb,1)+(air?cl(b.jv*.05,-.1,.14):0)-b.pitch)*Math.min(1,dt*14);b.roll+=b.v*dt/.35;b.rr=(b.rr||0)+(b.skid?0:b.v*dt/.35);b.ped=up&&b.v<max+.5&&!air;if(b.ped)b.crank+=Math.max(1.2,b.v)*dt/.35*.36;
+  // A or D turns you as well as the bike, so it stays turned when you let go; hands off, it steers to where you look
+  b.kt=Math.abs(key)>.1?.35:Math.max(0,(b.kt||0)-dt);if(b.kt>0){PL.yaw+=turn(b.yaw,y0);if(Math.abs(key)>.1)PL.yaw+=turn(b.yaw,PL.yaw)*(1-Math.exp(-dt*5))}
   return{bump,jolt:jolt*Math.min(1,av/6),land,rat}}
