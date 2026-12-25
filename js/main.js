@@ -7,6 +7,7 @@ import {settle} from './cull.js';
 import {loadBike} from './bike.js';
 import {statues} from './arms.js';
 import {init,tick,PL} from './game.js';
+import {stalled} from './input.js';
 import {JOBS,WHO} from './lines.js';
 import {where} from './tile.js';
 import {LITE,SMALL,lost} from './pix.js';
@@ -98,5 +99,5 @@ try{
     if(gap<9.5&&G.quality!=='sharp')return;                                                      // 120 pictures a second and more: every second one will do
     const wide=G.map&&G.map.M.on;if(test||G.on()||wide)seen=t;if(t-seen>4000&&gap<48)return;      // nobody is playing: idle along quietly
     if(LITE&&!G.sixty&&gap<30)return;
-    if(t-seen<4000)adapt(gap/1000);const dt=Math.min(.05,Math.max(0,gap/1000));last=t;if(!G.hold||G.live)try{tick(dt)}catch(e){if(bad++<5)console.error(e)}if((!G.hold||test)&&!G.still)G.draw()};requestAnimationFrame(loop);
+    if(t-seen<4000)adapt(gap/1000);if(gap>1000&&!G.hold)stalled();/* a long stop is never a long step: a twentieth of a second at most */const dt=Math.min(.05,Math.max(0,gap/1000));last=t;if(!G.hold||G.live)try{tick(dt)}catch(e){if(bad++<5)console.error(e)}if((!G.hold||test)&&!G.still)G.draw()};requestAnimationFrame(loop);
   LD.p(1);G.boot();LD.keep()}catch(e){console.error(e);LD.fail('Haar.','Edinburgh is in there somewhere, but it would not load. ('+(e&&e.message||'one of the files')+')')}

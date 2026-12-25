@@ -14,6 +14,8 @@ export function grab(){if(X.test||C.touch||document.pointerLockElement)return;wa
 function ask(){if(document.pointerLockElement||!X.on)return;try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch{}setTimeout(()=>{if(document.pointerLockElement||!X.on||M.on||MAP.on)return;if(performance.now()-want<1500){ask();return}X.drag=true;if(!told){told=true;toast('Click the game to catch the mouse, or hold the right button and drag to look.')}},document.pointerLockElement?0:performance.now()-want<200?300:100)}
 export const free=()=>{want=0;if(document.pointerLockElement)document.exitPointerLock()};
 export function clearKeys(){for(const k in keys)keys[k]=false;mouse.l=mouse.r=0;X.stick=null}
+// the page stood still for over a second: a key let go meanwhile may never have said so. Forget them; one still held says so itself, Shift and Alt do not
+export function stalled(){for(const k in keys)if(!/^(Shift|Alt)/.test(k))keys[k]=false;X.stick=null}
 function press(k){if(X.intro){if(X.intro.on)X.intro.t=0;return}if(k==='KeyA'||k==='KeyD')struggle(k);if(X.skip){X.skip();return}
   if(talking()){if(k==='KeyG'||k==='Enter'||k==='Space')next();else if(k==='KeyX')no();else if(k==='KeyM'&&!X.talk)setTimeout(C.map,0);else if(k==='KeyP'||k==='Escape')C.pause();return}
   if(k==='KeyP'||k==='Escape'){C.pause();return}if(k==='KeyM'){setTimeout(C.map,0);return}if(PL.down>0)return;
@@ -30,7 +32,7 @@ export function initInput(c){C=c;cv=c.canvas;
   for(const t of['gesturestart','gesturechange'])addEventListener(t,e=>{if(live()||MAP.on)e.preventDefault()},{passive:false});
   addEventListener('mousemove',e=>{if(!live()||!(document.pointerLockElement||X.drag&&e.buttons&2))return;if(Math.abs(e.movementX)>400||Math.abs(e.movementY)>400)return;/* browsers sometimes report one wild jump */const k=((mouse.l||X.sten)&&PL.mode==='can'?.0019:.0036)*SV.set.sens*zoom();turnBy(-e.movementX*k,-e.movementY*k)});
   document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement){X.drag=false;want=0}else if(X.on&&!X.test&&!M.on&&!MAP.on&&!X.leaving&&!want)C.pause()});
-  addEventListener('blur',()=>{clearKeys();if(X.on&&!X.test&&!M.on&&!MAP.on&&!X.leaving&&document.hidden)C.pause()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&X.on&&!X.test&&!M.on&&!MAP.on)C.pause();S.hidden&&S.hidden(document.hidden)});
+  addEventListener('blur',()=>{clearKeys();if(X.on&&!X.test&&!M.on&&!MAP.on&&!X.leaving&&document.hidden)C.pause()});document.addEventListener('visibilitychange',()=>{if(document.hidden)clearKeys();if(document.hidden&&X.on&&!X.test&&!M.on&&!MAP.on)C.pause();S.hidden&&S.hidden(document.hidden)});
   addEventListener('gamepadconnected',()=>{pad=true});addEventListener('touchend',()=>{if(X.on)S.start()},{passive:true})}
 // a longer lens makes the same turn look bigger: this keeps the picture moving at one speed under your hand
 export const zoom=()=>cl(Math.tan((X.cam?.fov||64)*.008727)/.8391,.4,1.3);
