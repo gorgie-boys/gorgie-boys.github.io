@@ -12,7 +12,6 @@ import {LITE} from './pix.js';
 import * as GR from './ground.js';
 import {PUBS,pubName} from './pubdata.js';
 import {SV} from './save.js';
-import {streetAt} from './crew.js';
 const TEST=new URLSearchParams(location.search).has('test'),cl=(v,a,b)=>v<a?a:v>b?b:v,now=()=>performance.now();
 /* ---------- the sheet: 15.6 by 10.4 km, Cramond to Musselburgh, the Forth to the bypass ---------- */
 const BOX=[-6500,9100,-5800,4600],SW=BOX[1]-BOX[0],SH=BOX[3]-BOX[2],CS=400,NX=Math.ceil(SW/CS),NZ=Math.ceil(SH/CS),NC=NX*NZ;
@@ -309,8 +308,6 @@ function mini(bs,bx,bz,BM,BP){const c=bs.getContext('2d'),r=BM/2,ox=TILE.o[0],oz
   c.fillStyle=st===2?'#cba3b0':st===3?mix(mix(HUD.rival(),'#ffffff',.5),BLD,.45):BLD;c.fill('evenodd');c.strokeStyle=st===2?'#a97f8d':BLDE;c.lineWidth=.6;c.stroke();
   const rs=W.map.roads.filter(o=>{for(let i=0;i<o.l.length;i+=2)if(Math.abs(o.l[i]-bx)<r+40&&Math.abs(o.l[i+1]-bz)<r+40)return true}),small=o=>/service|foot|path|steps|cycle|pedes/.test(o.c);
   for(const pass of[0,1])for(const o of rs){const sm=small(o),w=sm?Math.min(3,(o.w||3)*.7):o.w||5;c.strokeStyle=pass?(sm?'#faf6ee':ROAD):sm?EDGE2:EDGE;c.lineWidth=w+(pass?0:sm?1:1.7);c.beginPath();for(let i=0;i<o.l.length;i+=2)c.lineTo(o.l[i],o.l[i+1]);c.stroke()}
-  // a long street is taken a part at a time (Gorgie Road West, Gorgie Road, Gorgie Road East): the little map colours whole streets by itself, the parts are done here
-  {const ks=Object.keys(X.claims);c.strokeStyle='#d0103c';c.lineWidth=6;for(const o of rs)if(o.n&&!X.claims[o.n]&&ks.some(s=>s.startsWith(o.n+' ')))for(let i=0;i<o.l.length-2;i+=2){const s=streetAt((o.l[i]+o.l[i+2])/2,(o.l[i+1]+o.l[i+3])/2);if(!s||!X.claims[s]||!s.startsWith(o.n))continue;c.beginPath();c.moveTo(o.l[i],o.l[i+1]);c.lineTo(o.l[i+2],o.l[i+3]);c.stroke()}}
   for(const o of rs)if(o.n&&!small(o))mm.rs.push(o);
   if(D.ok){const F=D.rail;c.save();c.translate(-ox,-oz);for(const q of[0,2]){c.beginPath();let n=0;each(F.ix,x0+ox,z0+oz,x1+ox,z1+oz,i=>{if(F.tc[i]===q){line(c,F,i);n++}});if(!n)continue;c.strokeStyle=q?TRAM:RAIL;c.lineWidth=q?1.6:2.2;c.stroke();if(!q){c.lineCap='butt';c.setLineDash([3,3]);c.strokeStyle=PAPER;c.lineWidth=1;c.stroke();c.setLineDash([]);c.lineCap='round'}}c.restore()}
   return true}
