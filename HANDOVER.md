@@ -1,22 +1,31 @@
-NOT READY: not played. The festival has never been run in the full game (no game browser came free), so all five of its parts are switched off; merged as it is, a player sees the game exactly as on main.
+NOT READY: three places are switched on, but this joined tree (online release 720f942 plus the last mends) has been seen on the plain test page only, not in the full game. One run of `?test&d=castle` decides (list below). To switch everything off again: `ON = []` in `js/fest.js`.
 
 # HANDOVER: mac/fringe
 
 Job: more of the Fringe: flyerers and street performers where they would really be in August. Design: `handover/DESIGN.md`.
 
-## State at this push
+## State at this commit
 
-The branch holds the latest `main` (f1a1590). On top of it: the core (`js/fest.js`), five packages, and five short hooks in `js/fringe.js`.
+The branch holds the online release 720f942. `ON` in `js/fest.js` names all five packages, and two lists beside it say how much of them a player gets: `OPEN` (places: the Mound, the Grassmarket, the bandstand) and `SHUT` (acts left out: the statue). On a phone nothing at all is built. `?packs=all` still shows every place and every act, on a phone too.
 
-`export const ON = [];` near the top of `js/fest.js` is the switch. To see everything without changing a file: `?packs=all` in the address. To switch it on for players: `export const ON = ['acts1', 'acts2', 'dress', 'flyer', 'play'];`. The parts do not need one another, but they have only been tried all together or one at a time, never some without others: without `acts1` the bandstand has benches and no piper.
+ON for players, on a computer: escape artist, caricaturist, stalls, box office, posters, bunting and people with flyers on the Mound; quartet, poet and stalls in the Grassmarket; piper and benches at the bandstand; the hats, hiding in an audience and the ring you must not ride through, at these three.
 
-New at this push: with `ON` empty the core now says no at once (one line in `init`). Before, an empty list still put groups of people about at each place, because the judges' mends had moved those people into the core.
+OFF, and why:
+- West Parliament Square: about 6 ms a picture dearer than without in the full game (23.7 against 17.7 ms, best of five), not thinned yet; and the unicyclist's jump on and off, now half a second, still looks stiff in the air.
+- the silver statue: his coin hat hung in the air in the full game. It now looks for ground as high as his own, but that was not seen in the full game.
+- the High Street and Hunter Square: no whole show watched, no story job played there with the festival on.
+- Bristo Square, George Square, the Meadows, St Andrew Square, George Street: never seen in the full game. In both tents the mast stands between door and stage, and no performer was seen in the big one.
+- phones: never run.
 
-## Finished and working in the game as a player gets it
+Seen in the full game (branch at 95b26bf, 1280x800, castle with everything on, castle with `?oldfringe`, part of 3_-2): no page errors; a flyer taken, a badge bought, a poem typed, the hat with and without a pound, a walk and a ride through a ring. Cost, best of five, with and without: the Mound 13.0 and 13.1 ms, the quartet 23.3 and 22.9 ms, on a busy Mac; the middle values were 1.1 and 4.5 ms dearer.
 
-Nothing new. The hooks and the core are there and idle.
+Mended since, seen on the plain page only: the chain is dark steel, thinner and closer to him; no string of flags where any flag would hang less than 2.6 m above the ground, two metres to either side included (the fault was a terrace edge with a drop of 2.1 m on the Mound); "Lost in the crowd." only when somebody is after you; the unicycle and the statue's hat as above.
 
-## Built, seen on a plain test page only, and SWITCHED OFF
+To be played before it goes online, `?test&d=castle`: no page errors; the Mound at (156, -285): no flags at face height; the escape artist's chain; `G.time(8)` at (136, -292) and (116, 172) against `?oldfringe`; one story job that starts or ends in castle; then 3_-2 loads without errors (the Mound and the Grassmarket reach into it).
+
+What follows was written before that run in the full game; where it differs, the lines above hold.
+
+## The five packages
 
 - `acts1`: fire juggler on a tall unicycle (West Parliament Square, Bristo Square), escape artist and silver statue (the Mound), magician (High Street), piper (the bandstand in West Princes Street Gardens).
 - `acts2`: string quartet and a poet with a typewriter (Grassmarket; a quartet in St Andrew Square too), caricaturist (the Mound, Bristo Square), five singers (Hunter Square), one-man band (George Square), silent disco tour (walks the High Street).

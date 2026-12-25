@@ -187,7 +187,7 @@ function past(r) {
   if (best) { P.lx = best[0]; P.lz = best[1] }
   P.lost = Math.max(P.lost || 0, 2.6);     // out of sight long enough: js/polis.js starts to look for you
 }
-let still = 0, hid = null, told = -99, pulse = 0, first = 1, hp = 100, hitAt = -99;
+let still = 0, hid = null, told = -99, pulse = 0, hp = 100, hitAt = -99;
 const shuffled = [];
 function crowd(dt, sp) {
   let at = null;
@@ -202,7 +202,7 @@ function crowd(dt, sp) {
     if (hid !== at) {
       const st = PO.P && PO.P.st || 'idle', real = w.rival || /chase|search|coming|scene/.test(st);
       hid = at; pulse = 0; closeUp(at);
-      if (clock - told > 20 && (real || first && st === 'idle')) { told = clock; first = 0; FE.toast('Lost in the crowd.') }
+      if (clock - told > 20 && real) { told = clock; FE.toast('Lost in the crowd.') }
       FE.hide(3); past(at);
     }
     if ((pulse -= dt) <= 0) { pulse = 1; FE.hide(3) }
@@ -587,7 +587,7 @@ function arrivals() {
   if (!got.round && TIER_A.every(k => seen[k])) {
     got.round = 1; nextLine = clock + 8;
     if (FE.SV) FE.SV.quid = (FE.SV.quid || 0) + 10;
-    FE.toast('Every big pitch of the festival seen. One flyer had \u00a310 folded in it.', 1);
+    FE.toast('Every big pitch seen. Here\u2019s \u00a310 for the shoe leather.', 1);
     FE.keep();
     return;
   }

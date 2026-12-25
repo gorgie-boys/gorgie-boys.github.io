@@ -170,7 +170,7 @@ const CARD = [['SCONES', 'Plain', '\u00a32', 'Cheese', '\u00a33', 'With jam', '\
   ['WAFFLES', 'Plain', '\u00a34', 'Syrup', '\u00a35', 'The lot', '\u00a37'], ['BADGES', 'One', '\u00a31', 'Three', '\u00a32', 'A daft one', '\u00a31'],
   ['STOVIES', 'Wee', '\u00a34', 'Big', '\u00a36', 'Oatcake', '\u00a31'], ['TABLET', 'A bit', '\u00a32', 'A bag', '\u00a35', 'A slab', '\u00a39']];
 const SOLD = [['a tattie scone', 2, 'Still warm. Gone in two bites.'], ['a cup of soup', 3, 'Lentil. Hotter than the sun.'], ['a waffle', 4, 'It bends in the middle and so do you.'],
-  ['a badge', 1, 'It says I SAT THROUGH IT.'], ['a wee stovies', 4, 'Your granny\u2019s were better. These are close.'], ['a bit of tablet', 2, 'Pure sugar. You can see through time.']];
+  ['a badge', 1, 'It says I SAT THROUGH IT.'], ['a plate of stovies', 4, 'Your granny\u2019s were better. These are close.'], ['a bit of tablet', 2, 'Pure sugar. You can see through time.']];
 // whose board stands in which place: a venue is where its name says it is
 const HOST = {wps: 'The Cold Hall', hunter: 'The Bothy', mound: 'The Wee Shed', grass: 'The Damp Cellar', bristo: 'The Drookit Dome', gsq: 'Lecture Room Q',
   meadow: 'The Sideways Tent', sas: 'Back of a Van', asm: 'Upstairs at the Chippy'};
@@ -700,6 +700,15 @@ function over(a, c) {
     if (!t.tree) continue;
     const dx = c[0] - a[0], dz = c[2] - a[2], L2 = dx * dx + dz * dz || 1, u = Math.max(0, Math.min(1, ((t.x - a[0]) * dx + (t.z - a[2]) * dz) / L2));
     if (Math.hypot(a[0] + dx * u - t.x, a[2] + dz * u - t.z) < 3.2) return false;
+  }
+  // the ground may rise between the two ends, or a terrace end beside the string: every flag has to hang well above a head, two metres to either side too
+  const L = Math.hypot(c[0] - a[0], c[1] - a[1], c[2] - a[2]), sag = Math.min(1.6, L * .055), m = Math.max(4, Math.ceil(L));
+  for (let i = 1; i < m; i++) {
+    const t = i / m, y = a[1] + (c[1] - a[1]) * t - sag * 4 * t * (1 - t) - .44;
+    for (const s of [0, 1.1, -1.1, 2.2, -2.2]) {
+      const x = a[0] + (c[0] - a[0]) * t + (c[2] - a[2]) / L * s, z = a[2] + (c[2] - a[2]) * t - (c[0] - a[0]) / L * s;
+      if (cell(x, z) !== 2 && y - footY(x, z) < 2.6) return false;
+    }
   }
   return true;
 }

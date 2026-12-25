@@ -256,12 +256,13 @@ const unicycle = {
     beats(a, u, RIDE);
     if (!p.mesh.visible) return;
     // 0 talk on the stand, 10 up he goes, 14 the torches, 28.6 and 31.2 one of them high, 34 all caught, 36 down, 37.2 the bow
-    const k = u < 10 ? 0 : u < 11.4 ? ease((u - 10) / 1.4) : u < 36 ? 1 : u < 37.2 ? 1 - ease((u - 36) / 1.2) : 0;
+    // on and off are jumps of half a second each: any longer and he hangs in the air
+    const k = u < 10.6 ? 0 : u < 11.15 ? (u - 10.6) / .55 : u < 36.2 ? 1 : u < 36.7 ? 1 - (u - 36.2) / .5 : 0;
     const bal = ease((u - 11.2) / .8) * (1 - ease((u - 35) / .9));
     a.rock += dt * 2.3;
     const lean = roll(a, Math.sin(a.rock) * ROLL * bal * (1 + .3 * ease((14.5 - u) / 2)), Math.sin(a.rock * .53) * .015 * bal);
     a.uni.updateMatrixWorld(true);
-    const seat = a.uni.localToWorld(C1.set(0, SIT, -.03)), hop = Math.sin(k * 3.1416) * .16;
+    const seat = a.uni.localToWorld(C1.set(0, SIT, -.03)), hop = Math.sin(k * 3.1416) * .42;
     p.root.position.set(wx(a, SIDE, 0), a.sy, wz(a, SIDE, 0)).lerp(seat, k); p.root.position.y += hop;
     p.root.rotation.set(lean * .4 * k, a.yaw, 0, 'YXZ');
     p.play(u < 10 ? u % 6 < 3 ? 'talk' : 'show' : 'idle');
@@ -361,12 +362,12 @@ function roll(a, turn, side) {
 
 /* ---------- the escape artist (the Mound) ---------- */
 // a real chain: long links, each a quarter turn from the last, laid in order along a curve, so that it can be paid out link by link
-const LINK = [.6, .62, .65];
+const LINK = [.17, .175, .19];
 function layer(b, lite) {
   const M = new THREE.Matrix4(), step = lite ? .101 : .0875, k = lite ? 1.15 : 1;
   const link = (x, o, q, n) => {
     const y = V().crossVectors(o, x).normalize(); o.crossVectors(x, y);
-    const g = new THREE.TorusGeometry(.027 * k, .009 * k, lite ? 4 : 5, lite ? 7 : 9).scale(1.62, 1, 1);
+    const g = new THREE.TorusGeometry(.02 * k, .006 * k, lite ? 4 : 5, lite ? 7 : 9).scale(2.19, 1, 1);
     if (n % 2) g.rotateX(1.5708);
     b.add(g, LINK, null, M.makeBasis(x, y, o).setPosition(q));
   };
@@ -395,11 +396,11 @@ function girth(t, y) {
 const TURNS = 3.2, FROM = 2, LOW = 1.06, RISE = .29;
 function chainGeo(lite) {
   const b = new FE.Bits(), lay = layer(b, lite);
-  const on = (t, y, out = .018) => { const r = girth(t, y) + out; return V(Math.sin(t) * r, y, Math.cos(t) * r); };
+  const on = (t, y, out = .01) => { const r = girth(t, y) + out; return V(Math.sin(t) * r, y, Math.cos(t) * r); };
   lay(f => on(f * TURNS * 6.2832 + FROM, LOW + RISE * f + .01 * Math.sin(f * 40)));
   b.wound = b.I.length;
-  lay(f => on(-1.25 + 2.4 * f, 1.12 + .26 * f, .034));
-  lay(f => on(1.25 - 2.4 * f, 1.12 + .26 * f, .034));
+  lay(f => on(-1.25 + 2.4 * f, 1.12 + .26 * f, .022));
+  lay(f => on(1.25 - 2.4 * f, 1.12 + .26 * f, .022));
   b.crossed = b.I.length;
   lock(b, V(-.01, 1.235, girth(0, 1.235) + .052));
   return b;
@@ -691,7 +692,10 @@ const statue = {
     c.castShadow = true; a.cane = FE.live(c);
     a.loose = [a.hatm, a.cane]; show(a.loose, false);
     // the hat for the coins stands in front of the plinth, clear of it
-    a.hat = FE.hat(a, wx(a, .22, .78), wz(a, .22, .78));
+    // on ground as high as his own: beside a wall or a step the nearest spot may be half a metre up
+    const g0 = footY(a.x, a.z), lv = q => Math.abs(footY(wx(a, ...q), wz(a, ...q)) - g0);
+    const hq = [[.22, .78], [-.22, .78], [.62, .66], [-.62, .66], [.84, .2], [-.84, .2]].sort((m, n) => (lv(m) > .1) - (lv(n) > .1))[0];
+    a.hat = FE.hat(a, wx(a, ...hq), wz(a, ...hq));
     // his audience: a half circle well back from the plinth, open at the front so that he and the hat can be seen and reached
     const r = a.r; a.r = 2.05;
     a.ring = FE.ring(a, {n: FE.LITE ? 15 : 11, arc: 3.6}); a.r = r;

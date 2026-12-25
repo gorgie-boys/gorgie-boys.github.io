@@ -19,14 +19,17 @@ import * as SELF from './fest.js';
 // The packages that are switched on.
 // ids: 'acts1', 'acts2', 'dress', 'flyer', 'play'. To try one before it is on: ?packs=flyer,dress or ?packs=all in the address.
 // ?fest=flyer loads that one and nothing else, whatever is switched on: that is how to see what one of them costs.
-// Empty until the festival has been played in the full game: with nothing on and nothing asked for, init says no and the game is as it was before.
-export const ON = [];
+// Empty it to switch the festival off: with nothing on and nothing asked for, init says no and the game is as it was before.
+export const ON = ['acts1', 'acts2', 'dress', 'flyer', 'play'];
 const PACKS = {acts1: 'festacts1', acts2: 'festacts2', dress: 'festdress', flyer: 'festflyer', play: 'festplay'};
 const QS = new URLSearchParams(location.search), TEST = QS.has('test'), MARK = QS.has('festmark');
 const names = k => (QS.get(k) || '').split(',').filter(Boolean), asked = names('packs'), only = QS.has('fest') ? names('fest') : null;
 const wanted = id => only ? only.includes(id) : ON.includes(id) || asked.includes('all') || asked.includes(id);
 
 export const LITE = PHN;
+// What players get when ON is not empty: only the places that have been played in the full game and found good, on a computer, without the
+// acts named in SHUT. Anything asked for in the address (packs, fest, festmark) shows every place and every act, on a phone too.
+const OPEN = ['mound', 'grass', 'band'], SHUT = ['statue'], TRIAL = MARK || !!only || asked.length > 0;
 export let G = null, SV = null;
 // the six acts, the flyer people, the rings and the hats that js/fringe.js already has on the Mile (null where there is no Mile)
 export let old = null;
@@ -188,6 +191,7 @@ export function spot(p, r, o = {}) {
 }
 function reserve() {
   for (const p of places) for (const [kind, hx, hz, o = {}] of BILL[p.id] || []) {
+    if (!TRIAL && SHUT.includes(kind)) continue;
     if (o.pitch === 0) { pitches.push({kind, p, x: p.x, z: p.z, yaw: p.dir, r: 0, bare: 1, a: null}); continue; }
     // the whole circle, crowd and all, close to the hint; failing that further off; failing that with less room for the crowd
     const [r, pad] = ROOM[kind] || [2, 1.5], h = hx === undefined ? o : {...o, x: hx, z: hz};
@@ -665,8 +669,10 @@ export async function init(g, c) {
   if (up) return true;
   if (!TILE || !g || !c) return false;
   if (!MARK && !Object.keys(PACKS).some(wanted)) return false;     // nothing is switched on: no crowds, no thinning, no prompts
+  if (LITE && !TRIAL) return false;
   G = g; SV = c.SV; bubble_ = c.bubble; toast_ = c.toast; save_ = c.save; old = c.old || null;
   findPlaces();
+  if (!TRIAL) for (let i = places.length - 1; i >= 0; i--) if (!OPEN.includes(places[i].id)) places.splice(i, 1);
   G.fest = SELF;
   px = PL.x; pz = PL.z;
   if (places.length) {
