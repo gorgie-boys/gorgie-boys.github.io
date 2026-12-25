@@ -57,7 +57,8 @@ const SHUG=['Fifty. A heart for every five days, like I said.','I asked ye if ye
 function shug(){import('./jobs.js').then(j=>j.talk('shug','fifty',SHUG.map((t,i)=>({who:'Big Shug',t,id:'fifty_'+i})),{far:1})).catch(()=>{})}
 function tell(dt){hold-=dt;if(X.job||X.again||X.quiet||X.talk||X.shot||X.stage||X.intro||X.chased||X.leaving||X.sten||PL.on||PL.down>0||!X.on||talking()){calm=0;return}
   calm+=dt;if((look-=dt)>0)return;look=.5;tops();
-  const o=once();if(o['due_'+TILE.k]&&calm>2.6&&count()>=X.win){whole();return}
+  // the last street can also come in a job, or back off the Painter when you catch him (rivals.js): neither says that the district is whole
+  const o=once();if(calm>2.6&&X.win&&count()>=X.win&&PLACES[TILE.k]&&(o['due_'+TILE.k]||!o['whole_'+TILE.k])){whole();return}
   if(word&&(word-=.5)<=0){word=0;if(calm>2)shug();else word=2;return}
   // a save that had its ten or twenty before anybody was counting is not told so now; fifty it is told, for nobody ever was
   const n=total();if(n>=FIFTY){if(!o.fifty&&calm>3&&hold<0)fifty();return}
