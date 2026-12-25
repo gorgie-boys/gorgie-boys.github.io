@@ -42,7 +42,7 @@ export function banner(a,b,t=2.6,hi=0){const e=el.ban;e.firstChild.textContent=a
 export function toast(t,w){if(T||bt>.4&&!bh&&!w){if(!wait.some(q=>q[0]===t)&&wait.length<3)wait.push([t,w]);return}for(const d of el.tos.children)if(d.t===t){d.life=2.6;return}const d=mk('div',w?'w':'',el.tos);d.textContent=d.t=t;d.life=2.6;while(el.tos.children.length>2)el.tos.firstChild.remove()}
 // the same line at most once every few seconds
 const said={};export function nag(t,w=1,every=4){if(said[t]>t0)return;said[t]=t0+every;toast(t,w)}
-const bubs=[];export function bubble(f,t,hold=0){for(let i=bubs.length-1;i>=0;i--)if(bubs[i].f===f){bubs[i].e.remove();bubs.splice(i,1)}const e=mk('div',C.folk&&C.folk.includes(f)?'bub folk':'bub',el.bubs);e.textContent=t;bubs.push({f,e,t:hold||Math.max(2,1.1+t.length*.055)});while(bubs.length>4){bubs[0].e.remove();bubs.shift()}}
+const bubs=[];export function bubble(f,t,hold=0){for(let i=bubs.length-1;i>=0;i--)if(bubs[i].f===f){bubs[i].e.remove();bubs.splice(i,1)}const e=mk('div',C.folk&&C.folk.includes(f)?'bub folk':'bub',el.bubs);/* not seen till it has its place: for one picture it stood in the corner, over the street's name */e.style.display='none';e.textContent=t;bubs.push({f,e,t:hold||Math.max(2,1.1+t.length*.055)});while(bubs.length>4){bubs[0].e.remove();bubs.shift()}}
 export function clearBubbles(){for(const b of bubs)b.e.remove();bubs.length=0}
 /* ---------- talking ---------- */
 let T=null;export const talking=()=>T;
