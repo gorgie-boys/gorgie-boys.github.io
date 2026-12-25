@@ -59,49 +59,85 @@ const SAY = {
   drama: {
     pitch: [
       ['We devised it ourselves', 'over one long weekend', 'and it shows. In a good way.'],
-      ['It\u2019s an hour and ten', 'with no interval', 'because you\u2019d leave.']],
-    follow: ['We do a matinee!', 'There\u2019s a bit with a ladder!'],
-    give: ['Not our audience.', 'Right. Back to first positions.'],
-    thanks: ['You won\u2019t regret it. You might.']},
+      ['It\u2019s an hour and ten', 'with no interval', 'because you\u2019d leave.'],
+      ['One of us is the sea', 'one of us is the lighthouse', 'and nobody wants to be the gull.'],
+      ['We built the set ourselves', 'out of another set', 'and they\u2019d like it back.']],
+    follow: ['We do a matinee!', 'There\u2019s a bit with a ladder!', 'You\u2019d be a third of the audience!', 'It\u2019s nearly all in English!',
+      'You get a blanket! It gets wet!'],
+    give: ['Not our audience.', 'Right. Back to first positions.', 'We\u2019ll use that. In the show.', 'And hold. And breathe.',
+      'They never even asked about the gull.'],
+    thanks: ['You won\u2019t regret it. You might.', 'We have an audience. Act natural.', 'Tell a friend. Tell two. Please.']},
   comic: {
     pitch: ['It\u2019s my own show. I\u2019m in it. Please.', 'One hour. Me and a chair. The chair\u2019s good.',
-      'I do this bit for free. It\u2019s the best bit.'],
-    follow: ['Nine came yesterday. Nine!', 'I\u2019ve a loan out on this, pal.'],
-    give: ['Aye. That\u2019s fair.', 'I\u2019ll tell the chair you said no.'],
-    thanks: ['That\u2019s ten. Ten\u2019s a crowd.']},
+      'I do this bit for free. It\u2019s the best bit.', 'It\u2019s an hour. Forty minutes if nobody laughs.',
+      'My mum\u2019s seen it. She said the room was lovely.'],
+    follow: ['Nine came yesterday. Nine!', 'I\u2019ve a loan out on this, pal.', 'You\u2019d double the crowd!', 'I\u2019ll do it for you here! Right now!',
+      'My heckler never turned up! You could do it!'],
+    give: ['Aye. That\u2019s fair.', 'I\u2019ll tell the chair you said no.', 'I\u2019d walk past me and all.', 'That\u2019s going in the act.',
+      'Right. Who\u2019s next. Nobody. Right.'],
+    thanks: ['That\u2019s ten. Ten\u2019s a crowd.', 'Magic. Sit at the front. Laugh early.', 'Ta. I\u2019d greet, but that\u2019s the second half.']},
   grand: {
-    pitch: ['Friend! I trained for this. Three whole weeks.', 'It has everything. It even has an interval.'],
-    follow: ['There are seats, friend! Some have backs!', 'I do all my own thunder!'],
-    give: ['Another empty seat. I\u2019ll play to it.', 'The stage will hear of this.'],
-    thanks: ['Front row, friend. I\u2019ll be watching you.']},
+    pitch: ['Friend! I trained for this. Three whole weeks.', 'It has everything. It even has an interval.',
+      'Friend! I die twice. The second one\u2019s better.', 'The critic wept, friend! It was hay fever.', 'I play nine parts, friend. Eight are guards.'],
+    follow: ['There are seats, friend! Some have backs!', 'I do all my own thunder!', 'There\u2019s a sword, friend! It\u2019s nearly real!',
+      'The cloak\u2019s at the cleaners! Come anyway!', 'I could do you a bit now, friend! Stand back!'],
+    give: ['Another empty seat. I\u2019ll play to it.', 'The stage will hear of this.', 'Then I go on alone. As usual.', 'So be it, friend. So be it.',
+      'Cut down in my prime. At ten to two.'],
+    thanks: ['Front row, friend. I\u2019ll be watching you.', 'Friend! I\u2019ll bow to you personally.', 'At last. A person of taste.']},
   temp: {
-    pitch: ['I\u2019m not in it. I\u2019m paid by the box.', 'My pal\u2019s seen it. He said it was indoors.'],
-    follow: ['You could just take it and bin it!', 'There\u2019s a bin right there, pal. I\u2019d not tell.'],
-    give: ['Four hundred to go.', 'Fair enough. I\u2019d not go either.'],
-    thanks: ['That\u2019s one. Magic.']},
+    pitch: ['I\u2019m not in it. I\u2019m paid by the box.', 'My pal\u2019s seen it. He said it was indoors.',
+      'I\u2019ve no idea what it is. It\u2019s got a poster.', 'They said to smile. That\u2019s extra.'],
+    follow: ['You could just take it and bin it!', 'There\u2019s a bin right there, pal. I\u2019d not tell.',
+      'It\u2019s good thick paper! You could write on it!', 'Fold it up, it\u2019ll steady a table!', 'Go on, it\u2019s one less for me to carry!'],
+    give: ['Four hundred to go.', 'Fair enough. I\u2019d not go either.', 'Back in the box it goes.', 'No bother. I\u2019m here till six either way.',
+      'That\u2019s what I\u2019d have done.'],
+    thanks: ['That\u2019s one. Magic.', 'You\u2019re a star. Don\u2019t feel you have to read it.', 'Ta. That\u2019s my arm lighter.']},
   lab: {
-    pitch: ['It\u2019s science, but with jokes.', 'Nine out of ten stayed to the end.', 'The doctorate\u2019s pending. So\u2019s the lab coat.'],
-    follow: ['The hypothesis is you\u2019ll like it!', 'There\u2019s a graph. It goes up!'],
-    give: ['Result: negative. Noted.', 'That\u2019s still data.'],
-    thanks: ['Sample size: one.']},
+    pitch: ['It\u2019s science, but with jokes.', 'Nine out of ten stayed to the end.', 'The doctorate\u2019s pending. So\u2019s the lab coat.',
+      'There\u2019s a quiz. It\u2019s not marked. It is noted.', 'We had a control group. They went to the pub.'],
+    follow: ['The hypothesis is you\u2019ll like it!', 'There\u2019s a graph. It goes up!', 'You get to press the button!',
+      'It\u2019s hardly dangerous at all!', 'We need you for the average!'],
+    give: ['Result: negative. Noted.', 'That\u2019s still data.', 'I\u2019ll put you down as an outlier.', 'No effect observed.',
+      'We\u2019ll adjust for that.'],
+    thanks: ['Sample size: one.', 'Two more and it counts as a trend.', 'Noted. In pencil.']},
   kin: {
-    pitch: ['I\u2019ve to give out forty of these before I get my tea.', 'I\u2019ve not seen it myself. I hear it\u2019s long.'],
-    follow: ['I\u2019m only out here till four.', 'Take two. Please. I\u2019ve a bad knee.'],
-    give: ['I\u2019ll say you were busy.', 'Still forty to go.'],
-    thanks: ['Thirty-nine to go.']}
+    pitch: ['I\u2019ve to give out forty of these before I get my tea.', 'I\u2019ve not seen it myself. I hear it\u2019s long.',
+      'I only drove the van up. Now look at me.', 'They said an hour. That was Tuesday.', 'It\u2019s family. You\u2019re not allowed to say no.',
+      'I\u2019m told it\u2019s good. I\u2019m told that a lot.'],
+    follow: ['I\u2019m only out here till four.', 'Take two. Please. I\u2019ve a bad knee.', 'They\u2019ll ask me how many I gave out!',
+      'There\u2019s a biscuit in it! An actual biscuit!', 'You\u2019ve a kind face! Come back!', 'I\u2019ll be in the row behind you!'],
+    give: ['I\u2019ll say you were busy.', 'Still forty to go.', 'No, no. You\u2019re fine. I\u2019m fine.', 'I\u2019d have kept walking and all.',
+      'Right. I\u2019m away to sit on that wall.', 'I\u2019ll tell them you nearly took one.'],
+    thanks: ['Thirty-nine to go.', 'You\u2019re awful good. I\u2019ll tell them.', 'That\u2019s my tea a wee bit nearer.']}
 };
-const BIKE = ['It\u2019s a precinct, pal!', 'We do a show about that!', 'Mind the art!', 'That\u2019s the fastest anybody\u2019s left.'];
-const HOT = ['You look like you need a sit down!', 'Running? We\u2019ve a show about running!',
-  'Quick one, pal: do you like theatre?', 'Whoever\u2019s after you can come too!',
-  'There\u2019s a back door at the venue!', 'It\u2019s dark in there. Nobody would see you!'];
+// all that somebody paid by the box knows about the show
+const TOLD = [s => `${s.venue}, ${s.time}. That\u2019s all they told me.`, s => `It\u2019s at ${s.time}. Don\u2019t ask me what is.`,
+  s => `${s.venue}. No, I couldn\u2019t find it either.`, s => `Venue ${s.no}. I\u2019ve to say it\u2019s unmissable.`];
+const BIKE = ['It\u2019s a precinct, pal!', 'We do a show about that!', 'Mind the art!', 'That\u2019s the fastest anybody\u2019s left.',
+  'You\u2019d be great in the second half!', 'I had a pile! I had a system!', 'There\u2019s a bike in ours! Slower!', 'I felt the wind of that!'];
+const HOT = ['You look like you need a sit down!', 'Running? We\u2019ve a show about running!', 'Quick one, pal: do you like theatre?',
+  'Whoever\u2019s after you can come too!', 'There\u2019s a back door at the venue!', 'It\u2019s dark in there. Nobody would see you!',
+  'We start in five minutes! Perfect timing!', 'There\u2019s a group rate! How many are after you?', 'Is that them with you? They\u2019d love it!',
+  'We could use you! We need a chase!', 'You can hide behind this! Take two!', 'No latecomers, pal! You\u2019ll be fine!'];
 // our own dice for each place, from its name: the same people, shows and paper whichever side of a district edge you came in by
 const seed = t => {let h = 7; for (const c of t) h = (h * 31 + c.charCodeAt(0)) % 99991; return h};
 const shows = () => FE.SHOWS;
 const pick = a => a[Math.floor(Math.random() * a.length)];
+// One memory for everybody with a flyer: each list is shuffled once and gone through in turn, whoever is speaking, so a line
+// is only heard again when all the others in its list have been said
+const deck = new Map();
+function deal(l) {
+  let d = deck.get(l);
+  if (!d) {
+    d = {l: l.slice(), i: 0}; deck.set(l, d);
+    for (let i = d.l.length - 1; i > 0; i--) {const j = Math.floor(Math.random() * (i + 1)); [d.l[i], d.l[j]] = [d.l[j], d.l[i]]}
+  }
+  return d.l[d.i++ % d.l.length];
+}
 
 /* ---------- the ground ---------- */
 const all = [], later = [];
-let paper = null, seen = 0, turn = 0, still = 0;
+let paper = null, seen = 0, still = 0;
 const inRing = (x, z) => day.rings.some(r => Math.hypot(r.x - x, r.z - z) < r.r + 1.2) ||
   (FE.acts || []).some(a => Math.hypot(a.x - x, a.z - z) < (a.r || 3) + 1.2);
 // somewhere a flyerer may stand or step: open ground or the shut roadway, never a carriageway, a building, a ring or the kirk steps
@@ -177,11 +213,30 @@ function add(p, x, z, yaw, cast, k, part) {
   try {FE.thing(f.th)} catch (e) {}
   all.push(f); return f;
 }
-// the man who reads his own texts out is a man
-const men = () => faces().filter(n => !isFem(n));
+// the man who reads his own texts out is a man. (Never a list of nothing but the bodies folk.js keeps far apart, OWN there: with another of the same
+// near by it finds nobody at all, and somebody nobody can see would be handing out the paper)
+const men = () => faces().filter(n => !isFem(n) && !/^Business|_13$/.test(n));
+// Whose clothes take another colour from top to toe: looked at one by one, all in black. The game tells cloth from skin by its colour, so a pink blouse, a
+// purple top or a brown jacket stays as it is whatever LOOK says, and whoever wears one can never be one of a company in black
+const DYES = /^(Female_Adult_(04|07|08|09|14|15)|Male_Adult_(02|07|08|12|17|20))$/, dyes = n => DYES.test(n);
+// the bodies this one may have; undefined: anybody
+function who(f) {
+  if (f.k === MAN && f.cast === 'comic') return men();
+  if (!LOOK[f.cast]) return undefined;
+  // the two at the shoulders of the first are a woman and a man
+  const l = faces().filter(dyes), s = f.part > 0 ? l.filter(n => isFem(n) === (f.part === 1 ? 1 : 0)) : l;
+  return s.some(ready) ? s : l;
+}
 function make(f) {
-  const w = new Walker({x: f.hx, z: f.hz}, {yaw: f.yaw, rest: 1e6, does: 'idle', stay: 1, bare: 1, from: f.k === MAN && f.cast === 'comic' ? men() : undefined});
+  const w = new Walker({x: f.hx, z: f.hz}, {yaw: f.yaw, rest: 1e6, does: 'idle', stay: 1, bare: 1, from: who(f)});
   w.keep = 1; adopt(f, w);
+}
+// one of the Mile's own people whose clothes will not take the colour: somebody else in the same place, before anybody has seen them
+function swap(f, w) {
+  const l = who(f); if (!LOOK[f.cast] || dyes(w.name) || !l.some(ready)) return w;
+  const a = f.old, y = w.yaw; w.remove();
+  const n = a.w = new Walker(a, {yaw: y, rest: 1e6, does: 'show', stay: 1, bare: 1, from: l});
+  n.keep = 1; n.stand = w.stand; n.fl = a; return n;
 }
 function adopt(f, w) {
   f.w = w; w.fly = f; go(f, 'post'); f.said = 0; f.blk = 0; f.next = 0;
@@ -241,7 +296,7 @@ function tick(dt) {
   for (let i = later.length - 1; i >= 0; i--) if (X.t >= later[i].t) {const l = later.splice(i, 1)[0]; if (X.t < l.t + 1.5) say(l.f, l.text)}
   seen = X.t;
   for (const f of all) {
-    if (f.old) {const w = f.old.w; f.old.done = f.old.done2 = 1; if (w && !w.gone) {if (w.fly !== f) adopt(f, w)} else f.w = null}
+    if (f.old) {const w = f.old.w; f.old.done = f.old.done2 = 1; if (w && !w.gone) {if (w.fly !== f) adopt(f, swap(f, w))} else f.w = null}
     let w = f.w; if (w && w.gone) w = f.w = null;
     const dx = PL.x - (w ? w.x : f.hx), dz = PL.z - (w ? w.z : f.hz), d = f.d = Math.hypot(dx, dz) || .01;
     if (f.cool > 0) f.cool -= dt;
@@ -250,6 +305,8 @@ function tick(dt) {
       if (!f.old && (!f.p || f.p.near !== false) && d < 94 && (isFresh() || unseen(f.hx, f.hz, d)) && faces().some(ready)) {
         // no man's body here in good time: then it is somebody paid to hand them out
         if (f.k === MAN && f.cast === 'comic' && !men().some(ready)) {if ((f.wait = (f.wait || 0) + dt) < 2) continue; f.cast = 'temp'}
+        // the same for a body that takes the colour of their clothes: a little patience, then anybody
+        if (LOOK[f.cast] && !who(f).some(ready) && (f.wait = (f.wait || 0) + dt) < 6) continue;
         make(f);
       }
       continue;
@@ -345,11 +402,11 @@ function tick(dt) {
         const jx = Math.sin(f.jy), jz = Math.cos(f.jy), fine = ok(w.x + jx * .5, w.z + jz * .5);
         w.fixed = 0; w.ty = f.jy; w.want = fine ? 3 : 0; w.does = 'idle';
         if (fine) {const k = 2.8 * Math.max(0, 1 - f.t / .6) * dt; w.x += jx * k; w.z += jz * k}
-        if (f.t > .65) {w.want = 0; w.ty = toP; w.does = 'taunt'; say(f, BIKE[turn++ % BIKE.length]); go(f, 'give')}
+        if (f.t > .65) {w.want = 0; w.ty = toP; w.does = 'taunt'; say(f, deal(BIKE)); go(f, 'give')}
         break;
       }
       case 'back': {
-        if (home < .4) {w.want = 0; w.ty = f.yaw; w.does = 'idle'; f.blk = 0; if (f.said) f.line++; f.said = 0; go(f, 'post'); break}
+        if (home < .4) {w.want = 0; w.ty = f.yaw; w.does = 'idle'; f.blk = 0; f.said = 0; go(f, 'post'); break}
         w.fixed = 0; w.does = 'idle';
         if (steer(w, f.hx, f.hz)) {w.want = 1.35; if (home > 1.5) w.dodge()} else w.want = 0;
         // cannot get there: start again from the post when nobody is looking
@@ -362,9 +419,9 @@ function tick(dt) {
 }
 function pitch(f, hot) {
   const L = SAY[f.cast], sh = shows()[f.k % shows().length];
-  if (hot) return say(f, HOT[turn++ % HOT.length]);
-  // first what the show is about, after that whatever else they have
-  const l = [f.cast === 'temp' ? `${sh.venue}, ${sh.time}. That\u2019s all they told me.` : ABOUT[f.k], ...L.pitch].filter(Boolean), p = l[f.line % l.length];
+  if (hot) return say(f, deal(HOT));
+  // first what the show is about (nobody else has that line); after that whatever their sort has left to say, and then the show again
+  const p = f.line++ % (L.pitch.length + 1) ? deal(L.pitch) : f.cast === 'temp' ? deal(TOLD)(sh) : ABOUT[f.k] || deal(L.pitch);
   if (typeof p === 'string') return say(f, p);
   // the three of them finish each other's pitch; one alone has to do it all
   const g = (f.grp || []).filter(m => m !== f && m.w && !m.w.gone && (m.st === 'post' || m.st === 'join'));
@@ -372,9 +429,9 @@ function pitch(f, hot) {
   say(f, p[0], 2.6);
   g.slice(0, 2).forEach((m, i) => later.push({t: X.t + 1.25 * (i + 1), f: m, text: p[i + 1]}));
 }
-const chase = (f, w) => {go(f, 'follow'); f.fx = w.x; f.fz = w.z; say(f, pick(SAY[f.cast].follow))};
+const chase = (f, w) => {go(f, 'follow'); f.fx = w.x; f.fz = w.z; say(f, deal(SAY[f.cast].follow))};
 function give(f, w) {
-  w.want = 0; w.does = pick(['lookabout', 'stand']); say(f, pick(SAY[f.cast].give));
+  w.want = 0; w.does = pick(['lookabout', 'stand']); say(f, deal(SAY[f.cast].give));
   f.cool = 25 + Math.random() * 15; go(f, 'give');
   if (f.grp) for (const m of f.grp) if (m.st === 'join') {m.w.want = 0; m.w.does = 'lookabout'; go(m, 'give')}
 }
@@ -399,7 +456,7 @@ function take(f) {
     FE.keep();
   } catch (e) {console.warn('festflyer: the flyer was not written down', e)}
   for (const m of f.grp || [f]) {m.cool = 120; if (m !== f && m.st !== 'post') go(m, 'back')}
-  say(f, pick(SAY[f.cast].thanks)); go(f, 'thanks');
+  say(f, deal(SAY[f.cast].thanks)); go(f, 'thanks');
   return true;
 }
 // the card: a thing of our own on the page, a few degrees off straight, four seconds and away

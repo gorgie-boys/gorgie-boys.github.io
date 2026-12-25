@@ -167,7 +167,7 @@ function sheet() {
   };
   sign('caric', '#f1e6c8', '#7d1130', [['YOUR FACE', 74, 80], ['BUT MORE SO', 146, 62], ['\u00a35', 236, 104], ['Likeness not guaranteed.', 312, 29, 600], ['Neither is yours.', 344, 29, 600]]);
   sign('poem', '#7d1130', '#f1e6c8', [['POEMS', 82, 112], ['WHILE YOU WAIT', 164, 50], ['\u00a31', 246, 96], ['Two lines. Both of them rhyme.', 322, 26, 600]]);
-  sign('flag', '#7d1130', '#f1e6c8', [['SILENT DISCO', 84, 84], ['WALKING TOUR', 158, 62], ['please do not shout. they cannot hear you', 216, 24, 600]]);
+  sign('flag', '#7d1130', '#f1e6c8', [['SILENT DISCO', 84, 84], ['WALKING TOUR', 158, 62], ['please don\u2019t shout. they can\u2019t hear you', 216, 24, 600]]);
   sign('quart', '#14161c', '#f1e6c8', FE.LITE ? [['THE DROOKIT QUARTET', 44, 48], ['the viola is parking the van', 84, 27, 600]] : [['THE DROOKIT QUARTET', 44, 48], ['weddings, funerals, drizzle', 84, 27, 600]]);
   sign('acap', '#f1e6c8', '#7d1130', [['THE CLOSE HARMONIES', 50, 62], [`${FE.LITE ? 'three' : 'five'} voices, no instruments, no refunds`, 98, 32, 600]]);
   { // the skin of the drum
@@ -325,8 +325,8 @@ const strings = B => {
 const SEATS = [[-1.42, .28], [-.52, -.42], [.52, -.42], [1.42, .28]];
 const quartet = {
   r: 2.4, ring: {n: 18, arc: 4},
-  say: ['This next one is for anybody still dry.', 'We do weddings. We have done worse.', 'Please do not clap between the bits. There are no bits.',
-    'The cello has its own bus ticket.', 'If you hum along, hum in D.', 'That was the slow one. So is this.'],
+  say: ['This next one\u2019s for anybody still dry.', 'We do weddings. We\u2019ve done worse.', 'Don\u2019t clap between the bits. There aren\u2019t any bits.',
+    'The cello\u2019s got its own bus ticket.', 'If you\u2019re humming along, it\u2019s in D.', 'That was the slow one. So\u2019s this.'],
   make(a) {
     const b = new FE.Bits(), n = FE.LITE ? 3 : 4, who = cast(a, n, BLACKS);
     // the cello does not go with a skirt
@@ -410,7 +410,7 @@ const quartet = {
     o.b.position.copy(T1); turned(T2, V(c ? 0 : 0, c ? .1 : -1, c ? -1 : .1), o.b.quaternion);
   },
   far: hush,
-  tip(a) { FE.bubble(a, pick(['Ta. That is a string. Not a good one.', 'Very kind. The cello eats first.', 'Bravo to you as well.'])); }
+  tip(a) { FE.bubble(a, pick(['Ta. That\u2019s a string. Not a good one.', 'Very kind. The cello eats first.', 'Och, bravo yourself.'])); }
 };
 // a pound out of the player's pocket, as the hats do it
 function pay() {
@@ -449,8 +449,8 @@ function boater() {
 }
 const acap = {
   r: 2.5, ring: {n: 14, arc: 4.4}, hat: 1,
-  say: ['No instruments. We could not carry them up the hill.', 'This one is about a bus. They all are.', 'Everybody click. No, on the other one.',
-    'He is the bass. He is also the van driver.', 'We met in a stairwell. It had lovely echo.', 'If it rains we go up a key.'],
+  say: ['No instruments. You try getting a piano up that hill.', 'This one\u2019s about a bus. They\u2019re all about a bus.', 'Everybody click. No, on the other one.',
+    'He\u2019s the bass. He\u2019s the van driver and all.', 'We met in a stair in Marchmont. Lovely echo.', 'If it rains, we just go up a key.'],
   make(a) {
     const n = FE.LITE ? 3 : 5, b = new FE.Bits(), who = cast(a, n);
     a.s = who.map((w, i) => {
@@ -495,15 +495,15 @@ const acap = {
     a.pu = u > a.pu ? u : 0;
   },
   far: hush,
-  tip(a) { FE.bubble(a, pick(['Doo-wop, big man. Doo-wop.', `Ta! Split ${FE.LITE ? 'three' : 'five'} ways that is a chip each.`, 'He tipped! In the key of F!'])); }
+  tip(a) { FE.bubble(a, pick(['Doo-wop, big man. Doo-wop.', `Ta! Split ${FE.LITE ? 'three' : 'five'} ways, that\u2019s a chip each.`, 'He tipped! In the key of F!'])); }
 };
 
 /* ---------- the caricaturist (the Mound) ---------- */
 const PAPER = [.34, .425];
 const caric = {
   r: 1.6, ring: {n: 6, arc: Math.PI}, hat: 1,
-  say: ['Sit still. I am at the nose. We may be a while.', 'Is that your real chin?', 'I am not being cruel. I am being accurate.',
-    'Five pound. Six if you want it flattering.', 'You have a lovely face for this.', 'Ears are free.'],
+  say: ['Sit still, I\u2019m at the nose. We\u2019ll be here a while.', 'Is that your real chin?', 'I\u2019m not being cruel. I\u2019m being accurate.',
+    'It\u2019s a fiver. Six and I\u2019ll be nice.', 'Aw, you\u2019ve a great face for this.', 'I don\u2019t charge for ears.'],
   make(a) {
     const b = new FE.Bits(), M = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z);
     // the easel, turned so that the crowd sees the paper past his shoulder
@@ -586,14 +586,14 @@ const caric = {
         T1.set(0, 1.37, .475).applyMatrix4(p.root.matrixWorld); Q1.setFromAxisAngle(UP, p.root.rotation.y);
         a.page.position.copy(a.ep).lerp(T1, k); a.page.quaternion.copy(a.eq).slerp(Q1, k);
       }
-      if (hit(a, u, 26.6)) { cue(a, 'laugh', 3.4); FE.bubble(a, pick(['There. Do not show your mother.', 'Done. I went easy on the ears.', 'That is you. Sorry.', 'Uncanny. I even scared myself.'])); }
+      if (hit(a, u, 26.6)) { cue(a, 'laugh', 3.4); FE.bubble(a, pick(['There you go. Don\u2019t show your mum.', 'Done. I\u2019ve gone easy on the ears.', 'That\u2019s you. Sorry.', 'Uncanny. I\u2019ve given myself a fright.'])); }
       if (hit(a, u, 30)) cue(a, 'photo', 2);
     }
     if (k <= .001) { a.page.position.copy(a.ep); a.page.quaternion.copy(a.eq); }
     a.pu = u;
   },
   far(a) { a.page.visible = false; },
-  tip(a) { FE.bubble(a, pick(['A pound? That gets you an eyebrow.', 'Ta. I will draw you taller.', 'Kind. I will leave the chin alone.'])); }
+  tip(a) { FE.bubble(a, pick(['A pound? That\u2019ll get you an eyebrow.', 'Ta. I\u2019ll draw you taller.', 'Cheers. I\u2019ll leave your chin alone.'])); }
 };
 // a stander who sits: nobody shoves him off his chair
 function seat(s, pose) { const w = s.w; if (!w || w.gone || w.sat) return; w.sat = 1; w.kit = null; if (pose) w.pose = pose; }
@@ -640,7 +640,7 @@ const key = (a, bell) => {
 };
 const poet = {
   r: 1.2,
-  say: ['Poems! Two lines! Hardly any wait!', 'What rhymes with Gorgie? Asking for a customer.', 'I do love, loss and buses.', 'The E sticks. I work round it.', 'No refunds on feelings.'],
+  say: ['Poems! Two lines! Hardly any wait!', 'What rhymes with Gorgie? Asking for a customer.', 'I do love, loss and buses.', 'The E sticks. I just work round it.', 'No refunds on feelings.'],
   make(a) {
     const b = new FE.Bits(), m = () => at(a, 0, .34);
     chair(a, b, 0, -.23, 0, WOOD);
@@ -665,7 +665,7 @@ const poet = {
     a.no = Math.floor(Math.random() * POEMS.length); a.wait = 0; a.go = 0; a.nx = 0;
     FE.thing({x: wx(a, 0, .9), z: wz(a, 0, .9), r: 2.2, on: () => !a.card && a.wait <= 0 && a.sit.w && !a.sit.w.gone, say: () => 'Ask for a poem (\u00a31)', use() {
       if (!pay()) return;
-      FE.bubble(a, pick(['Hold still. I am looking for a rhyme.', 'One pound, two lines. Stand there.', 'Give me a second. It is coming.']));
+      FE.bubble(a, pick(['Hold on. I\u2019m after a rhyme.', 'Pound in, two lines out. Stand there.', 'Give us a second. It\u2019s coming.']));
       page(a, POEMS[a.no = (a.no + 1) % POEMS.length]);
     }});
   },
@@ -689,7 +689,7 @@ const poet = {
       if (end || n % 2) key(a, end);
       if (n >= c.all) { c.s.textContent = 'for you, the High Street, August'.replace('High Street', 'Grassmarket'); c.end = c.t; }
     }
-    if (c.end) { a.go = 0; if (c.t > c.end + 7.5) { away(a); a.wait = 3; FE.bubble(a, pick(['Keep it dry. It is only paper.', 'That is you immortal. Next!', 'I will not explain it.'])); } }
+    if (c.end) { a.go = 0; if (c.t > c.end + 7.5) { away(a); a.wait = 3; FE.bubble(a, pick(['Keep it dry, it\u2019s only paper.', 'That\u2019s you immortal. Next!', 'Don\u2019t ask me what it means.'])); } }
   },
   // hands on the keys when there is a line going, a chin in a hand when there is not
   pose(a, p, dt) {
@@ -717,7 +717,7 @@ const whole = B => {
 };
 const oneman = {
   r: 2.3, ring: {n: 10, arc: 4}, hat: 1,
-  say: ['The rest of the band is me.', 'We split up last year. I got custody.', 'Any requests? I only have the two feet.', 'The drummer is late. That is also me.', 'I am my own roadie. I hate him.'],
+  say: ['The rest of the band? That\u2019s me as well.', 'We split up last year. I got custody.', 'Any requests? I\u2019ve only the two feet, mind.', 'The drummer\u2019s late. Aye, that\u2019s me too.', 'I\u2019m my own roadie. Can\u2019t stand him.'],
   make(a) { a.h = FE.body(a, cast(a, 1, /Male_Adult_(05|07|14|20)|Business_Male/)[0], {look: suit([.32, .27, .16], MAROON, [.10, .10, .105])}); a.pu = 0; },
   kit(a, p) {
     // the drum on his back with a cymbal over it, a mouth organ on a wire, a plate at each knee, a bowler
@@ -772,14 +772,14 @@ const oneman = {
     a.pu = u > a.pu ? u : 0;
   },
   far: hush,
-  tip(a) { FE.bubble(a, pick(['Ta! That is the whole band fed.', 'I will tell the drummer.', 'Split one way. Lovely.'])); }
+  tip(a) { FE.bubble(a, pick(['Ta! That\u2019s the whole band fed.', 'Cheers. I\u2019ll tell the drummer.', 'Split one way. Lovely.'])); }
 };
 
 /* ---------- the silent disco walking tour (the High Street) ---------- */
 // one who leads with a flag, and a loose pack behind in headphones who all do the same daft thing at once, in complete silence
 const PACK = FE.LITE ? [[1.7, -.7], [2.1, .7], [3.3, 0], [4.2, -.8]] : [[1.6, -.75], [1.9, .6], [2.9, -1.35], [3.0, -.1], [3.2, 1.15], [4.3, -.75], [4.5, .55], [5.6, -1.2], [5.8, .1]];
 const MOVES = ['dance', 'cheer', 'wave', 'dance', 'party', 'clap'], GLOW = [[.05, .5, 2.2], [2.2, .12, .8], [.2, 1.9, .5]];
-const LOUD = ['IS THIS YOUR CHANNEL OR MINE?', 'WHAT?', 'I AM NOT SHOUTING!', 'CAN YOU HEAR ME?', 'BEST TUNE YET!', 'I LOVE THIS ONE!', 'WHY IS HE LOOKING AT US?'];
+const LOUD = ['IS THIS YOUR CHANNEL OR MINE?', 'WHAT?', 'I\u2019M NOT SHOUTING!', 'CAN YOU HEAR ME?', 'BEST TUNE YET!', 'I LOVE THIS ONE!', 'WHY\u2019S HE LOOKING AT US?'];
 let DA = null, W1 = null, HQ = null;
 const clear2 = (x, z) => {
   const c = cell(x, z); if (c === 2 || c === 1 && !shut(x, z) || keepOff(x, z)) return false;
@@ -948,7 +948,7 @@ function tour(dt) {
   if (X.on && (d.yell -= dt) < 0) { d.yell = 9 + Math.random() * 9; const l = d.w.filter(o => o.i && o.w && !o.w.gone && o.w.d < 14); if (l.length) FE.bubble(pick(l).w, pick(LOUD)); }
 }
 const disco = {
-  r: 1, say: ['Next stop: the same song, further down.', 'Thumbs up if you can hear me. No? Aye, thought so.', 'Stay with the flag. The flag knows.', 'On your left, history. On your right, chips.'],
+  r: 1, say: ['Next stop\u2019s the same song, further down.', 'Thumbs up if you can hear me. No? Aye, thought so.', 'Just follow the flag. The flag knows.', 'On your left, history. On your right, chips.'],
   make(a) { DA = a; }
 };
 

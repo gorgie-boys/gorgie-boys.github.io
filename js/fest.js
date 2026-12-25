@@ -7,8 +7,9 @@ import {X, PL, fans} from './state.js';
 import {dress} from './render.js';
 import {Person, ready, need} from './people.js';
 import {Walker, day, unseen, isFresh, faces} from './folk.js';
+import {crowdFor} from './walk.js';
 import {mile, shut, keepOff} from './shut.js';
-import {PHN} from './few.js';
+import {PHN, FEW} from './few.js';
 import {BK} from './bike.js';
 import {still} from './cull.js';
 import * as S from './sound.js';
@@ -89,7 +90,11 @@ const BILL = {
   hunter: [['acap']],
   mound: [['escape', 2351, -1463], ['caric', 2362, -1440], ['statue', 2349, -1445, {wall: 1}]],
   grass: [['quartet', 2330, -992], ['poet', 2290, -1006]],
-  gsq: [['oneman']],
+  bristo: [['unicycle', 2785, -765], ['caric', 2769, -756]],
+  gsq: [['oneman'], ['poet', 2770, -600]],
+  meadow: [['acap', 2606, -432]],
+  sas: [['quartet', 2515, -1722]],
+  asm: [['statue', 2160, -1634, {wall: 1}]],
   band: [['piper', 2087, -1341, {yaw: Math.PI}]]};
 // the performer's own circle and the depth of crowd kept clear round it, until the act's own file says otherwise
 const ROOM = {unicycle: [4, 2.4], escape: [3.4, 2.4], magic: [2.6, 2.4], statue: [1, 1.5], piper: [1.5, .6], quartet: [2.4, 1.6],
@@ -311,7 +316,7 @@ function showBodies(fx, fz) {
     p.mesh.visible = see;
     const g = p.lod[h.d < 14 ? 0 : h.d < 34 ? 1 : 2];
     if (p.mesh.geometry !== g) p.mesh.geometry = g;
-    p.mesh.castShadow = h.d < 34;
+    p.mesh.castShadow = h.d < 24;
   }
 }
 // one cheap person standing still: drawn with the crowd, a whole body only close up
@@ -324,15 +329,24 @@ export function stander(p, x, z, yaw, o = {}) {
   return s;
 }
 const DOES = ['stand', 'wait', 'idle', 'stand', 'idle', 'lookabout', 'wait', 'photo', 'stand', 'talk'];
+// down on the ground, as people sit on the grass in js/folk.js. Not `fixed`: the drift of js/festplay.js then leaves them where they are
+function seated(s) {
+  const w = new Walker(s, {yaw: s.yaw, rest: 1e6, does: Math.random() < .5 ? 'lawn' : 'lawn2', stay: 1, sit: 1});
+  w.sat = w.keep = 1; w.own2 = w.does; w.i2 = 0; w.lift = -.475 * w.m.sc;
+  if (Math.hypot(footY(s.x + .5, s.z) - footY(s.x - .5, s.z), footY(s.x, s.z + .5) - footY(s.x, s.z - .5)) > .07) w.shy = 1;
+  s.w = w;
+}
 const CUE = {clap: 'clap', cheer: 'cheer', laugh: 'laugh', gasp: 'excited', photo: 'photo', wave: 'wave'};
 function person(s) {
   const o = s.o;
   if (o) {
+    if (o.sit) { seated(s); return true; }
     if (o.name && !ready(o.name)) { need(o.name); return false; }
     const does = o.does || 'stand', w = new Walker(s, {yaw: s.yaw, rest: 1e6, does, stay: 1, fixed: 1, look: o.look, name: o.name});
-    w.keep = 1; w.own2 = does; if (o.stand) w.stand = o.stand;
+    w.keep = 1; w.own2 = does; if (o.stand) w.stand = o.stand; if (o.take) w.take(o.take);
     s.w = w;
   } else {
+    if (s.sit) { seated(s); return true; }
     const does = DOES[Math.floor(Math.random() * DOES.length)], w = new Walker(s, {yaw: s.yaw, rest: 1e6, does, stay: 1, fixed: 1});
     w.keep = 1; w.own2 = does === 'talk' && Math.random() < .6 ? 'stand' : does; w.does = w.own2; w.i2 = Math.floor(Math.random() * 8);
     s.w = w;
@@ -363,9 +377,56 @@ function fill() {
     try { if (person(s)) { alive++; made++; } } catch (e2) { warn('a watcher could not be made', e2); return; }
   }
 }
+// Where a crowd stands: [angle, distance, row, 1 if sitting]. Nobody sets people out with a compass: they stand in bunches, shoulder to
+// shoulder, with a gap here and there; a few sit on the ground at the front, more look over the shoulders of the fullest bunches, and the
+// late-comers stand behind. Round the back of the performer there is next to nobody. half: half the arc, face: where most people come from.
+function plan(n, r, half, face, rows, R) {
+  const l = [], r1 = r + .42, side = R() < .5 ? 1 : -1;
+  if (LITE) {
+    // a phone's few people: two knots with the way in between them, the third a little further round, somebody sitting in the gap
+    const sit = n > 8 ? 2 : 0, m = n - sit, k = m < 4 ? [m] : m < 8 ? [Math.ceil(m / 2), Math.floor(m / 2)] : [Math.ceil(m * .4), Math.ceil(m * .34), 0];
+    if (k.length > 2) k[2] = m - k[0] - k[1];
+    let round = 0;
+    k.forEach((c, i) => {
+      const f = c > 3 ? Math.ceil(c * .6) : c, wide = f * .54 / r1, at = i < 2 ? wide / 2 + 1.05 / r1 : round + wide / 2 + .5;
+      if (i === 0) round = at + wide / 2;
+      const mid = face + (i === 1 ? -side : side) * Math.min(at, Math.max(.2, half - wide / 2));
+      for (let j = 0; j < c; j++) {
+        const back = j >= f, u = back ? j - f + .5 : j;
+        l.push([mid + (u - (f - 1) / 2) * .54 / r1 + (R() - .5) * .05, r1 + (back ? .66 : 0) + (R() - .5) * .16, back ? 1 : 0, 0]);
+      }
+    });
+    for (let i = 0; i < sit; i++) l.push([face + (i - .5) * .72 / (r + .2), r + .16 + R() * .14, 0, 1]);
+    return l;
+  }
+  const whole = half > 3.1, h = whole ? 2.5 : half, sit = n > 9 ? Math.round(n * .2) : 0, late = whole ? 2 : 0;
+  const back = Math.round(n * (rows > 1 ? .34 : .2)), front = Math.max(1, n - sit - late - back);
+  // the front row: bunches of three to six; whatever is left of the way round goes into the gaps
+  const bunch = [];
+  for (let k = front; k > 0;) { const c = Math.min(k, 3 + Math.floor(R() * 3.99)); bunch.push(k - c === 1 ? c + 1 : c); k -= bunch[bunch.length - 1]; }
+  const step = .53 / r1, need_ = front * step, spare = Math.max(0, h * 2 - need_), W_ = bunch.map(() => .4 + R()), sum = W_.reduce((a, b) => a + b, 0);
+  let t = face - h + spare * W_[0] / sum / 2;
+  const mids = [];
+  bunch.forEach((c, b) => {
+    const s = Math.min(step * 1.12, h * 2 / front), row = [];
+    for (let i = 0; i < c; i++) { l.push([t + (R() - .5) * .22 / r1, r1 + (R() - .5) * .3, 0, 0]); if (i) row.push(t - s / 2); t += s; }
+    mids.push({row, t: t - s * c / 2, c});
+    t += spare * ((W_[b] + (W_[b + 1] ?? W_[0])) / 2) / sum;
+  });
+  // the second row looks between their shoulders, and only behind the bunches that face the way people come; then a third
+  mids.sort((a, b) => Math.abs(a.t - face) - Math.abs(b.t - face));
+  let k = back;
+  for (let deep = 1; deep < 4 && k > 0; deep++) for (const m of mids.slice(0, Math.max(2, Math.ceil(mids.length * .6)))) {
+    for (const x of m.row) if (k > 0 && R() < (deep > 1 ? .5 : .9)) { l.push([x + (deep % 2 ? 0 : step / 2) + (R() - .5) * .06, r1 + deep * .62 + R() * .2, deep, 0]); k--; }
+  }
+  // on the ground at the front, in twos and threes
+  for (let i = 0, a = face - side * .5; i < sit; i++) { l.push([a, r + .1 + R() * .16, 0, 1]); a += side * (i % 3 === 2 ? 1.25 + R() * .5 : .7) / (r + .2); }
+  for (let i = 0; i < late; i++) l.push([face + Math.PI + (i - .5) * (.5 + R() * .5), r1 + .5 + R() * .7, 1, 0]);
+  return l;
+}
 export function ring(a, o = {}) {
   const n = Math.max(3, Math.round((o.n || 24) * (LITE ? 1 / 3 : 1))), rows = LITE ? 1 : Math.max(1, Math.min(2, o.rows || 1));
-  const arc = Math.min(Math.PI, (o.arc || 6.2832) / 2), face = o.face ?? a.yaw, R = a.R || rng(seed('ring' + rings.length)), whole = arc > 3.1;
+  const arc = Math.min(Math.PI, (o.arc || 6.2832) / 2), face = o.face ?? a.yaw, R = a.R || rng(seed('ring' + rings.length));
   const rg = {x: a.x, z: a.z, r: a.r + .5 + rows * .8, a, q: [], fest: 1, kind: '', left: 0, secs: 0,
     cue(kind, secs = 2.2) {
       rg.kind = CUE[kind] ? kind : 'clap'; rg.secs = secs; rg.left = secs + .7;
@@ -375,21 +436,41 @@ export function ring(a, o = {}) {
     },
     count() { let k = 0; for (const s of rg.q) if (s.w && !s.w.gone) k++; return k; }};
   // an act a package made by hand may have no place: it belongs to the nearest one
-  let k = 0, pl = a.place;
+  let pl = a.place;
   if (!pl) for (const q of places) if (!pl || Math.hypot(q.x - a.x, q.z - a.z) < Math.hypot(pl.x - a.x, pl.z - a.z)) pl = q;
-  for (let row = 0; row < rows && k < n; row++) {
-    const r0 = a.r + .2 + row * .8, room = Math.max(1, Math.floor(arc * 2 * r0 / .66)), m = Math.min(room, Math.ceil((n - k) / (rows - row)));
-    for (let i = 0; i < m; i++) {
-      const t = face - arc + arc * 2 * (i + .5 + row * .5) / (whole ? m : m + row * .5) + (R() - .5) * .07, rr = r0 + (R() - .5) * .26;
-      const x = a.x + Math.sin(t) * rr, z = a.z + Math.cos(t) * rr;
-      if (!okCell(x, z) || keepOff(x, z) || !unmoved(x, z, .24)) continue;
-      k++;
-      const s = {x, z, yaw: t + Math.PI, row, w: null, o: null, p: pl};
+  for (const [t0, d0, row, sit] of plan(n, a.r, arc, face, rows, R)) {
+    // where a wall, a lamp or somebody else is in the way they stand a little further round, or further back
+    for (let i = 0; i < 9; i++) {
+      const t = t0 + (i ? (i % 2 ? 1 : -1) * Math.ceil(i / 2) * .5 / d0 : 0), d = d0 + (i > 4 ? .6 : 0), x = a.x + Math.sin(t) * d, z = a.z + Math.cos(t) * d;
+      if (!okCell(x, z) || keepOff(x, z) || !unmoved(x, z, .24) || rg.q.some(q => Math.hypot(q.x - x, q.z - z) < (sit && q.sit ? .6 : .42))) continue;
+      const s = {x, z, yaw: t + Math.PI + (R() - .5) * .24, row, w: null, o: null, p: pl};
+      if (sit) s.sit = 1;
       rg.q.push(s); if (pl) pl.spots.push(s);
+      break;
     }
   }
   rings.push(rg); day.rings.push(rg);
   return rg;
+}
+/* ---------- people who are just there: knots with a drink on the paving, friends on the grass ---------- */
+// place: [knots standing, groups sitting on the ground]
+const ABOUT = {bristo: [11, 2], gsq: [2, 9], sas: [2, 6], meadow: [2, 6], asm: [2, 0], hunter: [1, 0]};
+const TALK = ['talk', 'chat', 'laugh', 'stand', 'talk', 'pocket', 'cross'], PINT = ['drink', 'talk', 'drink', 'laugh', 'chat'];
+function mingle(p) {
+  const [stand, sit] = ABOUT[p.id] || [0, 0], all = stand + sit, R = rng(seed('about' + p.id)), reach = Math.min(p.r, 30);
+  for (let i = 0; i < all; i++) {
+    if (LITE && i % 3) continue;
+    const down = Math.floor((i + 1) * sit / all) > Math.floor(i * sit / all);
+    const a = i * 2.4 + R(), d = reach * (.28 + .66 * Math.sqrt((i + .5) / all)), n = down ? 2 + Math.floor(R() * 2.6) : 2 + Math.floor(R() * 2.9);
+    const s = spot(p, down ? 1.5 : 1.15, {x: p.x + TILE.o[0] + Math.sin(a) * d, z: p.z + TILE.o[1] + Math.cos(a) * d, reach: 6});
+    if (!s) continue;
+    const r = down ? .86 : n > 3 ? .66 : .52, turn = R() * 6.28, pint = p.id === 'bristo' && !down;
+    for (let k = 0; k < n; k++) {
+      // in a circle, but open on one side: nobody stands in a perfect one
+      const t = turn + k * 5.2 / n + (R() - .5) * .3, x = s.x + Math.sin(t) * r, z = s.z + Math.cos(t) * r, l = pint && R() < .7 ? PINT : TALK;
+      stander(p, x, z, t + Math.PI + (R() - .5) * .5, down ? {sit: 1} : {does: l[k % l.length], stand: l, take: l === PINT ? 'pint' : ''});
+    }
+  }
 }
 function cues(dt) {
   for (const rg of rings) {
@@ -398,7 +479,7 @@ function cues(dt) {
     const el = rg.secs + .7 - rg.left, over = rg.left <= 0, does = CUE[rg.kind];
     for (const s of rg.q) {
       const w = s.w;
-      if (!w || w.gone) continue;
+      if (!w || w.gone || w.sat) continue;
       if (over) { if (w.cued) { w.cued = 0; w.does = w.own2; } }
       else if (!w.cued && el >= (w.cq || 0)) { w.cued = 1; w.does = rg.kind === 'cheer' && w.i2 % 3 ? 'clap' : does; }
     }
@@ -464,7 +545,7 @@ function aside(a) {
     const t = Math.atan2(s.x - a.x, s.z - a.z), d = Math.hypot(s.x - a.x, s.z - a.z);
     const k = [.2, -.2, .4, -.4, .6, -.6].find(k => {
       const x = a.x + Math.sin(t + k) * d, z = a.z + Math.cos(t + k) * d;
-      return !box(x, z) && okCell(x, z) && !keepOff(x, z) && unmoved(x, z, .24) && !q.some(o => o !== s && Math.hypot(o.x - x, o.z - z) < .55);
+      return !box(x, z) && okCell(x, z) && !keepOff(x, z) && unmoved(x, z, .24) && !q.some(o => o !== s && Math.hypot(o.x - x, o.z - z) < .46);
     });
     if (k !== undefined) { s.x = a.x + Math.sin(t + k) * d; s.z = a.z + Math.cos(t + k) * d; s.yaw = t + k + Math.PI; continue; }
     q.splice(i, 1);
@@ -508,7 +589,8 @@ async function packs() {
   built = true;
   for (const q of pitches) build(q);
   if (MARK) standIns();
-  for (const id of ['dress', 'flyer', 'play']) get(id);
+  await Promise.allSettled(['dress', 'flyer', 'play'].map(get));
+  for (const p of places) try { mingle(p); } catch (e) { warn('nobody about in ' + p.id, e); }
 }
 export async function init(g, c) {
   if (up) return true;
@@ -526,6 +608,27 @@ export async function init(g, c) {
   up = true;
   return true;
 }
+// an act goes through everything it has to say before it says any of it again, and never the same thing twice running
+function patter(a) {
+  const l = a.def.say;
+  if (!a.bag || !a.bag.length) {
+    a.bag = l.map((_, i) => i);
+    for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a.bag[i], a.bag[j]] = [a.bag[j], a.bag[i]]; }
+    if (l.length > 1 && a.bag[l.length - 1] === a.told) a.bag.unshift(a.bag.pop());
+  }
+  return l[a.told = a.bag.pop()];
+}
+// Whoever stops to watch is one fewer walking about: near a ring the passers-by are thinned by the people the festival has put there, so that
+// a square full of rings costs no more than the street did before. Where there is no shut High Street the places were half empty: thinned less.
+let thin = 0, slowly = 0;
+function budget() {
+  if (X.crowd && X.crowd !== thin) return;                       // somebody else has set it: theirs stands
+  if (!near_ || !alive) { if (thin) X.crowd = thin = 0; return; }
+  // off the High Street itself some hundred people were about before the festival came: that is what is shared out
+  const room = shut(PL.x, PL.z, 45) ? 125 : 100;
+  const most = Math.min(room, day.max || FEW.folk, crowdFor(PL.x, PL.z, 82) * (X.busy || 1));
+  X.crowd = thin = Math.max(1, Math.round(Math.max(most * (LITE ? .6 : .36), most - alive * (day.max ? .9 : .3))));
+}
 let tm = 0, near_ = false, was = false;
 function measure() {
   near_ = false;
@@ -538,6 +641,7 @@ function measure() {
   if (!near_ && !was) return;
   hunted = near_ && hunt();
   fill(); hatMeshes();
+  if (--slowly < 0) { slowly = 3; budget(); }
   for (const a of acts) if (a.place.near && !a.asked && a.def.bodies) { a.asked = 1; for (const n of a.def.bodies) need(n); }
 }
 // if the core itself goes wrong the festival switches itself off for this visit: the game never pays for it
@@ -557,11 +661,13 @@ function run(dt) {
     a.d = a.place.near ? Math.hypot(a.x - PL.x, a.z - PL.z) : 1e9;
     const on = a.d < 64;
     if (!on) { if (a.on) { a.on = false; call(a.def, 'far', a); } continue; }
-    a.on = true; a.t += dt;
-    call(a.def, 'tick', a, dt);
+    // an act far off, or behind the player's back, moves on in longer steps: 28 a second, or 18, whatever the screen draws
+    a.on = true; a.owed = (a.owed || 0) + dt;
+    const back = a.d > 9 && (a.x - PL.x) * fx + (a.z - PL.z) * fz < 0;
+    if (a.owed >= (back ? .054 : a.d > 30 ? .035 : 0)) { const k = a.owed; a.owed = 0; a.t += k; call(a.def, 'tick', a, k); }
     if (X.on && a.d < 16 && a.def.say && a.def.say.length && (a.sayT -= dt) < 0) {
       a.sayT = 14 + Math.random() * 14;
-      bubble(a, a.def.say[Math.floor(Math.random() * a.def.say.length)]);
+      bubble(a, patter(a));
     }
   }
   if (bodies.length) showBodies(fx, fz);

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import * as FE from './fest.js';
 import {footY} from './world.js';
 import {ik} from './people.js';
-import {X} from './state.js';
+import {X, folk} from './state.js';
 import {dress} from './render.js';
 import * as S from './sound.js';
 
@@ -348,12 +348,12 @@ function roll(a, turn, side) {
 
 /* ---------- the escape artist (the Mound) ---------- */
 // a real chain: long links, each a quarter turn from the last, laid in order along a curve, so that it can be paid out link by link
-const LINK = [.13, .13, .14];
+const LINK = [.6, .62, .65];
 function layer(b, lite) {
-  const M = new THREE.Matrix4(), step = lite ? .092 : .07, k = lite ? 1.3 : 1;
+  const M = new THREE.Matrix4(), step = lite ? .101 : .0875, k = lite ? 1.15 : 1;
   const link = (x, o, q, n) => {
     const y = V().crossVectors(o, x).normalize(); o.crossVectors(x, y);
-    const g = new THREE.TorusGeometry(.0215 * k, .0068 * k, lite ? 4 : 5, lite ? 7 : 9).scale(1.62, 1, 1);
+    const g = new THREE.TorusGeometry(.027 * k, .009 * k, lite ? 4 : 5, lite ? 7 : 9).scale(1.62, 1, 1);
     if (n % 2) g.rotateX(1.5708);
     b.add(g, LINK, null, M.makeBasis(x, y, o).setPosition(q));
   };
@@ -366,11 +366,12 @@ function layer(b, lite) {
     }
   };
 }
-// how far out he comes, sleeves and all, with his arms held to his sides: every 15 degrees from the front to the back, at four heights
-const GIRTH = [[1.02, [.166, .166, .171, .182, .210, .254, .252, .196, .166, .150, .138, .129, .129]],
-  [1.14, [.154, .157, .166, .174, .196, .239, .250, .203, .165, .147, .137, .129, .130]],
-  [1.26, [.150, .152, .162, .170, .186, .221, .245, .216, .179, .158, .143, .133, .133]],
-  [1.38, [.142, .145, .154, .162, .180, .206, .236, .234, .220, .180, .155, .142, .137]]];
+// how far out he comes, sleeves and all, with his elbows in and his hands together in front of him: every 15 degrees from the front to
+// the back, at four heights
+const GIRTH = [[1.06, [.252, .272, .262, .232, .205, .197, .195, .184, .177, .160, .147, .137, .131]],
+  [1.16, [.205, .213, .227, .230, .217, .204, .186, .176, .170, .156, .143, .134, .130]],
+  [1.26, [.148, .155, .167, .181, .207, .214, .200, .187, .175, .162, .151, .139, .134]],
+  [1.36, [.135, .142, .151, .166, .188, .225, .237, .230, .218, .180, .152, .141, .137]]];
 function girth(t, y) {
   const u = ((t / 6.2832) % 1 + 1) % 1 * 24, i = Math.floor(u) % 24, f = u - Math.floor(u), n = GIRTH.length;
   const v = Math.max(0, Math.min(n - 1.001, (y - GIRTH[0][0]) / (GIRTH[1][0] - GIRTH[0][0]))), j = Math.floor(v), g = v - j;
@@ -378,22 +379,33 @@ function girth(t, y) {
   return at3(GIRTH[j][1]) * (1 - g) + at3(GIRTH[j + 1][1]) * g;
 }
 // wound round his chest and both arms from the bottom up, crossed at the front and locked there
-const TURNS = 3.2, FROM = 2;
+const TURNS = 3.2, FROM = 2, LOW = 1.06, RISE = .29;
 function chainGeo(lite) {
   const b = new FE.Bits(), lay = layer(b, lite);
-  const on = (t, y, out = .011) => { const r = girth(t, y) + out; return V(Math.sin(t) * r, y, Math.cos(t) * r); };
-  lay(f => on(f * TURNS * 6.2832 + FROM, 1.04 + .3 * f + .012 * Math.sin(f * 40)));
+  const on = (t, y, out = .018) => { const r = girth(t, y) + out; return V(Math.sin(t) * r, y, Math.cos(t) * r); };
+  lay(f => on(f * TURNS * 6.2832 + FROM, LOW + RISE * f + .01 * Math.sin(f * 40)));
   b.wound = b.I.length;
-  lay(f => on(-1.25 + 2.4 * f, 1.12 + .26 * f, .024));
-  lay(f => on(1.25 - 2.4 * f, 1.12 + .26 * f, .024));
+  lay(f => on(-1.25 + 2.4 * f, 1.12 + .26 * f, .034));
+  lay(f => on(1.25 - 2.4 * f, 1.12 + .26 * f, .034));
   b.crossed = b.I.length;
-  lock(b, V(-.01, 1.235, girth(0, 1.235) + .036));
+  lock(b, V(-.01, 1.235, girth(0, 1.235) + .052));
   return b;
 }
 // the padlock where they cross
 function lock(b, p) {
-  b.add(box(.085, .072, .032, p.x, p.y, p.z), [.5, .36, .08]).add(box(.012, .022, .034, p.x, p.y, p.z), BLACK);
-  b.add(new THREE.TorusGeometry(.028, .008, 5, 10, 3.1416).translate(p.x, p.y + .035, p.z), STEEL);
+  b.add(box(.1, .085, .036, p.x, p.y, p.z), [.62, .42, .07]).add(box(.014, .026, .038, p.x, p.y, p.z), BLACK);
+  b.add(new THREE.TorusGeometry(.033, .009, 5, 10, 3.1416).translate(p.x, p.y + .041, p.z), SILVER);
+}
+// twice round his two wrists (the axis is z, down the arms), and the two ends of it, which hang straight down whatever he does
+function cuffGeo(lite) {
+  const b = new FE.Bits();
+  layer(b, lite)(f => { const t = f * 2.3 * 6.2832 + .6; return V(Math.sin(t) * .098, Math.cos(t) * .062, -.045 + .09 * f); });
+  return b;
+}
+function tailGeo(lite) {
+  const b = new FE.Bits(), lay = layer(b, lite);
+  lay(f => V(-.03 - .01 * f, -.3 * f, .004)); lay(f => V(.035 + .014 * f, -.2 * f, .01));
+  return b;
 }
 // the same chain in a heap round his feet, thrown down anyhow
 function heapGeo(lite) {
@@ -408,12 +420,44 @@ function heapGeo(lite) {
 }
 // a metre of it hanging straight, from 0 up to 1
 function strandGeo(lite) { const b = new FE.Bits(); layer(b, lite)(f => V(0, f, 0)); return b; }
-const LOOSE = [[12, 'laugh', 2.2], [27, 'gasp', 2.4], [33.1, 'cheer', 3.6], [37, 'clap', 2.4],
+const LOOSE = [[12, 'laugh', 2.2], [17.6, 'gasp', 1.8], [27, 'gasp', 2.4], [33.1, 'cheer', 3.6], [37, 'clap', 2.4],
   [33.4, a => FE.bubble(a, pick(['Sixty seconds! Give or take.', 'Free! Nobody check a watch.', 'And that is why I do not own a bike lock.']))],
   [40.8, line('Round and round. My mother is very proud.', 'The dizzy bit is free of charge.')],
   [2.5, line('Nine metres of chain. One padlock. One bad shoulder.', 'The sign says sixty seconds. The sign is an optimist.', 'Time me. Kindly.')],
   [14.6, line('This is the easy bit. I say that every time.', 'I did this in forty seconds once. In a dream.', 'Any locksmiths in? No? Grand.')],
   [23.5, line('Nobody leave. I may need a hand. Or bolt cutters.', 'If this goes wrong, my van is on a meter.', 'It is meant to look like this. Mostly.')]];
+// how he stands at second u of the fight: lean forward, side to side, twist, how far he has sunk, on one knee, off the ground, a step aside.
+// upright and wriggling; 8.6 doubled over; 16.6 down on one knee; 26.2 off his balance and hopping; 29.8 folded up small; 33 out
+const span = (u, a, b, c, d) => ease((u - a) / (b - a)) * (1 - ease((u - c) / (d - c)));
+const FT = {lean: 0, side: 0, twist: 0, low: 0, knee: 0, air: 0, dx: 0, k: 0};
+function fight(u, t) {
+  const f = FT, on = span(u, .6, 2, 32.6, 33.1), hard = (.55 + .45 * u / 33) * on;
+  const bow = span(u, 8.6, 9.7, 12.8, 14), knee = f.knee = span(u, 16.6, 17.7, 24.4, 25.7), hop = span(u, 26.2, 26.6, 29.1, 29.7), coil = span(u, 29.8, 31.3, 32.55, 32.95);
+  const calm = 1 - .6 * bow - .4 * knee - .7 * hop - .8 * coil, up_ = Math.abs(Math.sin(t * 6.4));
+  f.k = Math.max(hard, coil);
+  f.lean = (.1 + .17 * Math.sin(t * 2.6)) * hard * calm + bow * (.95 + .1 * Math.sin(t * 9)) + knee * (.42 + .3 * Math.sin(t * 2.3)) - hop * .2 + coil * .85;
+  f.side = .13 * Math.sin(t * 1.9) * hard * calm + bow * .24 * Math.sin(t * 5.2) + knee * .16 * Math.sin(t * 3.7) + hop * .24 * Math.sin(t * 3.2);
+  f.twist = .5 * Math.sin(t * 3.3) * hard * calm + bow * .3 * Math.sin(t * 5.2 + 1) + knee * .42 * Math.sin(t * 3.7 + .8) + coil * .05 * Math.sin(t * 34);
+  f.low = .02 * on + .05 * hard * calm * (.5 + .5 * Math.sin(t * 2.6)) + .12 * bow + .4 * knee + .1 * hop * (1 - up_) + .3 * coil;
+  f.air = .09 * hop * up_; f.dx = .2 * hop * Math.sin(t * 3.2);
+  return f;
+}
+// his feet stay where they are while he sinks: on one knee the left foot comes forward and the right goes back on its toes
+function plant(a, p, f) {
+  if (!p.B.L_Foot || !p.B.R_Foot) return;
+  const k = f.knee, step = Math.sin(k * 3.1416) * .05;
+  for (const L of ['L', 'R']) {
+    const s = L === 'L' ? 1 : -1, B = p.B[L + '_Foot'], F = a.feet[L];
+    C1.copy(F.p); C1.y += f.low + step;
+    if (s > 0) { C1.z += .3 * k; C1.x += .05 * k; } else { C1.z -= .4 * k; C1.y += .06 * k; }
+    C2.set(s * .2 + (s > 0 ? .16 * k : 0), .5 + (s > 0 ? .5 : -1.1) * k, 1.6);
+    ik(p.B[L + '_Thigh'], p.B[L + '_Calf'], B, p.root.localToWorld(C1), p.root.localToWorld(C2));
+    p.root.getWorldQuaternion(Q1).multiply(Q2.setFromAxisAngle(XX, s > 0 ? 0 : 1.05 * k)).multiply(F.q);
+    B.parent.getWorldQuaternion(Q2).invert(); B.quaternion.copy(Q2.multiply(Q1));
+  }
+}
+const XX = V(1, 0, 0), ZZ = V(0, 0, 1), Q2 = new THREE.Quaternion();
+const HANDS = [.048, 1.0, .262];
 const escape = {
   r: 3.4, ring: {n: 34, rows: 2}, hat: 1, bodies: ['Male_Adult_02'],
   make(a) {
@@ -435,7 +479,7 @@ const escape = {
     const sm = printed(s); FE.put(sm); FE.hideFar(a.place, sm);
     FE.solid(wx(a, -2.1, .5), wz(a, -2.1, .5), .46, .24, a.yaw + .5);
     FE.solid(wx(a, 1.9, -1.2), wz(a, 1.9, -1.2), .42, .25, a.yaw + .6);
-    a.h = FE.body(a, this.bodies[0], {look: {a: [.62, .57, .47], am: .95, b: [.62, .57, .47], bm: .95, bot: [.03, .03, .035]}});
+    a.h = FE.body(a, this.bodies[0], {look: {a: [.05, .006, .013], am: .95, b: [.05, .006, .013], bm: .95, bot: [.03, .03, .035]}});
     FE.solid(a.x, a.z, .24, .2, a.yaw);
     a.pu = -1;
   },
@@ -450,6 +494,12 @@ const escape = {
       a.heap = FE.live(h.mesh()); a.heap.userData.g = h; a.gy = footY(a.x, a.z);
       a.strand = FE.live(strandGeo(FE.LITE).mesh()); a.strand.frustumCulled = false;
       a.heap.position.set(a.x, a.gy + .016, a.z); a.heap.rotation.y = a.yaw;
+      a.cuff = cuffGeo(FE.LITE).mesh(); a.tail = tailGeo(FE.LITE).mesh();
+      for (const o of [a.cuff, a.tail]) { p.root.add(o); FE.live(o); o.frustumCulled = false; }
+      a.links = a.cuff.geometry.index.count; a.y0 = p.root.position.y;
+      const iq = p.root.getWorldQuaternion(new THREE.Quaternion()).invert();
+      a.feet = {};
+      for (const L of ['L', 'R']) if (p.B[L + '_Foot']) a.feet[L] = {p: bone(p, L + '_Foot', V()), q: iq.clone().multiply(p.B[L + '_Foot'].getWorldQuaternion(new THREE.Quaternion()))};
     }
     const u = a.t % 45, m = a.chain, H = a.heap, t = a.t;
     beats(a, u, LOOSE);
@@ -469,24 +519,32 @@ const escape = {
     let rot = 0;
     if (u >= 39) rot = (side - FROM) * ease((u - 39) / .8) - to * k + (to + FROM - side - 6 * 3.1416) * ease((u - 43.1) / 1.1);
     p.root.rotation.y = a.yaw + rot;
-    if (!p.mesh.visible) { a.strand.visible = false; return; }
-    const hard = u < 33 ? .45 + .55 * u / 33 : 0;
-    p.hy = hard ? Math.sin(t * 6.3) * .45 * hard : 0;
-    p.play('idle', hard ? 1.6 : 1);
+    const f = fight(u, t);
+    p.root.position.set(a.x + Math.cos(a.yaw) * f.dx, a.y0 - f.low + f.air, a.z - Math.sin(a.yaw) * f.dx);
+    // his wrists are chained until it all falls, and again once the last of it is on him
+    const cuffs = u < 33 ? 1 : cross;
+    a.cuff.visible = cuffs > 0; a.tail.visible = cuffs > .98;
+    if (cuffs) a.cuff.geometry.setDrawRange(0, Math.floor(cuffs * a.links / 3) * 3);
+    if (!p.mesh.visible) { a.strand.visible = a.cuff.visible = a.tail.visible = false; return; }
+    p.hy = Math.sin(t * 2.1) * .5 * f.k * (1 - .5 * f.knee);
+    p.play('idle', 1);
     p.update(dt);
+    if (u < 33.1) plant(a, p, f);
     if (u >= 33 && u < 39) {
       const e = ease((u - 33.2) / .7) * (1 - ease((u - 38.2) / .8));
-      for (const [L, s] of [['L', 1], ['R', -1]]) p.reach(L, V(s * (.2 + .22 * e), .95 + 1.08 * e, .1), V(s * .8, 1.1, -.3), .9 - .7 * e);
+      for (const [L, s] of [['L', 1], ['R', -1]]) p.reach(L, V(s * (HANDS[0] + .37 * e), HANDS[1] + 1.03 * e, HANDS[2] - .16 * e), V(s * .8, .9 + .2 * e, -.3), .9 - .7 * e);
       p.rot('Spine1', -.12 * e, 0); p.rot('Head', -.2 * e, 0);
     } else {
-      // arms pinned, everything else wriggling
+      // elbows pinned and the hands chained together in front of him: he tugs at them, and everything else fights
+      const tug = Math.max(0, Math.sin(t * 3.9)) ** 3 * f.k, shake = Math.sin(t * 31) * .006 * tug;
       for (const [L, s] of [['L', 1], ['R', -1]]) {
         const d = L === 'L' ? bend : 0;
-        p.reach(L, V(s * .235 + .1 * d, .875 + .015 * Math.sin(t * 9 + s) * hard - .4 * d, .055 + .28 * d), V(s * .5, .9, -.6), .95);
+        p.reach(L, V(s * HANDS[0] + .15 * d + shake, HANDS[1] + .05 * tug - .5 * d, HANDS[2] + .05 * tug + .12 * d), V(s * .6, .85, -.5), .95);
       }
-      p.rot('Spine1', (.1 + .2 * Math.sin(t * 4.1)) * hard + .6 * bend, .17 * Math.sin(t * 6.1) * hard);
-      p.rot('Spine2', .1 * Math.sin(t * 8.3) * hard, -.2 * Math.sin(t * 6.1 + .8) * hard);
-      p.rot('Neck', (-.15 + .2 * Math.sin(t * 5.2)) * hard + .1 * bend, .1 * Math.sin(t * 7) * hard);
+      p.rot('Spine1', f.lean * .72 + .6 * bend, f.side * .6); p.rotY('Spine1', f.twist * .55);
+      p.rot('Spine2', f.lean * .28, f.side * .4); p.rotY('Spine2', f.twist * .45);
+      // his eyes stay on the crowd, whatever the rest of him is doing
+      p.rot('Neck', -f.lean * .3 + .1 * bend, -f.side * .4); p.rot('Head', -f.lean * .3, 0); p.rotY('Head', -f.twist * .5);
       // small steps on the spot while he goes round
       const go = ease((u - 39.8) / .3) * (1 - ease((u - 44) / .3));
       if (go) for (const [L, s] of [['L', 1], ['R', -1]]) {
@@ -494,12 +552,20 @@ const escape = {
         p.rot(L + '_Thigh', -.24 * l, 0); p.rot(L + '_Calf', .5 * l, 0); p.rot(L + '_Foot', -.18 * l, 0);
       }
     }
+    if (cuffs) {
+      p.root.updateMatrixWorld(true);
+      bone(p, 'L_Hand', C1).add(bone(p, 'R_Hand', C2)).multiplyScalar(.5);
+      bone(p, 'L_Forearm', C2).add(bone(p, 'R_Forearm', C3)).multiplyScalar(.5);
+      C3.subVectors(C1, C2).normalize(); C1.addScaledVector(C3, -.012);
+      a.cuff.position.copy(C1); a.cuff.quaternion.setFromUnitVectors(ZZ, C3);
+      a.tail.position.copy(C1).y -= .06; a.tail.rotation.set(.12 * Math.sin(t * 5.1) * f.k, 0, .2 * Math.sin(t * 4.3) * f.k);
+    }
     // the length between the heap and him: from his hand as he picks it up, then from wherever it is going on
     const S = a.strand, out = u > 39.5 && u < 43.2;
     S.visible = out;
     if (!out) return;
     p.root.updateMatrixWorld(true);
-    const y = 1.04 + .3 * k, th = a.yaw + side, r = girth(k * to + FROM, y) + .012;
+    const y = LOW + RISE * k, th = a.yaw + side, r = girth(k * to + FROM, y) + .018;
     C1.set(a.x + Math.sin(th) * r, p.root.position.y + y, a.z + Math.cos(th) * r);
     C2.copy(p.root.localToWorld(palm(p, 'L', T2))).lerp(C1, ease((u - 39.75) / .3));
     C1.set(a.x + Math.sin(th) * .43, a.gy + .03, a.z + Math.cos(th) * .43);
@@ -677,36 +743,130 @@ const statue = {
 const NOTE = [7 / 8, 1, 9 / 8, 5 / 4, 4 / 3, 3 / 2, 5 / 3, 7 / 4, 2];
 const AIR = [[1, 2], [3, 1], [5, 1], [6, 2], [5, 1], [3, 1], [4, 2], [3, 1], [2, 1], [1, 3], [0, 1], [1, 2], [3, 1], [5, 1], [8, 2], [6, 1], [5, 1],
   [6, 2], [5, 1], [3, 1], [5, 4], [8, 2], [6, 1], [5, 1], [6, 2], [3, 1], [5, 1], [4, 2], [3, 1], [2, 1], [3, 3], [1, 1], [2, 2], [3, 1], [1, 1], [1, 4]];
+// and a march, twice as quick
+const MARCH = [[1, 2], [3, 1], [1, 1], [5, 2], [3, 2], [6, 2], [5, 1], [3, 1], [5, 4], [4, 2], [6, 1], [4, 1], [3, 2], [5, 2], [2, 2], [3, 1], [2, 1], [0, 4],
+  [1, 2], [3, 1], [1, 1], [5, 2], [3, 2], [6, 2], [5, 1], [6, 1], [8, 4], [6, 2], [5, 1], [3, 1], [4, 2], [2, 2], [1, 3], [1, 1], [1, 4],
+  [8, 2], [6, 1], [8, 1], [5, 2], [8, 2], [6, 1], [5, 1], [3, 1], [5, 1], [6, 4], [4, 2], [6, 1], [4, 1], [3, 2], [5, 2], [2, 1], [3, 1], [2, 1], [1, 1], [0, 4],
+  [8, 2], [6, 1], [8, 1], [5, 2], [8, 2], [6, 1], [5, 1], [3, 1], [5, 1], [8, 4], [6, 2], [5, 1], [3, 1], [4, 2], [2, 2], [1, 3], [1, 1], [1, 5]];
+// his set, in seconds of the show's clock: he strikes in, plays a tune to its end, stops, takes his applause, and starts the other one
+const STRIKE = 1.7, REST = 9.4, SET = [];
+let ROUND = 0;
+for (const [tune, unit, step] of [[AIR, .52, 1.04], [MARCH, .2, .8]]) {
+  const notes = [];
+  let t = ROUND + STRIKE;
+  for (const [k, l] of tune) { notes.push([t, k, l * unit]); t += l * unit; }
+  SET.push({start: ROUND, from: t - tune.reduce((n, q) => n + q[1], 0) * unit, to: t, step, notes});
+  ROUND = t + REST;
+}
+const tuneAt = u => { let T = SET[0]; for (const q of SET) if (u >= q.start) T = q; return T; };
 let PP = null;
-function pipes(d, pan) {
+function pipes(d, pan, u) {
   const D = S.desk && S.desk();
   if (!D) return;
   const A = D.A;
   if (!PP) {
     if (d > 60) return;
     const o = A.createGain(), q = A.createStereoPanner(), dr = A.createGain(), lp = A.createBiquadFilter(), ch = A.createOscillator();
-    const cg = A.createGain(), bp = A.createBiquadFilter(), wet = A.createGain(), osc = [ch];
+    const cg = A.createGain(), bp = A.createBiquadFilter(), wet = A.createGain(), osc = [ch], dro = [];
     o.gain.value = 0; lp.type = 'lowpass'; lp.frequency.value = 1000; dr.gain.value = .15;
-    for (const f of [110.6, 221, 221.9]) { const s = A.createOscillator(); s.type = 'sawtooth'; s.frequency.value = f; s.connect(dr); s.start(); osc.push(s); }
+    for (const f of [110.6, 221, 221.9]) { const s = A.createOscillator(); s.type = 'sawtooth'; s.frequency.value = f; s.connect(dr); s.start(); osc.push(s); dro.push([s.frequency, f]); }
     dr.connect(lp).connect(o);
     ch.type = 'sawtooth'; ch.frequency.value = 442; bp.type = 'peaking'; bp.frequency.value = 1400; bp.gain.value = 9; bp.Q.value = .8; cg.gain.value = .1;
     ch.connect(bp).connect(cg).connect(o); ch.start();
     wet.gain.value = .4; o.connect(q).connect(D.G.world); q.connect(wet).connect(D.echo);
-    PP = {o, q, ch, osc, i: 0, t: A.currentTime + .2};
+    PP = {o, q, ch, cg, osc, dro, u};
   }
-  const n = A.currentTime, g = PP.o.gain;
+  const n = A.currentTime, g = PP.o.gain, T = tuneAt(u), on = u >= T.start + .45 && u < T.to;
   // the level is asked for afresh every frame and told to die a second later, so it cannot be left sounding
   g.cancelScheduledValues(n);
-  g.setTargetAtTime(X.on ? .3 * Math.pow(Math.max(0, 1 - d / 62), 1.7) : 0, n, .2);
+  g.setTargetAtTime(X.on && on ? .3 * Math.pow(Math.max(0, 1 - d / 62), 1.7) : 0, n, u < T.from ? .16 : on ? .2 : .07);
   g.setTargetAtTime(0, n + 1, .25);
   PP.q.pan.setTargetAtTime(Math.max(-1, Math.min(1, pan)), n, .1);
-  if (PP.t < n) PP.t = n + .05;
-  while (PP.t < n + .3) {
-    const [k, l] = AIR[PP.i], f = PP.ch.frequency;
-    PP.i = (PP.i + 1) % AIR.length;
-    if (l > 1) { f.setValueAtTime(442 * NOTE[Math.min(8, k + 2)], PP.t); f.setValueAtTime(442 * NOTE[k], PP.t + .04); } else f.setValueAtTime(442 * NOTE[k], PP.t);
-    PP.t += l * .52;
+  // the drones groan up to their note as the bag fills, and sag as it empties; the chanter speaks only for the tune
+  const bend = u >= T.to ? .9 : .82 + .18 * ease((u - T.start - .45) / .85);
+  for (const [f, hz] of PP.dro) f.setTargetAtTime(hz * bend, n, .05);
+  PP.cg.gain.setTargetAtTime(u >= T.from - .06 && u < T.to ? .1 : 0, n, .015);
+  // the notes that begin in the next third of a second, each once
+  if (PP.u > u + 1 || PP.u < u - 1) PP.u = u;
+  const f = PP.ch.frequency;
+  for (let i = 0; i < T.notes.length; i++) {
+    const [t, k, l] = T.notes[i];
+    if (t < PP.u || t >= u + .3) continue;
+    const at_ = n + Math.max(0, t - u), same = i && T.notes[i - 1][1] === k;
+    if (l > .5 || same) { f.setValueAtTime(442 * NOTE[Math.min(8, k + 2)], at_); f.setValueAtTime(442 * NOTE[k], at_ + .04); } else f.setValueAtTime(442 * NOTE[k], at_);
   }
+  PP.u = Math.max(PP.u, u + .3);
+}
+// hands clapping on the benches: a dozen people, each at their own pace, coming in one by one and dying away
+let CLAPS = null;
+function applause(a) {
+  const D = S.desk && S.desk(), g0 = 1.15 * Math.pow(Math.max(0, 1 - a.d / 58), 1.5);
+  if (!D || !X.on || g0 < .01) return;
+  const A = D.A, sr = A.sampleRate;
+  if (!CLAPS) {
+    CLAPS = A.createBuffer(1, Math.floor(sr * 6), sr);
+    const c = CLAPS.getChannelData(0), R = a.R || Math.random;
+    for (let i = 0; i < 13; i++) {
+      const every = .2 + R() * .1, stop = 3.4 + R() * 2.1, tone = .25 + R() * .4, loud = .1 + R() * .16;
+      for (let t = .1 + R() * 1.1; t < stop; t += every * (.94 + R() * .12)) {
+        const n0 = Math.floor(t * sr), N = Math.floor(sr * .03), v = loud * (.7 + R() * .5) * Math.min(1, (stop - t) / .8 + .25);
+        for (let k = 0, y = 0, z = 0; k < N && n0 + k < c.length; k++) {
+          y += (Math.random() * 2 - 1 - y) * tone; z += (y - z) * .08;
+          c[n0 + k] += (y - z) * v * Math.exp(-k / (sr * .0055)) * Math.min(1, k / 12);
+        }
+      }
+    }
+  }
+  const s = A.createBufferSource(), g = A.createGain();
+  s.buffer = CLAPS; g.gain.value = g0; s.connect(g).connect(D.G.world); s.start();
+}
+// whoever is on the benches in front of him
+function listeners(a, f) {
+  for (const w of folk) {
+    if (w.gone || !w.sat || !w.post || !w.post.fest) continue;
+    const dx = w.x - a.x, dz = w.z - a.z, d = Math.hypot(dx, dz);
+    if (d < 26 && dx * Math.sin(a.yaw) + dz * Math.cos(a.yaw) > d * .5) f(w);
+  }
+}
+// nearly all of them hear a tune out to its end: they were going to get up and go in the middle of it, one after the other
+function heed(a, u, T, dt) {
+  if ((a.heed = (a.heed || 0) - dt) > 0 || u >= T.to) return;
+  a.heed = .7;
+  const id = Math.floor(a.t / ROUND) * 2 + SET.indexOf(T);
+  listeners(a, w => {
+    if (w.tune === id) return;
+    w.tune = id;
+    if (w.rest < T.to - u + 9 && Math.random() < .93) w.rest = T.to - u + 9 + Math.random() * 14;
+  });
+}
+// most of them get up off the bench to clap, and sit down again
+function ovation(a) {
+  settle(a);
+  applause(a);
+  a.up = [];
+  listeners(a, w => {
+    if (w.rest > 8 && Math.random() > .2) a.up.push({w, x: w.x, z: w.z, does: w.does, on: .1 + Math.random() * 1.1, off: 5 + Math.random() * 1.6});
+  });
+  a.upT = 0;
+}
+function clapping(a, dt) {
+  if (!a.up) return;
+  const t = a.upT += dt;
+  let left = 0;
+  for (const o of a.up) {
+    const w = o.w;
+    if (w.gone || !w.sat || o.done) continue;
+    const k = ease((t - o.on) / .55) * (1 - ease((t - o.off) / .6));
+    w.x = o.x + Math.sin(w.yaw) * .44 * k; w.z = o.z + Math.cos(w.yaw) * .44 * k;
+    w.does = t > o.on && t < o.off + .15 ? 'clap' : o.does;
+    if (t > o.off + .6) { o.done = 1; w.x = o.x; w.z = o.z; } else left++;
+  }
+  if (!left) a.up = null;
+}
+// everybody back on the bench at once
+function settle(a) {
+  if (a.up) for (const o of a.up) if (!o.done && !o.w.gone && o.w.sat) { o.w.x = o.x; o.w.z = o.z; o.w.does = o.does; }
+  a.up = null;
 }
 function hush() {
   if (!PP) return;
@@ -829,14 +989,19 @@ function bonnet() {
   for (const s of [-1, 1]) h.add(box(.018, .1, .003).rotateZ(s * .16).rotateX(.12).translate(s * .014, -.06, -.122), BLACK);
   return h.mesh();
 }
+const BEATS = [[SET[0].to + .25, ovation], [SET[1].to + .25, ovation],
+  [SET[0].to + 3.2, line('My own tune, that. Nobody else would have it.', 'Thank you. The next one is quicker. So am I.', 'You can sit down again. It is only a man and a bag.')],
+  [SET[1].to + 3.2, line('Thank you. I will get my breath back, then you will get the slow one.', 'That is the whole set. It goes round, like the bus.', 'Kind of you. The neighbours never clap.')]];
 const piper = {
   r: 1.5, hat: 1, bodies: ['Male_Adult_13'],
   make(a) {
     a.h = FE.body(a, this.bodies[0], {look: {a: BLACK, am: 1, b: BLACK, bm: 1, bot: BLACK}});
     FE.solid(a.x, a.z, .24, .22, a.yaw);
+    a.pu = -1;
   },
   tick(a, dt) {
-    const p = up(a.h);
+    const p = up(a.h), u = a.t % ROUND, T = tuneAt(u);
+    heed(a, u, T, dt); beats(a, u, BEATS); clapping(a, dt);
     if (!p) { if (a.d > 62) hush(); else if (PP || a.d < 60) sound(a); return; }
     if (!a.kit) {
       fit(a, p);
@@ -883,28 +1048,33 @@ const piper = {
       const kt = printed(k); p.root.add(kt); FE.live(kt); p.B.Pelvis.attach(kt);
       const h = bonnet(); headwear(p, h, .15, .012, -.12, .07);
     }
-    // a slow march on the spot
+    // a march on the spot, a step to the beat of whatever he is playing; between tunes he stands, a hand to his bonnet, and nods to them
+    const go = ease((u - T.from + .1) / .3) * (1 - ease((u - T.to) / .3)), hail = ease((u - T.to - .5) / .7) * (1 - ease((u - T.to - 3.4) / .8));
+    const rest = ease((u - T.to - .3) / .6) * (1 - ease((u - T.to - REST + .9) / .7)), nod = hail * (.5 - .5 * Math.cos((u - T.to - .5) * 2.4));
     p.play('idle', .8);
     p.update(dt);
-    const beat = a.t * 3.02;
-    for (const [L, s] of [['L', 1], ['R', -1]]) {
-      const l = Math.max(0, s * Math.sin(beat));
+    const beat = (u - T.from) * 3.1416 / T.step;
+    if (go) for (const [L, s] of [['L', 1], ['R', -1]]) {
+      const l = Math.max(0, s * Math.sin(beat)) * go;
       p.rot(L + '_Thigh', -.17 * l, 0); p.rot(L + '_Calf', .46 * l, 0); p.rot(L + '_Foot', -.2 * l, 0);
     }
     p.rotY('Head', -head(p).yaw);
     p.root.updateMatrixWorld(true);
-    const f = Math.sin(a.t * 6.3) * .4 + .4;
-    p.reach('L', V(.1, 1.06, .27), V(.6, .8, .1), .55 + f * .1);
-    p.reach('R', V(.045, .94, .305), V(-.5, .8, .1), .5 + f * .12);
+    // the fingers go while the chanter does; the first breaths fill the bag
+    const f = (Math.sin(a.t * 6.3) * .4 + .4) * go, fill = u < T.from ? Math.sin(Math.min(1, (u - T.start) / STRIKE) * 9.42) ** 2 : 0;
+    p.reach('L', V(.1 + .1 * rest, 1.06 - .02 * rest, .27), V(.6 - .1 * fill, .8, .1), .55 + f * .1);
+    C1.set(.045, .94, .305).lerp(C2.set(-.25, .92, .16), rest * (1 - hail)).lerp(C2.set(-.17, 1.7, .13), hail);
+    p.reach('R', C1, C2.set(-.5 - .35 * hail, .8 + .5 * hail, .1), .5 + f * .12 - .35 * hail);
+    p.rot('Spine1', .16 * nod - .03 * fill, 0); p.rot('Neck', .12 * nod, 0); p.rotY('Head', -.34 * rest); p.rot('Head', .1 * nod - .05 * rest, 0);
     sound(a);
   },
-  far() { hush(); },
+  far(a) { hush(); settle(a); },
   tip(a) { FE.bubble(a, pick(['Ta. Any requests? I know the one.', 'Kind. The bag does not fill itself.', 'A pound! I will play it again, slower.'])); }
 };
 function sound(a) {
   const e = FE.G && FE.G.cam ? FE.G.cam.matrixWorld.elements : null, cp = e ? [e[12], e[14]] : [a.x, a.z];
   const dx = a.x - cp[0], dz = a.z - cp[1], pan = e ? (dx * e[0] + dz * e[2]) / (Math.hypot(dx, dz) + 4) : 0;
-  pipes(a.d, pan);
+  pipes(a.d, pan, a.t % ROUND);
 }
 
 export function init() {

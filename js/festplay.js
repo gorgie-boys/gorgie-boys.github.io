@@ -39,14 +39,38 @@ const OFFICE = [
   'You\u2019ve just gone clean through my finale.',
   'Is that you joining the act, aye?',
   'Round the crowd, pal. Not through the talent.'];
-const ROPE = 'There\u2019s a rope, son. It\u2019s not there for show.';     // the magician has one
-// said to whoever strolls into the circle: the volunteer. Acts that are busy with both hands or are not speaking have none.
+const ROPE = ['There\u2019s a rope, son. It\u2019s not there for show.'];     // the magician has one
+// said to whoever strolls into the circle: the volunteer. First what only that act would say, then what any of them would.
+// Acts that are busy with both hands or are not speaking have none; the two who sit at their work (SITS) keep to their own.
 const HELP = {
-  '': ['A volunteer! Give him a hand, he looks feart.', 'You, sir. Yes, you. Hold this and don\u2019t help.',
-    'A brave man steps up. What\u2019s your name? Never mind.', 'Stand there, pal. If it goes wrong, you never saw me.'],
-  caric: ['Sit down, pal. Is that your real chin?', 'Hold still. I\u2019ll be kind. Kind of.'],
-  poet: ['A poem? Give me a word. Not that one.', 'Three minutes a poem. Four if it has to rhyme.'],
+  jug: ['Count the balls for me, pal. Still three? Good.', 'If one comes your way, pal, it\u2019s part of the act.'],
+  chair: ['A volunteer! No, you can\u2019t sit on it.', 'Don\u2019t lean on me, pal. That\u2019s a chair up there.'],
+  fire: ['A volunteer! You\u2019ve no hairspray in, have you?', 'Stand there, pal. If you smell burning, that\u2019s normal.'],
+  unicycle: ['A volunteer! If I come down, I come down on you.', 'You look tall, pal. Come and be shorter than me.'],
+  escape: ['Check that padlock for me, pal. Not that well.', 'A volunteer! Did anybody give you a key? No? Good.'],
+  magic: ['You\u2019re over the rope, so you\u2019re the volunteer.', 'Think of a card, pal. A simpler one.'],
+  caric: ['Sit down, pal. Which side is the good one?', 'Hold still. I\u2019ll be kind. Kind of.', 'Don\u2019t smile, pal. I charge by the tooth.'],
+  poet: ['A poem? Give me a word. Not that one.', 'Three minutes a poem. Four if it has to rhyme.', 'What\u2019s your name, pal? I\u2019ll find a rhyme for it.'],
   statue: null, quartet: null, acap: null, oneman: null, piper: null, disco: null, stat: null, pipe: null};
+const SITS = /^(caric|poet)$/;
+const ANY = ['A volunteer! Give him a hand, he looks feart.', 'You, sir. Yes, you. Hold this and don\u2019t help.',
+  'A brave man steps up. What\u2019s your name? Never mind.', 'Stand there, pal. If it goes wrong, you never saw me.',
+  'He came up all by himself, ladies and gentlemen!', 'A big hand for the man with nowhere to be!',
+  'You\u2019ll do, pal. The last one fainted.', 'Are you here for the show, or are you the show?',
+  'Here he is! We rehearsed this. He\u2019s forgotten.', 'Don\u2019t look at me, pal. Look at them. Wave.'];
+// Who said what, and how long ago, over all the acts: nothing comes twice until everything in its list has been said,
+// and after that it is one of the three not heard for longest.
+const TOLD = new Map();
+let nth = 0;
+const fresh = l => l.some(t => !TOLD.has(t));
+function deal(l) {
+  const o = l.map(t => [TOLD.get(t) || -1 - rnd(), t]).sort((a, b) => a[0] - b[0]);
+  const t = o[o[0][0] < 0 ? 0 : Math.floor(rnd() * Math.min(3, Math.ceil(l.length / 3)))][1];
+  TOLD.set(t, ++nth);
+  return t;
+}
+// an act's own lines first, then those that anybody would say
+const line = (own, any) => deal(fresh(own) ? own : own.concat(any));
 // what is on, by the kind of act, for the line when you first walk into a place
 const BILL = {
   unicycle: 'Somebody on a very tall unicycle is setting fire to things.',
@@ -306,10 +330,10 @@ function circles(dt, sp) {
       if (clock - t.rode > 8) barge(a, t);
       t.rode = clock;
     } else if (!BK.on && d < near && sp < 3) {
-      const t = actOf(a), l = a.kind in HELP ? HELP[a.kind] : HELP[''];
+      const t = actOf(a), l = a.kind in HELP ? HELP[a.kind] : [];
       if (l && !t.vol && t.huff <= 0 && !(a.stopped > 0) && X.on && !X.talk) {
         t.vol = 1; hush(a, 6);
-        FE.bubble(a, pick(l), 3.4);
+        FE.bubble(a, line(l, SITS.test(a.kind) ? [] : ANY), 3.4);
         cue(a.ring, 'laugh', 2);
       }
     }
@@ -333,7 +357,7 @@ function barge(a, t) {
   t.huff = 20; t.how = BK.on ? 'bike' : 'run';
   hush(a, 8);
   if (PLAYS_ON.test(a.kind)) FE.toast('The piper plays straight on, and gives you a look.');
-  else if (!MUTE.test(a.kind)) FE.bubble(a, a.kind === 'magic' && rnd() < .5 ? ROPE : pick(OFFICE), 3.4);
+  else if (!MUTE.test(a.kind)) FE.bubble(a, line(a.kind === 'magic' ? ROPE : [], OFFICE), 3.4);
   if (a.hat && a.hat.until < 1e8) { t.was = a.hat.until; a.hat.until = 1e9 }      // the hat is shut: see lock
   const r = ringFor(a);
   if (!r) return;
