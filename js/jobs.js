@@ -18,6 +18,7 @@ import {openAt,scatter,later,on,speak} from './crew.js';
 import {quiet} from './claims.js';
 import {drop} from './act.js';
 import {shot} from './camera.js';
+import {scene,watch} from './scenes.js';
 import {TYPES,setOut,resetWalls,visit} from './missions.js';
 import {spot as clockAt} from './memorial.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -68,7 +69,7 @@ export function near(){if(X.talk||X.shot)return null;if(X.again)return['Try agai
 export const doneJobs=()=>`${Object.keys(SV.done).filter(k=>JOBS.some(j=>j.id===k)).length} of ${JOBS.length}`;
 export function list(){return ACTS.map((a,i)=>({t:typeof a==='string'?a:a[0]||a.t,l:JOBS.filter(j=>j.act===i+1).map(j=>({title:j.title,sub:`${WHO[j.who][0]}, ${PLACES[j.k]?PLACES[j.k][0]:'Haymarket'}`,done:did(j.id),shut:!openJob(j),pay:did(j.id)?Math.ceil(j.pay/2):j.pay}))}))}
 /* ---------- talking ---------- */
-export function talk(key,id,lines,o={}){const n=o.npc||who(key);X.talk=W.room?null:n&&n.p&&n.d<16&&!o.far?n:o.look||null;drop();const end=f=>()=>{X.talk=null;f&&f()};const go=()=>HUD.talk({who:WHO[key]?WHO[key][0]:key,id,lines,near:n&&X.talk===n&&!PL.tp,yes:o.yes&&end(o.yes),no:end(o.no),end:end(o.end),yesText:o.yesText,noText:o.noText}),met=SV.met||(SV.met={});if(MET[key]&&!met[key]&&n&&X.talk===n&&(!X.test||X.meets)){met[key]=1;X.hold=1;X.intro={t:.8,is:[MET[key][0],WHO[key][0],MET[key][1]],go}}else go()}
+export function talk(key,id,lines,o={}){const n=o.npc||who(key);X.talk=W.room?null:n&&n.p&&n.d<16&&!o.far?n:o.look||null;drop();if(scene(id,{who:key,npc:n,lines,...o}))return;const end=f=>()=>{X.talk=null;f&&f()};const go=()=>HUD.talk({who:WHO[key]?WHO[key][0]:key,id,lines,near:n&&X.talk===n&&!PL.tp,yes:o.yes&&end(o.yes),no:end(o.no),end:end(o.end),yesText:o.yesText,noText:o.noText}),met=SV.met||(SV.met={});if(MET[key]&&!met[key]&&n&&X.talk===n&&(!X.test||X.meets)){met[key]=1;X.hold=1;X.intro={t:.8,is:[MET[key][0],WHO[key][0],MET[key][1]],go}}else go()}
 // a word in your ear from somebody who isn't here
 export function radio(k,end){const[w,t]=ONCE[k];talk(w,'o_'+k,[{who:WHO[w]?WHO[w][0]:w,t,id:'o_'+k}],{far:1,end})}
 export function offer(j){if(BK.on)BK.v=0;talk(j.who,j.id+'_say',j.say,{yes:()=>start(j),yesText:did(j.id)?'Go again':'I\u2019m in',noText:'No the now'})}
@@ -76,7 +77,7 @@ export function offer(j){if(BK.on)BK.v=0;talk(j.who,j.id+'_say',j.say,{yes:()=>s
 export function start(j,again){if(X.job)return;X.again=null;scatter();later(45);quiet(40);PL.heat=0;S.good();const J=X.job={g:j,t:[],time:999,line:'',st:0,size:0,again};X.boss=j.t==='boss'?1:0;X.nopolis=j.t!=='quietly';HUD.did('job');resetWalls();TYPES[j.t].begin(J);if(!again)HUD.banner(j.title,j.pay?`\u00a3${did(j.id)?Math.ceil(j.pay/2):j.pay}`:'',2.6)}
 const wash=()=>{X.job=null;X.boss=0;X.nopolis=false;X.empty=false;X.ring=null;X.trespass=false;hookOff();for(const n of npcs)n.hide=false,n.wait=false};
 const hookOff=()=>setOut();
-export function win(){const J=X.job;if(!J)return;const j=J.g;TYPES[j.t].end&&TYPES[j.t].end(J,true);const first=!did(j.id),pay=first?j.pay:Math.ceil(j.pay/2),big=j.t==='boss'||j.t==='derby'||j.t==='finale';wash();for(const f of[...fans])if(f.jobbed){f.jobbed=0;f.stay=0;if(f.team==='hearts'){f.gone=0;f.state='mate';f.leave=X.t+14}else if(f.state!=='down'&&f.state!=='sit')f.run()}
+export function win(){const J=X.job;if(!J)return;gT=6;const j=J.g;TYPES[j.t].end&&TYPES[j.t].end(J,true);const first=!did(j.id),pay=first?j.pay:Math.ceil(j.pay/2),big=j.t==='boss'||j.t==='derby'||j.t==='finale';wash();for(const f of[...fans])if(f.jobbed){f.jobbed=0;f.stay=0;if(f.team==='hearts'){f.gone=0;f.state='mate';f.leave=X.t+14}else if(f.state!=='down'&&f.state!=='sit')f.run()}
   SV.quid+=pay;SV.done[j.id]=(SV.done[j.id]||0)+1;if(j.bit&&first)SV.bits[j.bit]=1;if(j.t==='boss')PL.heat=0;save();S.good(big);S.cheer(big?1:.5);S.once('roar',big?.6:.32);confetti(big?600:200);if(pay)setTimeout(S.coin,300);later(big?60:35);quiet(60);
   const n=Object.keys(SV.bits).length;HUD.banner(j.bit&&first?`Flag: ${n} of 5`:J.done||'Job done',pay?`+\u00a3${pay} from ${WHO[j.who][0]}`:'',big?4:2.8);
   setTimeout(()=>{if(!J.quiet&&first&&j.end)talk(J.endWho||j.who,j.id+'_end',j.end,{npc:J.gr,end:()=>after(j,first)});else after(j,first)},J.quiet?0:big?1800:1300);gT=0}
@@ -93,7 +94,7 @@ export const spat=()=>{const J=X.job;if(J&&TYPES[J.g.t].spat)TYPES[J.g.t].spat(J
 export const heart=(p,q,quick)=>{const J=X.job;return J&&TYPES[J.g.t].heart?TYPES[J.g.t].heart(J,p,q,quick):false};
 export const painted=(p,q,st)=>{const J=X.job;if(J&&TYPES[J.g.t].painted)TYPES[J.g.t].painted(J,p,q,st)};
 export const first=()=>later(60);
-export function whole(){gather()}
+export function whole(){gather();scene('district',{})}
 export function entered(w){const J=X.job;if(J&&TYPES[J.g.t].entered)TYPES[J.g.t].entered(J,w)}
 export function arrived(){const nx=nextJob();if(nx&&nx.k===TILE.k&&nx.id==='shutter')return;gather()}
 /* ---------- tales: old stories, told where they happened ---------- */
@@ -104,7 +105,7 @@ export function fare(n){if(SV.quid<n)return false;SV.quid-=n;save();return true}
 /* ---------- set up ---------- */
 export function init(c){C=c;c.G.npcs=npcs;for(const[id,name,g,l]of TALES){const[x,z]=geo(...g);if(Math.abs(x-30)>445||Math.abs(z)>325)continue;const q=cell(x,z)===0?[x,z]:openAt(x,z,34);tales.push({id,name,l,x:q[0],z:q[1]})}
   if(TILE.k==='0_0'&&!did('shutter'))TYPES.shutter.tag();gather();if(SV.banner||did('randolph'))TYPES.scale.hang();resetWalls();visit()}
-export function tick(dt,fr){if((gT-=dt)<0){gT=2.5;if(!X.job)gather()}for(const n of[...npcs])n.update(dt);
+export function tick(dt,fr){if((gT-=dt)<0){gT=2.5;if(!X.job&&!X.stage){gather();watch()}}for(const n of[...npcs])n.update(dt);
   if(X.again){X.again.t-=fr;if(X.again.t<=0||keys.KeyX){X.again=null}}
   for(const f of fans)if(f.leave&&f.leave<X.t){f.leave=0;f.state='wander';f.node=null}
   const J=X.job;if(!J){if(!SV.once.flag&&did('shutter')&&!did('thief')&&TILE.k==='0_0'&&!X.talk&&X.on&&PL.down<=0){const n=who('isla');if(n&&n.d<55){SV.once.flag=1;radio('flag')}}return}
@@ -116,7 +117,7 @@ export function tick(dt,fr){if((gT-=dt)<0){gT=2.5;if(!X.job)gather()}for(const n
 export function titleShot(){if(TILE.k!=='0_0'){const a=PL.yaw+2.6,x=PL.x+Math.sin(a)*5,z=PL.z+Math.cos(a)*5,y=footY(PL.x,PL.z);shot({from:[x,Math.max(y+2.4,H(x,z)+1.6),z],to:[x+Math.cos(a)*1.4,Math.max(y+2.4,H(x,z)+1.6)+.3,z-Math.sin(a)*1.4],look:[PL.x-Math.sin(PL.yaw)*8,y+1.6,PL.z-Math.cos(PL.yaw)*8],dur:40,fov:58});return}
   const c=OPEN.cam,w=OPEN.wall,y=footY(...c);shot({from:[c[0],y+1.55,c[1]],to:[c[0]-1.2,y+1.62,c[1]+.5],look:[w[0]-2.6,y+1.75,w[1]],dur:40,fov:54});if(!X.gone1){X.gone1=1}}
 export function idle(dt){for(const n of[...npcs])n.update(dt)}
-export function opening(){const o=OPEN;X.on=false;X.title=true;Object.assign(PL,{x:o.me[0],z:o.me[1],yaw:o.me[2],pitch:-.02,hp:100,st:100,can:100,heat:0,mode:'can',down:0,tp:0,fy:undefined,cd:undefined,vx:0,vz:0});BK.on=false;Object.assign(BK,{x:o.bike[0],z:o.bike[1],yaw:o.bike[2],v:0});const on9=()=>{X.floor=0;HUD.card('Gorgie','Derby day. Half past one.',2.8,()=>{gather();shot(null);TYPES.shutter.tag()},()=>C.begin())};/* how the last season ended: the noise of the ground, and then none */HUD.words(PRE,i=>{X.floor=[.3,.62,0,0][i];if(i===2)S.hush(3);return[2.4,2.9,2.5,1.7][i]},on9)}
+export function opening(){const o=OPEN;X.on=false;X.title=true;Object.assign(PL,{x:o.me[0],z:o.me[1],yaw:o.me[2],pitch:-.02,hp:100,st:100,can:100,heat:0,mode:'can',down:0,tp:0,fy:undefined,cd:undefined,vx:0,vz:0});BK.on=false;Object.assign(BK,{x:o.bike[0],z:o.bike[1],yaw:o.bike[2],v:0});const on9=()=>{X.floor=0;HUD.card('Gorgie','Derby day. Half past one.',1,()=>{gather();shot(null);TYPES.shutter.tag()},()=>{C.begin();scene('prologue',{})})};/* how the last season ended: the noise of the ground, and then none */HUD.words(PRE,i=>{X.floor=[.3,.62,0,0][i];if(i===2)S.hush(3);return[2.4,2.9,2.5,1.7][i]},on9)}
 /* ---------- a proper shower of paper ---------- */
 const CN=700;let conf=null,cd=[],co=new THREE.Object3D();
 export function confetti(n){if(!conf){conf=new THREE.InstancedMesh(new THREE.PlaneGeometry(.05,.075),new THREE.MeshBasicMaterial({side:2}),CN);conf.instanceMatrix.setUsage(THREE.DynamicDrawUsage);conf.frustumCulled=false;conf.castShadow=false;conf.userData.dyn=1;const c=new THREE.Color();for(let i=0;i<CN;i++){conf.setColorAt(i,c.set(['#7c1230','#f3ead9','#c02446','#ffd267'][i%4]).multiplyScalar(1.6));cd.push({t:0})}X.scene.add(conf)}
