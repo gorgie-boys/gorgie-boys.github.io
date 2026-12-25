@@ -45,8 +45,15 @@ export function spill(v,ux,uz,why){if(!BK.on)return;const sy=Math.sin(BK.yaw),cy
 // B. Lying on the road: no. The bike lying a few steps off: walk over and pick it up. Out of sight or a minute gone: it comes to you as it always did
 export function pickUp(){if(PL.flat>0)return true;if(!BK.dn||BK.on)return false;const d=Math.hypot(BK.x-PL.x,BK.z-PL.z);
   if(d>3.5&&d<45&&X.t-(BK.dnT||0)<60&&X.mine!==false){nag(LYING,1,3);return true}BK.dn=0;BK.lean=0;BK.sx=BK.sz=0;BK.yaw=PL.yaw;BK.y=footY(BK.x,BK.z);return false}
+// over an edge you fall; in the air you keep your own height, whatever the ground does under you
+function fallen(ox,oz,dt){if(!(dt>0)||W.room||PL.fy===undefined)return;const y=footY(PL.x,PL.z),d=footY(ox,oz)-y,v=Math.hypot(PL.vx,PL.vz);let up=0;
+  // a step of up to .6 is taken in the knees (the rows of a stand are .22 to .58). Steeper than 53 degrees both behind and in front is no step: there is nothing to stand on
+  if(PL.jy>0)up=Math.max(1e-4,PL.jy+d)-PL.jy;
+  else if(v>.6&&d>.02){const a=PL.vx/v*.15,b=PL.vz/v*.15;if(d>.6||footY(PL.x-a,PL.z-b)-y>.2&&y-footY(PL.x+a,PL.z+b)>.2){up=d;PL.jv=0}}
+  if(up){PL.jy=(PL.jy||0)+up;PL.fy-=up}
+  if(PL.jy>0)PL.fv=PL.jv;else{if(PL.fv<-5){jolt(.35);S.fall(0)}PL.fv=0}}
 // what stops you takes your speed as well: nobody walks on the spot against a wall
-export function halted(ox,oz,dt){if(!(dt>0)||PL.dash>0)return;const ax=(PL.x-ox)/dt,az=(PL.z-oz)/dt;if(ax*ax+az*az<PL.vx*PL.vx+PL.vz*PL.vz){PL.vx=ax;PL.vz=az}}
+export function halted(ox,oz,dt){fallen(ox,oz,dt);if(!(dt>0)||PL.dash>0)return;const ax=(PL.x-ox)/dt,az=(PL.z-oz)/dt;if(ax*ax+az*az<PL.vx*PL.vx+PL.vz*PL.vz){PL.vx=ax;PL.vz=az}}
 // at the water's edge you keep the part of the step that runs along the bank
 export function bank(q,ox,oz){const X=!W.wet(q.x,oz),Z=!W.wet(ox,q.z);if(X&&(!Z||Math.abs(q.x-ox)>=Math.abs(q.z-oz)))q.z=oz;else if(Z)q.x=ox;else{q.x=ox;q.z=oz}go(q,ox,oz,.36);if(W.wet(q.x,q.z)){q.x=ox;q.z=oz}}
 // the driver: stops dead, and once he has stopped, says his piece. cv: how fast he met you
