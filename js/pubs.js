@@ -65,6 +65,9 @@ function part(X0,Z0,st,real){if(Math.hypot(X0-ER[0],Z0-ER[1])<430&&!/Edinburgh C
   if(WALK.test(st)||X0>3050&&X0<4000&&Z0>-3700&&Z0<-2000)return'walk';if(X0>-1100&&X0<760&&Z0>-420&&Z0<560)return'gorgie';if(X0>=560&&X0<1350&&Z0>-1000&&Z0<120||/^Dalry Road/.test(st))return'dalry';
   if(old)return'old';if(X0>1450&&X0<3050&&Z0>-2300&&Z0<=-1520)return'new';if(X0>3200&&Z0<=-3700)return'leith';if(X0>1700&&X0<2150&&Z0>-700&&Z0<-250)return'toll';return'toon'}
 const COST={er:4,gorgie:4,dalry:4,walk:4,leith:5,toon:5,toll:5,old:6,grass:6,rose:6,new:6,mile:7,george:7};
+// Two famous ones are built by hand in mile.js, lettering and all, in place of the house the map has: so the map's shopfront, and with it the door, was never made.
+// Theirs is given here: [the name lettered over the door, the name in the map, the middle of the hand-built house as mile.js has it, the door, the way out of it], city metres
+const HAND=[['The Crooked Deacon',"Deacon Brodie's Tavern",2505,-1216,2529.01,-1217.09,.191,.982],['Greyfriars Boaby\u2019s Bar','Greyfriars Bobby',2622.05,-921.85,2621.78,-922.36,.888,-.460]];
 let list=null,at=null;
 // the pubs of this district: every pub or bar that has a shopfront and a door of its own
 export function pubs(){if(list&&at===W.shopf)return list;if(!W.shopf)return[];at=W.shopf;list=[];const[ox,oz]=TILE.o;
@@ -74,6 +77,10 @@ export function pubs(){if(list&&at===W.shopf)return list;if(!W.shopf)return[];at
     let id=-1,bd=70;PUBS.forEach((q,i)=>{if(q[0]!==real)return;const e=Math.hypot(q[1]-X0,q[2]-Z0);if(e<bd){bd=e;id=i}});
     const name=(s.n&&!PLAIN.test(s.n)?s.n:real?pubName(real):s.n||'Public Bar').replace(/'/g,'\u2019'),st=streetAt(d[0],d[2])||'',area=part(X0,Z0,st.replace(/ (East|West)$/,''),real);
     list.push({s,x:d[0],z:d[2],wx:w[0],wz:w[2],nx:d[0]-w[0],nz:d[2]-w[2],name,real,id:id<0?'x'+Math.round(X0/15)+'_'+Math.round(Z0/15):id,st,area,cost:COST[area],shut:!!s.closed})}
+  // the hand-built ones, wherever the district is the one that builds them (the same test as civic.js plan())
+  {const b=W.map&&W.map.b;if(b)for(const[n,real,cx,cz,X0,Z0,ux,uz]of HAND){const lx=cx-ox,lz=cz-oz;if(!(lx>b[0]+3&&lx<b[1]-3&&lz>b[2]+3&&lz<b[3]-3)||list.some(p=>p.real===real))continue;const wx=X0-ox,wz=Z0-oz;let d=[wx+ux*.95,wz+uz*.95];
+    for(const k of[.95,.7,1.25,.5,1.6]){const x=wx+ux*k,z=wz+uz*k;if(cell(x,z)===0){d=[x,z];break}}let id=-1,bd=70;PUBS.forEach((q,i)=>{if(q[0]!==real)return;const e=Math.hypot(q[1]-X0,q[2]-Z0);if(e<bd){bd=e;id=i}});
+    const st=streetAt(d[0],d[1])||'',area=part(X0,Z0,st.replace(/ (East|West)$/,''),real);list.push({s:{n},x:d[0],z:d[1],wx,wz,nx:d[0]-wx,nz:d[1]-wz,name:n,real,id:id<0?'x'+Math.round(X0/15)+'_'+Math.round(Z0/15):id,st,area,cost:COST[area],shut:false})}}
   for(const p of list){const l=Math.hypot(p.nx,p.nz)||1;p.nx/=l;p.nz/=l;const f=()=>go(p);p.use=[p.area==='er'?`Chance a pint in ${p.name}`:`A pint in ${p.name}  \u00a3${p.cost}`,f];p.soon=[`${p.name}: ye were just in`,f];p.no=[`${p.name}: shut the day`,()=>HUD.toast('Shutters are doon. Try the next yin.')]}
   wake();return list}
 const been=()=>SV.pubs||(SV.pubs={});

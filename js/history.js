@@ -70,11 +70,15 @@ function open(x,z){let ax=0,az=0,rd=null;for(let i=0;i<16;i++){const a=i*.3927,c
 function post(tx,tz){for(const[back,rm,sl]of[[1,14,.3],[0,R,.3],[0,R,.62],[0,70,.62]])for(let r=0,n=0;r<=rm&&n<30;r+=.7){const k=Math.max(1,Math.ceil(r*4.5));for(let i=0;i<k&&n<30;i++){const a=i/k*6.2832+r,x=tx+Math.cos(a)*r,z=tz+Math.sin(a)*r;if(!inCore(x,z,4.5)||!level(x,z,sl)||parked(x,z,.6)||busy(x,z))continue;
       const[nx,nz]=open(x,z);if(cell(x+nx*1.1,z+nz*1.1)!==0||cell(x+nx*1.8,z+nz*1.8)===2||parked(x+nx*1.1,z+nz*1.1)||back&&cell(x-nx*.85,z-nz*.85)===0&&cell(x-nx*1.2,z-nz*1.2)===0)continue;const g=footY(x,z);n++;if(sl<.5&&!(roomOK(x,z,nx,nz,g)&&backOK(x,z,nx,nz,g)))continue;
       return{x,y:g+1.3,z,nx,nz,F:{o:[x,g+1.3,z],r:[nz,0,-nx],u:[0,1,0],n:[nx,0,nz]},post:1,g}}}return null}
+// Two that the looking gets wrong. What stands behind them is built by hand and is all one stone to the eye here, so one post went up at a cafe front between the window
+// and a door, the other before the iron gate of a tomb. These two are put by hand: a post on this spot, facing this way (city metres, then the way it faces).
+// Gladstone's Land: against the plain front of its forestair, beside the arcade. Old Calton: on the grass at the corner of the soldiers' memorial, clear of the tomb's gate
+const HAND={'gladstones-land':[2481.84,-1201.68,.3746,.9272],'old-calton':[2951.58,-1657.81,-.55,-.835]};
 function place(){try{for(const n of G.JB.npcs)if(isFinite(n.x)&&isFinite(n.z))STAND.push(n)}catch(e){}
-  for(const q of LORE){const tx=q[4]-TILE.o[0],tz=q[5]-TILE.o[1];if(!inCore(tx,tz,-12)||TILE.k!=='castle'&&inCastle(tx,tz)>0)continue;let p=null;
+  for(const q of LORE){const tx=q[4]-TILE.o[0],tz=q[5]-TILE.o[1];if(!inCore(tx,tz,-12)||TILE.k!=='castle'&&inCastle(tx,tz)>0)continue;let p=null;const h=HAND[q[0]];if(h){const x=h[0]-TILE.o[0],z=h[1]-TILE.o[1];if(level(x,z,.62)&&!busy(x,z)){const g=footY(x,z);p={x,y:g+1.3,z,nx:h[2],nz:h[3],F:{o:[x,g+1.3,z],r:[h[3],0,-h[2]],u:[0,1,0],n:[h[2],0,h[3]]},post:1,g}}}
     // what would be drawn if you stood there: the near copy of everything, not its far stand-in
     try{lod(V3.set(tx,footY(tx,tz)+1.7,tz),false,true)}catch(e){}aim(tx,tz,R+5);
-    if(q[6][0]==='w'){const no=[];let n=0;for(const c of walls(tx,tz)){if(n>15||looks>300)break;if(no.some(o=>o.s===c.s&&Math.abs(o.u-c.u)<.75)||parked(c.x+c.s.nx,c.z+c.s.nz))continue;n++;const k=eye?wallOK(c):null;
+    if(!p&&q[6][0]==='w'){const no=[];let n=0;for(const c of walls(tx,tz)){if(n>15||looks>300)break;if(no.some(o=>o.s===c.s&&Math.abs(o.u-c.u)<.75)||parked(c.x+c.s.nx,c.z+c.s.nz))continue;n++;const k=eye?wallOK(c):null;
         if(k===null){eye=false;if(c.s.ar){p=onWall(c,{o:.012,b:0,g:0});break}continue}if(!k){no.push(c);continue}p=onWall(c,k);break}}
     if(!p)p=post(tx,tz);if(!p){MISS.push(q[0]);continue}
     p.q=q;p.id=q[0];p.moved=Math.hypot(p.x-tx,p.z-tz);PQ.push(p);if(p.post)W.cars.push({x:p.x-p.nx*.04,z:p.z-p.nz*.04,ux:p.nz,uz:-p.nx,l:.2,w:.06,post:1})}}
