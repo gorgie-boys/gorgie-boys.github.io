@@ -135,6 +135,6 @@ let stone=0;export const side=(p,s)=>{stone=s;if(A)G.car.pan.setTargetAtTime(p,n
 const held=(q,g,c)=>{const t=now();q.cancelScheduledValues(t);q.setTargetAtTime(g,t,c);q.setTargetAtTime(0,t+.7,.3)};
 export function passBy(d,v,big){if(!A)return;const k=(on.near<1?.5:1)/(1+d*d*.02),g=Math.min(.95,k*v*.09),r=.8+Math.min(.22,v*.022),a=LP.tarL,b=LP.settL;
   if(a&&b){held(a.v.gain,stone?0:g*a.k,.12);held(b.v.gain,stone?g*1.2*b.k:0,.12);(stone?b:a).s.playbackRate.setTargetAtTime(r,now(),.1)}
-  held(road.gain,a&&b?0:Math.min(.24,k*v*.022),.12);held(eng.gain,k*(big?.5:.23)*(.5+v*.06),.15)}
+  held(road.gain,a&&b?0:Math.min(.24,k*v*.022),.12);held(eng.gain,k*(big?1:.3)*(.5+v*.06),.15)}
 export const horn=(p,big)=>play('horn',.28,big?.74:.97+R()*.06,p,0,0,'world',.3);
 export const gun=()=>{burst(120,'lowpass',1.6,1.2,1,0,0,'world',1);burst(900,'lowpass',.7,.25,1,0,0,'world',.8);tone(70,28,1.2,.9,'sine',0,0,'world',.8)};
