@@ -89,7 +89,7 @@ export function leaveJob(){const J=X.job;if(!J)return;TYPES[J.g.t].end&&TYPES[J.
 // straight back in: beside whoever asked you, bars full
 function retry(){const a=X.again;if(!a)return;X.again=null;const j=a.j;HUD.card(j.title,'',.7,()=>{scatter(true);const n=who(j.who),[x,z]=j.xz||(j.xz=place(j)),b=TYPES[j.t].back&&TYPES[j.t].back(j)||openAt(x+1.6,z+1.2);Object.assign(PL,{x:b[0],z:b[1],hp:100,st:100,can:100,heat:0,down:0,vx:0,vz:0,fy:undefined,cd:undefined});if(n){n.x=x;n.z=z;n.path=null;PL.yaw=Math.atan2(-(x-b[0]),-(z-b[1]))}if(BK.on){BK.x=PL.x;BK.z=PL.z;BK.v=0}start(j,1+(a.ph||0))})}
 // flat on your back in the middle of a job: you wake up ready for another go at it
-export function fail(kind){const J=X.job;if(!J)return null;const j=J.g,n=who(j.who);/* the first fight of all costs you nothing: what was in your pockets comes back */if(j.id==='shutter'&&!did('shutter')&&J.q>SV.quid){const m=J.q-SV.quid;SV.quid=J.q;save();setTimeout(()=>HUD.toast(`Big Shug got your \u00a3${m} back off him.`),900)}lose(kind==='kicked'?'You took a kicking.':kind==='police'||kind==='steward'?'Lifted.':'Down you go.');const b=TYPES[j.t].back&&TYPES[j.t].back(j)||openAt((j.xz||[PL.x,PL.z])[0]+1.6,(j.xz||[PL.x,PL.z])[1]+1.2);void n;return[b[0],b[1],PL.yaw]}
+export function fail(kind){const J=X.job;if(!J)return null;const j=J.g,n=who(j.who);/* the first fight of all costs you nothing: what was in your pockets comes back */if(j.id==='shutter'&&!did('shutter')&&J.purse>SV.quid){const m=J.purse-SV.quid;SV.quid=J.purse;save();setTimeout(()=>HUD.toast(`Big Shug got your \u00a3${m} back off him.`),900)}lose(kind==='kicked'?'You took a kicking.':kind==='police'||kind==='steward'?'Lifted.':'Down you go.');const b=TYPES[j.t].back&&TYPES[j.t].back(j)||openAt((j.xz||[PL.x,PL.z])[0]+1.6,(j.xz||[PL.x,PL.z])[1]+1.2);void n;return[b[0],b[1],PL.yaw]}
 /* ---------- things that happen anywhere ---------- */
 export const spat=()=>{const J=X.job;if(J&&TYPES[J.g.t].spat)TYPES[J.g.t].spat(J)};
 export const heart=(p,q,quick)=>{const J=X.job;return J&&TYPES[J.g.t].heart?TYPES[J.g.t].heart(J,p,q,quick):false};
@@ -115,7 +115,7 @@ export function tick(dt,fr){if((gT-=dt)<0){gT=2.5;if(!X.job&&!X.stage){gather();
   if(X.talk||PL.down>0||X.falling||X.shot&&!J.film)return;
   // a job has just begun and what it wants is out of your sight: your eyes go round to it (not on the bike, and not once you walk or look about for yourself)
   if(J.see>0){J.see-=fr;const t=J.t[0];if(t){const q=turn(Math.atan2(PL.x-t.x,PL.z-t.z),PL.yaw);if(BK.on||keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||X.stick&&(X.stick.x||X.stick.y)||(J.sy===undefined?Math.abs(q)<.5:Math.abs(turn(PL.yaw,J.sy))>.003||Math.abs(q)<.03))J.see=0;else{PL.yaw+=q*Math.min(1,fr*3.2);J.sy=PL.yaw}}}
-  J.q=SV.quid;if(J.time<900&&!J.hold){J.time-=dt;if(J.time<=10&&Math.ceil(J.time)!==J.tk){J.tk=Math.ceil(J.time);S.tick()}if(J.time<=0){lose(J.late||'Out of time.');return}}
+  J.purse=SV.quid;if(J.time<900&&!J.hold){J.time-=dt;if(J.time<=10&&Math.ceil(J.time)!==J.tk){J.tk=Math.ceil(J.time);S.tick()}if(J.time<=0){lose(J.late||'Out of time.');return}}
   TYPES[J.g.t].tick&&TYPES[J.g.t].tick(J,dt)}
 /* ---------- the title: the same shutter, painted and not painted ---------- */
 export function titleShot(){if(TILE.k!=='0_0'){const a=PL.yaw+2.6,x=PL.x+Math.sin(a)*5,z=PL.z+Math.cos(a)*5,y=footY(PL.x,PL.z);shot({from:[x,Math.max(y+2.4,H(x,z)+1.6),z],to:[x+Math.cos(a)*1.4,Math.max(y+2.4,H(x,z)+1.6)+.3,z-Math.sin(a)*1.4],look:[PL.x-Math.sin(PL.yaw)*8,y+1.6,PL.z-Math.cos(PL.yaw)*8],dur:40,fov:58});return}
