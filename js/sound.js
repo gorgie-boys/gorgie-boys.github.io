@@ -74,6 +74,8 @@ function tone(f0,f1,g,t,type='sine',pan=0,dly=0,grp='hits',wet=0,att=0){if(!live
 /* feet: what you hear depends on what you tread on */
 const SURF={slab:[1,.30,0],road:[.86,.24,900],sett:[1.12,.34,0],grass:[.7,.12,520],wood:[.8,.4,1400],stone:[1.05,.45,0]};
 export function step(run,on='slab'){if(!live())return;const[r,g,f]=SURF[on]||SURF.slab,q=B['step'+(1+Math.floor(R()*3))],lv2=g*(run?1.7:1);if(!q){burst(700+R()*400,'lowpass',.18*(run?1.5:1),.09,1,0,0,'steps');return}const s=A.createBufferSource(),v=A.createGain(),p=A.createStereoPanner();s.buffer=q.b;s.playbackRate.value=r*(.93+R()*.14);v.gain.value=lv2*q.k;p.pan.value=(R()-.5)*.24;let n=s;if(f){const b=A.createBiquadFilter();b.type='lowpass';b.frequency.value=f*(run?1.5:1);n.connect(b);n=b}n.connect(v).connect(p).connect(G.steps);send(p,on==='stone'?.7:.22);s.start();if(on==='grass')burst(2600,'bandpass',.05*(run?1.6:1),.12,.6,0,.02,'steps')}
+// somebody else's: which ear, how near he is (1 beside you, 0 out of earshot), what he runs on. At 1 it is as loud as your own at a run
+export const foot=(p=0,g=1,on='slab')=>{if(!(g>.1))return;const[r,k]=SURF[on]||SURF.slab;play('step'+(1+Math.floor(R()*3)),1.67*k*g*g,r*(.86+R()*.16),p,0,0,'steps',.2)};
 export const whoosh=()=>burst(900,'bandpass',.16,.16,1.2);
 export const hit=(p=0,h=1)=>{const c=B.punch&&B.punch.c;if(c){play('punch',.75*h,.92+R()*.2,p,c[Math.floor(R()*c.length)],.5,'hits',.2);tone(95,45,.35*h,.12,'sine',p);return}burst(1500,'lowpass',.5*h,.09,1,p);tone(150,48,.6*h,.15,'sine',p)};
 export const fall=(p=0)=>play('body',.6,.9,p,0,0,'hits',.2);
@@ -88,6 +90,8 @@ export const pick=()=>{tone(300,240,.10,.05,'triangle',0,0,'ui');burst(1800,'ban
 /* the drum and the claps you hear behind every goal: one two, one two three, one two three four, and a shout */
 const drum=(g,t)=>{tone(86,44,.95*g,.34,'sine',0,t,'music',.35);tone(170,70,.35*g,.10,'triangle',0,t,'music');burst(260,'lowpass',.4*g,.10,1,0,t,'music',.2)};
 export const beat=()=>{if(!A)return;drum(1,.02);drum(1,.42);drum(1.15,.82)};
+// a scene opens: one beat, a breath, and a softer one
+export const sting=(k=1)=>{if(!A)return;drum(.5*k,.02);drum(.28*k,1.45)};
 // trouble: two quick ones on the same drum and, when it is a crowd of them, a mob bawling somewhere round the corner
 export const alert=(mob=0,p=0)=>{if(!A)return;drum(.5,.02);drum(.6,.30);if(mob)play('mob',.26*mob,.94+R()*.1,p,0,0,'world',.5)};
 const clap=(g,t)=>{for(let i=0;i<5;i++)burst(1100+R()*900,'bandpass',.20*g,.05+R()*.05,1.4,(R()-.5)*1.4,t+Math.max(0,(R()-.4)*.035),'music',.25)};
