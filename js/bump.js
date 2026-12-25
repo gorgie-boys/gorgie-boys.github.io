@@ -54,6 +54,9 @@ function fallen(ox,oz,dt){if(!(dt>0)||W.room||PL.fy===undefined)return;const y=f
   if(PL.jy>0)PL.fv=PL.jv;else{if(PL.fv<-5){jolt(.35);S.fall(0)}PL.fv=0}}
 // what stops you takes your speed as well: nobody walks on the spot against a wall
 export function halted(ox,oz,dt){fallen(ox,oz,dt);if(!(dt>0)||PL.dash>0)return;const ax=(PL.x-ox)/dt,az=(PL.z-oz)/dt;if(ax*ax+az*az<PL.vx*PL.vx+PL.vz*PL.vz){PL.vx=ax;PL.vz=az}}
+// a hill is felt on foot: a tenth slower up a steep one, a touch quicker down. Not while a job is on: its times and its chases stay as they are
+export function climb(dt){const v=Math.hypot(PL.vx,PL.vz);let g=0;if(v>.5&&!W.room&&!X.job&&!(PL.jy>0)){const a=PL.vx/v*1.5,b=PL.vz/v*1.5;g=(footY(PL.x+a,PL.z+b)-footY(PL.x-a,PL.z-b))/3}
+  PL.gr=(PL.gr||0)+(g-(PL.gr||0))*(1-Math.exp(-dt*1.5));return Math.max(.9,Math.min(1.04,1-1.2*PL.gr))}
 // at the water's edge you keep the part of the step that runs along the bank: which way the water lies is asked in a ring round you
 export function bank(q,ox,oz){let nx=0,nz=0;for(let i=0;i<16;i++){const a=i*.3927,x=Math.cos(a),z=Math.sin(a);for(const r of[.7,1.4])if(W.wet(ox+x*r,oz+z*r)){nx+=x;nz+=z}}
   const l=Math.hypot(nx,nz);let tx=q.x-ox,tz=q.z-oz,mx=0,mz=0;const r=Math.hypot(PL.vx,PL.vz)/(Math.hypot(tx,tz)||1);if(l>.1){nx/=l;nz/=l;const k=Math.max(0,tx*nx+tz*nz);tx-=nx*k;tz-=nz*k}
