@@ -37,7 +37,7 @@ const adapt=dt=>{if(document.hidden||G.still)return;if(G.quality==='sharp'){if(G
   // the average of the last 31 frames, no single one counted for more than 40 ms: three missed beats in half a second and it goes down a little
   const k=Math.min(nt,31),aim=LITE&&!G.sixty?33.4:16.7;let ms=0,all=0;for(let i=0;i<k;i++){ms+=Math.min(times[i],aim*2.4)/k;all+=Math.min(times[i],aim*9)/k}
   // the last step down bought nothing: put it back, look again in 20 seconds, then a minute, then three
-  if(from){const q=(G.scale/from)**2,back=from;from=0;if(all>was*(1-.25*(1-q))){if(times.slice(0,k).filter(v=>v>28&&v<39).length>k*.8){if(G.sixty)G.sixty=0;else if(!LITE)wait=Math.max(wait,180)}ban=wait;wait*=3;less=all;return setScale(back,.6)}}
+  if(from){const q=(G.scale/from)**2,back=from;from=0;if(all>was*(1-.25*(1-q))){ban=wait;wait*=3;less=all;return setScale(back,.6)}}
   // or had the street only grown heavier while it was tried? Then the larger picture is clearly slower again now, and it may go down at once
   if(less&&nt>30){if(all>less*1.04)ban=0;less=0}
   // and once it has run smoothly, the next slow spell is a new one: twenty seconds again, not three minutes or nine
