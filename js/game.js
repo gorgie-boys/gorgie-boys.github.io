@@ -60,7 +60,7 @@ const keep=()=>{if(!X.test&&PL.down<=0&&!W.room)SV.at={k:TILE.k,x:+PL.x.toFixed(
 function kirk(k){if(k==='out'){KK.leave();X.quiet=false;room='';return}if(BK.on||X.job&&!X.job.kirk)return HUD.toast(X.job?'Finish the job first.':'Leave the bike outside.');scatter(true);for(const f of[...folk])f.remove();S.siren(false);A.drop();PL.mode='none';S.crowdAt(0);X.quiet=true;PL.heat=0;KK.enter(G);HUD.banner('St Giles\u2019','No fighting and no paint in here.',3);JB.entered&&JB.entered('kirk')}
 /* ---------- playing, pausing ---------- */
 // when nobody is playing the picture stops, in black and white, and the machine gets a rest
-const bw=v=>{G.fin.mf.uniforms.bw.value=v},still=()=>{bw(1);for(let i=G.fin.st?8:1;i--;)G.draw();G.still=1},wake=()=>{G.still=0;bw(0)};
+const bw=v=>{G.fin.mf.uniforms.bw.value=v},still=()=>{bw(1);for(let i=G.fin.st?8:1;i--;)G.draw();G.still=1;if(G.fit)G.fit.keep()},wake=()=>{G.still=0;bw(0)};
 export function begin(){X.on=true;X.title=false;X.played=1;wake();HUD.shutMenu();HUD.show(true);S.start();loadVoices();S.muffle(0);S.duck(1);grab()}
 function halt(f){if(!X.on||X.leaving||X.falling||X.intro)return;X.on=false;A.drop();clearKeys();free();S.rideSound(0,1,0,0);S.spray(false);S.duck(.15);keep();save();HUD.show(false);still();f()}
 export const pause=(page='')=>halt(()=>HUD.menu('pause',page));
@@ -85,7 +85,7 @@ export async function init(g){G=g;X.G=g;scene=X.scene=g.scene;cam=X.cam=g.cam;X.
   // on bare wall or a closed shutter, never across a window or into a doorway
   const put9=[],here0=TILE.k==='0_0',bare=(s,u,y,w)=>{if(s.bays&&s.bays.some(b=>b[0]<u+w&&b[1]>u-w))return false;if(!s.ar||s.ar.length<2)return s.y1>y+.6;let sh=0;for(const a of s.ar){if(!(a[0]<u+w&&a[1]>u-w&&a[2]<y+.5&&a[3]>y-.5))continue;if(a[5]==='shutter'&&a[0]<=u-w+.05&&a[1]>=u+w-.05){sh=1;continue}if(/glass|paint|door|shutter|plank/.test(a[5]))return false}return true};
   if(all.length)for(let i=0,tr=0;i<16&&tr<2600;tr++){const s=all[Math.floor(rn()*all.length)],u=1.2+rn()*(s.L-2.4),x=s.ax+s.dx*u,z=s.az+s.dz*u,y=H(x+s.nx*.6,z+s.nz*.6)+1.55;if(!bare(s,u,y,words[k%6][1].length<4?.85:1.25)||here0&&Math.hypot(x+90.9,z-131.4)<9||put9.some(q=>Math.hypot(q[0]-x,q[1]-z)<14))continue;put9.push([x,z]);const[t,w]=words[k++%6];P.rivalTag({s,u,y},t,w);i++}
-  Object.assign(A.hook,{fail:JB.fail,spat:JB.spat});Object.assign(CL.listen,{heart:JB.heart,done:JB.painted,first:JB.first,whole:JB.whole});onBuy(id=>{if(id==='supper'){PL.hp=100;HUD.toast('Salt and sauce. Barry.')}dressUp()});
+  Object.assign(A.hook,{fail:JB.fail,spat:JB.spat});Object.assign(CL.listen,{heart:JB.heart,done:JB.painted,first:JB.first,whole:JB.whole});onBuy(id=>{if(id==='supper'){PL.hp=100;HUD.toast('Salt and sauce. Barry.')}dressUp();if(G.fit)G.fit.got(id)});
   initInput({canvas:g.r.domElement,touch:isTouch(),pause:()=>pause(),map:()=>openMap(),view(){if(W.room)return;PL.tp=PL.tp?0:1;PL.cd=undefined;setSeen()},bike:getOff,use,swap(){if(BK.on||W.room||X.empty)return;PL.mode=PL.mode==='can'?'fists':'can';PL.auto=0;PL.lock=X.t+4;X.sten=null;S.pick()},shove:A.shove,shake:A.shake,dodge:A.dodge});
   JB.init({G,open,home,leave,begin,streetAt,kirk});/* your saved hearts go on last: over the green tag, as you left them */CL.restore();applySet();bakeCrowd(G.r,scene);FR.initFringe(G,{bubble:HUD.bubble,toast:HUD.toast,PL,SV,save});
   tch=initTouch({PL,keys,mouse,SV,playing:()=>X.on&&!HUD.M.on&&!BM.M.on,pause:()=>pause(),BK,use:()=>{const n=near();return n&&BK.on&&!n[2]?null:n},press:use});if(tch){g.r.domElement.style.touchAction='none'}
@@ -99,8 +99,8 @@ function sight(f){const c=cam.position,dx=f.x-c.x,dy=footY(f.x,f.z)+1.8-c.y,dz=f
 const BOWL={'0_0':'Tynecastle Park','easter-road':'Easter Road Stadium',murrayfield:'Murrayfield'};
 const aim=()=>{if(PL.mode!=='can'||!PL.wall||W.room)return 0;const C=P.CAPS[PL.cap],t=PL.wall.t;return 2*(C.a+C.b*t)*1.5/t*.5*cam.projectionMatrix.elements[5]*(PL.tp?t/(t+(PL.cd||2)):1)};
 /* ---------- the start of things ---------- */
-// called once everything is on the screen
-export function boot(){restOf();if(X.test){begin();return}if(TILE.at&&TILE.at.play){if(TILE.at.fresh){S.start();HUD.shutMenu();X.played=1;JB.opening();return}begin();HUD.banner(TILE.at.stop?TILE.at.n:TILE.name,TILE.at.word||PLACE(),3);JB.arrived();return}title()}
+// called once everything is on the screen. The fitting room is fetched by itself: without it the Kit is the plain list
+export function boot(){restOf();G.restill=still;import('./fit.js').catch(e=>console.warn('no fitting room',e));if(X.test){begin();return}if(TILE.at&&TILE.at.play){if(TILE.at.fresh){S.start();HUD.shutMenu();X.played=1;JB.opening();return}begin();HUD.banner(TILE.at.stop?TILE.at.n:TILE.name,TILE.at.word||PLACE(),3);JB.arrived();return}title()}
 function settle(){scatter(true);for(const f of[...folk])f.remove();later(20)}
 const PLACE=()=>{const n=CL.count();return!X.win?'':n?`${n} of ${X.win} streets are yours`:`${X.win} street${X.win===1?'':'s'} to win`};
 function title(){X.title=true;X.on=false;G.still=1;HUD.show(false);HUD.menu('title')}

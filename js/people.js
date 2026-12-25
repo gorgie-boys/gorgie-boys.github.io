@@ -117,6 +117,44 @@ const FACE={InnerEyebrow:[[.03,0],[.36,-.04],[-.30,-.12],[.42,0],.26],MiddleEyeb
   Caninus:[[.16,.10],[0,0],[.10,0],[0,0],0],MouthCorner:[[.42,.28],[-.17,0],[-.13,-.05],[-.05,-.08],0],Upperlip:[[.10,.03],[0,0],[.12,0],[.04,0],0]};
 // how he feels: what he was told to (mood: 'smile', 'worry', 'anger' or 'surprise'), else it goes by what he is doing
 const FEEL={smile:[1,0,0,0],worry:[0,1,0,0],anger:[0,0,1,0],surprise:[0,0,0,1]},DOES={talk:[.20,0,0,.30],phone:[.15,.15,0,.30],angry:[0,0,.9,0],taunt:[.15,0,.9,0],laugh:[1,0,0,.15],cheer:[1,0,0,.4],party:[1,0,0,.3],dance:[.8,0,0,.1],clap:[.7,0,0,0],wave:[.6,0,0,.2],photo:[.35,0,0,0],excited:[.4,0,0,.3],stagger:[.3,.3,0,0]};
+/* ---------- a performance: what a line asks of whoever says it, or hears it, in a film scene (scenes.js says which) ---------- */
+// feelings with some shade to them: smile, worry, anger, surprise as above, and one brow and one corner of the mouth higher than the other. Small on purpose: these are dry folk
+const LOUD=1.9;
+export const MOODS={blank:[0,0,0,0,0],warm:[.55,.05,0,.12,0],fond:[.45,.30,0,.12,0],glad:[.95,0,0,.30,0],laugh:[1.15,0,0,.25,0],wry:[.34,0,.10,.10,.85],proud:[.40,0,.12,.34,0],sly:[.30,0,.34,.05,.7],smug:[.42,0,.22,.12,.6],
+  sad:[0,.95,0,0,0],grave:[0,.42,.22,0,0],worry:[0,.90,0,.30,0],tired:[0,.50,.05,0,.35],doubt:[0,.20,.30,.22,1],ask:[.05,.25,0,.62,.3],wow:[.45,.10,0,.95,0],shock:[0,.35,0,1.10,0],
+  firm:[.10,0,.34,.08,0],aye:[.22,0,.08,.16,0],hard:[0,0,.85,0,0],outrage:[0,.18,.72,.40,0],wary:[0,.25,.45,.08,.45]};
+// Hands. w, e, d, p as in HOLD, f: how far each finger is shut, thumb first. one: whichever hand is free and nearer to the thing; l and r: that hand.
+// stay: he settles into it, and it does not move with the words. lean, up and down: what the back, the shoulders and the head do with it. to: where the hand goes on to
+const FL=[.15,.18,.24,.30,.36],PT=[.55,.03,.85,.95,1],AX={l:{w:[-3,26.5,16.5],e:[.72,-.7,-.1],d:[-.9,.3,-.18],p:[0,0,-1],f:[.3,.45,.5,.55,.55]},r:{w:[-3.5,30.5,20.5],e:[.72,-.7,-.1],d:[-.86,.1,-.5],p:[-.5,0,-.86],f:[.25,.38,.42,.46,.5]}},
+  two=(o,x)=>({l:o,r:o,...x}),cnt=(n,t)=>({one:{w:[20,37,27],e:[.55,-.8,-.25],d:[-.06,.98,.12],p:[-.35,.05,.93],f:[t,...[1,2,3,4].map(i=>i<=n?.04:.98)]}});
+export const GEST={
+  open:{one:{w:[24,21,27],e:[.5,-.8,-.4],d:[.20,.16,.96],p:[-.30,.95,0],f:FL}},
+  both:{l:{w:[27,20,21],e:[.5,-.75,-.45],d:[.52,.10,.84],p:[-.05,1,0],f:FL},r:{w:[27,19,22],e:[.5,-.75,-.45],d:[.50,.06,.86],p:[-.05,1,0],f:FL},up:.8},
+  chest:{one:{w:[7.5,32,20.5],e:[.75,-.65,-.1],d:[-.93,.33,-.12],p:[-.05,0,-1],f:[.1,.10,.12,.14,.18]},stay:1},
+  neck:{one:{w:[13,53,9],e:[.8,-.6,.25],d:[-.52,.62,-.58],p:[-.70,.05,-.70],f:[.2,.35,.38,.42,.45]},stay:1,down:.10},
+  chin:{one:{w:[7,45,21],e:[.6,-.8,-.15],d:[-.50,.82,-.28],p:[-.35,.10,-.93],f:[.05,.45,.6,.7,.75]},stay:1},
+  wee:{one:{w:[27,13,26],e:[.6,-.6,-.5],d:[.05,.02,1],p:[0,-1,0],f:[.1,.08,.10,.12,.15]}},
+  big:two({w:[31,31,27],e:[.6,-.75,-.2],d:[.05,.25,.96],p:[-1,.05,0],f:FL}),
+  fist:{one:{w:[17,27,27],e:[.5,-.8,-.3],d:[-.12,.42,.90],p:[-1,0,.1],f:[.9,.95,.95,.95,.95]}},
+  stop:{one:{w:[17,38,33],e:[.55,-.8,-.25],d:[.03,.95,.28],p:[-.05,-.28,.95],f:[.2,.10,.10,.13,.18]}},
+  flick:{one:{w:[20,28,26],e:[.5,-.8,-.4],d:[-.25,.25,.93],p:[-.55,-.80,.1],f:FL},to:{w:[31,24,24],e:[.5,-.8,-.4],d:[.45,-.05,.89],p:[.1,-.98,.1],f:[.1,.08,.10,.12,.16]}},
+  aside:{one:{w:[14,48,25],e:[.6,-.8,.1],d:[-.22,.93,.28],p:[-.85,0,-.5],f:[.1,.06,.08,.10,.14]},lean:.10,stay:1},
+  watch:{l:{w:[3,31,25],e:[.75,-.65,-.1],d:[-.95,.05,.30],p:[0,-.55,.83],f:[.3,.55,.6,.65,.7]},see:'wrist'},
+  cross:{...AX,stay:1},
+  clasp:{l:{w:[1.5,-1,19.5],e:[.75,-.5,-.45],d:[-.66,-.70,.10],p:[-.1,-.1,-1],f:[.3,.35,.4,.45,.5]},r:{w:[3,1.5,22.5],e:[.75,-.5,-.45],d:[-.70,-.66,.10],p:[-.1,-.1,-1],f:[.35,.40,.45,.5,.55]},stay:1},
+  hips:two({w:[22,9,3],e:[.95,.1,-.6],d:[-.42,-.72,.55],p:[-.88,.1,-.45],f:[.5,.7,.75,.8,.8]},{stay:1}),
+  pocket:two({w:[19,5,6],e:[.42,0,-.9],d:[-.42,-.88,-.08],p:[-.75,.2,-.6],f:FL},{stay:1}),
+  // (counted with the palm to whoever is told: the other way round means something else here)
+  n1:cnt(1,.75),n2:cnt(2,.75),n3:cnt(3,.75),n5:cnt(4,.05),point:{one:1}};
+// Heads: [forward, round to his left, over to one side] at t seconds into it; s: which side the thing is on
+const hump=(t,d)=>t<0||t>d?0:Math.sin(Math.PI*t/d)**2;
+export const HEADS={nod:t=>[.17*hump(t,.55)+.11*hump(t-.55,.5),0,0],nod1:t=>[.20*hump(t,1.1),0,0],shake:t=>[.03*hump(t,1.5),t<1.5?.17*Math.sin(t*8.4)*Math.sin(Math.PI*t/1.5):0,0],up:t=>[-.17*hump(t,.7),0,0],
+  beck:(t,s)=>[-.05*hump(t,.8),s*.20*hump(t,.8),-s*.16*hump(t,.8)],tilt:()=>[0,0,.13],drop:()=>[.13,0,0],back:()=>[-.09,0,0],lean:()=>[.04,0,0]};
+// one hand on its way: twice smoothed, so that it leaves as softly as it gets there. 0 to 11 the place and the lie of it, 12 to 16 the fingers, 17 how much of it there is
+const hand9=()=>({a:new Float32Array(18),b:new Float32Array(18),h:{w:[0,0,0],e:[0,0,0],d:[0,0,0],p:[0,0,0]}}),T18=new Float32Array(18);
+function moved(H,to,dt){const k=1-Math.exp(-dt*9.5),A=H.a,B2=H.b;
+  if(to){let i=0;for(const n of['w','e','d','p','f'])for(const v of to[n])T18[i++]=v;for(i=0;i<17;i++)if(B2[17]<.03)A[i]=B2[i]=T18[i];else A[i]+=(T18[i]-A[i])*k}
+  A[17]+=((to?1:0)-A[17])*k;for(let i=0;i<18;i++)B2[i]+=(A[i]-B2[i])*k;let i=0;for(const n of['w','e','d','p'])for(let j=0;j<3;j++)H.h[n][j]=B2[i++];return B2[17]}
 // how far each eye is turned in from where the scan has it, and how much too high the edge of the upper lid lies above the pupil on this body (cm; 2.4 mm is right for a man)
 const TOE=.03,LIDS={},lidOf=(n,g,sk)=>{if(LIDS[n]!==undefined)return LIDS[n];const A=g.attributes.position,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,bi=m=>sk.bones.findIndex(b2=>b2.name==='Bip01_'+m),t=bi('REyeBlinkTop'),o=new THREE.Vector3().setFromMatrixPosition(sk.boneInverses[bi('REye')].clone().invert());let z=1e9;
   for(let i=0;i<A.count;i++){if(Math.abs(A.getX(i)-o.x*1.06)>.65||Math.abs(A.getZ(i)-o.y)>2)continue;for(let k=0;k<4;k++)if(si.getComponent(i,k)===t&&sw.getComponent(i,k)>.3)z=Math.min(z,A.getZ(i))}return LIDS[n]=z>1e8?.1:z-o.y-.06+o.x*.075};
@@ -213,8 +251,35 @@ export class Person{
     if(this.p.t<.55&&f<.3){const j=this.jab(this.p.t)*this.p.h;this.rot('Spine',.10*Math.max(0,j*this.p.h),0);this.rotY('Spine',-.34*j);this.rotY('Spine1',-.24*j);this.rotY('Neck',.42*j)}
     if(this.sit>0){this.sk=(this.sk||0)+(this.sit-(this.sk||0))*Math.min(1,dt*3.5);const s=this.sk;this.tilt.position.y=-.80*s;this.rot('Spine',-.18*s,0);this.rot('Neck',.30*s,0);for(const k of['L','R']){this.rot(k+'_Thigh',-1.28*s,(k==='L'?.12:-.12)*s);this.rot(k+'_Calf',.62*s,0)}}
     this.root.updateMatrixWorld(true);
-    const g=this.guard*(1-f)*(1-this.stag*.7);if(g>.02||this.p.t<.55||spray)this.arms(g,target,spray);
+    const g=this.guard*(1-f)*(1-this.stag*.7);if(g>.02||this.p.t<.55||spray)this.arms(g,target,spray);if(this.pf||this.mime)this.play9(D);
     if(this.root.position.distanceToSquared(EYE)<90)this.life(D);this.wear()}
+  // start on a line, or (null) be done with it. f: a feeling (MOODS); g: what the hands do (GEST), from g0 to g1 seconds; h: what the head does (HEADS), from h0; at: the thing it is about, a place in the world;
+  // see: what he looks at from s0 to s1, a place, or 'floor', 'off' (into the distance) or 'wrist'; only: the one hand he has free
+  perform(o){if(o&&typeof o.f==='string')o.f=MOODS[o.f];/* a scarf knotted to the right wrist would stand out stiff from a raised arm */if(o&&!o.only&&this.kind===3)o.only='L';this.pf=o?{t:0,g0:.15,g1:9e9,h0:.2,s0:.2,s1:1.5,...o}:null}
+  // a place four metres off, on the line from his eyes to the thing, and never further round than a neck goes: that is what the eyes are given to look at
+  eyed(at,o){const R=this.root,l=R.worldToLocal(o.set(at[0],at[1],at[2])),y=1.62*this.g.scale.x*100,az=Math.max(-1.15,Math.min(1.15,Math.atan2(l.x,l.z))),el=Math.max(-.62,Math.min(.45,Math.atan2(l.y-y,Math.hypot(l.x,l.z)||.01)));return R.localToWorld(o.set(Math.sin(az)*4,y+Math.tan(el)*4,Math.cos(az)*4))}
+  // which hand, and where, to point at a thing: elbow bent, first finger out. Never at arm's length: nobody here is directing traffic
+  toward(at,only){const l=this.root.worldToLocal(V().set(at[0],at[1],at[2])),az=Math.atan2(l.x,l.z),L=only||(az>.12?'L':'R'),s=L==='L'?1:-1,o=Math.max(-.45,Math.min(1.55,s*az)),el=Math.max(-.42,Math.min(.38,Math.atan2(l.y-1.40,Math.hypot(l.x,l.z)))),cx=Math.sin(o)*Math.cos(el),cy=Math.sin(el),cz=Math.cos(o)*Math.cos(el);
+    return{L,s,az,w:[16+cx*36,42+cy*36,3+cz*36],e:[.5,-.85,-.25],d:[cx,cy+.04,cz],p:[-.55*cz,-.83,.55*cx],f:PT}}
+  // (mime: where his hands are and how far he leans. A name of its own: rivals.js keeps a number of its own in pa)
+  play9(dt){const P=this.pf,S=this.mime||(this.mime={L:hand9(),R:hand9(),v:[0,0,0,0,0],u:[0,0,0,0,0]});if(P)P.t+=dt;const G=P&&P.g&&P.t>=P.g0&&P.t<P.g1?GEST[P.g]:null,st=this.tk>0&&this.lf&&this.lf.st||0,R=this.root;let l=null,r=null,turn=0;
+    if(P){const see=G&&G.see||(P.see&&P.t>=P.s0&&P.t<P.s1?P.see:null),was=!!P.on,v=P.v||(P.v=V());
+      P.on=!see?null:see==='floor'?R.localToWorld(v.set(-.15,.1,1.9)):see==='wrist'?R.localToWorld(v.set(.05,1.24,.42)):see==='off'?R.localToWorld(v.set(P.away||2.4,1.8,2.6)):this.eyed(see,v);
+      // people blink as their eyes go somewhere else
+      if(!!P.on!==was&&this.lf)this.lf.t=Math.min(this.lf.t,.02)}
+    if(G){const only=P.only,free=L=>!only||only===L;
+      if(P.g==='point'){const q9=P.at&&this.toward(P.at,only);if(q9&&(!only||q9.s*q9.az>-.7)){if(q9.L==='L')l=q9;else r=q9;turn=Math.max(-.30,Math.min(.30,q9.az*.3))}/* out of reach of the one hand he has free: that hand opens instead */else if(only==='L')l=GEST.open.one;else r=GEST.open.one}
+      else if(G.one){const L=P.L||(P.L=only||(P.at?this.toward(P.at).L:'R')),h=G.to&&P.t>P.g0+.5?G.to:G.one;if(L==='L')l=h;else r=h}
+      else{l=G.l&&free('L')?G.l:null;r=G.r&&free('R')?G.r:null}}
+    // the back, the shoulders and the head: lean, shrug, turn, and what HEADS says
+    const h=P&&P.h&&P.t>=P.h0?P.h:'',hd=h?HEADS[h](P.t-P.h0,P.at&&this.toward(P.at).az<0?-1:1):null,once=/^(nod1?|shake|up|beck)$/.test(h),k=1-Math.exp(-dt*8),v=S.v,u=S.u;
+    const goal=[(G&&G.lean||0)+(h==='lean'?.09:h==='back'?-.06:0),G&&G.up&&P.t<P.g0+1.3?G.up:0,turn,(G&&G.down||0)+(hd&&!once?hd[0]:0),hd&&!once?hd[2]:0];for(let i=0;i<5;i++){u[i]+=(goal[i]-u[i])*k;v[i]+=(u[i]-v[i])*k}
+    if(Math.abs(v[0])>.002)this.rot('Spine',v[0],0);if(Math.abs(v[2])>.002)this.rotY('Spine1',v[2]);if(v[1]>.01){this.rot('L_Clavicle',0,.16*v[1]);this.rot('R_Clavicle',0,-.16*v[1])}
+    const nx=v[3]+(once?hd[0]:0)+.045*st,ny=(once?hd[1]:0)-v[2]*.7,nz=v[4]+(once?hd[2]:0);if(Math.abs(nx)+Math.abs(ny)+Math.abs(nz)>.002){this.rot('Neck',nx*.4,nz*.4);this.rotY('Neck',ny*.4);this.rot('Head',nx*.6,nz*.6);this.rotY('Head',ny*.6)}
+    // the hands dip a little with the words that matter
+    let any=0;for(const[n,to]of[['L',l],['R',r]]){const Hn=S[n],k2=moved(Hn,to,dt);if(k2<.02)continue;any=1;if(!(G&&G.stay))Hn.h.w[1]-=1.6*st;R.updateMatrixWorld(true);this.hold(n==='L'?{l:Hn.h}:{r:Hn.h},Math.min(1,k2*1.02));
+      for(let i=0;i<5;i++)for(let j=0;j<3;j++){const bn=n+'_Finger'+i+(j||''),b2=this.B[bn];if(b2&&this.f0[bn])b2.quaternion.slerp(q2.copy(this.f0[bn]).multiply(q.setFromAxisAngle(e.set(0,0,1),Hn.b[12+i]*(i?j?1.25:1.05:.45))),k2)}}
+    if(!P&&!any&&v.every(x=>Math.abs(x)<.002))this.mime=null}
   // turn a bone about the body's own axes (across, along, front), whichever way up the body is
   bend(n,x,y,z){const B=this.B[n];if(!B)return;B.updateWorldMatrix(true,false);B.getWorldQuaternion(q);this.g.getWorldQuaternion(q2);q3.setFromEuler(new THREE.Euler(x,y,z));const w=q2.clone().multiply(q3).multiply(q2.clone().invert()).multiply(q);B.parent.getWorldQuaternion(q3).invert();B.quaternion.copy(q3.multiply(w))}
   // going down: the knees give, the weight does the rest, and it lands with a small bounce. fs: backwards (-1) or on the face (1), fr: rolled on one side. Getting up he curls and pushes off
@@ -228,22 +293,22 @@ export class Person{
   // lids, eyes and jaw. They give you a glance now and then when you are close, look at you while they talk to you, and otherwise here and there; the mouth moves while they talk
   // Where the eyes go. Seen through your own eyes, that is the camera. In a film scene, or when you see yourself from outside, the camera is nobody: he looks at whoever he is talking to
   // and you at whoever is speaking, with a look away now and then. lk: a place in the world somebody has told him to look at
-  sight(){const L=this.lf,me=X.G&&X.G.me,film=!!X.shot,T=X.talk&&X.talk.p;if(film&&this.tk>0)SPK=this;if(this.lk)return a.copy(this.lk);if(!film&&!PL.tp)return L.on||this.tk>0?a.copy(EYE):null;
+  sight(){const L=this.lf,me=X.G&&X.G.me,film=!!X.shot,T=X.talk&&X.talk.p;if(film&&this.tk>0)SPK=this;if(this.lk)return a.copy(this.lk);if(film&&this.pf&&this.pf.on)return a.copy(this.pf.on);if(!film&&!PL.tp)return L.on||this.tk>0?a.copy(EYE):null;
     const o=this===me?film&&SPK&&SPK!==me&&SPK.tk>0&&SPK.root.parent?SPK:T:this===T||this.tk>0||L.on&&!film?me:null;if(!o||o===this||!o.B||!o.B.Head)return null;o.B.Head.getWorldPosition(a);a.y+=.09;return a}
   // brows, cheeks and the corners of the mouth. Who listens in a film scene feels half of what the speaker does
-  feel(dt,L){if(!L.f){L.f=[];L.m4=[0,0,0,0];L.tm=Math.random()*.22;for(const k in FACE)for(const s of k==='MiddleEyebrow'?['M']:['L','R']){const b2=this.B[s+k];if(!b2)continue;const w=q.copy(b2.quaternion),up=new THREE.Vector3(0,-1,0).applyQuaternion(w),o=new THREE.Vector3(0,0,s==='R'?-1:1).applyQuaternion(w);L.f.push([b2,b2.position.clone(),up,o,FACE[k]])}
+  feel(dt,L){if(!L.f){L.f=[];L.m4=[0,0,0,0,0];L.tm=Math.random()*.22;for(const k in FACE)for(const s of k==='MiddleEyebrow'?['M']:['L','R']){const b2=this.B[s+k];if(!b2)continue;const w=q.copy(b2.quaternion),up=new THREE.Vector3(0,-1,0).applyQuaternion(w),o=new THREE.Vector3(0,0,s==='R'?-1:1).applyQuaternion(w);L.f.push([b2,b2.position.clone(),up,o,FACE[k],(s==='R'?1:s==='L'?-1:0)*({InnerEyebrow:.20,OuterEyebrow:.24,MouthCorner:.20,Cheek:.12}[k]||0)])}
       // out is away from the middle of the face, whichever way the bone was built
       const of=n=>L.f.find(x=>x[0]===this.B[n]),l=of('LMouthCorner'),r=of('RMouthCorner');if(l&&r){const d2=c.copy(l[1]).sub(r[1]);for(const x of L.f)if(x[3].dot(d2)*(x[1].dot(d2)-(l[1].dot(d2)+r[1].dot(d2))/2)<0)x[3].negate()}}
-    const F=p=>p.fall>.75?null:p.stag>.25?[0,.5,.7,0]:FEEL[p.mood]||(p.guard>.4?DOES.angry:DOES[p.cur]);let t=F(this),k=1;if(!t&&X.shot&&SPK&&SPK!==this&&X.G&&this===X.G.me){t=F(SPK);k=.5}const S=1-Math.exp(-dt*(this.stag>.25?26:7)),m=L.m4;
-    for(let i=0;i<4;i++)m[i]+=((t?t[i]*k:i||this.fall>.75?0:L.tm)-m[i])*S;const s2=Math.max(0,Math.sin(L.c*2.3+1.7*Math.sin(L.c*.9)));L.st=(L.st||0)+((this.tk>0?s2*s2:0)-(L.st||0))*(1-Math.exp(-dt*12));
-    for(const[b2,p,u,o,w]of L.f){let y=w[4]*L.st,x=0;for(let i=0;i<4;i++){y+=w[i][0]*m[i];x+=w[i][1]*m[i]}b2.position.copy(p).addScaledVector(u,y).addScaledVector(o,x)}}
+    const F=p=>p.fall>.75?null:p.stag>.25?[0,.5,.7,0]:p.pf&&p.pf.f||FEEL[p.mood]||(p.guard>.4?DOES.angry:DOES[p.cur]);let t=F(this),k=this.pf&&this.pf.f&&t===this.pf.f?LOUD:1;if(!t&&X.shot&&SPK&&SPK!==this&&X.G&&this===X.G.me){t=F(SPK);k=.5}const S=1-Math.exp(-dt*(this.stag>.25?26:7)),m=L.m4;
+    for(let i=0;i<5;i++)m[i]+=((t?(t[i]||0)*k:i||this.fall>.75?0:L.tm)-m[i])*S;const s2=Math.max(0,Math.sin(L.c*2.3+1.7*Math.sin(L.c*.9)));L.st=(L.st||0)+((this.tk>0?s2*s2:0)-(L.st||0))*(1-Math.exp(-dt*12));
+    for(const[b2,p,u,o,w,sd]of L.f){let y=w[4]*L.st+sd*m[4],x=0;for(let i=0;i<4;i++){y+=w[i][0]*m[i];x+=w[i][1]*m[i]}b2.position.copy(p).addScaledVector(u,y).addScaledVector(o,x)}}
   life(dt){const B=this.B,HD=B.Head;if(!B.REye||!HD)return;let L=this.lf;if(!L){L=this.lf={lo:0,g2:Math.random()*3,on:0,t:Math.random()*4,b:9,y:0,p:0,s:0,sy:0,sp:0,c:Math.random()*9,l:[],e:[]};for(const k of['R','L']){for(const[n,g]of[['EyeBlinkTop',1],['EyeBlinkBottom',-.16]]){const b2=B[k+n];if(b2)L.l.push([b2,b2.position.clone(),new THREE.Vector3(0,g,0).applyQuaternion(b2.quaternion)])}L.e.push([B[k+'Eye'],B[k+'Eye'].quaternion.clone()])}L.j=B.MJaw&&B.MJaw.quaternion.clone();const g=this.B.REyeBlinkTop&&this.B.REyeBlinkBottom;L.g=g?B.REyeBlinkTop.position.distanceTo(B.REyeBlinkBottom.position)*.62:0;if(L.g)L.lo=Math.max(-.22,Math.min(.2,lidOf(this.name,this.hi,this.mesh.skeleton)/L.g))+Math.random()*.05}
     L.c+=dt;L.b+=dt;if((L.t-=dt)<0){L.b=0;L.t=Math.random()<.14?.32:2.4+Math.random()*3.8}const k=this.fall>.75||this.stag>.45?1:L.b<.06?L.b/.06:L.b<.1?1:L.b<.23?1-(L.b-.1)/.13:0;this.feel(dt,L);
     if((L.s-=dt)<0){L.s=.5+Math.random()*2.2;L.sy=(Math.random()-.5)*.5;L.sp=(Math.random()-.5)*.16}let y=L.sy,p=L.sp;if((L.g2-=dt)<0){L.on=!L.on;L.g2=L.on?.5+Math.random()*1.1:2.2+Math.random()*4.5}const see=this.fall<.2&&this.sight();let near=0,hy=0,hp=0;
     if(see){HD.updateWorldMatrix(true,false);const e2=L.e[0][0],v=HD.worldToLocal(see).sub(e2.position).applyQuaternion(q.copy(L.e[0][1]).invert()),n=v.length()*this.g.scale.x;if(n<6.5&&v.x>0){const yy=-Math.atan2(v.z,v.x),pp=Math.atan2(v.y,Math.hypot(v.x,v.z)),film=X.shot&&this.stag<.05&&!(this.guard>.4)?Math.max(0,Math.min(1,(88-this.root.position.distanceToSquared(EYE))/30)):0;
       // the clips hang the head by five to twelve degrees and turn it about: eyes alone cannot make that good without the iris going under the lid. In a film scene the head comes round to whoever he looks at
       if(film){hy=film*Math.sign(yy)*Math.min(.75,Math.max(0,Math.abs(yy)-.12)*.85);hp=film*Math.max(-.30,Math.min(.2,(pp+.03)*.85))}
-      const ry=yy-(L.hy||0),rp=pp-(L.hp||0);if(film||Math.abs(ry)<.75){const w=L.on&&(X.shot||PL.tp)&&!this.lk?1:0;y=ry+L.sy*.6*w;p=rp-.05*w;near=Math.min(.09,3.2/v.length())}}}
+      const ry=yy-(L.hy||0),rp=pp-(L.hp||0);if(film||Math.abs(ry)<.75){const w=L.on&&(X.shot||PL.tp)&&!this.lk&&!(this.pf&&this.pf.on)?1:0;y=ry+L.sy*.6*w;p=rp-.05*w;near=Math.min(.09,3.2/v.length())}}}
     {const f=1-Math.exp(-dt*5);L.hy=(L.hy||0)+(hy-(L.hy||0))*f;L.hp=(L.hp||0)+(hp-(L.hp||0))*f;if(Math.abs(L.hy)+Math.abs(L.hp)>.002){const r=L.e[0][1];HD.quaternion.multiply(q3.copy(r).multiply(q.setFromAxisAngle(e.set(0,1,0),L.hy)).multiply(q2.setFromAxisAngle(e.set(0,0,1),L.hp)).multiply(q.copy(r).invert()))}}
     y=Math.max(-.52,Math.min(.52,y));p=Math.max(-.22,Math.min(.3,p));const f=Math.min(1,dt*22);L.y+=(y-L.y)*f;L.p+=(p-L.p)*f;L.n=(L.n||0)+(near-(L.n||0))*f;
     // a little in from where the scan has them, and more for somebody near, so that both look at the same thing
@@ -251,7 +316,7 @@ export class Person{
     // The lids go with the eyes: up with the iris when he looks up, down with it when he looks down. Without that a look upwards put the whole iris under the upper lid, and only white was left.
     // At rest the edge of the lid lies a little above the pupil on everybody, whatever the scan had (lidOf)
     const up=Math.max(-.3,Math.min(.22,-L.p)),fe=L.m4?(.16*L.m4[0]+.14*L.m4[2]-.12*L.m4[3])*(1-k):0;L.l.forEach(([b2,p,d2],i)=>b2.position.copy(p).addScaledVector(d2,(i%2?k+up*2*(1-k):Math.max(-.34,L.lo+(1-L.lo)*k+fe-up*1.75*(1-k)))*L.g));
-    if(L.j){this.tk=Math.max(0,(this.tk||0)-dt);if(!this.tk)this.lip=0;const on=this.tk>0?Math.sin(L.c*1.9+2*Math.sin(L.c*.7))>-.8?this.lip||1:0:/^(talk|chat|excited|taunt)$/.test(this.cur)?X.shot?0:.75:/^(laugh|cheer|party)$/.test(this.cur)?1.2:0,m=on*Math.max(0,.45+.55*Math.sin(L.c*15.7))*(.35+.65*Math.abs(Math.sin(L.c*3.1+Math.sin(L.c*1.3))))+(this.fall>.75?.35:Math.min(1.1,Math.max(0,this.stag-.33)*4));L.m=(L.m||0)+(m-(L.m||0))*Math.min(1,dt*20);B.MJaw.quaternion.copy(L.j).multiply(q.setFromAxisAngle(e.set(0,0,1),L.m*.17))}}
+    if(L.j){this.tk=Math.max(0,(this.tk||0)-dt);if(!this.tk)this.lip=0;const on=this.tk>0?Math.sin(L.c*1.9+2*Math.sin(L.c*.7))>-.8?this.lip||1:0:/^(talk|chat|excited|taunt)$/.test(this.cur)?X.shot?0:.75:/^(laugh|cheer|party)$/.test(this.cur)?1.2:0,m=on*Math.max(0,.45+.55*Math.sin(L.c*15.7))*(.35+.65*Math.abs(Math.sin(L.c*3.1+Math.sin(L.c*1.3))))+(this.fall>.75?.35:Math.min(1.1,Math.max(0,this.stag-.33)*4)+(this.pf&&L.m4?Math.max(0,L.m4[3]-.7)*.28:0));L.m=(L.m||0)+(m-(L.m||0))*Math.min(1,dt*20);B.MJaw.quaternion.copy(L.j).multiply(q.setFromAxisAngle(e.set(0,0,1),L.m*.17))}}
   // the mixer skips bones whose clip value hasn't changed, so put back what it last wrote before we bend them again
   anim(dt){if(!this.bl){this.bl=Object.values(this.B);this.bq=this.bl.map(b2=>b2.quaternion.clone())}const l=this.bl,Q=this.bq;for(let i=0;i<l.length;i++)l[i].quaternion.copy(Q[i]);this.mix.update(dt);for(let i=0;i<l.length;i++)Q[i].copy(l[i].quaternion)}
   // the phone comes out of the pocket with the hand and goes back in with it

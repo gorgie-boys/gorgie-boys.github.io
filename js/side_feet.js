@@ -141,7 +141,9 @@ SD.kind('mate',{
   cue(p){p.cast=corner(p);stage(p,[p.cast.g,...p.cast.l]);return SD.LL('mate','cue'+laps('mate')%2)},
   look:p=>[SD.at(p.x,p.z,{y:1.45,r:3.6,h:.12,fov:36,dir:[p.nx,p.nz]}),SD.at(p.x,p.z,{y:1.2,r:7,h:1.5,fov:44,dir:[p.nx+p.nz*.5,p.nz-p.nx*.5]})],
   scene(c,p,l){if(!p.cast)return null;const[a,b]=this.look(p),g=p.cast.g;
-    return[c.Q('at',1.5,{o:{...b,push:.12}}),c.L(0,'at',{o:a,do:()=>say(g)}),c.C('n','at','[Wee Gav. He thinks he is winning.]',{o:{...b,push:.03}}),c.L(1,'at',{o:{...a,fov:27},do:()=>say(g,3),cut:[.68,'me']})]},
+    const[q,r,t]=p.cast.l,by=()=>g,them=x=>[[q,x?'hard cross>them':'hard cross up>them',g],[r,x?'smug pocket>them':'hard fist lean>them',g],[t,'hard cross>them',g]];
+    return[c.Q('at',1.5,{o:{...b,push:.12},with:[...them(0),[g,'worry back>them',q]]}),c.L(0,'at',{o:a,do:()=>say(g),by,with:them(1)}),c.C('n','at','[Wee Gav. He thinks he is winning.]',{o:{...b,push:.03},with:[...them(0),[g,'worry open>them',q]]}),
+      c.L(1,'at',{o:{...a,fov:27},do:()=>say(g,3),by,to:q,with:them(1),cut:[.68,'me']})]},
   begin(J,p){
     if(!p.cast||!fans.includes(p.cast.g))p.cast=corner(p);const{g,l}=p.cast;adopt(J,[g,...l],[g]);g.stay=1;J.gv=g;J.l=l;J.st=0;
     J.time=J.full=Math.round(max(42,p.far/2.7+16));J.late='Too late. They\u2019ve had his chips.';J.m=SD.mark(J,p.x,p.z,'Wee Gav',{y:2.3});J.w=3;J.sh=2},

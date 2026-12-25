@@ -69,7 +69,7 @@ html{touch-action:manipulation}.zoomed #tc{touch-action:pinch-zoom}
 .rw input[type=range]::-webkit-slider-runnable-track{height:2px;background:#000}.rw input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:calc(14*var(--u));height:calc(26*var(--u));margin-top:calc(-12*var(--u));background:#000;border:0;border-radius:0}
 .rw input[type=range]::-moz-range-track{height:2px;background:#000}.rw input[type=range]::-moz-range-thumb{width:calc(14*var(--u));height:calc(26*var(--u));background:#000;border:0;border-radius:0}
 #menu :focus-visible{outline:calc(3*var(--u)) solid var(--o);outline-offset:calc(2*var(--u))}#menu nav button:focus-visible{outline:0}#menu .band :focus-visible,#menu .board :focus-visible{outline-color:#fff}
-.rw.buy svg{width:calc(42*var(--u));height:calc(42*var(--u))}.rw.buy{grid-template-columns:calc(48*var(--u)) 1fr auto calc(96*var(--u));min-height:calc(86*var(--u));cursor:pointer}.rw.buy b{font-size:calc(24*var(--u));letter-spacing:-.03em}.rw.buy em{font:700 calc(22*var(--u))/1 var(--f);text-align:center;padding:calc(10*var(--u)) 0;background:var(--o);color:#fff;letter-spacing:-.02em}.rw.buy:disabled{cursor:default}.rw.buy:disabled em{background:none;color:#000;font-weight:400;font-size:calc(18*var(--u))}.rw.buy:hover:enabled em{background:#000;color:#fff}
+.rw.buy svg{width:calc(42*var(--u));height:calc(42*var(--u))}.rw.buy{grid-template-columns:calc(48*var(--u)) 1fr auto calc(96*var(--u));min-height:calc(86*var(--u));cursor:pointer}.rw.buy b{font-size:calc(24*var(--u));letter-spacing:-.03em}.rw.buy em{font:700 calc(22*var(--u))/1 var(--f);text-align:center;padding:calc(10*var(--u)) 0;background:var(--o);color:#fff;letter-spacing:-.02em}.rw.buy.no{cursor:default}.rw.buy.no em{background:none;color:#000;font-weight:400;font-size:calc(18*var(--u))}.rw.buy.has em{background:#000}html:not(.touch) .rw.buy:not(.no):hover em{background:#000;color:#fff}
 .pip{display:flex;gap:calc(4*var(--u))}.pip s{width:calc(16*var(--u));height:calc(16*var(--u));border:2px solid #000}.pip s.on{background:#000}
 .txt p{margin:0 0 .8em;font-size:calc(21*var(--u));max-width:34em;break-inside:avoid}.txt a{color:#000;text-underline-offset:.2em;font-weight:700}
 /* the jobs, up on the board */
@@ -119,6 +119,8 @@ html{touch-action:manipulation}.zoomed #tc{touch-action:pinch-zoom}
 .cine #ban:not(.hi),.near #ban:not(.hi),#hud.tk~#ban:not(.hi){top:calc(9vh + 28*var(--u));bottom:auto}
 .pro{position:fixed;inset:0;background:#000;color:#fff;z-index:20;cursor:pointer}.pro p{position:absolute;left:calc(44*var(--u));right:calc(44*var(--u));bottom:calc(90*var(--u));padding-bottom:calc(20*var(--u));margin:0;max-width:17em;font:700 calc(74*var(--u))/.98 var(--f);letter-spacing:-.05em;animation:cut .16s steps(3)}
 
+/* what the street has to say waits till you are out of the fitting room */
+.fitup #tos{visibility:hidden}
 /* ---------- the whole city from above ---------- */
 .mapup #tos,.mapup #ban,.mapup #mks,.mapup #bubs,.mapup #hud,.mapup #talk{visibility:hidden}
 #big{position:absolute;inset:0;display:none;pointer-events:auto;cursor:grab;touch-action:none;overflow:hidden}#big.hot{cursor:pointer}#big.drag{cursor:grabbing}
@@ -225,3 +227,19 @@ html{touch-action:manipulation}.zoomed #tc{touch-action:pinch-zoom}
 @media(min-aspect-ratio:3/2) and (max-aspect-ratio:17/10) and (min-height:521px){#menu.title:not(.door) .ld{right:calc(33.333% + 8*var(--u));left:calc(var(--ll) + var(--lw) + 22*var(--u));font-size:calc(18.5*var(--u))}}
 /* upright: the menu starts under the name */
 @media(max-aspect-ratio:1/1){#menu.title{--lw:calc(330*var(--u));--ll:calc(32*var(--u))}#menu.title h1{top:calc(22*var(--u))}#menu.title nav,#menu.title .say,.touch #menu.title nav{top:calc(188*var(--u));left:var(--ll)}#menu.door.title nav,.touch #menu.door.title nav{top:calc(214*var(--u))}.touch #menu.title:not(.door) nav button{font-size:calc(44*var(--u))}}
+/* the fitting room: the Kit page with your own man standing to the left of the list, the full height of the screen. The maroon under his feet is drawn with him (js/fit.js) and meets the band here */
+#menu .fitn{display:none;position:absolute;right:58%;top:calc(18*var(--u));background:#000;color:#fff;padding:calc(8*var(--u)) calc(14*var(--u)) calc(10*var(--u));pointer-events:none;white-space:nowrap}
+#menu .fitn b{display:block;font:700 calc(30*var(--u))/1 var(--f);letter-spacing:-.04em}#menu .fitn span{display:block;font:700 calc(18*var(--u))/1.2 var(--f);letter-spacing:-.015em;margin-top:calc(3*var(--u))}
+@media(min-aspect-ratio:1/1){#menu.pause.kitp{cursor:grab;touch-action:none}#menu.pause.kitp:active{cursor:grabbing}#menu.pause.kitp .top,#menu.pause.kitp .band{cursor:default}
+#menu.pause.kitp .top{left:42%;bottom:24%}#menu.pause.kitp .band{left:42%;height:24%}
+#menu.pause.kitp h1{left:calc(26*var(--u));top:calc(22*var(--u));font-size:calc(128*var(--u))!important}#menu.pause.kitp .ld{left:calc(32*var(--u));bottom:calc(24*var(--u))}
+#menu.pause.kitp nav{left:29%;top:calc(24*var(--u));grid-template-rows:repeat(3,auto);column-gap:calc(8*var(--u))}#menu.pause.kitp nav button{font-size:calc(29*var(--u))}
+.kitp .cols{columns:1!important}#menu.kitp .page{padding:calc(16*var(--u)) calc(36*var(--u)) calc(16*var(--u)) calc(30*var(--u))}
+.kitp .rw.buy{min-height:calc(57*var(--u));padding:calc(4*var(--u)) 0}.kitp .rw.buy:last-child{border-bottom:0}.kitp .rw.buy b{line-height:1.1}.kitp .rw.buy small{line-height:1.2}.kitp .rw.buy svg{width:calc(36*var(--u));height:calc(36*var(--u))}
+.kitp .rw.buy.try b{color:var(--o)}.kitp .rw.buy.try{border-bottom-color:var(--o)}
+/* with thumbs: the band is two rows of words, each a thumb high, and the list has the rest. Press a name to try the thing on, press its price to buy it */
+.touch #menu.pause.kitp .top{bottom:max(26%,104px)}.touch #menu.pause.kitp .band{height:max(26%,104px)}
+.touch #menu.pause.kitp h1{left:calc(20*var(--u));top:calc(14*var(--u));font-size:calc(124*var(--u))!important}.touch #menu.pause.kitp .ld{left:calc(25*var(--u));bottom:max(calc(16*var(--u)),8px);font-size:max(calc(42*var(--u)),18px);line-height:1}
+.touch #menu.pause.kitp nav{left:auto;right:max(calc(10*var(--u)),env(safe-area-inset-right));top:calc(50% - var(--th));height:calc(2*var(--th));grid-template-rows:repeat(2,1fr);column-gap:0}.touch #menu.pause.kitp nav button{font-size:calc(39*var(--u));padding:0 calc(14*var(--u)) calc(3*var(--u))}
+.touch #menu.kitp .page:not(.trip){padding:calc(8*var(--u)) max(calc(20*var(--u)),env(safe-area-inset-right)) calc(14*var(--u)) calc(20*var(--u))}
+.touch .kitp .rw.buy{min-height:max(calc(70*var(--u)),44px);gap:0 calc(12*var(--u))}.touch .kitp .rw.buy em{padding:calc(15*var(--u)) 0}.touch #menu .fitn{top:calc(16*var(--u))}.touch #menu .fitn b{font-size:calc(38*var(--u))}.touch #menu .fitn span{font-size:max(calc(26*var(--u)),12px)}}

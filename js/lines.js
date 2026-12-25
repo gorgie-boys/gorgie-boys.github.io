@@ -473,7 +473,7 @@ CB
 4 - So there you are.`;
 /* The people of the story are written, so most of their lines are only read. Some open with something the speaker was really recorded saying: the line, the clips that may open it (the first one not heard lately), and after the bar how the line goes on then, where that differs */
 export const OPENS=`shutter_say_0 M05.24 | On ma cousin\u2019s shutter? In derby week?
-shutter_say_2 M05.11 | We lost it on the last day, and folk scrubbed them aff.
+shutter_say_2_off M05.11 | We lost it on the last day, and folk scrubbed them aff.
 shutter_say_3 M05.12
 shutter_mid_0 M05.25
 thief_say_0 F04.7

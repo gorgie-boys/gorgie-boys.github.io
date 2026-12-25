@@ -10,7 +10,7 @@ import {WHO,MET} from './lines.js';
 import {SV,save} from './save.js';
 import {over as heard} from './sound.js';
 import {BK} from './bike.js';
-import {Person,ready,need,HOLD} from './people.js';
+import {Person,ready,need,HOLD,MOODS,GEST,HEADS} from './people.js';
 import {HEART} from './tram.js';
 import {top as hillTop} from './hill.js';
 import {T as TILE} from './tile.js';
@@ -52,7 +52,7 @@ function list(kind,o={}){const s=S,A=s.A,P=mine(),L=[];let F=A?face(A.p,A.x,A.z,
   const nx=-uz*s.side,nz=ux*s.side,add=(c,l,fov,mv,sk,x)=>{const q={c,l,fov,sk,...x};if(mv)q.to=mv.length?[c[0]+mv[0],c[1]+mv[1],c[2]+mv[2]]:[c[0]+(l[0]-c[0])*mv,c[1]+(l[1]-c[1])*mv,c[2]+(l[2]-c[2])*mv];L.push(q)};
   if(kind==='ots')for(const[b,w,h]of[[1.05,.55,.12],[1.3,.62,.16],[.85,.4,.1],[.7,.3,.2]])add([P[0]-ux*b+nx*w,P[1]+h,P[2]-uz*b+nz*w],[F[0]-nx*.1,F[1]-.05,F[2]-nz*.1],34,.07,PL);
   else if(kind==='rev')for(const[b,w,h]of[[.85,.36,.08],[1.1,.5,.14]])add([F[0]+ux*b+nx*w,F[1]+h,F[2]+uz*b+nz*w],[P[0]-nx*.1,P[1]-.05,P[2]-nz*.1],34,.06,A);
-  else if(kind==='cu')for(const[b,w,f]of[[1.3,.55],[1.1,.85],[.85,1],[1.6,.3],[2,.9],[2.9,.8,17],[3.5,.5,15],[4.3,1.3,13]])add([F[0]-ux*b+nx*w,F[1]-.06,F[2]-uz*b+nz*w],[F[0],F[1]-.05,F[2]],f||o.fov||27,.06,null,{fov2:(f||o.fov||27)-2});
+  else if(kind==='cu')for(const[b,w,f]of[...o.low?[[1.7,.65],[1.5,.95]]:[],[1.3,.55],[1.1,.85],[.85,1],[1.6,.3],[2,.9],[2.9,.8,17],[3.5,.5,15],[4.3,1.3,13]]){const v=o.low?Math.atan(.68/Math.hypot(b,w))*114.6:f||o.fov||27;add([F[0]-ux*b+nx*w,F[1]-(o.low||.06),F[2]-uz*b+nz*w],[F[0],F[1]-(o.low||.05),F[2]],v,.06,null,{fov2:v-2})}
   else if(kind==='me')for(const[b,w]of[[1.15,.5],[1,.8],[.8,.95],[1.6,.25],[2,.9],[.3,1.3],[.3,-1.3]])add([P[0]+ux*b+nx*w,P[1]-.05,P[2]+uz*b+nz*w],[P[0],P[1]-.03,P[2]],o.fov||28,.05);
   else if(kind==='low'){const g=gy(A.x,A.z);for(const[b,w,h]of[[1.35,.75,.62],[1.1,.9,.72],[1.7,.4,.85]])add([F[0]-ux*b+nx*w,g+h,F[2]-uz*b+nz*w],[F[0],F[1]-.2,F[2]],36,.06)}
   else if(kind==='two'){const mx=(P[0]+F[0])/2,my=(P[1]+F[1])/2,mz=(P[2]+F[2])/2;for(const k of[1.7+d*.55,1.3+d*.5,2.5+d*.6])add([mx+nx*k*.71-ux*k*.71,my-.14,mz+nz*k*.71-uz*k*.71],[mx,my-.16,mz],36,.05,PL)}
@@ -97,7 +97,8 @@ const P3=(q,y)=>[q[0],H(q[0],q[1])+y,q[1]],toward=q=>{const x=q[0]-PL.x,z=q[1]-P
 // the one o'clock gun from behind it, the town beyond
 const gunAt=()=>{const g=cas(-180.2,-15.6);return Math.hypot(g[0]-PL.x,g[1]-PL.z)<90?{at:P3(g,1.1),r:4.4,h:.55,fov:36,dir:[-.22,.975]}:null};
 // the one you beat, sitting where he fell (a boss is not a giver you can stand opposite any more): a shot of his face from in front of him
-const sat=(r=2.4,fov=30,h=.1)=>{let b=null,bd=40;for(const f of fans)if(f.state==='sit'&&f.d<bd){bd=f.d;b=f}if(!b)return null;const f=face(b.p,b.x,b.z,.55);return{at:[f[0],f[1]-.12,f[2]],dir:[Math.sin(b.yaw),Math.cos(b.yaw)],r,h,fov,push:.04,bg:[b.x,b.z]}};
+const sat9=()=>{let b=null,bd=40;for(const f of fans)if(f.state==='sit'&&f.d<bd){bd=f.d;b=f}return b};
+const sat=(r=2.4,fov=30,h=.1)=>{const b=sat9();if(!b)return null;const f=face(b.p,b.x,b.z,.55);return{at:[f[0],f[1]-.12,f[2]],dir:[Math.sin(b.yaw),Math.cos(b.yaw)],r,h,fov,push:.04,bg:[b.x,b.z]}};
 /* ---------- the scenes of the first act ---------- */
 const TAG=[-90.9,131.4];   // the green word on the shutter (OPEN.wall in jobs.js)
 // along the street from where you are, towards the east or the west end of it
@@ -120,7 +121,7 @@ const SCENES={
   // the bus that is meant to drown him out is late, and by the time he gives up on it the thought has gone
   big_say:c=>{const r=down(1),b=(X.G.traffic||[]).some(v=>v.on&&(v.b||v.tour)&&v.box&&Math.hypot(v.box.x-PL.x,v.box.z-PL.z)<40);return[c.L(0,'cu'),c.L(1,'ots',{cut:[.35,'sky',{dir:[0,-1]}]}),c.N('a','ots','There\u2019s a secret tae a big yin. It\u2019s\u2014',{d:3.4,cut:[.5,'est',{bg:r,me:1,fov:50},b?'[Not that bus. His one is late.]':'[A bus should drown him out. It\u2019s late.]']}),
     c.N('c','cu','Naw. It\u2019s away.',{cut:[.5,'me']}),c.L(2,'two')]},
-  big_end:c=>[c.L(0,'cu',{cut:hs('[Fife has not been on the phone.]'),act:'phone',tail:.6})],
+  big_end:c=>[c.L(0,'cu',{cut:hs('[Fife has not been on the phone.]'),tail:.6})],
   // the clock: no jokes here
   clock_say:c=>{const k=clockAt(),q={at:[k[0],H(k[0],k[1])+4.3,k[1]],r:9,h:-2.6,fov:40,push:.03};return[c.L(0,'est',{o:{bg:[k[0],k[1]]},cut:[.5,'cu']}),c.L(1,'at',{o:q,cut:[.55,'cu']}),c.L(2,'two')]},
   clock_end:c=>{const k=clockAt(),q={at:[k[0],H(k[0],k[1])+4.3,k[1]],r:9,h:-2.6,fov:40,push:.03};return[c.L(0,'cu',{cut:[.55,'at',q]}),c.L(1,'ots',{cut:[.6,'me']}),c.L(2,'cu')]},
@@ -198,6 +199,106 @@ const STAGED=/^[a-z]+_(say|end)$|^tour_stop_|^gran_mid$/;
 const rd=t=>Math.max(1.3,.5+String(t).split(' ').length*.22);
 // any other talk beside somebody: over your shoulder, their face, the two of you, and your own face when it is a long one
 const plain=(c,n)=>Array.from({length:n},(_,i)=>c.L(i,i===0?'ots':i===n-1||i%2?'cu':'two',c.len(i)>58?{cut:[.62,'me']}:null));
+/* ---------- the performances ---------- */
+// What each line asks of the two people in it: who says it | who hears it (you). In any order: a feeling, what the hands do, what the head does (MOODS, GEST and HEADS in people.js), a movement of the
+// whole body (WHOLE, below) and >thing: what it is about, looked at and, with point>thing, pointed at. > by itself is whatever the camera is about to show. By the number of the line, or the letter of a line
+// that is only here. You have a can in your right hand, so yours is the left. Quiet: what a person at that corner would do, once, and then stop
+const PLAY={
+  shutter_say:{0:'outrage point>tag lean | doubt>tag',1:'fond open>street | warm>street',2:'sad both shake | sad drop>floor',3:'firm point>tag beck | firm nod'},
+  shutter_end:{0:'proud chest>heart | warm>heart',1:'ask open up | wow nod'},
+  scarves_say:{0:'tired both shake | wry tilt',1:'wry point>bike | doubt>bike',2:'firm flick | firm nod'},
+  scarves_end:{0:'glad open nod | glad',a:'wry chat tilt>off | doubt tilt'},
+  thief_say:{0:'outrage open>street lean | shock back',1:'worry chest>floor | worry',2:'wry point>bike | firm nod'},
+  thief_end:{0:'glad both lean | glad',1:'sad drop>floor | doubt drop>floor',2:'firm point>tam beck | firm nod'},
+  guard_say:{0:'proud pocket up | warm',1:'grave n3 | wary>street',a:'wry wee | worry',2:'firm open | firm nod'},
+  guard_end:{a:'warm | tired neck',0:'warm nod | tired up',1:'grave tilt lean | ask nod1'},
+  big_say:{0:'firm big | ask',1:'sly point> | doubt>',a:'sly aside | ask lean',c:'tired drop>floor | wry tilt',2:'firm n1 | firm nod'},
+  big_end:{0:'wow phone> | glad>'},
+  // the clock: hands folded, a still face, and the eyes on the names
+  clock_say:{0:'grave clasp>clock | grave>clock',1:'grave clasp>clock | grave>clock',2:'grave clasp | grave nod1'},
+  clock_end:{0:'sad clasp>clock | sad>clock',1:'grave clasp>off | grave',2:'sad chest>floor | sad drop>floor'},
+  derby_say:{0:'doubt cross up | wary',1:'firm point>ground | ask>ground',2:'sly aside>street | wry nod1'},
+  derby_end:{0:'sly stop>street | warm>street',1:'grave n3 lean | firm nod'},
+  rugby_say:{0:'tired flick> | wry>',1:'firm n3 | firm',2:'firm stop shake | wry nod'},
+  rugby_end:{0:'glad open tilt | wry>'},
+  tram_say:{0:'outrage n3 lean | doubt',1:'tired both> | wry>',2:'firm fist beck | firm nod'},
+  tram_end:{0:'glad both tilt | wry'},
+  heart_say:{0:'grave point>jail | ask>jail',1:'wry flick | doubt tilt',2:'proud both | wry',3:'sly open>jail beck | doubt>jail'},
+  heart_end:{0:'warm nod | warm',1:'firm point> | firm nod'},
+  tour_say:{0:'grave pocket>castle | ask>castle',1:'wry point>castle tilt | tired shake'},
+  tour_stop_gate:{0:'wry point> | wry>'},tour_stop_port:{0:'tired n3 tilt | wry'},tour_stop_gun:{0:'sly aside> | ask>'},tour_stop_meg:{0:'proud open> | doubt>'},tour_stop_square:{0:'sad both shake | sad nod1',q:'tired pocket | tired'},
+  tour_end:{0:'sly point> | ask>',1:'firm n1 shake | firm nod1'},
+  gun_say:{0:'sly point> lean | ask>',1:'firm watch | worry',a:'sly aside | tired',2:'firm point> | shock>'},
+  gun_end:{0:'glad excited | glad',1:'wry n3 shake | wry>'},
+  sanctuary_say:{0:'worry open>street lean | worry>street',1:'firm point> | firm nod',2:'wry flick | wry'},
+  sanctuary_end:{0:'proud nod1 pocket | glad'},
+  randolph_say:{0:'glad big> | shock>',1:'wry stop shake | tired',2:'sly chat lean | wry tilt',3:'wry open up | doubt back'},
+  randolph_end:{0:'wow | glad',1:'sly | wry'},
+  walk_say:{0:'firm point>street | ask>street',1:'wry shake | tired',2:'firm flick beck | firm nod'},
+  walk_end:{0:'glad | wry'},
+  every_say:{0:'grave n3 | hard',1:'wry both tilt | doubt'},
+  every_end:{0:'blank pocket nod1 | warm',1:'worry neck | worry'},
+  hibs_say:{0:'outrage open>floor | wary>floor',1:'proud chest up | tired',2:'hard fist lean | hard'},
+  hibs_end:{0:'worry shake | wry',1:'sad>floor | sad nod1',2:'tired>off | grave nod1'},
+  climb_say:{0:'sly point>hill | doubt>hill',1:'wry n2 | tired',2:'firm n1>floor | wry>floor'},
+  climb_end:{0:'warm hips tilt | tired',1:'grave wee>off | doubt',2:'sly point>big | doubt>big'},
+  celtic_say:{0:'proud open nod1 | wary',1:'smug n1 | sad',2:'ask open up | firm shake'},
+  celtic_end:{0:'grave>floor | grave',1:'sad>off | sad nod1',2:'ask tilt | warm nod1'},
+  gran_say:{0:'glad chest | warm nod1'},
+  gran_mid:{0:'doubt lean | worry',1:'wry shake | warm'},
+  gran_end:{0:'firm n1 | warm nod'},
+  hame_say:{0:'warm open>ground | warm>ground',1:'sly aside>street | wry',2:'glad big>ground | wow>ground'},
+  last:{0:'fond tilt | warm',1:'warm nod1 | fond'},
+  hame_end:{0:'grave clasp>floor | sad',1:'warm chest>ground | proud nod1'},
+  ending:{a:'sly aside | ask',b:'proud both | wry',c:'wry both shake | glad'},
+  lifted:{a:'| tired drop>floor',b:'| wry up'},pint:{a:'| glad'},district:{a:'| proud>street'},memorial:{a:'| grave',b:'| grave',c:'| grave'}};
+// the same for the side jobs, by the words they are said with
+const SIDE={
+  banner:{offer0:['tired both> | doubt>','firm big> | ask>','tired shake | wry nod1'],offer1:['wry both | wry tilt','firm flick> | firm>','tired neck>floor | wry'],win0:'glad open nod | glad>',win1:'proud chest> | warm'},
+  mate:{cue0:['worry stop>you | ask','worry n2>them | wry shake'],cue1:['worry stop>you | shock','worry both>them | tired'],win0:'sly neck>off | wry',win1:'warm flick shake | warm nod1'},
+  tagger:{cue0:['sly lean>street | doubt>street','sly tilt | wry'],cue1:['sly tilt | shock','tired shake | wry'],win0:'wry tilt nod1 | warm',win1:'fond nod | glad'},
+  photo:{offer0:['outrage shake | tired','firm nod | ask','firm up | firm nod'],offer1:['proud up | doubt','firm nod | doubt','tired shake | worry'],win0:'glad nod | glad',win1:'proud tilt | wry'},
+  escort:{offer0:['ask open up | doubt tilt','wary flick>street | wary>street','tired shake | wry'],offer1:['wry both | wry','tired shake | doubt','ask open lean | firm nod'],win0:'glad open shake | glad',win1:'proud n1 | doubt tilt'},
+  supper:{offer0:['tired up | wry','firm stop shake | firm nod','hard n2 lean | wary nod1'],offer1:['tired flick | wry tilt','firm stop | firm nod','grave open | doubt'],hot:'glad nod | glad',tepid:'doubt | tired'},
+  pie:{offer0:['tired flick>street | ask>street','firm n1 | firm nod','worry stop | worry'],offer1:['tired shake | wry','grave open>floor | wary','firm stop shake | firm nod'],full:'glad nod | glad',mid:'doubt | wry',spilt:'tired | tired drop'},
+  stencil:{offer0:['proud open | ask','sly n1>street | wary>street','wry both tilt | wry nod1'],offer1:['wry open | wry','proud chest | glad','firm n5 | firm nod'],seenwin:'tired both shake | tired',win0:'warm chest | warm',win1:'tired shake drop | wry'},
+  sweep:{cue0:['worry lean>street | shock>street','firm nod | worry'],cue1:['grave tilt | worry>street','firm shake | worry'],win0:'glad tilt | glad',win1:'sly tilt | tired'},
+  tail:{offer0:['sly nod> | doubt>','firm shake | firm nod','sly tilt | wry'],offer1:['tired shake | wry','firm lean | tired','firm nod | firm nod'],win0:'glad shake | glad',win1:'proud up | glad'},
+  paper:{offer0:['tired both shake | wry','firm flick> | firm','firm stop shake | wry nod1'],offer1:['tired shake | wry','firm stop | firm nod','hard n1 | wary'],offer2:['wow both | wry','tired open>street | tired>street','firm n1 lean | firm nod'],
+    win0:'fond open tilt | glad',win1:'doubt cross | wry',fast:'doubt hips up | shock',hedge:'sly flick | tired'},
+  sprint:{offer0:['smug up>bike | hard','firm flick> | firm','wry both | wry'],offer1:['ask up | doubt','firm point> | firm>','smug hips | tired'],offer2:['proud up n1 | doubt','sly both | wry','hard n1 lean | hard nod1'],win0:'tired both | glad',win1:'wry shake neck | glad',close:'wry both tilt | wry'},
+  clues:{offer0:['warm nod | ask','sly shake | doubt','wry nod1 | tired'],offer1:['wry up | wry','firm shake | tired','proud tilt | doubt'],win0:'warm tilt | glad',win1:'warm nod1 | warm',slow0:'wry shake | tired'}};
+// a line nobody has written a part for: what its own words ask for
+const GUESS=[[/\?\s*$/,'ask open up | doubt'],[/\bma (mum|gran|granda|da|wife|dug)\b/i,'fond chest | warm'],[/\b(three|twa)\b/i,'firm n3 | firm'],[/\b(dinnae|naebody|never|nae|naw|no the)\b/i,'firm stop shake | firm nod'],[/\b(there|that wall|roon|doon the|up the)\b/i,'firm open>street | ask>street'],[/!/,'wow open | ask']],
+  USUAL=['wry open | wry','firm nod | firm','warm tilt open | warm','tired both | wry'];
+const WHOLE=/^(chat|excited|show|text|phone)$/,HANDS=/^(chest|both|big|open|fist|stop|flick|wee|point|n1|n2|n3|n5)$/;
+const said=w=>{const o={};for(const t of w.trim().split(/\s+/)){const[a,b]=t.split('>');if(HEADS[a])o.h=a;else if(GEST[a])o.g=a;else if(MOODS[a])o.f=a;else if(WHOLE.test(a))o.act=a;if(b!==undefined)o.to=b||'it'}return o};
+function part(s,b,i){const id=String(b.id||''),m=/^sd_([a-z]+)_([a-z]+\d*)(?:_(\d+))?$/.exec(id),A=PLAY[s.name];let w=null;if(m&&SIDE[m[1]]){const l=SIDE[m[1]][m[2]];w=Array.isArray(l)?l[+m[3]||0]:l}
+  if(!w&&A)w=b.li!==undefined?A[b.li]:A[id.slice(id.lastIndexOf('_')+1)];
+  if(!w&&b.t&&b.who){const g=GUESS.find(q=>q[0].test(b.t));w=g?g[1]:USUAL[(b.t.length+i)%USUAL.length]}return w?w.split('|').map(said):null}
+// the things they speak of, as places in the world
+const mid=n=>n&&n.x!==undefined&&[n.x,gy(n.x,n.z)+1.5,n.z],THING={tag:()=>[TAG[0],H(...TAG)+1.5,TAG[1]],heart:()=>{const h=heart();return h&&h.at},street:()=>{const q=down(1);return[q[0],gy(PL.x,PL.z)+2,q[1]]},bike:()=>[BK.x,gy(BK.x,BK.z)+.7,BK.z],
+  clock:()=>{const k=clockAt();return k&&[k[0],H(k[0],k[1])+4.3,k[1]]},ground:()=>{const g=GROUND.p&&GROUND.p.m;return g&&[g[0],gy(PL.x,PL.z)+5,g[1]]},jail:()=>HEART&&[HEART[0],H(HEART[0],HEART[1])+.05,HEART[1]],castle:()=>{const q=cas(-88,26);return[q[0],gy(PL.x,PL.z)+7,q[1]]},
+  hill:()=>P3(hillTop(),2),tam:()=>mid(npc('tam')),big:()=>mid(npc('big')),you:()=>[PL.x,gy(PL.x,PL.z)+1.6,PL.z]};
+// what the camera is on in this beat, or is about to cut to
+function shown(b){for(const q0 of[b.cut&&b.cut[1]!=='me'&&b.cut[2],b.o]){let q=q0;if(typeof q==='function')try{q=q()}catch(e){q=null}if(!q)continue;if(q.at)return q.at;const y=gy(PL.x,PL.z);if(q.dir)return[PL.x+q.dir[0]*90,y+9,PL.z+q.dir[1]*90];if(q.bg)return[q.bg[0],y+4,q.bg[1]]}return null}
+const place=(b,k,o)=>{if(!k)return null;if(k==='floor'||k==='off')return k;if(k==='them')return mid(o);let q=null;/* some of these are only there in their own district */try{q=k==='it'?shown(b):THING[k]&&THING[k]()}catch(e){}return q&&isFinite(q[0]+q[1]+q[2])?q:null};
+// what each of them does with himself while he waits for your answer; what he looks like when you first set eyes on him; and who has one hand full
+const WAITS={shug:'cross',tam:'pocket',deek:'pocket',kit:'cross',jean:'hips',eck:'cross',big:'pocket',sd_banner:'hips',sd_courier:'cross',sd_papers:'hips'},FIRST={shug:'proud cross up',isla:'wary up',tam:'warm pocket nod1',deek:'sly pocket up',kit:'doubt cross',jean:'warm hips up',gran:'doubt lean',eck:'hard cross lean',big:'smug pocket up'},
+  FULL={sd_chippy:'R',sd_pie:'R',sd_scarf:'L'};
+const put=(s,p,o)=>{if(!p||!p.perform)return;s.cast.add(p);p.perform(o)};
+// one side of a beat: from a second into it (t0), with the thing shown at t1 if there is one, and hands back down before it ends
+function part9(s,b,p,W,t0,t1,end,only,o){const to=place(b,W.to,o),at=Array.isArray(to)?to:null,st=W.g&&GEST[W.g].stay,/* a word on the quiet: a look along the street first, and then the hand, or he would turn his mouth into it */hush=W.g==='aside'&&to&&!t1,g0=hush?.95:W.g==='point'&&t1?Math.max(.15,t1-1):.2,once=/^(nod1?|shake|up|beck)$/.test(W.h||''),s0=t1?Math.max(.1,t1-1):.15;
+  put(s,p,{f:W.f||'blank',g:W.g,h:W.h,at,see:to,g0,g1:st?1e9:Math.max(g0+.9,Math.min(end-.6,g0+(W.g==='point'?1.9:2.4))),h0:once?(W.g?g0+.45:.3):.1,s0,s1:t1?t1+.4:s0+(hush?.85:to==='floor'?2.2:1.5),only})}
+// somebody out of the street who has a part (Wee Gav, the lads round him) leaves off what he was doing with himself till the film is over: a fist going up and down would fight with it
+const still=(s,f)=>{if(!f||f===s.A||f===s.sat||!('act' in f)||s.acts.has(f)||f.state==='sit')return;s.acts.set(f,f.act);f.act='stand'};
+function perform(s,b,i){const len=s.len-(b.tail||0),W=part(s,b,i),c=b.cut,ct=c?c[0]*s.len:0,you=c&&c[1]==='me',A=s.A,n=typeof b.by==='function'?b.by():b.say?npc(b.say):b.who?A||s.sat:null,p=n&&n.p,me=X.G.me;s.due=[];if(A&&A.act!=='phone'){A.mum=1;A.act='stand'}for(const[f,w,o]of b.with||[])if(f&&f.p){still(s,f);part9(s,b,f.p,said(w),0,0,1e9,null,o)}if(!W)return;const[I,U]=W;/* firm is for whoever is talking: on the face that only listens it reads as a glower */if(U&&U.f==='firm')U.f='aye';if(typeof b.by==='function'||b.say)still(s,n);
+  if(p&&(b.who||b.say)){const far=n===A&&A.d>12&&s.name!=='last',ph=far||I.act==='phone';part9(s,b,p,I,0,c&&!you&&c[1]!=='cu'&&I.to==='it'?ct:0,len,ph?'L':FULL[s.o.who]||null,b.to);
+    if(n===A){A.mum=1;A.act=ph?'phone':I.act||'stand';if(I.act&&!ph)s.due.push([Math.max(.8,len-.5),()=>{if(s.A)s.A.act='stand'}])}
+    // the last word before you are asked: he settles down to wait for it
+    if(s.o.yes&&i===s.beats.length-1&&!ph&&A&&n===A)s.due.push([len+.1,()=>put(s,p,{f:I.f||'blank',g:WAITS[A.key]||null,only:FULL[A.key]||null,g0:.1})])}
+  // you: when the picture cuts to you, or half way through
+  if(U&&(U.f||U.g||U.h))s.due.push([you?Math.max(.05,ct-.25):b.s==='me'||!b.who?.1:len*.42,()=>part9(s,b,me,U,0,0,Math.max(2.2,s.len-s.bt+.4),'L')])}
 /* ---------- playing one ---------- */
 function build(s,name,o){const key=o.who,nm=WHO[key]?WHO[key][0]:key||'',lines=o.lines||[],tx=l=>l.t===undefined?l:l.t,
   c={A:s.A,s,len:i=>String(tx(lines[i]||'')).length,
@@ -224,7 +325,7 @@ export function scene(name,o={}){/* one left over from a game that was quit */if
   if(own){if(SV.once&&SV.once[own]&&!o.always)return false;if(X.job||X.talk||X.intro||X.skip||HUD.talking()){if(name==='district')LATER=name;return false}}
   // when the last word of the story has been said: what became of the secret, the dug and the wee man
   if(name==='hame_end'){const e=o.end;o={...o,end:()=>{e&&e();scene('ending',{})}}}
-  const s=S={name,o,A,side:1,t:0,bt:0,i:-1,sub:0,chk:0,blk:0,rf:0,hb:0,extras:[],hold:X.hold,act0:A?A.act:null,mum0:A?A.mum:0,talk0:X.talk};X.stage=TICK;X.talk=A;X.hold=1;
+  const s=S={name,o,A,side:1,t:0,bt:0,i:-1,sub:0,chk:0,blk:0,rf:0,hb:0,extras:[],cast:new Set(),acts:new Map(),due:[],sat:two?sat9():null,hold:X.hold,act0:A?A.act:null,mum0:A?A.mum:0,talk0:X.talk};X.stage=TICK;X.talk=A;X.hold=1;
   // a boss job's giver comes back standing where he gave it while the man you beat, who is him, still sits where he fell: one of him at a time (watch() lets him back)
   if(two){n.hide=true;DBL=n}
   // nobody walks between the two of you while it lasts: the gap is kept like a parked car is
@@ -239,14 +340,15 @@ export function scene(name,o={}){/* one left over from a game that was quit */if
   if(!s.beats.length){stop();X.talk=s.talk0;return false}if(own){(SV.once||(SV.once={}))[own]=1;save()}
   const fin=f=>()=>{stop();f&&f()},go=()=>{if(S!==s)return;X.hold=1;s.on=1;HUD.cine(true);if(!pro){const e=document.getElementById('ban');if(e&&e.classList.contains('on')&&!e.classList.contains('hi')){s.ban=!X.job&&[e.firstChild.textContent,e.lastChild.textContent];e.classList.remove('on')}}HUD.talk({who:WHO[o.who]?WHO[o.who][0]:o.who||'',id:name,lines:s.beats,near:1,skip:1,cut:i=>cut(i),yes:o.yes&&fin(o.yes),no:fin(o.no),end:fin(o.end),yesText:o.yesText,noText:o.noText})};
   // the first time you meet them: one look at them, then the picture stops and there is the name
-  const met=SV.met||(SV.met={}),k=o.who;if(!pro&&A&&A.d<16&&MET[k]&&!met[k]&&(!X.test||X.meets)){met[k]=1;HUD.cine(true);{const e=document.getElementById('ban');e&&e.classList.remove('on')}s.len=3;frame('low',{sway:.6});X.intro={t:.55,is:[MET[k][0],WHO[k][0],MET[k][1]],go}}else go();return true}
+  const met=SV.met||(SV.met={}),k=o.who;if(!pro&&A&&A.d<16&&MET[k]&&!met[k]&&(!X.test||X.meets)){met[k]=1;HUD.cine(true);{const e=document.getElementById('ban');e&&e.classList.remove('on')}s.len=3;frame('low',{sway:.6});if(FIRST[k]&&A.p){const w=said(FIRST[k]);A.mum=1;A.act='stand';put(s,A.p,{...w,h0:.7,g0:0})}X.intro={t:.55,is:[MET[k][0],WHO[k][0],MET[k][1]],go}}else go();return true}
 // a new beat comes up: cut
 function cut(i){const s=S;if(!s)return;const b=s.beats[i],T=HUD.talking();s.i=i;s.bt=0;s.sub=0;if(b.tail&&T)T.len+=b.tail;s.len=T?T.len:2;const A=s.A;
   if(b.s==='man'&&!s.man){if(T)T.t=T.len=.01;return}
-  if(b.s)try{frame(b.s,b.o||{});/* the picture is of somebody streets away: nobody stands in it, or in front of it, there either */if(!s.A&&!s.emp&&s.look&&Math.hypot(s.look[0]-PL.x,s.look[2]-PL.z)>16){s.emp=1;empty({x:s.look[0],z:s.look[2]})}}catch(e){console.warn('shot',s.name,e)}if(b.do&&!b.did){b.did=1;b.do(s)}
+  // a close-up of somebody whose hands have something to say is taken from the chest up, or the gesture is lost below the picture
+  if(b.s)try{const W=b.s==='cu'&&A?part(s,b,i):null;frame(b.s,W&&HANDS.test(W[0].g)?{...b.o,low:.3}:b.o||{});/* the picture is of somebody streets away: nobody stands in it, or in front of it, there either */if(!s.A&&!s.emp&&s.look&&Math.hypot(s.look[0]-PL.x,s.look[2]-PL.z)>16){s.emp=1;empty({x:s.look[0],z:s.look[2]})}}catch(e){console.warn('shot',s.name,e)}if(b.do&&!b.did){b.did=1;b.do(s)}
   // whose mouth moves: the giver's, or somebody else's who is in the picture
   /* the lips go with the voice that is heard and rest when it stops; a line there is only to read gets a little of it at the start, and after that the eyes, the head and the hands carry it */
-  {const n=b.say?npc(b.say):b.who?A:null,p=n&&n.p,v=heard();if(p){p.tk=v>0?Math.min(s.len,v+.15):(s.len-(b.tail||0))/3;p.lip=v>0?1:.45}}if(A&&b.act){A.mum=1;A.act=b.act}}
+  {const n=typeof b.by==='function'?b.by():b.say?npc(b.say):b.who?A||s.sat:null,p=n&&n.p,v=heard();if(p){p.tk=v>0?Math.min(s.len,v+.15):(s.len-(b.tail||0))/3;p.lip=v>0?1:.45}}try{perform(s,b,i)}catch(e){console.warn('part',s.name,e)}}
 const TICK={tick(dt){const s=S;if(!s)return;s.t+=dt;s.bt+=dt;s.rf-=dt;
   // back at the title, or the words are somebody else's now (a radio line came in): let go, and let what the scene was for still happen
   if(X.title||!X.on){stop(1);HUD.hush();return}{const T=HUD.talking();if(s.on&&(!T||T.lines!==s.beats)){const o=s.o,f=o.yes?o.no:o.end;stop();f&&f();return}}if(BK.on&&BK.v)BK.v*=.8;
@@ -259,12 +361,12 @@ const TICK={tick(dt){const s=S;if(!s)return;s.t+=dt;s.bt+=dt;s.rf-=dt;
   // nobody walks into the picture while it lasts: a passer-by who is coming this way stops a few strides short and waits till it is over (those already going by go on)
   if((s.hb-=dt)<0){s.hb=.25;const B=A||(s.look?{x:s.look[0],z:s.look[2]}:PL);for(const f of folk){if(f.gone||f.sat||f.fixed||f.stay||f.rest>0&&!(f.hb>X.t)||f.fear>0||f.x===undefined||cell(f.x,f.z)===1)continue;const o=Math.hypot(f.x-PL.x,f.z-PL.z)<Math.hypot(f.x-B.x,f.z-B.z)?PL:B,dx=o.x-f.x,dz=o.z-f.z,d=Math.hypot(dx,dz);if(d<3||d>11)continue;
     if(f.hb>X.t||dx*Math.sin(f.yaw)+dz*Math.cos(f.yaw)>0&&Math.abs(dx*Math.cos(f.yaw)-dz*Math.sin(f.yaw))<2.6){if(!(f.hb>X.t)){f.does=['lookabout','stand','text','wait'][Math.floor(Math.random()*4)];f.ty=f.yaw+f.side*(1+Math.random())}f.hb=X.t+1;f.rest=Math.max(f.rest||0,.6)}}}
-  const T=HUD.talking(),b=s.beats[s.i];if(!b)return;
+  const T=HUD.talking(),b=s.beats[s.i];if(!b)return;while(s.due.length&&s.due.some(d=>s.bt>=d[0])){const j=s.due.findIndex(d=>s.bt>=d[0]);s.due.splice(j,1)[0][1]()}
   if(b.cut&&!s.sub&&T&&s.bt>=b.cut[0]*T.len){s.sub=1;/* (a thing that moves is looked for at the cut, not when the scene was written) */const q=typeof b.cut[2]==='function'?b.cut[2]():b.cut[2];if(q!==null&&q!==false)try{frame(b.cut[1],q||{})}catch(e){console.warn('shot',s.name,e)}if(q!==null&&b.cut[3])HUD.sub(b.cut[3])}
   // somebody has walked into the lens: take it from somewhere else
   if((s.chk-=dt)<0&&s.cur&&!s.cur.free){s.chk=s.t<1.2?.1:.2;const c=X.cam.position,l=s.look;if(l){const dx=l[0]-c.x,dy=l[1]-c.y,dz=l[2]-c.z,D=Math.hypot(dx,dy,dz)||1;let bad=crowded(c.x,c.y,c.z,dx/D,dy/D,dz/D,D,s.cur.sk,wide(X.cam.fov));if(!bad&&cell(c.x,c.z)===1&&c.y<H(c.x,c.z)+4.6)for(const v of X.G.traffic||[])if(v.on&&v.box&&Math.hypot(v.box.x-c.x,v.box.z-c.z)<6){bad=true;s.blk=2}if(bad){if(++s.blk>1&&s.rf<0){s.rf=1.5;frame(s.kind,s.ko)}}else s.blk=0}}}};
 // the scene is over: the camera, the controls and everybody in it go back to what they were
-export function stop(keep){const s=S;if(!s)return;S=null;X.stage=null;keep||shot(null);X.talk=null;X.hold=s.hold||0;HUD.cine(false);if(s.ban)HUD.banner(s.ban[0],s.ban[1]);for(const e of s.extras)e.dispose();if(s.box){const i=W.cars.indexOf(s.box);if(i>=0)W.cars.splice(i,1)}if(s.A){s.A.act=s.act0;s.A.mum=s.mum0}}
+export function stop(keep){const s=S;if(!s)return;S=null;X.stage=null;keep||shot(null);X.talk=null;X.hold=s.hold||0;HUD.cine(false);if(s.ban)HUD.banner(s.ban[0],s.ban[1]);for(const e of s.extras)e.dispose();for(const p of s.cast)p.perform(null);for(const[f,a]of s.acts)f.act=a;if(s.box){const i=W.cars.indexOf(s.box);if(i>=0)W.cars.splice(i,1)}if(s.A){s.A.act=s.act0;s.A.mum=s.mum0}}
 // cut short by what is going on around it: the words go, and whatever the scene was for still happens (an offer counts as not now)
 function quit(){const s=S;if(!s)return;const o=s.o;stop();HUD.hush();const f=o.yes?o.no:o.end;f&&f()}
 /* ---------- first times that have a scene of their own ---------- */
