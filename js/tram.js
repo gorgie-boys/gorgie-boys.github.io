@@ -77,11 +77,11 @@ vec3 cabin(vec3 po,vec3 d,vec3 w,float op,float id){vec3 p=vec3(-po.z,po.y,po.x)
  c=mix(c,day,f);
  ${LITE?'':`for(int b=0;b<2;b++){float zc=(d.z>0.?1.:-1.)*(b==0?.70:-.70),t=(zc-p.z)/d.z;if(t<-.3)t=0.;float r0=floor((p.x+d.x*t)/.8+.5);
   for(int j=-1;j<2;j++){float r=r0+float(j),x=r*.8,s1=H1(r+zc*7.+id*90.),s2=H1(s1*91.);
-   c=mix(c,vec3(.070,.024,.036)*li*1.6,pad(p,d,vec3(x+.02,1.20,zc),vec3(.05,.38,.43)));
-   if(s1<.44){float z=zc+(s2-.5)*.44;vec3 cl=s2<.25?vec3(.03,.04,.07):s2<.45?vec3(.060,.068,.075):s2<.7?vec3(.13,.125,.11):vec3(.035,.05,.04);
+   c=mix(c,vec3(.018,.024,.045)*li*1.6,pad(p,d,vec3(x+.02,1.20,zc),vec3(.05,.38,.43)));
+   if(s1<.44&&abs(x+vD)>1.1){float z=zc+(s2-.5)*.44;vec3 cl=s2<.25?vec3(.03,.04,.07):s2<.45?vec3(.060,.068,.075):s2<.7?vec3(.13,.125,.11):vec3(.035,.05,.04);
     vec3 sk=fract(s2*7.)<.8?vec3(.30,.19,.135):vec3(.10,.06,.04),hr=s2>.88?vec3(.22,.20,.17):s2>.6?vec3(.075,.045,.022):vec3(.030,.022,.017);
     c=mix(c,cl*li*1.8,ell(p,d,vec3(x-.15,1.16,z),vec3(.155,.47,.225)));vec4 q4=head(p,d,vec3(x-.17,1.72,z),sk*li*1.15,hr*li*1.2);c=mix(c,q4.rgb,q4.a);}}}`}
- return c*.8;}
+ return c*.45;}
 `;
 function make(scene){const mat=dress(new THREE.MeshPhysicalMaterial({roughness:.32,clearcoat:.7,clearcoatRoughness:.08}),{key:'tram2',uniforms:shineU({}),vpars:SIDE.v+'varying vec3 vO,vNo;attribute float en,dc;varying float vE,vD;',vbegin:'vO=position;vNo=normal;vE=en;vD=dc;vSd=mat3(modelMatrix)*vec3(1.,0.,0.);',fpars:SIDE.v+common+'varying vec3 vNo;varying float vE,vD;float gT=0.,gPn=0.;vec3 gE=vec3(0.);float aa(float e,float x,float w){return clamp((x-e)/max(w,1e-4)+.5,0.,1.);}'+SALOON,
     color:`{${AXT}float y=vO.y,ax=abs(vO.x),wy=fwidth(vO.y),wz=fwidth(vO.z),wx=fwidth(vO.x),nz=abs(vNo.z);vec3 wh=vec3(.60,.605,.59),md=vec3(.070,.0095,.027),gl=vec3(.010,.012,.014),rf=vec3(.085,.09,.096);
