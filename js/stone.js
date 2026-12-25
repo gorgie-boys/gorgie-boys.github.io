@@ -44,7 +44,7 @@ export function wear(b,R,name){const x=b.r[0].c[0],z=b.r[0].c[1],zone=zoneAt(x,z
   const rk=[0,3,5].includes(p[0]),lt=rub?1.22:(rk?1.17:1)+[R(),R(),R()][0]*.06,gy=lum*lt,rl=zone==='old'?[7,6][+(R()<.5)]:[6,7,8,5][Math.floor(R()*4)];
   return{zone,l:p[0],t,s,lum,rear:wc0(rl,t.map(v=>v*.86),Math.min(7,s+1)),trim:cast(t.map(v=>rk?v*lt*.85+gy*.15:v*lt),Math.max(0,s-(rub||rk?1:0)))}}
 export const HARL=['#b9ae98','#c0b7a5','#a99e8b','#988c7c','#bdb093','#b7a797','#aba79d'].map(lin);
-export const BRICKC=['#7a5243','#6b4539','#84604f','#7d6a5c'].map(lin);
+export const BRICKC=['#6b4a3e','#5e4138','#74564a','#6f6055'].map(lin);
 let ready;export function wallMat(r){const N=SMALL?512:1024;
   const arr=(k,srgb)=>{const t=new THREE.DataArrayTexture(null,N,N,NL);t.source.dataReady=false;t.needsUpdate=true;t.format=THREE.RGBAFormat;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=srgb?6:2;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.k=k;t.flipY=old;return t},A=arr('c',1),B=arr('n');
   // each layer goes straight from the unpacked picture to its place on the chip, one at a time
@@ -95,6 +95,7 @@ let ready;export function wallMat(r){const N=SMALL?512:1024;
       // splashed and trodden-up dirt along the foot of every wall
       al*=1.-.25*smoothstep(.34,.02,h+run*.12-.05);diffuseColor.rgb=al;}`,
     rough:'roughnessFactor=mix(.55,1.,wn_.b);',
-    // a front with its back to the sun is lit by the bright street before it. The more open the street the more of it there is: at the foot of a close there is hardly any
-    spec:'reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.42,.39,.36)*op*smoothstep(-.1,.7,dot(normalize(vWn),BACK))*(1.-abs(normalize(vWn).y));',normal:`{vec3 up=abs(vWn.y)>.9?vec3(0.,0.,-1.):vec3(0.,1.,0.),T=normalize(cross(up,vWn));vec2 n=(wn_.xy*2.-1.)*1.05+wb_.xy;vec3 w=normalize(vWn*sqrt(max(.05,1.-dot(n,n)))+T*n.x+cross(vWn,T)*n.y);normal=normalize((viewMatrix*vec4(w,0.)).xyz);}`});return m}
+    // a front with its back to the sun is lit by the bright street before it. The more open the street the more of it there is: at the foot of a close there is hardly any.
+    // No wall gets more than an open street's share: the Castle on its rock keeps its dark weight
+    spec:'reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.42,.39,.36)*min(op,.7)*smoothstep(-.1,.7,dot(normalize(vWn),BACK))*(1.-abs(normalize(vWn).y));',normal:`{vec3 up=abs(vWn.y)>.9?vec3(0.,0.,-1.):vec3(0.,1.,0.),T=normalize(cross(up,vWn));vec2 n=(wn_.xy*2.-1.)*1.05+wb_.xy;vec3 w=normalize(vWn*sqrt(max(.05,1.-dot(n,n)))+T*n.x+cross(vWn,T)*n.y);normal=normalize((viewMatrix*vec4(w,0.)).xyz);}`});return m}
 export const wallsReady=()=>ready;
