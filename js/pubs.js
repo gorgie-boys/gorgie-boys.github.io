@@ -2,7 +2,8 @@
    Walk up to the door of any pub in the city and the use key buys you one. A short film at the bar: it goes down in one, the glass comes down,
    whoever is serving says something dry, and you are back on the pavement with your health and your puff. It costs what a pint costs in that
    part of town. One per pub every five minutes; a third inside ten minutes and the pavement moves for a minute, and nobody will serve you.
-   Beside Easter Road they take one look at the scarf.
+   Beside Easter Road they take one look at the scarf. None of that stands between a hurt player and a pint: below full health, with the
+   price of it in your pocket, every open door pours you one, every time, and it puts you back to full.
    The bar is one small set (two draw calls, under 1,500 triangles, no pictures), painted afresh for each pub, that is not made until the first pint is poured, and is kept out of sight
    high over your head the rest of the time. Football rivalry only in here: nothing else. */
 import * as THREE from 'three';
@@ -38,6 +39,7 @@ const SAY={
   new:['New Toon. We haud the door for ye and charge ye for it.','That\u2019s six pound o\u2019 Georgian elegance ye just tanned.'],
   walk:['Ye\u2019re a long way doon the Walk in that scarf. Brave. Or lost.','Drink up and keep the heid doon. It\u2019s maistly green roon\u2019 here.','Maroon, on Leith Walk. Ah\u2019ll say this, son, ye\u2019re no shy.'],
   leith:['Leith wis its ain toon till nineteen-twenty. We\u2019re still no speakin\u2019 tae Edinburgh.','Ye ken ye\u2019re in Leith, in that scarf? Aye. Thought ye might no.'],
+  er:['In that scarf? Aye, well. Ye look like ye need it. Wan, then oot.','Ah\u2019ll pour it. Ah\u2019ll no smile. Drink up and tak the scarf wi\u2019 ye.','Maroon, in here. Ye\u2019re hurt or ye\u2019re daft. Sit doon afore ye fa\u2019 doon.'],
   toll:['Tollcross. Five roads oot and ye still came in here.','The King\u2019s is roon\u2019 the corner if ye want a performance. That wis yin.']};
 // on the name over their own door
 const NAMED=[[/^Tynecastle Arms/,'Right colours, son. Nearest pint tae the pitch. We measured.'],[/Athletic Arms/,'The Diggers, tae you. Cried for the gravediggers ower the road. They drank fast an\u2019 aw.'],
@@ -81,7 +83,7 @@ export function pubs(){if(list&&at===W.shopf)return list;if(!W.shopf)return[];at
   {const b=W.map&&W.map.b;if(b)for(const[n,real,cx,cz,X0,Z0,ux,uz]of HAND){const lx=cx-ox,lz=cz-oz;if(!(lx>b[0]+3&&lx<b[1]-3&&lz>b[2]+3&&lz<b[3]-3)||list.some(p=>p.real===real))continue;const wx=X0-ox,wz=Z0-oz;let d=[wx+ux*.95,wz+uz*.95];
     for(const k of[.95,.7,1.25,.5,1.6]){const x=wx+ux*k,z=wz+uz*k;if(cell(x,z)===0){d=[x,z];break}}let id=-1,bd=70;PUBS.forEach((q,i)=>{if(q[0]!==real)return;const e=Math.hypot(q[1]-X0,q[2]-Z0);if(e<bd){bd=e;id=i}});
     const st=streetAt(d[0],d[1])||'',area=part(X0,Z0,st.replace(/ (East|West)$/,''),real);list.push({s:{n},x:d[0],z:d[1],wx,wz,nx:d[0]-wx,nz:d[1]-wz,name:n,real,id:id<0?'x'+Math.round(X0/15)+'_'+Math.round(Z0/15):id,st,area,cost:COST[area],shut:false})}}
-  for(const p of list){const l=Math.hypot(p.nx,p.nz)||1;p.nx/=l;p.nz/=l;const f=()=>go(p);p.use=[p.area==='er'?`Chance a pint in ${p.name}`:`A pint in ${p.name}  \u00a3${p.cost}`,f];p.soon=[`${p.name}: ye were just in`,f];p.no=[`${p.name}: shut the day`,()=>HUD.toast('Shutters are doon. Try the next yin.')]}
+  for(const p of list){const l=Math.hypot(p.nx,p.nz)||1;p.nx/=l;p.nz/=l;const f=()=>go(p);p.buy=[`A pint in ${p.name}  \u00a3${p.cost}`,f];p.use=p.area==='er'?[`Chance a pint in ${p.name}`,f]:p.buy;p.soon=[`${p.name}: ye were just in`,f];p.no=[`${p.name}: shut the day`,()=>HUD.toast('Shutters are doon. Try the next yin.')]}
   wake();return list}
 const been=()=>SV.pubs||(SV.pubs={});
 // what the pause screen says
@@ -98,19 +100,21 @@ function keep(){try{const n=Date.now(),t=X.t,o={d:drunk.map(v=>n-(t-v)*1e3),off:
   for(const p of list||[])if(p.t!==undefined&&t-p.t<300)o.l[p.id]=n-(t-p.t)*1e3;sessionStorage.setItem(KEY,JSON.stringify(o))}catch{}}
 function wake(){try{const o=JSON.parse(sessionStorage.getItem(KEY)||'null');if(!o)return;const n=Date.now(),t=X.t||0;if(!drunk.length)for(const d of o.d||[])if(n-d<6e5)drunk.push(t-(n-d)/1e3);if(o.off>n)off=Math.max(off,t+(o.off-n)/1e3);if(o.tip>n)tip=Math.max(tip,(o.tip-n)/1e3);
   for(const p of list)if(p.t===undefined&&o.l&&o.l[p.id]&&n-o.l[p.id]<3e5)p.t=t-(n-o.l[p.id])/1e3}catch{}}
+// hurt, and good for the price of it: no rule of the house comes between that and a pint (tap water is not a pint: the skint still wait their five minutes)
+const sore=p=>PL.hp<100&&SV.quid>=p.cost;
 // G at a pub door: the line at the bottom of the screen and what the key does
-export function near(){if(busy())return null;const t=X.t;for(const p of pubs()){const dx=PL.x-p.x,dz=PL.z-p.z;if(dx*dx+dz*dz<5.3)return p.shut?p.no:p.area!=='er'&&p.t!==undefined&&t-p.t<300?p.soon:p.use}return null}
+export function near(){if(busy())return null;const t=X.t;for(const p of pubs()){const dx=PL.x-p.x,dz=PL.z-p.z;if(dx*dx+dz*dz<5.3)return p.shut?p.no:sore(p)?p.buy:p.area!=='er'&&p.t!==undefined&&t-p.t<300?p.soon:p.use}return null}
 const say=(l,k)=>{let i=Math.floor(R()*l.length);if(l.length>1&&l[i]===last[k])i=(i+1)%l.length;last[k]=l[i];return l[i]};
 function line(p,first){const n=NAMED.find(q=>q[0].test(p.real));if(n&&(first||R()<.34))return n[1];const a=SAY[p.area];return a&&R()<.62?say(a,p.area):say(SAY.any,'any')}
 // lying low: nobody in a uniform saw you go in, so the search goes cold; if they did, they are at the door when you come out
 function low(){const seen=fans.some(f=>f.team==='police'&&f.state!=='down'&&f.d<45&&f.los);if(seen)return;PL.heat=Math.min(PL.heat,24);
   (polis||(polis=import('./polis.js').catch(()=>({})))).then(m=>{try{m.hide&&m.hide(40)}catch{}})}
-function go(p){if(busy())return;const t=X.t,b=been();
-  if(p.area==='er'){away(p);return}
-  // nobody gets served with a fight at their back
-  if(fans.some(f=>f.team!=='hearts'&&f.team!=='police'&&f.state==='chase'&&f.d<16)){HUD.toast(say(FIGHT,'fight'));S.tick();return}
-  while(drunk.length&&t-drunk[0]>600)drunk.shift();if(off>t){HUD.toast(say(OFF,'off'));S.tick();return}
-  if(p.t!==undefined&&t-p.t<300){HUD.toast(say(SOON,'soon'));S.tick();return}
+function go(p){if(busy())return;const t=X.t,b=been(),hurt=sore(p);
+  if(p.area==='er'&&!hurt){away(p);return}
+  // nobody gets served with a fight at their back, unless they are the one bleeding: then those after you wait at the door (film())
+  if(!hurt&&fans.some(f=>f.team!=='hearts'&&f.team!=='police'&&f.state==='chase'&&f.d<16)){HUD.toast(say(FIGHT,'fight'));S.tick();return}
+  while(drunk.length&&t-drunk[0]>600)drunk.shift();if(off>t&&!hurt){HUD.toast(say(OFF,'off'));S.tick();return}
+  if(p.t!==undefined&&t-p.t<300&&!hurt){HUD.toast(say(SOON,'soon'));S.tick();return}
   const skint=SV.quid<p.cost,first=b[p.id]!==2;p.t=t;b[p.id]=2;
   // tap water buys you nothing with the polis: lying low is for paying customers
   if(skint){film(p,say(SKINT,'skint'),1);keep();return}
