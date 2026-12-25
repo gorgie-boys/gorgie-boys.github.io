@@ -48,7 +48,18 @@ function body(key){
 /* ---------- talk and police: the only two doors to them ---------- */
 let doors={scene:null,wanted:null};
 export function use(o){Object.assign(doors,o)}
-export function say(who,id,lines,o){return(doors.scene||JB.talk)(who,id,lines,o||{})}
+export function say(who,id,lines,o){roomFor(o&&o.npc||(o&&o.far?null:JB.who(who)));return(doors.scene||JB.talk)(who,id,lines,o||{})}
+// nose to nose with somebody there is no room for a lens between the two of you, and the scene would be a face filling the picture:
+// you are put a step back (1.9 m from them) at the cut into the film, on open ground with nothing between you
+function roomFor(n){
+  if(!n||!n.p||n.hide||BK.on||W.room||PL.down>0)return;const d=hypot(PL.x-n.x,PL.z-n.z);if(d>1.6||Math.abs(footY(PL.x,PL.z)-footY(n.x,n.z))>1.2)return;
+  const a0=d>.05?Math.atan2(PL.x-n.x,PL.z-n.z):n.yaw||0;
+  for(const r of[1.9,2.2,1.7])for(const k of[0,.35,-.35,.7,-.7,1.1,-1.1,1.6,-1.6,2.2,-2.2]){
+    const ux=Math.sin(a0+k),uz=Math.cos(a0+k),x=n.x+ux*r,z=n.z+uz*r;if(cell(x,z)===2||inside(x,z)||W.wet&&W.wet(x,z)||Math.abs(footY(x,z)-footY(n.x,n.z))>.5)continue;
+    AO.x=n.x;AO.y=footY(n.x,n.z)+1.1;AO.z=n.z;AD.x=ux;AD.y=0;AD.z=uz;if(rayWall(AO,AD,r+.5))continue;
+    PO.x=x;PO.z=z;pushOut(PO,.4);if(hypot(PO.x-x,PO.z-z)>.05||W.cars.some(c=>inBox(c,x,z,.4)))continue;
+    if([...fans,...JB.npcs].some(f=>f!==n&&!f.hide&&f.x!==undefined&&hypot(f.x-x,f.z-z)<.7))continue;
+    Object.assign(PL,{x,z,fy:undefined,vx:0,vz:0,yaw:Math.atan2(x-n.x,z-n.z)});n.d=r;return}}
 export function bark(f,text,hold){HUD.bubble(f,text&&text.t||text,hold)}
 export function pressure(){return doors.wanted?doors.wanted():PL.heat||0}
 export function addHeat(n){PL.heat=cl((PL.heat||0)+n,0,100)}
@@ -179,7 +190,7 @@ if(LIVE)TYPES.side={
     if(ok&&J.outro){LATE=J;J.gone=X.t+14}else sweep(J);if(!ok&&J.g.form==='event')J.g.lost=1;quiet=Math.max(quiet,120)},
   heart:(J,p,q,k)=>call(J,'heart',p,q,k)||false,painted:(J,p,q,s)=>call(J,'painted',p,q,s),spat:J=>call(J,'spat'),entered:(J,w)=>call(J,'entered',w),back:j=>j.from};
 export function done(J,o={}){
-  if(!J||X.job!==J||J.outro)return;const j=J.g,K=KINDS[j.kind],s=SV.side;if(o.pay!==undefined)j.pay=Math.max(1,Math.round(o.pay));if(o.banner)J.done=o.banner;J.outro=o;
+  if(!J||X.job!==J||J.outro)return;const j=J.g,K=KINDS[j.kind],s=SV.side;if(o.pay!==undefined)j.pay=paid(K,o.pay);if(o.banner)J.done=o.banner;J.outro=o;
   s.n[K.id]=(s.n[K.id]||0)+1;s.r++;if(o.best!==undefined){const b=s.best[K.id];if(b===undefined||(o.low?o.best<b:o.best>b))s.best[K.id]=o.best}
   delete SV.done[j.id];JB.win();delete SV.done[j.id];save();
   // the last word is filmed too: if whoever has it is not beside you, they are on the phone, somewhere
@@ -216,12 +227,14 @@ export function K(a,t){if(!HUD.touch())return HUD.key(a)+t;if(a==='use'){X.holdG
 export function ring(v,label){X.ring=v>0?[v,'#ffd267',label]:null}
 
 /* ---------- who has something for you, and when the phone goes ---------- */
-let fresh=0,quiet=90,T1=0,last='',auto=!X.test,todo=null,fit=[],wait=null;const plans=new Map();
+let fresh=0,quiet=90,T1=0,last='',auto=!X.test,todo=null,fit=[],wait=null;const rung={};
 const seedOf=(K,x='')=>`${TILE.k}|${K.id}|${SV.side.n[K.id]||0}|${x}`;
 function planFor(K,spot,x){try{return K.plan?K.plan(D(),rng(seedOf(K,x)),spot):{}}catch(e){oops('plan '+K.id,e);return null}}
+// the first of a kind pays in full; after that half, as a story job does when you go again
+const paid=(K,v)=>Math.max(1,SV.side.n[K.id]?Math.ceil(v/2):Math.round(v));
 function desc(K,plan,xz,from){
   const v=(SV.side.n[K.id]||0)%2;let lines=[];if(K.form!=='event')try{lines=K.say?K.say(plan):LL(K.id,'offer'+(K.words['offer'+v]?v:0),plan)}catch(e){oops('say '+K.id,e)}
-  return{id:'sd_'+K.id,t:'side',form:K.form,kind:K.id,who:WHO[K.who]?K.who:'tam',title:K.title,pay:K.pay||8,xz,from,say:lines,plan,k:TILE.k,beats:opening(K,plan,lines,K.form==='call')}}
+  return{id:'sd_'+K.id,t:'side',form:K.form,kind:K.id,who:WHO[K.who]?K.who:'tam',title:K.title,pay:paid(K,K.pay||8),xz,from,say:lines,plan,k:TILE.k,beats:opening(K,plan,lines,K.form==='call')}}
 function renew(j){const K=KINDS[j.kind],p=planFor(K,{x:j.xz[0],z:j.xz[1]},'again');if(p)Object.assign(j,desc(K,p,j.xz,j.from));else X.side=(X.side||[]).filter(q=>q!==j)}
 // one kind a second is tried in a new district, so that nothing stutters
 function setStands(){
@@ -234,7 +247,9 @@ function setStands(){
   const far=(s,l,d)=>l.every(q=>hypot(q.x-s.x,q.z-s.z)>d);
   for(const[K,s,p]of fit){if(o.length>=(PHN?2:3))break;if(!far(s,o.map(j=>({x:j.xz[0],z:j.xz[1]})),60)||!far(s,JB.npcs.filter(n=>!PEOPLE[n.key]&&!n.extra),25)||o.some(j=>j.who===K.who))continue;o.push(stand(K,s,p))}
   X.side=o}
-const stand=(K,s,p)=>{const f=safe(s.x+1.2,s.z+1,3)||[s.x+1.2,s.z+1];return desc(K,p,[s.x,s.z],f)};
+const stand=(K,s,p)=>{const f=safe(s.x+1.2,s.z+1,3)||[s.x+1.2,s.z+1],j=desc(K,p,[s.x,s.z],f);let b=j.beats;
+  // jobs.js reads beats when you press Talk, and only then: that is the moment to make room for the camera
+  return Object.defineProperty(j,'beats',{enumerable:true,configurable:true,get(){roomFor(JB.who(j.who));return b},set(v){b=v}})};
 // roaming, with nothing going on
 const calm=()=>X.on&&!X.title&&!X.job&&!X.again&&!X.talk&&!X.shot&&!X.intro&&!W.room&&PL.down<=0&&!X.falling&&!X.leaving&&!X.quiet&&!X.chased&&!X.inCastle&&!X.hill&&!X.sten&&!X.trespass&&(PL.heat||0)<25&&!wanted()
   &&!playing()&&!HUD.talking()&&!OUT&&!fans.some(f=>rival(f)&&(f.state==='chase'&&f.d<40||f.state==='spray'));
@@ -243,12 +258,16 @@ function ringUp(K,seed){
   const plan=planFor(K,{x:PL.x,z:PL.z},seed);if(!plan)return false;const from=safe(PL.x,PL.z,6)||[PL.x,PL.z],j=desc(K,plan,null,from);
   Object.defineProperty(j,'xz',{enumerable:true,get(){const n=JB.who(j.who);return n&&!n.extra?[n.x,n.z]:j.from}});wait={K,j,t:0,n:K.form==='call'?caller(K.who):null};last=K.id;return true}
 function connect(){const{K,j,n}=wait;wait=null;
-  if(K.form==='call'){S.alert();const end=()=>shoo(n),no=()=>{end();quiet=Math.max(quiet,150)};
-    say(j.who,j.id+'_say',j.say,{far:1,npc:n&&n.p?n:undefined,beats:j.beats,yes:()=>{end();JB.start(j)},no,yesText:'I\u2019m in',noText:'No the now'});return}
-  const c=K.cue?K.cue(j.plan):null,lines=Array.isArray(c)?c:c?[{who:'',t:c,id:`sd_${K.id}_cue`}]:[],see=seeOf(K,j.plan),go=()=>JB.start(j);S.alert();
+  if(K.form==='call'){S.alert();const end=()=>shoo(n),no=()=>{end();refused()};
+    say(j.who,j.id+'_say',j.say,{far:1,npc:n&&n.p?n:undefined,beats:j.beats,yes:()=>{end();nos=0;JB.start(j)},no,yesText:'I\u2019m in',noText:'No the now'});return}
+  // something happening in the street is yours to walk past, too: it is filmed, and then you are asked
+  const c=K.cue?K.cue(j.plan):null,lines=Array.isArray(c)?c:c?[{who:'',t:c,id:`sd_${K.id}_cue`}]:[],see=seeOf(K,j.plan),[yesText,noText]=K.ask||ASK[K.id]||ASK.any;S.alert();
   const beats=c0=>{if(K.scene)try{const b=K.scene(c0,j.plan,lines);if(b)return b}catch(e){oops('scene '+K.id,e)}
     const T=[].concat(see||[]).filter(Boolean);return[c0.Q('me',.7,{}),...lines.map((l,i)=>c0.L(i,T[i%(T.length||1)]?'at':'me',{o:T[i%(T.length||1)]||{},cut:i===lines.length-1?[.72,'me']:null}))]};
-  if(!lines.length||!scene(j.id+'_say',{who:'',lines,beats,far:1,end:go})){if(lines[0])HUD.toast(lines[0].t,1);go()}}
+  if(!scene(j.id+'_say',{who:'',lines,beats,far:1,yes:()=>{nos=0;JB.start(j)},no:refused,yesText,noText}))refused()}
+const ASK={sweep:['Get oot o\u2019 sight','Ma hands are clean'],mate:['On my way','No the now'],tagger:['On my way','No the now'],any:['I\u2019m in','No the now']};
+// no means no: nothing starts, and whoever says it is left in peace, longer every time
+let nos=0;const refused=()=>{nos=Math.min(nos+1,4);quiet=Math.max(quiet,180+nos*90)};
 export function tick(dt){
   if(OUT&&!X.talk&&!X.intro&&!HUD.talking()&&X.on&&(OUT.t-=dt)<=0&&(!OUT.n||OUT.n.p||OUT.t<-2.5)){if(X.job)OUT=null;else outro()}
   if(X.again&&X.again.j.form==='event')X.again=null;
@@ -258,7 +277,9 @@ export function tick(dt){
   for(const n of[...EXTRA])if((!wait||wait.n!==n)&&!playing()&&!HUD.talking()&&!OUT)shoo(n);
   if(W.room||!(X.test||SV.done.shutter))return;if(fresh||todo)setStands();
   if(!auto||wait||!calm())return;if(--quiet>0)return;quiet=150+Math.random()*120;
-  const l=Object.values(KINDS).filter(K=>K.form!=='stand'&&K.id!==last).flatMap(K=>K.form==='event'?[K,K]:[K]);for(let i=0;i<3&&l.length;i++){const K=l[Math.floor(Math.random()*l.length)];if(ringUp(K,Math.floor(Math.random()*1e6)))return}}
+  // every one of them has its turn before any comes again; one with no place for it here goes to the back for a while
+  const l=Object.values(KINDS).filter(K=>K.form!=='stand'&&K.id!==last).map(K=>[(rung[K.id]||0)+Math.random()*.9,K]).sort((a,b)=>a[0]-b[0]).slice(0,3);
+  for(const[,K]of l){const ok=ringUp(K,Math.floor(Math.random()*1e6));rung[K.id]=(rung[K.id]||0)+(ok?1:.5);if(ok)return}}
 
 /* ---------- handles for a test page ---------- */
 if(LIVE&&Q.has('test'))queueMicrotask(function put(){if(!X.G||!X.G.JB){setTimeout(put,200);return}X.G.SD={

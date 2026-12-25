@@ -3,9 +3,10 @@
 // tagger (event): a crew is half way through a word on a wall. The bar is the word: when it is full, they have finished it.
 import * as THREE from 'three';
 import * as SD from './side.js';
-import {PL,X,fans,cl} from './state.js';
+import {PL,X,fans,folk,cl} from './state.js';
 import {W,cell,footY,rayWall,pushOut} from './world.js';
-import {Fan,Flow,clear} from './crew.js';
+import {Fan,Flow,clear,openAt,locals} from './crew.js';
+import {unseen} from './folk.js';
 import * as RV from './rivals.js';
 import {ready} from './people.js';
 import {who,npcs} from './jobs.js';
@@ -25,7 +26,7 @@ const loose=f=>{f.state='chase';f.lost=-1e6;f.t=0;f.trig=0;f.calm=0;f.pin=X.t+6;
 
 /* ---------- people put in the street before the film, so that the film has them in it ---------- */
 let SET=null;                                    // {l: everybody, p: the plan, t: when}
-function stage(p,l){strike();SET={p,l,t:X.t};for(const f of l){f.stay=1;f.set=1}}
+function stage(p,l){strike();SET={p,l,t:X.t};for(const f of l){f.stay=1;f.set=1}twins(l.map(f=>f.p.name),p.x,p.z,45)}
 function strike(){if(!SET)return;for(const f of SET.l)if(fans.includes(f)&&!f.jobbed)f.remove();SET.p.cast=null;SET=null}
 // the run begins: they belong to it from now on
 function adopt(J,l,own){SET=null;for(const f of l){f.jobbed=f.ours=1;f.fr=0;if(own.includes(f)||!J.sd)continue;J.sd.gang.push(f)}}
@@ -43,10 +44,28 @@ function dots(J,k,l){const D=J.dots||(J.dots=[]);J.t.length=k;for(let i=0;i<l.le
 
 // a few of them for the film, side by side: no two with the same face while there is a body loaded that nobody has, and none with yours
 const YOU='Male_Adult_10',CAPS=/Male_Adult_17|Delivery_Male_01/,LADS=['06','16','09','11','01','08','20','12','07','02'].map(n=>'Male_Adult_'+n);let band=9000;
+const faceFor=(k,used)=>{const fit=b=>ready(b)&&!used.includes(b)&&!(k&&k.hat&&!k.soft&&CAPS.test(b));return(k?k.bodies:[]).find(fit)||LADS.find(fit)};
 function lot(team,n,at,used){const l=[];band++;
-  RV.mix(team,n,{at}).forEach((kind,i)=>{const k=(RV.cast(team,{kind})||{}).k,fit=b=>ready(b)&&!used.includes(b)&&!(k&&k.hat&&!k.soft&&CAPS.test(b)),name=(k?k.bodies:[]).find(fit)||LADS.find(fit);
+  RV.mix(team,n,{at}).forEach((kind,i)=>{const name=faceFor((RV.cast(team,{kind})||{}).k,used);
     const f=new Fan(team,at[0],at[1],band,{state:'hold',slot:i,kind,...(name?{name}:{})});f.side=i%2?1:-1;used.push(f.p.name);l.push(f)});
   return l}
+
+// a lot of them who come for you out of a side street (the first as SD.gang puts him there, the rest beside him): no two alike, and none like you or whoever is with you
+function mob(J,n,at,o,own){
+  const team=SD.rivals(),g=[],busy=fans.filter(f=>f.p&&f.d<60).map(f=>f.p.name),used=[...own];
+  for(const kind of RV.mix(team,n,{at})){const k=(RV.cast(team,{kind})||{}).k,name=faceFor(k,[...used,...busy])||faceFor(k,used),a=g[0],w={kind,...(name?{name}:{})};let f;
+    if(!a){f=SD.gang(J,team,1,at,{...o,...w})[0];if(!f)break}
+    else{const q=openAt(a.x+(Math.random()*2-1)*1.7,a.z+(Math.random()*2-1)*1.7);f=new Fan(team,q[0],q[1],a.crew,{state:'chase',slot:g.length,...w});f.jobbed=f.stay=1;f.lost=-1e6;f.cd=1+Math.random();J.sd.gang.push(f)}
+    f.side=g.length%2?1:-1;used.push(f.p.name);g.push(f)}
+  return g}
+// nobody who happens to walk by has the face of somebody in the film: he goes where you cannot see it, or at the cut
+function twins(l,x,z,r,cut){for(const w of[...folk])if(l.includes(w.name)&&!w.keep&&hypot(w.x-x,w.z-z)<r&&(cut||unseen(w.x,w.z,SD.dist(w.x,w.z))))w.remove()}
+// and the face of ours is taken off the list the street is filled from, while that leaves enough of them
+function mine(b){const l=locals(),i=l.indexOf(b);if(i>=0&&l.length>(PHN?4:9))l.splice(i,1)}
+let twT=0,filmed=false;
+function alone(dt){if(SET&&!SET.cut&&playing()){SET.cut=1;twins(SET.l.map(f=>f.p.name),SET.p.x,SET.p.z,45,1)}
+  const n=who('sd_scarf');if(!n||!n.p||n.hide){filmed=false;return}
+  const on=n.d<16&&(playing()||X.talk===n),cut=on&&!filmed;filmed=on;if((twT-=dt)>0&&!cut)return;twT=.4;mine(n.body);twins([n.body],n.x,n.z,95,cut)}
 
 /* ---------- finding a place ---------- */
 // the nearest wall to a spot, and the bit of pavement in front of it
@@ -85,9 +104,11 @@ function pavement(a,b){
 /* ---------- a mate, cornered ---------- */
 SD.person('sd_gav',{n:'Wee Gav',no:20,met:'Quick mooth. Slow feet.',g:'m',s:.95,b:['Male_Adult_02','Male_Adult_07','Male_Adult_12','Male_Adult_09']});
 const GAV=['Male_Adult_02','Male_Adult_07','Male_Adult_12','Male_Adult_09','Male_Adult_16','Male_Adult_01'];
+// not Rab's face, and from now on nobody's in the street
+const gavFace=()=>{const a=(who('sd_scarf')||{}).body,b=GAV.find(b=>ready(b)&&b!==a)||GAV.find(ready);if(b)mine(b);return b};
 // Gav against the wall, the rest round him in an open half ring with room for a camera in it
 function corner(p){
-  const g=new Fan('hearts',p.x,p.z,'sd_gav',{name:GAV.find(ready),scale:.95,state:'hold',shirt:true});g.calm=1;g.look=p.yaw;g.yaw=p.yaw;g.act='wait';
+  const g=new Fan('hearts',p.x,p.z,'sd_gav',{name:gavFace(),scale:.95,state:'hold',shirt:true});g.calm=1;g.look=p.yaw;g.yaw=p.yaw;g.act='wait';
   const l=lot(SD.rivals(),p.ring.length,p.ring[0],[YOU,g.p.name]);
   l.forEach((f,i)=>{const q=p.ring[i];f.x=q[0];f.z=q[1];f.look=f.yaw=Math.atan2(p.x-q[0],p.z-q[1]);f.act=i?'taunt':'angry';f.trig=0});
   return{g,l}}
@@ -216,7 +237,7 @@ SD.kind('escort',{
   tick(J,dt){
     const p=J.plan,n=J.n,l=SD.foes(J),d=SD.dist(n.x,n.z),walked=J.k-(n.path?n.path.length:0);J.m.x=n.x;J.m.z=n.z;J.bk-=dt;J.part=J.left/TEN;
     // two or three lots of them, out of the side streets ahead of him
-    J.calm=l.length?0:J.calm+dt;if(J.wave<J.lots&&walked*J.per>J.come[J.wave]&&d<22&&!l.length&&(!J.wave||J.calm>7)){J.wave++;const q=J.way[min(J.k-1,walked+2)],g=SD.gang(J,null,PHN||!laps('escort')||J.wave<J.lots?2:3,q,{min:17,max:34});J.mob.push(...g);for(const f of g)f.ours=1;if(g.length){S.alert(1);HUD.toast(J.wave<2?'They want his scarves. Keep them aff him.':J.wave<3?'Mair o\u2019 them.':'And mair. Word\u2019s got roond.',1)}}
+    J.calm=l.length?0:J.calm+dt;if(J.wave<J.lots&&walked*J.per>J.come[J.wave]&&d<22&&!l.length&&(!J.wave||J.calm>7)){J.wave++;const q=J.way[min(J.k-1,walked+2)],g=mob(J,PHN||!laps('escort')||J.wave<J.lots?2:3,q,{min:17,max:34},[YOU,n.body]);J.mob.push(...g);for(const f of g)f.ours=1;if(g.length){S.alert(1);HUD.toast(J.wave<2?'They want his scarves. Keep them aff him.':J.wave<3?'Mair o\u2019 them.':'And mair. Word\u2019s got roond.',1)}}
     dots(J,2,l);let bad=0;
     l.forEach((f,i)=>{const s=gap(f,n);if(s<6)bad=1;
       // the first of them is yours while there are two: the others go for the pole. Hit one and he forgets about scarves for a while
@@ -311,5 +332,5 @@ SD.kind('tagger',{
   end(J){const p=J.plan;if(p&&p.tag&&p.tag.team!=='hearts')p.tag.team=p.team}});
 
 /* ---------- every frame ---------- */
-ticks.push(function feet(dt){lively(dt);rack();goHome();for(const f of fans)if(f.ours&&f.state==='flee'&&f.t>.1&&!f.led){f.led=1;lead(f)}
+ticks.push(function feet(dt){lively(dt);rack();alone(dt);goHome();for(const f of fans)if(f.ours&&f.state==='flee'&&f.t>.1&&!f.led){f.led=1;lead(f)}
   if(gavOut&&!playing()&&!X.talk&&!X.intro&&X.t-gavOut.t>3){const g=gavOut.g;gavOut=null;if(fans.includes(g)&&/hold|to/.test(g.state)){g.state='mate';g.calm=0;g.act=undefined;g.stay=0;g.leave=X.t+12}}});

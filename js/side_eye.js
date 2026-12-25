@@ -7,7 +7,7 @@ import {T as TILE} from './tile.js';
 import {SV} from './save.js';
 import {BK} from './bike.js';
 import {PHN} from './few.js';
-import {Flow} from './crew.js';
+import {Flow,clear} from './crew.js';
 import {resetWalls} from './missions.js';
 import {setSeen} from './body.js';
 import {ik,fist} from './people.js';
@@ -113,7 +113,7 @@ function aim(J){const c=X.cam.position,w=J.plan.w,dx=w.x-c.x,dy=w.y-c.y,dz=w.z-c
 function inTheWay(J){const c=X.cam.position,w=J.plan.w,dx=w.x-c.x,dz=w.z-c.z,D=hypot(dx,dz),ux=dx/D,uz=dz/D;
   for(const v of X.G.traffic||[]){const b=v.on&&v.box;if(!b||hypot(b.x-c.x,b.z-c.z)>D+9)continue;
     for(let k=1;k<D-.4;k+=.7){const a=c.x+ux*k-b.x,q=c.z+uz*k-b.z;if(abs(a*b.ux+q*b.uz)<b.l+.5&&abs(-a*b.uz+q*b.ux)<b.w+.3)return 1}}
-  for(const l of[folk,fans])for(const f of l){const a=f.x-c.x,b=f.z-c.z,k=a*ux+b*uz;if(k>.5&&k<D-.3&&abs(a*uz-b*ux)<.38+(k/D)*.35&&f.state!=='down')return 2}
+  for(const l of[folk,fans])for(const f of l){const a=f.x-c.x,b=f.z-c.z,k=a*ux+b*uz;if(k>.5&&k<D-.3&&abs(a*uz-b*ux)<.38+(k/D)*.35&&f.state!=='down'&&f.state!=='sit')return 2}
   return 0}
 function raise(J){if(J.up||BK.on)return;J.up=1;J.tp=PL.tp;PL.tp=0;PL.cd=undefined;J.look=.9;J.hp=PL.hp;setSeen();S.tap()}
 function lower(J){if(!J.up)return;J.up=0;finder(0);X.empty=false;if(J.tp){PL.tp=J.tp;PL.cd=undefined;setSeen()}}
@@ -151,9 +151,10 @@ SD.kind('photo',{
     aim(J);J.zoom=cl(J.zoom+(J.up?dt*3.4:-dt*5),0,1);
     if(J.up){
       X.empty=true;finder(1);J.hp=PL.hp;J.t.length=0;
+      X.shake*=Math.exp(-dt*14); // held up to the eye it is held steady: what is left of a fight does not jog the lens
       // it comes up pointing roughly the right way; the last few degrees are yours
       if(J.look>0){J.look-=dt;if(E.ang>7.5){const c=X.cam.position,k=min(1,dt*6);PL.yaw+=turn(atan2(-(p.w.x-c.x),-(p.w.z-c.z)),PL.yaw)*k;PL.pitch+=(atan2(p.w.y-c.y,E.D)-PL.pitch)*k}}
-      if((J.chk-=dt)<0){J.chk=.12;J.block=inTheWay(J)}
+      if((J.chk-=dt)<0){J.chk=.12;J.block=inTheWay(J);J.bt=J.block===2?(J.bt||0)+.12:0;if(J.bt>5)J.block=0} // a head that will not shift goes in the picture
       lit(framed(J));if(framed(J)&&mouse.l){press(J);return}J.line='Get it in the frame';
       const side=E.sq>0?'left':'right';   // which way to step to stand square to the wall
       J.say=J.block===1?'Typical. Wait for it to pass.':J.block?'There\u2019s a heid in the way.':E.ang>=6?'Get the tag in the middle.':abs(E.sq)>7?`Step to the ${side} a bit.`:'';
@@ -335,10 +336,14 @@ SD.kind('banner',{
   bundle(J,at,f){
     if(!J.roll)J.roll=SD.prop(J,rollMesh());
     const h=min(1.1,J.plan.s.h-.1),r=size(f);if(ARM){ARM.r=r;ARM.h=h}J.roll.scale.set(r,h,r);J.roll.position.set(at[0],(at[2]===undefined?footY(at[0],at[1])+h/2+.01:at[2]),at[1]);J.roll.visible=f>.004&&(J.st!==1||!!(PL.tp||X.shot))},
+  // how far f has to walk to the first knot; and a place further along that way, m metres from it, where you cannot see him turn up
+  way(s,f){return SD.reach(s.a,[f.x,f.z],200)},
+  nearer(s,f,m,first){for(const p of SD.trail([f.x,f.z],s.a)||[]){const w=SD.reach(s.a,p,200);if(w>m)continue;if(w<7)break;const q=SD.safe(p[0],p[1],2);
+      if(!q||SD.dist(q[0],q[1])<11||(!first||SD.dist(q[0],q[1])<18)&&clear(q[0],q[1],PL.x,PL.z))continue;f.x=q[0];f.z=q[1];f.stk=f.nst=0;return true}return false},
   lads(J){
     const s=J.plan.s,l=SD.gang(J,null,2,s.a,{min:18,max:30,state:'hold'});J.lads=l;if(!l.length)return;J.fl=J.fl||new Flow();J.fl.to(s.a[0],s.a[1],80);
     J.due=X.t+8.5;
-    l.forEach((f,i)=>{f.fl=J.fl;f.to=SD.safe(...by(s,-.1+i*.9,1.05),1)||s.a;f.arr=.9;f.pace=3.2;f.state='scene';f.t=0;f.act='angry';f.look=atan2(-s.n[0],-s.n[1])});S.alert(1);HUD.toast('Two lads. They\u2019re no here to read it.',1)},
+    l.forEach((f,i)=>{f.fl=J.fl;f.to=SD.safe(...by(s,-.1+i*.9,1.05),1)||s.a;f.arr=.9;f.pace=3.2;f.state='scene';f.t=0;f.act='angry';f.look=atan2(-s.n[0],-s.n[1]);if(this.way(s,f)>36)this.nearer(s,f,36,1)});S.alert(1);HUD.toast('Two lads. They\u2019re no here to read it.',1)},
   tick(J,dt){
     const s=J.plan.s,m=J.t[0];if(J.film||J.st>3)return;
     // both hands full, until somebody comes at you
@@ -365,7 +370,9 @@ SD.kind('banner',{
   knot(J,dt){
     if(!J.sheet)return;const s=J.plan.s;let at=0;
     for(const f of J.lads){// however far off they start they are at the knot about eight seconds after it was tied: they hurry, or take their time
-      if(f.state==='scene')f.pace=cl(hypot(f.x-s.a[0],f.z-s.a[1])*1.2/max(.5,J.due-X.t),2.2,4.9);
+      if(f.state==='scene'){if((f.wt=(f.wt||0)-dt)<0){f.wt=.4;f.way=min(200,this.way(s,f));
+          if(X.t>J.due+1.5&&f.way>8&&!f.los&&this.nearer(s,f,max(9,f.way*.4)))f.way=this.way(s,f)} // held up somewhere out of your sight
+        f.pace=cl(max(f.way,hypot(f.x-s.a[0],f.z-s.a[1]))*1.15/max(.5,J.due-X.t),2.2,5.2)}
       if(f.state==='scene'&&fans.includes(f)&&hypot(f.x-s.a[0],f.z-s.a[1])<1.9){f.state='look';f.t=0}
       if(!fans.includes(f)||f.state!=='scene'&&f.state!=='look')continue;const d=hypot(f.x-s.a[0],f.z-s.a[1]);
       if(f.d<3.3&&f.los){f.alert();continue}if(f.state==='look'){f.look=atan2(-s.n[0],-s.n[1]);if(d<2.6)at++;else if(f.t>1){f.state='chase';f.lost=-1e6}}}
