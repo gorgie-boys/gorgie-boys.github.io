@@ -154,11 +154,19 @@ export class Person{
       const w=Q.clone().invert().multiply(D.getWorldQuaternion(new THREE.Quaternion())),f=w.clone();lay(f,s,o);w.slerp(f,k);D.quaternion.copy(D.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(Q.clone().multiply(w)));D.updateWorldMatrix(false,true);if(o.g&&k>.5){if(o.g.length>1)around(this,L,o.g);else shut(this,L,o.g[0])}}
     if(h.feet)for(const[q,L,s]of[[h.feet.l,'L',1],[h.feet.r,'R',-1]]){const U=this.B[L+'_Thigh'],F=this.B[L+'_Foot'],w=Q.clone().invert().multiply(F.getWorldQuaternion(new THREE.Quaternion())),t=R.localToWorld(V().set(pv.x+s*q[0]*W*sc,pv.y+q[1]*sc,pv.z+q[2]*H*sc));if(k<.98)t.lerpVectors(F.getWorldPosition(V()),t,k);ik(U,this.B[L+'_Calf'],F,t,U.getWorldPosition(V()).add(V().set(s*.12,1,.1).applyQuaternion(Q)));w.premultiply(new THREE.Quaternion().setFromAxisAngle(V().set(1,0,0),-q[3]*k));F.quaternion.copy(F.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(Q.clone().multiply(w)));F.updateWorldMatrix(false,true)}}
   punch(h){this.p={t:0,h}}
+  // how far out the fist is, t seconds into a punch: drawn back a third, out in a tenth of a second, and home
+  jab(t){return t<.2?-.35*t/.2:t<.3?-.35+1.35*(t-.2)/.1:t<.55?1-(t-.3)/.25:0}
+  // a blow has a side: yours is the side of the hand you hit him with (hs 1: his head goes to his left), anybody else's is luck. The head gets there in a few hundredths of a second, not at once
+  reel(dt,f){const s=this.stag;if(s>(this.sg||0)+.12){const me=X.G&&X.G.me;this.hs=this!==me&&PL.atk<.5?PL.side*(PL.tp?1:-1):this.p.side?Math.sign(this.p.side):Math.random()<.5?1:-1}this.sg=s;
+    this.sv=s>(this.sv||0)?this.sv+(s-this.sv)*(1-Math.exp(-dt*32))||0:s;const k=this.sv;if(!(k>.004)||f>=.3)return;const h=this.hs||0;
+    this.rot('Spine',-k*.34,(this.p.side||0)*k);this.rot('Neck',-k*.28,0);this.rotY('Spine1',h*.20*k);this.rotY('Head',h*.62*k)}
   update(dt,target,spray){const S=Math.min(1,dt*9);for(const k in this.act){const w=(this.w[k]||0)+((k===this.cur?1:0)-(this.w[k]||0))*S;this.w[k]=w<.004?0:w;this.act[k].setEffectiveWeight(this.w[k])}
     this.p.t+=dt;this.stag=Math.max(0,this.stag-dt*2.2);this.fall=this.fallT>.5?Math.min(1,this.fall+dt/.82):Math.max(0,this.fall-dt/1.75);if(!this.mesh.visible&&!spray&&(this.lag=(this.lag||0)+dt)<.3)return;const D=dt+(this.lag||0);this.lag=0;
     this.anim(D);if(this.hy&&Math.abs(this.hy)>.02){this.rotY('Neck',this.hy*.35);this.rotY('Head',this.hy*.65)}
     const f=this.fall;if(f>0||this.dn)this.drop(f);else{this.tilt.rotation.x=0;this.tilt.position.set(0,0,0)}
-    if(this.stag>0&&f<.3){this.rot('Spine',-this.stag*.5,this.p.side||0);this.rot('Neck',-this.stag*.5,0)}
+    this.reel(D,f);
+    // the shoulder goes with the fist and the hips a little; the eyes stay on the man
+    if(this.p.t<.55&&f<.3){const j=this.jab(this.p.t)*this.p.h;this.rot('Spine',.10*Math.max(0,j*this.p.h),0);this.rotY('Spine',-.34*j);this.rotY('Spine1',-.24*j);this.rotY('Neck',.42*j)}
     if(this.sit>0){this.sk=(this.sk||0)+(this.sit-(this.sk||0))*Math.min(1,dt*3.5);const s=this.sk;this.tilt.position.y=-.80*s;this.rot('Spine',-.18*s,0);this.rot('Neck',.30*s,0);for(const k of['L','R']){this.rot(k+'_Thigh',-1.28*s,(k==='L'?.12:-.12)*s);this.rot(k+'_Calf',.62*s,0)}}
     this.root.updateMatrixWorld(true);
     const g=this.guard*(1-f)*(1-this.stag*.7);if(g>.02||this.p.t<.55||spray)this.arms(g,target,spray);
@@ -192,7 +200,7 @@ export class Person{
   wear(){this.phone();drink(this,ik);if(this.scarf&&this.cold!==undefined)this.scarf.visible=!this.cold}
   rot(n,x,z){const B=this.B[n];if(!B)return;B.updateWorldMatrix(true,false);B.getWorldQuaternion(q);this.root.getWorldQuaternion(q2);q3.setFromEuler(new THREE.Euler(x,0,z));const w=q2.clone().multiply(q3).multiply(q2.clone().invert()).multiply(q);B.parent.getWorldQuaternion(q3).invert();B.quaternion.copy(q3.multiply(w))}
   arms(g,target,spray){const R=this.root;for(const s of[1,-1]){const L=s>0?'L':'R';const t=V().set(s*.15,1.42,.36);let k=g;
-      if(this.p.t<.55&&this.p.h===s){const x=this.p.t,ext=x<.2?-.35*x/.2:x<.3?-.35+1.35*(x-.2)/.1:1-(x-.3)/.25;const to=V();if(target)R.worldToLocal(to.copy(target));else to.set(0,1.5,.8);to.x*=.7;const l=Math.hypot(to.x,to.z)||1,m=Math.min(l,.72);to.x*=m/l;to.z*=m/l;t.lerp(to,ext);k=1}
+      if(this.p.t<.55&&this.p.h===s){const ext=this.jab(this.p.t);const to=V();if(target)R.worldToLocal(to.copy(target));else to.set(0,1.5,.8);to.x*=.7;const l=Math.hypot(to.x,to.z)||1,m=Math.min(l,.72);to.x*=m/l;to.z*=m/l;t.lerp(to,ext);k=1}
       if(spray&&s<0){R.worldToLocal(t.copy(spray));const l=Math.hypot(t.x,t.z)||1,m=Math.min(l,.55);t.x*=m/l;t.z*=m/l;t.y=Math.max(1.1,Math.min(1.75,t.y));k=1}else if(spray&&g<.02)continue;
       if(k<.02)continue;R.localToWorld(t);const hand=this.B[L+'_Hand'].getWorldPosition(V());t.lerpVectors(hand,t,k);ik(this.B[L+'_UpperArm'],this.B[L+'_Forearm'],this.B[L+'_Hand'],t,R.localToWorld(V().set(s*.7,.6,-.2)));if(g>.3)fist(this.B,L,1)}}
   // put one hand somewhere, given in the body's own space
