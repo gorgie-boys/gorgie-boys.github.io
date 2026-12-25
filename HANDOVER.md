@@ -2,7 +2,7 @@ NOT READY: no blocker left and nothing known to be broken, but only half of the 
 
 # HANDOVER: mac/voices, real Scots voices
 
-On `main` 69ec5fc. `files.json`, `sw.js` and `index.html` are not touched: whoever publishes stamps them (three sound files are gone, 17 are new, so `files.json` must be made again).
+On `main` f1a1590 (merged in at 06:24, no conflict). `files.json`, `sw.js` and `index.html` are not touched: whoever publishes stamps them (three sound files are gone, 17 are new, so `files.json` must be made again).
 
 **NOBODY HAS LISTENED TO THE NEW CLIPS.** Nobody on this Mac can hear. The words come from transcripts made by people; times, level, noise and pitch were measured. The owner should listen: the list is under "To be listened to".
 
@@ -33,7 +33,7 @@ After two judges: 29 clips taken out (cut short, somebody else audible, meaningl
 - Level: -19.6 before packing for each new clip, the same as the old ones.
 - `lines.js`, `voices.json` and `map.json` agree: no clip without a use, no opening without its clip.
 - On a plain page with the game's own modules, in Chrome and in the Mac's Safari engine: all 37 files unpack, all 317 clips are there with silence before each, 56 of the 110 lines the story's people say open with a voice when read straight through, no error.
-- **In the full game** (`?test&small&d=0_0`, Chrome, 05:56, one run): no error from start to end. Six seconds after play began every voice of the story's people in this district was loaded (Shug 10 of 10, Deek 11 of 11, Isla 12 of 12, Tam 15 of 15, the Kitman 4 of 4, Jean 4 of 4; Gran comes later in the story, as meant). Shug's first talk opened with "What's that?" and stood on the screen as "What’s that? On ma cousin’s shutter? In derby week?"; his third and fourth lines opened with "I don't know." and "Right, come on.", words shown = words heard. One passer-by spoke of her own accord ("I'll just go this way."). The script pressed a wrong key and the run ended before the rest.
+- **In the full game** (`?test&small&d=0_0`, Chrome, 05:56, one run, before main f1a1590 was merged in): no error from start to end. Six seconds after play began every voice of the story's people in this district was loaded (Shug 10 of 10, Deek 11 of 11, Isla 12 of 12, Tam 15 of 15, the Kitman 4 of 4, Jean 4 of 4; Gran comes later in the story, as meant). Shug's first talk opened with "What's that?" and stood on the screen as "What’s that? On ma cousin’s shutter? In derby week?"; his third and fourth lines opened with "I don't know." and "Right, come on.", words shown = words heard. One passer-by spoke of her own accord ("I'll just go this way."). The script pressed a wrong key and the run ended before the rest.
 - On a plain page with the game's own talk box, bubbles, voices and sound (Chrome): Shug's opening gives a measured signal (peak .37); three passers-by who see paint (F05, M02, BM07) speak, peaks .11 to .19, and the words over the head are the words heard. With voices at 0 the signal is 0 for Shug and for all three, and the written lines stand there to read.
 
 ## TO BE PLAYED
@@ -60,7 +60,7 @@ In the full game, `?test&d=0_0`, about two minutes:
 
 ## For the merge
 
-- `mac/bugs`, `mac/missions`, `mac/graffiti`, `mac/fixes`, `mac/fringe`, `mac/map`: no conflict (tried at 05:30).
+- `mac/missions`, `mac/graffiti`, `mac/fixes`, `mac/fringe`, `mac/map`, `mac/play`, `mac/lines`: no conflict but this file, `HANDOVER.md` (tried at 06:23).
 - `mac/real` conflicts in four files, all small:
   - `js/lines.js`: take their new places of the Diggers, the farm and the clock and their shouts of the passers-by; keep "fower thousand" in `murray` and "Ye’re a gem!" from here. Of the openings, theirs drops `every_end_0`: drop that row only, the rest stay. Their guide's fifth line is about closes, not trams: then `t_tour_4` must read `t_tour_4 GD.5`.
   - `js/sound.js`: their `shout`, `siren` and `breeze`, but `say()` from here (`VO.find(v=>v.who===who&&v.m[n-1])`); with theirs the second files of a speaker stay silent.
