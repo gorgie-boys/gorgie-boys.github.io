@@ -155,4 +155,4 @@ const POL={spawn,openAt,streetAt,Flow};
 export function scatter(all){for(const f of[...fans])if(all||!f.stay)f.remove()}
 /* ---------- the road ---------- */
 const SETTS=/^(castle|[2-3]_-[0-3])$/;
-export function roadTick(dt){const m={x:PL.x,z:PL.z,yaw:PL.yaw,v:Math.hypot(PL.vx,PL.vz),ux:0,uz:0};if(m.v>.1){m.ux=PL.vx/m.v;m.uz=PL.vz/m.v}const b=tickTraffic(dt,m,[...fans,...folk].filter(f=>f.d<60&&(f.road||!f.m)).map(f=>({x:f.x,z:f.z})),(v,dx,dz)=>on.knock(v,dx,dz),(c,big)=>S.horn(pan(c),big));if(b)S.side(pan(b),SETTS.test(TILE.k));return b}
+export function roadTick(dt,map){const m={fy:PL.fy,x:PL.x,z:PL.z,yaw:PL.yaw,v:Math.hypot(PL.vx,PL.vz),ux:0,uz:0};if(m.v>.1){m.ux=PL.vx/m.v;m.uz=PL.vz/m.v}const b=tickTraffic(dt,m,[...fans,...folk].filter(f=>f.d<60&&(f.road||!f.m)).map(f=>({x:f.x,z:f.z})),(v,dx,dz)=>!map&&on.knock(v,dx,dz),(c,big)=>S.horn(pan(c),big));if(b)S.side(pan(b),SETTS.test(TILE.k));return b}

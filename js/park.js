@@ -59,7 +59,7 @@ let D=null,E=null,SQ=null;
 export const inPark=(x,z)=>{const i=Math.floor((x+TILE.o[0]-PX)/4),j=Math.floor((z+TILE.o[1]-PZ)/4);if(!E)return Math.hypot((x+TILE.o[0]-4180)/900,(z+TILE.o[1]+600)/760)<1;return i>=0&&j>=0&&i<448&&j<448&&E[j*448+i]===1};
 export const data=()=>D;
 // the picture, asked from the game's side: [worn, gorse, rock] at a spot, 0 to 1
-export const cover=(x,z)=>{const i=Math.floor((x+TILE.o[0]-PX)/1.75),j=Math.floor((z+TILE.o[1]-PZ)/1.75);if(!D||i<0||j<0||i>1023||j>1023)return[0,0,0];const o=(j*1024+i)*4;return[D.px[o]/255,D.px[o+1]/255,Math.max(0,D.px[o+2]/255-.157)*1.19]};
+export const cover=(x,z)=>{const i=Math.floor((x+TILE.o[0]-PX)/1.75),j=Math.floor((z+TILE.o[1]-PZ)/1.75);if(!D||!D.px||i<0||j<0||i>1023||j>1023)return[0,0,0];const o=(j*1024+i)*4;return[D.px[o]/255,D.px[o+1]/255,Math.max(0,D.px[o+2]/255-.157)*1.19]};
 // heights: the district's own rule, with the fine squares let into it. Also takes out of the district's lists whatever does not belong on a hill
 export async function park(H0,map){treesOff(map,H0);if(!onHill())return H0;const[pk,pf]=await Promise.all([get('park.gz'),get('parkfar.gz'),looks().parkT.value.ready,ready()]);D=unpack(pk);D.far=unpack(pf).far;D.px=L.px;const[ox,oz]=TILE.o,[bx0,bx1,bz0,bz1]=map.b;
   {E=new Uint8Array(448*448);const e=D.edge,n=e.length/2;for(let j=0;j<448;j++){const z=PZ+j*4+2,xs=[];for(let i=0,k=n-1;i<n;k=i++){const z0=e[i*2+1],z1=e[k*2+1];if(z0>z!==z1>z)xs.push(e[i*2]+(z-z0)/(z1-z0)*(e[k*2]-e[i*2]))}xs.sort((a,b)=>a-b);for(let q=0;q+1<xs.length;q+=2)for(let i=Math.max(0,Math.ceil((xs[q]-PX-2)/4));i<448&&PX+i*4+2<xs[q+1];i++)E[j*448+i]=1}}

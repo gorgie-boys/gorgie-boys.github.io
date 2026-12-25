@@ -37,7 +37,7 @@ const adapt=dt=>{if(document.hidden||G.still)return;if(G.quality==='sharp'){if(G
   // the average of the last 31 frames, no single one counted for more than 40 ms: three missed beats in half a second and it goes down a little
   const k=Math.min(nt,31),aim=LITE&&!G.sixty?33.4:16.7;let ms=0,all=0;for(let i=0;i<k;i++){ms+=Math.min(times[i],aim*2.4)/k;all+=Math.min(times[i],aim*9)/k}
   // the last step down bought nothing: put it back, look again in 20 seconds, then a minute, then three
-  if(from){const q=(G.scale/from)**2,back=from;from=0;if(all>was*(1-.25*(1-q))){ban=wait;wait*=3;less=all;return setScale(back,.6)}}
+  if(from){const q=(G.scale/from)**2,back=from;from=0;if(all>was*(1-.25*(1-q))){if(times.slice(0,k).filter(v=>v>28&&v<39).length>k*.8){if(G.sixty)G.sixty=0;else if(!LITE)wait=Math.max(wait,180)}ban=wait;wait*=3;less=all;return setScale(back,.6)}}
   // or had the street only grown heavier while it was tried? Then the larger picture is clearly slower again now, and it may go down at once
   if(less&&nt>30){if(all>less*1.04)ban=0;less=0}
   // and once it has run smoothly, the next slow spell is a new one: twenty seconds again, not three minutes or nine
@@ -49,7 +49,7 @@ const adapt=dt=>{if(document.hidden||G.still)return;if(G.quality==='sharp'){if(G
   if(late<.25&&hold<=0&&G.scale<.99){up=6;setScale(G.scale*1.06,1)}};
 /* ---------- one picture ---------- */
 let fr=0,was9=false;const lp=new THREE.Vector3(1e5,0,0),lk=new THREE.Vector3();
-G.draw=()=>{const sun=G.csm,wide=G.map&&G.map.M.wide;U.time.value=performance.now()%1e6/1e3;cam.updateMatrixWorld();if(!W.room){const far=lp.distanceTo(cam.position)>9;if(!wide||far||fr%30===0)lod(cam.position,wide,far||wide!==was9);lp.copy(cam.position);was9=wide;W.mow(cam.position,cam)}
+G.draw=()=>{const sun=G.csm,wide=G.map&&G.map.M.wide;U.time.value=performance.now()/1e3;cam.updateMatrixWorld();if(!W.room){const far=lp.distanceTo(cam.position)>9;if(!wide||far||fr%30===0)lod(cam.position,wide,far||wide!==was9);lp.copy(cam.position);was9=wide;W.mow(cam.position,cam)}
   cam.getWorldDirection(lk);W.fleet&&W.fleet(cam.position,Math.atan2(-lk.x,-lk.z),wide);cullPeople(G.fans,cam);cullPeople(G.folk,cam);cullPeople(G.JB?G.JB.npcs:[],cam);
   if(W.room)sun.far=-1;else{lk.y=0;lk.normalize();sun.update(wide?G.map.focus():cam.position,lk,G.quality==='fast'||LITE||fin.lite)}
   if(fin.st){const M=fin.movers;M.length=0;if(!W.room||1){const who=(f,y)=>M.push({o:f,x:f.x,y,z:f.z,r:.62,h:2.2});for(const L of[G.fans,G.folk,G.JB?G.JB.npcs:[]])for(const f of L)if(f.p&&f.p.root)who(f,f.p.root.position.y);else if(f.m&&f.d<40)who(f,f.y||0);for(const c of G.traffic||[]){const b=c.box;M.push({o:b,x:b.x,y:H(b.x,b.z)-.12,z:b.z,r:b.w+.3,l:Math.max(0,b.l-b.w),ux:b.ux,uz:b.uz,h:c.b||c.tour?4.7:2.1})}if(G.carried)M.push(...G.carried);if(G.novs&&!G.free)M.push(G.BK&&G.BK.on?{o:PL,x:G.BK.x,y:G.BK.y,z:G.BK.z,r:1.05,h:2.2}:{o:PL,x:PL.x,y:PL.fy||0,z:PL.z,r:.62,h:2.2})}}

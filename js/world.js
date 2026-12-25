@@ -343,7 +343,7 @@ export function rayWall(o,d,max){let best=null;const hit=new Set();for(let t=0;t
 let CG=null,CA=null,CN=-1,DY=[];const NO=[];
 function blocks(x,z){if(CA!==W.cars||CN!==W.cars.length){CA=W.cars;CN=CA.length;CG=new Map();DY=[];for(const c of CA){if(c.dyn){DY.push(c);continue}const e=c.l+c.w+1.2;for(let i=Math.floor((c.x-e)/8);i<=Math.floor((c.x+e)/8);i++)for(let j=Math.floor((c.z-e)/8);j<=Math.floor((c.z+e)/8);j++){const k=i*4096+j,a=CG.get(k);a?a.push(c):CG.set(k,[c])}}}return CG.get(Math.floor(x/8)*4096+Math.floor(z/8))||NO}
 export function pushOut(p,r){let f;for(let k=0;k<2;k++)for(const s of near(p.x,p.z)){if(s.hy){f??=footY(p.x,p.z);if(f>s.y1-.15||f+1.9<s.y0)continue}const u=Math.max(0,Math.min(s.L,(p.x-s.ax)*s.dx+(p.z-s.az)*s.dz)),x=p.x-(s.ax+s.dx*u),z=p.z-(s.az+s.dz*u),d=Math.hypot(x,z);if(d<r&&d>1e-5){const sd=x*s.nx+z*s.nz;if(sd>-.25){const m=(r-d)/d*(sd<0?-1:1);p.x+=x*m;p.z+=z*m}}}
-  for(const S of[blocks(p.x,p.z),DY])for(const c of S){const dx=p.x-c.x,dz=p.z-c.z;if(Math.abs(dx)+Math.abs(dz)>c.l+c.w+r+1)continue;const a=dx*c.ux+dz*c.uz,b=-dx*c.uz+dz*c.ux,A=c.l+r,B=c.w+r;if(Math.abs(a)<A&&Math.abs(b)<B){if(A-Math.abs(a)<B-Math.abs(b)){const m=(A-Math.abs(a))*Math.sign(a||1);p.x+=c.ux*m;p.z+=c.uz*m}else{const m=(B-Math.abs(b))*Math.sign(b||1);p.x-=c.uz*m;p.z+=c.ux*m}}}}
+  for(const S of[blocks(p.x,p.z),DY])for(const c of S){const dx=p.x-c.x,dz=p.z-c.z;if(Math.abs(dx)+Math.abs(dz)>c.l+c.w+r+1)continue;if(c.fy!==undefined){f??=footY(p.x,p.z);if(Math.abs(f-c.fy)>2.5)continue}const a=dx*c.ux+dz*c.uz,b=-dx*c.uz+dz*c.ux,A=c.l+r,B=c.w+r;if(Math.abs(a)<A&&Math.abs(b)<B){if(A-Math.abs(a)<B-Math.abs(b)){const m=(A-Math.abs(a))*Math.sign(a||1);p.x+=c.ux*m;p.z+=c.uz*m}else{const m=(B-Math.abs(b))*Math.sign(b||1);p.x-=c.uz*m;p.z+=c.ux*m}}}}
 // the house a wall belongs to: walls keep the number it had before the castle took its own out of the list
 export const houseOf=s=>{const b=W.map.B[s.b];return b&&(b.ix??s.b)===s.b?b:s.b<0?undefined:W.map.B.find(b=>b.ix===s.b)};
 // every house by its outline, sorted by 16 m square; a roof on posts and a stand do not count. A house that is drawn by hand can have an arcade or a porch inside its outline: there it is the walls that say what is inside, and a gap between two of them is closed by the straight line across it
@@ -409,9 +409,9 @@ async function props(scene,map){const R=rng(9);
 
 }
 // how far off each thing is, and whether something taller stands in front of it: an eighth of the list a picture, or the lot at once
-let part=0;const lp=new THREE.Vector3();
+let part=0;const PARTS=LITE?4:8,lp=new THREE.Vector3();
 export function lod(p,big,now){if(big){lod1(p);all();part=0;return}if(now){lp.copy(p);look(p);for(const l of W.lod)one(l,p);hide(0,1);part=0;return}
-  if(!part){lp.copy(p);look(p)}const n=W.lod.length;for(let i=Math.floor(n*part/8),e=Math.floor(n*(part+1)/8);i<e;i++)one(W.lod[i],lp);hide(part,8);part=(part+1)%8}
+  if(!part){lp.copy(p);look(p)}const n=W.lod.length;for(let i=Math.floor(n*part/PARTS),e=Math.floor(n*(part+1)/PARTS);i<e;i++)one(W.lod[i],lp);hide(part,PARTS);part=(part+1)%PARTS}
 // on a phone the small things are drawn to 70 % of the distance; a near copy and its far stand-in still meet
 const nearer=LITE?v=>v<=200?v*.7:v:v=>v;
 function one(l,p){const m=l[0],f=nearer(l[1]),s=m.wS||m.boundingSphere||m.geometry.boundingSphere,c=s.center,r=s.radius,x=c.x-p.x,y=c.y-p.y,z=c.z-p.z,d=x*x+y*y+z*z,u=m.userData,a=nearer(u.near??-1e9)+r;m.visible=d<(f+r)*(f+r)&&(a<=0||d>=a*a);if(u.sh===undefined&&m.isInstancedMesh)u.sh=m.castShadow;if(u.sh){const q=nearer(u.sd||60)+r;m.castShadow=d<q*q}}
