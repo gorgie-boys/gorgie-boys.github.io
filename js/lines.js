@@ -184,6 +184,17 @@ M08
 9 c Yeah, I\u2019m sure he had to deal with that last year.
 10 f I know. Doesn\u2019t look great, does it?
 12 skd Oh dear.
+14 fr Seems a bit stupid.
+15 a Yeah, that\u2019d probably be quite good.
+16 at No, I don\u2019t think so.
+18 as Yeah, that\u2019s no problem.
+20 a Depends how it\u2019s gonna work.
+21 hc Yeah, he did give us eight out of ten, though.
+23 c Yeah, we haven\u2019t got that much to talk about, I don\u2019t think.
+24 ct I know, I was thinking that might be a problem.
+26 aq Yes, we can do that.
+31 a Yeah, I guess.
+32 a Yeah, we could do that.
 M07
 1 g There we go.
 2 fr Complete mess.
@@ -192,6 +203,18 @@ M07
 6 fd I don\u2019t know what\u2019s gone on there.
 7 f Man, I don\u2019t know what that is.
 8 h Oh no! Oh, we\u2019re back. It\u2019s all right, we\u2019re back, yeah!
+9 ks Woah!
+10 kst Wait a minute.
+12 f All right, you done that?
+14 h Eleven! Wow, we\u2019re better than the thing.
+15 ch Oh, for the beer, right, OK, yeah.
+16 c A goat, right, I do not have that.
+17 c And what do you want me to go to?
+18 c In fact, it\u2019s like a saloon.
+19 a Correct, yeah.
+21 c No, there\u2019s no goat.
+22 c And that\u2019s where I am.
+23 a All right.
 M12
 1 f Oh, I see.
 2 aqg That\u2019s handy.
@@ -214,6 +237,13 @@ M12
 22 fq That\u2019s gonna cost us money!
 24 c In which case, we are done.
 25 f I don\u2019t know what this is, but it\u2019s really, really annoying.
+31 dp How was that, was that fun?
+36 h So just general thumbs up for all of us, then.
+41 ca OK, I might be wrong, though.
+43 qh Champagne lunch, anyone?
+44 - Oh, you wanna go back?
+45 f Was that you?
+46 f Um, yeah, a three.
 M09
 1 rha You\u2019re not kidding.
 2 hm We\u2019re not, we\u2019re not bad.
@@ -232,6 +262,15 @@ M20
 15 - Is everything going smooth?
 18 m Yeah, exactly.
 19 -
+21 - Don\u2019t know.
+24 - Fine. Good.
+26 - As long as it comes out in the end.
+27 - Oh dear.
+29 m Oh, is he back?
+30 m Skip it.
+32 m They have to bring it into play.
+33 m Well, presumably not.
+34 m I don\u2019t think you\u2019ll be twiddling your thumbs, no.
 M14
 1 e What is that?
 2 - That was brilliant.
@@ -247,26 +286,62 @@ M13
 10 - Right then.
 11 - Yes, well, I can remember that.
 M05
-7 - Something that shouldn\u2019t be forgotten.
-9 - But you know yourself.
+10 - Sorry?
+11 - I don\u2019t know.
+12 - Right, come on.
+14 - Well, that\u2019s right.
+18 - That\u2019s the easiest way.
+19 - That\u2019s what we like to hear!
+20 - Well, there\u2019s a couple of things there.
+21 - So is that it?
+22 - Oh, drats, I\u2019ve botched that, haven\u2019t I?
+23 m Well, hold on.
+24 m What\u2019s that?
+25 m You get marks for artistic impression.
+26 m Sorry about that.
+27 m Come on.
 BM04
-2 b Aye, aye, aye, it\u2019s amazing.
-4 - Oh, aye.
+10 - Brilliantly done.
+11 - What can I say?
+12 - Are you finding it okay, or?
+13 - And I\u2019d say that that\u2019s us for now.
+14 - It\u2019s a bit of a pity.
+15 - Can I just jump in slightly there?
+16 - Let\u2019s have a look.
+20 b How are people satisfied with the teamwork we\u2019ve managed to display today?
+21 b Next, we have?
+22 b And lastly, we have?
+24 b We\u2019ll get panned on the next one, anyway.
+25 b It\u2019s hard to tell.
+26 b Excellent, thank you very much.
+27 b You now have as much information as I do.
+28 b I\u2019d say we\u2019re doing well there.
+29 b What would you think yourself?
+30 b Oh, good call, I missed that.
 BM07
-1 s Whatever.
-2 fg It\u2019s magic!
-3 hg That\u2019s what we like to hear!
-4 a That makes sense.
-5 sk Well, hold on.
-6 a Yes, I would\u2019ve thought so.
-7 f So you\u2019re just doing the face?
-8 c Sorry, what was that last thing again there?
-9 c Right, come on. That\u2019s that decided.
-10 f You get marks for artistic impression.
-12 s Sorry about that.
-13 sk Well, wait a minute.
-14 fd What\u2019s happened here?
-15 f What\u2019s that?
+20 fk And that\u2019s really irritating.
+21 fc But I thought it was just completely pointless.
+23 f It doesn\u2019t get much fancier.
+24 fg I like it a lot.
+26 h I\u2019d say number one.
+27 r Any further comments?
+30 f If I were buying one, I\u2019d go for purple.
+31 f Plus that\u2019s a nice wee design touch.
+34 c Programming them can be a right pain.
+M17
+2 fc Is it working?
+4 r I\u2019ll go first.
+8 f And we don\u2019t know how flexible the colour scheme is.
+9 f Uh, it looked a bit clunky.
+10 h I\u2019m seeing five, then.
+M02
+2 ft Just remove them completely?
+6 co Where are we?
+9 a That sounds pretty good, yeah.
+10 a Uh, I don\u2019t mind.
+11 t Uh, give it about twenty seconds, or so.
+12 g There we go, oh.
+14 c Easy to use?
 F14
 1 g Thank you.
 2 pf Are you sure?
@@ -285,6 +360,19 @@ F14
 17 d Oops! Oh dear, what happened there?
 18 ca I know, and it becomes ridiculous. Yes, I know.
 19 fg Excellent.
+20 f It\u2019s not a vampire bat, honestly.
+22 fc Should we be making notes of this?
+24 c They don\u2019t look at themselves?
+25 cs Sorry, could you repeat that last part?
+26 c A kind of dog?
+31 a Does it matter?
+32 h Could it have been better, was it adequate?
+33 s This is where I realise how tiny I actually am.
+35 f I would give that a three.
+37 fh Two and three quarters?
+38 fh There are innovations in that that people don\u2019t really want.
+39 cs Do we really have to go for everyone right away?
+40 a I know.
 F09
 1 c Isn\u2019t that your job?
 2 pf I don\u2019t understand.
@@ -296,6 +384,16 @@ F09
 8 f Yeah, I don\u2019t really think that\u2019s gonna work.
 9 f It is quite quirky, I think.
 10 fc Yeah, but it\u2019s kind of pointless, isn\u2019t it?
+12 kg That was quick.
+13 f Are we all gonna draw a cat?
+14 f Look at, look at this one.
+16 fh Them, they\u2019re terrible.
+18 c Let\u2019s delegate.
+20 ca But then, that\u2019s complicated.
+23 f That\u2019s not a mousy, no.
+26 a I don\u2019t think so.
+27 a Yeah, maybe.
+28 qc What else have we got?
 F03
 1 fg Great.
 2 ks No, wait a minute.
@@ -309,6 +407,40 @@ BF03
 4 f Ach, it\u2019s meant to be straight!
 5 ao All right.
 6 f Oh, right.
+7 f I\u2019m not very good at drawing.
+8 f So it\u2019s just... slightly off the vertical.
+9 cf Is that how you say it?
+10 ap Nope, I don\u2019t think so.
+11 c I don\u2019t have any goats, any goats at all.
+12 c I have no wheelbarrow.
+13 co Right, I have no bus.
+14 c Well, I assumed it was a cafe.
+16 a Yeah, I\u2019ve got that as well.
+F05
+1 f Not sure what that is, ehm...
+2 c OK, so is your beer three pounds?
+3 cs OK, give me one moment, if it\u2019s all right.
+4 c It hasn\u2019t got a name, it\u2019s just bed and breakfast.
+6 c Can\u2019t think of anything else.
+7 c I don\u2019t have a sheep.
+8 a That\u2019s fine, yeah.
+9 a Same here.
+10 a Yeah, think that\u2019s probably it, is it?
+11 a I do, yeah.
+12 a I don\u2019t know.
+13 a Yeah, that\u2019s the same.
+F07
+1 c OK, and is your barbecue lit?
+2 c Yeah, I\u2019m pretty sure we got them.
+4 c No goat.
+5 c Uh-huh. Well, I got lamb chop, actually.
+6 cq And... beef soup, one ninety-five.
+7 c OK, and that\u2019s it.
+8 cf I think that\u2019s probably that.
+9 a Yeah, kind of.
+10 a OK, yeah, that\u2019s what I have.
+11 a Maybe.
+12 a Yeah, he is.
 F04
 1 - That\u2019s it.
 2 - There we go.
@@ -319,6 +451,11 @@ F04
 8 - Where are you?
 9 - Oh... hello!
 10 - Hmm, not entirely sure.
+11 - Yeah, I\u2019ve got that.
+12 - I\u2019m not very sure how to describe this very well.
+13 - Oh, OK, sorry.
+14 - Don\u2019t think so, no.
+15 - That\u2019s you.
 F12
 1 - Ridiculous.
 2 - Honestly mate, I think this is what it\u2019s really all about.
@@ -326,6 +463,9 @@ F12
 5 - Right, listen, I\u2019m just aware we\u2019re getting cold standing about, right?
 BF02
 3 - Wheesht!
+10 - And what was that?
+11 - What\u2019s all this?
+12 - But the great affair is that it\u2019s done with.
 M03
 1 - Oh dear, oh dear, oh dear. Not so good.
 2 - Oh, that\u2019s a good idea.
@@ -350,25 +490,38 @@ GD
 5 - We just do the best we can.
 6 - Hello everybody.
 7 - That\u2019s lovely.
+10 - OK, right.
+11 - No, we don\u2019t step on anyone\u2019s toes.
+12 - No, that was quite fun.
+13 - Am I supposed to be standing up there?
+15 - OK, that\u2019s expensive.
 CB
 1 - That\u2019s just grand.
 2 - Not fast enough.
 3 - When will you go?
 4 - So there you are.`;
 /* The people of the story are written, so most of their lines are only read. Some open with something the speaker was really recorded saying: the line, the clips that may open it (the first one not heard lately), and after the bar how the line goes on then, where that differs */
-export const OPENS=`shutter_say_2 M05.9 | We lost it on the last day, and folk scrubbed them aff.
-shutter_end_0 M05.7
+export const OPENS=`shutter_say_0 M05.24 M05.10
+shutter_say_2 M05.11 | We lost it on the last day, and folk scrubbed them aff.
+shutter_say_3 M05.12
+shutter_mid_0 M05.25
+shutter_end_0 M05.14
 thief_say_0 F04.7
+thief_say_1 F04.3
 thief_end_0 F04.1
+thief_end_1 F04.11
 thief_end_2 F04.10
 rugby_say_0 F04.6
 rugby_end_0 F04.3
 tram_say_0 F04.7 F04.3
 tram_end_0 F04.2
 randolph_say_0 F04.9
+randolph_say_1 F04.13
+randolph_say_2 F04.12
 randolph_end_0 F04.3 F04.6
 walk_say_0 F04.5
-walk_end_0 F04.6 F04.3
+walk_say_1 F04.14
+walk_end_0 F04.15 F04.6 F04.3
 gran_say_0 F04.2 F04.1
 o_flag F04.8
 o_toon F04.2
@@ -376,15 +529,24 @@ o_hame F04.8
 guard_say_1 M03.1
 guard_say_2 M03.8
 guard_end_0 M03.7 | 
+guard_end_1 M03.10
 heart_say_2 M03.4
 heart_end_0 M03.13 | That\u2019s you a local.
 heart_end_1 M03.18 | The castle. Meet me at the gate.
+tour_stop_gate_0 M03.4
+tour_stop_gun_0 M03.5
+tour_stop_meg_0 M03.14
 tour_stop_port_0 M03.6
 tour_stop_square_0 M03.12
 tour_end_0 M03.15
 sanctuary_say_0 M03.1
+sanctuary_say_2 M03.8
 sanctuary_end_0 M03.9
+every_say_0 M03.18
+every_say_1 M03.8
 every_end_0 M03.7
+every_end_1 M03.1
+last_0 M05.21
 last_1 M03.8
 o_leith M03.18
 s_honours_1 M03.14
@@ -398,32 +560,105 @@ s_tram_1 M03.12
 s_boundary_1 M03.2
 s_hutton_0 M03.10 | So was James Hutton. He looked at thae rocks and kent the world was far aulder than folk said.
 big_say_0 M20.15
+big_say_2 M20.26
 big_end_0 M20.3
+gun_say_1 M20.34
 gun_say_2 M20.8 | Oot the French way. There\u2019s a hole in the south wall.
 gun_end_0 M20.19
+gun_end_1 M20.24
 derby_say_0 M13.10
 derby_say_1 M13.4
 derby_end_0 M13.5
+derby_end_1 M13.11
 o_kit M13.10
+o_hill F12.4
+o_castle M03.1
+o_kirk M03.12 M03.1
 hame_say_0 M13.10
+hame_say_2 M13.4
 hame_end_1 M13.11
 climb_say_0 F12.5
-climb_end_0 F12.4
+climb_end_0 F12.2 F12.4
 climb_end_2 F12.1
 hame_mid_0 F12.2
-gran_end_0 BF02.3
+gran_mid_0 BF02.10
+gran_mid_1 BF02.11
+gran_end_0 BF02.12 BF02.3
 hibs_say_0 M14.4
+hibs_say_1 M14.2
 hibs_end_0 M14.8
 hibs_end_1 M14.14
+hibs_end_2 M14.12
 t_eck_1 M14.1
-celtic_say_0 BM04.2
-celtic_say_1 BM04.4
-t_big_3 BM04.4
-t_tour_0 GD.6 GD.2
-t_tour_1 GD.3
+celtic_say_0 BM04.10
+celtic_say_1 BM04.11
+celtic_say_2 BM04.12
+celtic_end_0 BM04.13
+celtic_end_1 BM04.14
+celtic_end_2 BM04.15
+t_big_3 BM04.16
+t_big_0 BM04.16
+t_tour_0 GD.6 GD.13 GD.10 GD.2
+t_tour_1 GD.12 GD.3
 t_tour_2 GD.7 GD.4
 t_tour_3 GD.1
-t_tour_4 GD.5
+t_tour_4 GD.11 GD.15 GD.5
 t_cab_0 CB.4 CB.3
 t_cab_1 CB.2
-t_cab_3 CB.1`;
+t_cab_3 CB.1
+t_cab_5 CB.1
+scarves_say_0 M05.20
+scarves_say_1 M05.23
+scarves_say_2 M05.18
+scarves_end_0 M05.19
+s_tyne_1 M03.1
+s_farm_0 M03.2
+s_diggers_1 M03.9
+s_murray_1 M03.14
+s_ball_1 M03.2
+s_maggie_1 M03.13
+s_holyrood_0 M03.1
+s_fans_1 M03.7
+s_scores_1 M03.1
+sd_clues_offer0_1 M03.5
+sd_clues_offer1_0 M03.18 | Clever clogs. Three clues, three places.
+sd_clues_found0_0 M03.7
+sd_clues_found0_1 M03.4 | Ye can read. Next yin.
+sd_clues_found1_1 M03.6 | That used tae be a cinema. Everything did.
+sd_clues_win1_0 M03.13
+sd_clues_slow0_0 M03.13
+sd_photo_offer0_0 M03.12
+sd_photo_offer1_1 M03.8
+sd_photo_win0_0 M03.7
+sd_photo_win1_0 M03.15
+sd_photo_thumb_0 M03.1
+sd_sweep_cue0_0 M20.27
+sd_sweep_cue0_1 M20.8 | Get oot o\u2019 sight and stay oot o\u2019 sight.
+sd_sweep_win1_0 M20.24
+sd_tagger_cue0_0 F04.7
+sd_tagger_cue1_0 F04.8
+sd_tagger_win0_0 F04.3
+sd_tagger_win1_0 F04.1
+sd_tail_offer0_0 F04.2
+sd_tail_offer1_0 F04.6
+sd_tail_win0_0 F04.3
+sd_stencil_offer0_2 F09.4
+sd_stencil_win0_0 F09.12
+sd_paper_offer0_0 F14.14
+sd_paper_offer1_0 F14.18
+sd_paper_offer2_0 F14.14
+sd_paper_win0_0 F14.4
+sd_paper_win1_0 F14.2
+sd_paper_hedge_0 F14.17
+sd_sprint_offer1_0 M12.44
+sd_sprint_win0_0 M12.6
+sd_sprint_win1_0 M12.9
+sd_escort_offer0_1 M08.10
+sd_escort_offer1_0 M08.6
+sd_escort_win0_0 M08.6
+sd_escort_win1_0 M08.14
+sd_banner_offer0_0 M07.2
+sd_banner_offer1_0 M07.6
+sd_banner_offer1_2 M07.7
+sd_banner_win0_0 M07.4
+sd_banner_win1_0 M07.1`;
