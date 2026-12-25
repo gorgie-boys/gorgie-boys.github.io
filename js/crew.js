@@ -59,9 +59,9 @@ export class Fan{
   run(){if(this.state==='down'||this.state==='sit')return;this.state='flee';this.t=0;this.node=null;this.wu=0;this.tok=0;if(R()<.6)speak(this,'flee')}
   alert(){if(this.state==='flee'||this.state==='down'||this.state==='sit'||this.team==='hearts'&&this.state==='chase')return;if(this.state!=='chase'){this.state='chase';this.t=0;this.lost=0;if(R()<.7)this.say();for(const f of fans)if(f.crew===this.crew&&f!==this&&(f.state==='wander'||f.state==='spray'||f.state==='spray2'||f.state==='watch')&&gap(f,this)<30){f.state='chase';f.lost=0;f.t=-R()*.6}}}
   // who is he after? you, unless one of your pals is in his face
-  foe(){if(this.law)return PL;let b=null,bd=1e9;
-    if(this.team==='hearts'){for(const f of fans)if(rival(f)&&f.state!=='down'&&f.state!=='flee'&&f.state!=='sit'&&(f.state==='chase'||f.state==='spray')){const d=gap(f,this)+(f.d>14?20:0);if(d<bd){bd=d;b=f}}return bd<14?b:null}
-    b=PL;bd=this.d;if(!this.boss||bd>6)for(const f of fans)if(f.team==='hearts'&&f.state!=='down'){const d=gap(f,this)+(f.tg===this?-1.2:.8);if(d<bd){bd=d;b=f}}return b}
+  foe(){if(this.law||this.pin>X.t)return PL;let b=null,bd=1e9;
+    if(this.team==='hearts'){for(const f of fans)if(rival(f)&&f.state!=='down'&&f.state!=='flee'&&f.state!=='sit'&&(f.state==='chase'||f.state==='spray')){const d=gap(f,this)+(f.d>14?20:0);if(d<bd&&(d<6||clear(this.x,this.z,f.x,f.z))){bd=d;b=f}}return bd<14?b:null}
+    b=PL;bd=this.d;if(!this.boss||bd>6)for(const f of fans)if(f.team==='hearts'&&f.state!=='down'){const d=gap(f,this)+(f.tg===this?-1.2:.8);if(d<bd&&(d<6||clear(this.x,this.z,f.x,f.z))){bd=d;b=f}}return b}
   land(T,ux,uz,d,heavy){if(T===PL)return on.hurt(d,this,ux,uz,heavy);T.hit(d*.8,ux,uz,3,this);return'hit'}
   // the big ones: a haymaker nobody can block, and a charge that leaves him seeing stars if you step out of it
   heavy(dt,T,dx,dz,d,los){this.nx-=dt;const ux=dx/d,uz=dz/d;
@@ -78,7 +78,7 @@ export class Fan{
     const fast=this.team==='police'?4.75:this.team==='steward'?4.45:this.team==='hearts'?5:4.35;
     if(this.wu>0){const b=this.wu;this.wu-=dt;o.guard=1;this.face(Math.atan2(dx,dz),dt);if(d>1)this.go2(dx,dz,.68,dt);if(this.p.stag>.3||d>3.4){this.wu=0;this.tok=0;this.cd=.5+R()*.4;return}
       if(b>.28&&this.wu<=.28){this.p.punch(R()<.5?1:-1);S.whoosh()}if(this.wu<=0){this.wu=0;this.tok=0;this.cd=(this.big?1.4-(this.rage||0)*.35:1.05)+R()*1.1;if(d<1.7)this.land(T,dx/d,dz/d,(this.big?14:8)+R()*5)}return}
-    if(d>4.2){const v=this.a;if(los&&d<14||!me||!flow.dir(this.x,this.z,v)){v.x=dx;v.z=dz}this.go(v.x,v.z,this.law||d>9||!me?fast:3.1,dt);return}
+    if(d>4.2){const v=this.a;if((me?los&&d<14:d<6||clear(this.x,this.z,T.x,T.z))||!flow.dir(this.x,this.z,v)){v.x=dx;v.z=dz}this.go(v.x,v.z,this.law||d>9||!me?fast:3.1,dt);this.jam(dt);return}
     if(this.p.stag>.25){this.sp*=.85;return}
     o.guard=1;this.face(Math.atan2(dx,dz),dt);const n=fans.filter(f=>f!==this&&f.tok&&f.tg===T).length;if(!this.tok&&n<(this.law?4:2)&&this.cd<.35)this.tok=1;
     if(this.tok){if(d>1.25)this.go(dx,dz,2.7,dt);else{this.sp*=.7;if(this.law){PL.nab=.2;PL.nabBy=this.team}else if(this.cd<=0){const m=me?fans.filter(f=>f.state==='chase'&&f.tg===PL&&f.d<6).length:0;this.wu=m>=3?.6:.45;if(me)on.wind(this)}}}
@@ -112,6 +112,14 @@ export class Fan{
     const mv=st!=='down'&&st!=='sit';if(!mv)anim='idle';else if(this.state==='chase'&&anim==='idle')anim='angry';if(this.cv>0)o.guard=1;
     this.p.go(mv?this.v:0,anim,ts);this.p.guard+=(o.guard-this.p.guard)*Math.min(1,dt*7);const gy=ground(this.x,this.z);this.hop=(this.hop||0)+((mv&&this.v>2?footY(this.x,this.z)-gy:0)-(this.hop||0))*Math.min(1,dt*9);this.p.root.position.set(this.x,gy+this.hop+(this.lift||0),this.z);this.p.root.rotation.y=this.yaw;
     const vis=d<130;this.p.root.visible=vis;if(vis&&(d<45||(this.fr=(this.fr||0)+1)%3===0)){const T=this.tg;if(T&&T!==PL&&T.x!==undefined&&this.state==='chase')head.set(T.x,footY(T.x,T.z)+1.5,T.z);else head.copy(X.me||cam.position);this.p.update(d<45?dt:dt*3,head,spr)}}
+  // nobody stays jammed against a wall: first he comes for you by the way round; if that is shut too he is put back on it, where you cannot see it happen
+  jam(dt){if((this.jc=(this.jc||0)+dt)<1.2)return;const m=this.jx===undefined?9:Math.hypot(this.x-this.jx,this.z-this.jz);this.jc=0;this.jx=this.x;this.jz=this.z;if(m>.6){this.jn=0;return}
+    this.jn=(this.jn||0)+1;if(this.jn===2){if(this.team==='hearts'){this.state='mate';this.tg=null;this.jn=0;return}if(!this.law)this.pin=X.t+10}if(this.jn<4||this.team==='hearts'||this.los&&this.d<40)return;this.jn=0;
+    const v=this.a,far=(x,z)=>Math.hypot(x-PL.x,z-PL.z),way=[];let x=this.x,z=this.z;for(let k=0;k<12&&flow.dir(x,z,v);k++){x+=v.x*2;z+=v.z*2;way.push([x,z])}
+    let to=null;for(let i=way.length-1;i>=2&&!to;i--){const[a,b]=openAt(way[i][0],way[i][1],5);if(!inside(a,b)&&far(a,b)>10&&(far(a,b)>30||!clear(a,b,PL.x,PL.z)))to=[a,b]}
+    if(!to&&way.length>2){const[a,b]=openAt(way[2][0],way[2][1],5);if(!inside(a,b)&&far(a,b)>6)to=[a,b]}
+    if(!to){const c=X.nodes.filter(n=>{const i=flow.id(n.x,n.z),g=gap(n,PL);return i>=0&&flow.d[i]<65535&&g>16&&g<75&&!clear(n.x,n.z,PL.x,PL.z)});if(c.length){const n=c.reduce((a,b)=>gap(a,this)<gap(b,this)?a:b);to=openAt(n.x,n.z,8)}}
+    if(to&&!inside(to[0],to[1])){this.x=to[0];this.z=to[1];this.jx=undefined;this.node=null}}
   // walk the pavements from corner to corner
   pick(away){const net=this.net||X.nodes;const n=this.node||net.reduce((b,n)=>{const d=(n.x-this.x)**2+(n.z-this.z)**2;return d<b[0]?[d,n]:b},[1e9,null])[1];if(!n)return;if(!this.node){this.node=n;return}const o=n.e.filter(e=>e[0]!==this.prev),c=o.length?o:n.e;if(!c.length)return;let k=pick(c);if(away)k=c.reduce((b,e)=>{const d=gap(e[0],PL);return d>b[0]?[d,e]:b},[-1,k])[1];this.prev=n;this.node=k[0];this.w=k[1]}
   path(dt,sp){if(!this.node||gap(this.node,this)<(this.net?1.2:3.2))this.pick();const n=this.node,p=this.prev;if(!n)return;let tx=n.x,tz=n.z;if(p){const l=gap(n,p)||1,o=((this.w||8)/2+1.6)*(this.side),ux=(n.x-p.x)/l,uz=(n.z-p.z)/l;const t=cl(((this.x-p.x)*ux+(this.z-p.z)*uz)+(this.net?1.6:5),0,l);const ox=p.x+ux*t-uz*o,oz=p.z+uz*t+ux*o;if(cell(ox,oz)!==2&&l-t>2){tx=ox;tz=oz}}

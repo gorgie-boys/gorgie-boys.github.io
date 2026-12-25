@@ -7,7 +7,7 @@ node tools/stamp.mjs >&2
 git fetch -q origin main
 export GIT_INDEX_FILE="$(git rev-parse --git-dir)/pub-index"; rm -f "$GIT_INDEX_FILE"
 { node -e 'for(const k of Object.keys(JSON.parse(require("fs").readFileSync("files.json")).f))console.log(k)'; printf '%s\n' sw.js files.json README.md .nojekyll .gitignore; ls -p tools | grep -v / | sed 's,^,tools/,'; } | git update-index --add --stdin
-c=$(git commit-tree "$(git write-tree)" -p origin/main -m "$1" -m "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>")
+c=$(git commit-tree "$(git write-tree)" -p origin/main -m "$1" -m "Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>")
 rm -f "$GIT_INDEX_FILE"; unset GIT_INDEX_FILE
 [ "$2" = push ] && git push -q origin "$c:refs/heads/main" >&2 && git fetch -q origin main
 echo "$c"
