@@ -1,7 +1,7 @@
 // What you do: walk, ride, spray, fight and spit.
 import * as THREE from 'three';
 import {PL,X,keys,mouse,fans,folk,cl,R,turn} from './state.js';
-import {W,H,cell,footY,rayWall,pushOut,go,inside,outOf} from './world.js';
+import {W,H,cell,footY,rayWall,pushOut,go,past,inside,outOf} from './world.js';
 import {scale} from './castle.js';
 import {BK,ride} from './bike.js';
 import {BUMP,struck,spill,bumpTick,pickUp,halted,bank,climb} from './bump.js';
@@ -64,16 +64,18 @@ export function player(dt){{const k=Math.exp(-dt*11);PL.ky=(PL.ky||0)*k;PL.kp=(P
   if(PL.spit>0&&PL.spGo&&PL.spit<.34){PL.spGo=0;gob()}gobTick(dt);if(BK.on){riding(dt);return}
   const[f,s]=X.hold?[0,0]:stick(),L=Math.hypot(f,s)||1,mv=(f||s)&&!(PL.stun>.2),spray=PL.on||!!X.sten&&!X.sten.off,fist=PL.mode==='fists';PL.block=(SV.set.block==='tap'?X.blockT:mouse.r||keys.KeyC)&&fist&&!(PL.kick>0)?1:0;
   const want=SV.set.run==='tap'?X.runT:keys.ShiftLeft,run=want&&f>.2&&!(PL.puff=PL.st<=2||PL.puff&&PL.st<35)&&!PL.block&&!spray;if(!mv)X.runT=0;PL.run+=((run?1:0)-PL.run)*Math.min(1,dt*8);const sp=(run?5.5:PL.block?1.4:spray?1.1:2.7)*Math.min(1,L)*climb(dt);if(run)did('run');
-  const sy=Math.sin(PL.yaw),cy=Math.cos(PL.yaw),tx=mv?(-sy*f+cy*s)/L*sp:0,tz=mv?(-cy*f-sy*s)/L*sp:0;weigh(tx,tz,dt);if(PL.dash>0){const v=12*(PL.dash+dt*.5)/.35;PL.vx=PL.dx*v;PL.vz=PL.dz*v}
+  const sy=Math.sin(PL.yaw),cy=Math.cos(PL.yaw),ux=(-sy*f+cy*s)/L,uz=(-cy*f-sy*s)/L;let tx=mv?ux*sp:0,tz=mv?uz*sp:0;
+  // square on to a car, a bin or a post your feet take you round it (below)
+  if(PL.rd&&mv&&f>.2){const v=Math.min(sp*.85,3.4);tx=ux*sp*.5-uz*PL.rd*v;tz=uz*sp*.5+ux*PL.rd*v}weigh(tx,tz,dt);const pv=PL.vx*ux+PL.vz*uz;if(PL.dash>0){const v=12*(PL.dash+dt*.5)/.35;PL.vx=PL.dx*v;PL.vz=PL.dz*v}
   let wx=PL.x,wz=PL.z;if(inside(wx,wz)){const o=outOf(wx,wz);if(o){PL.x=wx=o.x;PL.z=wz=o.z;PL.fy=undefined}}
   if(PL.as){const a=PL.as;a.t-=dt;if(a.t<=0||a.f.state==='down')PL.as=null;else{const dx=a.f.x-PL.x,dz=a.f.z-PL.z,d=Math.hypot(dx,dz)||1,q=turn(Math.atan2(-dx,-dz),PL.yaw);PL.yaw+=cl(q,-2.44*dt,2.44*dt);if(a.s>0&&d>1.15){const m=Math.min(a.s,2.6*dt);a.s-=m;PL.x+=dx/d*m;PL.z+=dz/d*m}}}
-  const q={x:PL.x+PL.vx*dt,z:PL.z+PL.vz*dt};go(q,wx,wz,.36);if(W.wet(q.x,q.z)&&!W.wet(wx,wz))bank(q,wx,wz);PL.x=q.x;PL.z=q.z;scale(PL,wx,wz);halted(wx,wz,dt);hook.edge(PL,PL.yaw);
+  const q={x:PL.x+PL.vx*dt,z:PL.z+PL.vz*dt};go(q,wx,wz,.36);if(W.wet(q.x,q.z)&&!W.wet(wx,wz))bank(q,wx,wz);/* what you push against has stopped you for a tenth of a second: is there a way round? A wall you lean on, or somebody painting or boxing, stays where he is */{const mx=q.x-wx,mz=q.z-wz,on=mx*ux+mz*uz;if(mv&&f>.2&&dt>0&&!spray&&!PL.block&&!(PL.dash>0)&&!PL.as&&!W.room&&on<pv*dt*.97&&on<sp*dt*.25){PL.sq=(PL.sq||0)+dt;if(PL.sq>.1){PL.sq=0;const side=(mz*ux-mx*uz)/(sp*dt);PL.rd=past(q.x,q.z,ux,uz,.36,PL.rd||(side>.1?1:side<-.1?-1:0));PL.rt=.05}}else{PL.sq=0;if(PL.rd&&((PL.rt-=dt)<0||!mv))PL.rd=0}}PL.x=q.x;PL.z=q.z;scale(PL,wx,wz);halted(wx,wz,dt);hook.edge(PL,PL.yaw);
   const v=Math.hypot(PL.vx,PL.vz),ob=PL.bob;if(v>.4)did('walk');if(!(PL.jy>0))PL.bob+=v*dt*Math.PI*stepsPerM(v);if(Math.floor(PL.bob/Math.PI)!==Math.floor(ob/Math.PI)&&v>.6&&!(PL.dash>0)){S.step(run,ground());PL.kp=(PL.kp||0)-(run?.008:.003);PL.ky=(PL.ky||0)+(R()-.5)*(run?.006:.002)}
   puffs(dt,run?-5.5/(1+up('legs')*.3):(PL.block?4:17)*(1+up('legs')*.18));if(PL.hitAt>0){PL.hitAt-=dt;if(PL.hitAt<=0)strike()}
   // hands come up when somebody squares up to you, and go back down after
   const foe=fans.some(f=>(f.state==='chase'&&f.tg===PL||f.state==='spray'&&f.yours)&&f.d<5);if(foe)PL.near=X.t;if(!W.room&&!X.empty){if(foe&&PL.mode!=='fists'&&!spray&&!(PL.lock>X.t))PL.mode='fists',PL.auto=1;else if(PL.auto&&PL.mode==='fists'&&X.t-(PL.near||-9)>6){PL.mode='can';PL.auto=0}else if(PL.mode==='none')PL.mode='can'}else PL.mode='none';
   can(dt);PL.buf=Math.max(0,(PL.buf||0)-dt);if(PL.mode==='fists'&&(mouse.l||PL.buf>0)){if(PL.atk>=.3)PL.buf=0;punch(dt)}PL.bt=PL.block?(PL.bt??0)+dt:0;PL.open=Math.max(0,(PL.open||0)-dt)}
-const puffs=(dt,r)=>{PL.st=cl(PL.st+dt*r,0,100);PL.regen=(PL.regen||0)-dt;if(PL.regen<0)PL.hp=Math.min(100,PL.hp+dt*5)};
+const puffs=(dt,r)=>{PL.st=cl(PL.st+dt*r,0,100);PL.regen=(PL.regen||0)-dt;/* you get your breath back quicker once there is nobody at you */if(PL.regen<0)PL.hp=Math.min(100,PL.hp+dt*(fans.some(f=>f.state==='chase'&&f.tg===PL&&f.d<16)?2:5))};
 // one ring in the middle of the screen, whoever needs it most
 const empty9=()=>touch()?'Can\u2019s empty. Hold Shake.':`Can\u2019s empty. Hold ${keyName('shake')} and shake.`;
 function rings(){if(PL.nab>0||PL.arrest>.12)ring(PL.arrest,'#6fb2ff',PL.nab>0?PL.nabBy==='police'?grabWord():'Struggle':'');else if(X.ring)ring(...X.ring);else if(X.sten&&!X.sten.off&&X.sten.g<=0)ring(X.sten.t,'#ffd267');else ring(0)}

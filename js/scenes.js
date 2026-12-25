@@ -243,7 +243,7 @@ export function scene(name,o={}){/* one left over from a game that was quit */if
 // a new beat comes up: cut
 function cut(i){const s=S;if(!s)return;const b=s.beats[i],T=HUD.talking();s.i=i;s.bt=0;s.sub=0;if(b.tail&&T)T.len+=b.tail;s.len=T?T.len:2;const A=s.A;
   if(b.s==='man'&&!s.man){if(T)T.t=T.len=.01;return}
-  if(b.s)try{frame(b.s,b.o||{})}catch(e){console.warn('shot',s.name,e)}if(b.do&&!b.did){b.did=1;b.do(s)}
+  if(b.s)try{frame(b.s,b.o||{});/* the picture is of somebody streets away: nobody stands in it, or in front of it, there either */if(!s.A&&!s.emp&&s.look&&Math.hypot(s.look[0]-PL.x,s.look[2]-PL.z)>16){s.emp=1;empty({x:s.look[0],z:s.look[2]})}}catch(e){console.warn('shot',s.name,e)}if(b.do&&!b.did){b.did=1;b.do(s)}
   // whose mouth moves: the giver's, or somebody else's who is in the picture
   /* the lips go with the voice that is heard and rest when it stops; a line there is only to read gets a little of it at the start, and after that the eyes, the head and the hands carry it */
   {const n=b.say?npc(b.say):b.who?A:null,p=n&&n.p,v=heard();if(p){p.tk=v>0?Math.min(s.len,v+.15):(s.len-(b.tail||0))/3;p.lip=v>0?1:.45}}if(A&&b.act){A.mum=1;A.act=b.act}}
@@ -257,7 +257,7 @@ const TICK={tick(dt){const s=S;if(!s)return;s.t+=dt;s.bt+=dt;s.rf-=dt;
   /* (with nobody to turn to, your body still turns the way you are looking: the camera is put in front of that) */const A=s.A;if(s.t<1.2){if(A&&PL.tp)PL.yaw+=turn(Math.atan2(-(A.x-PL.x),-(A.z-PL.z)),PL.yaw)*Math.min(1,dt*7);if(!BK.on)setSeen()}
   for(const e of s.extras)e.tick(dt);
   // nobody walks into the picture while it lasts: a passer-by who is coming this way stops a few strides short and waits till it is over (those already going by go on)
-  if((s.hb-=dt)<0){s.hb=.25;const B=A&&A.d<16?A:PL;for(const f of folk){if(f.gone||f.sat||f.fixed||f.stay||f.rest>0&&!(f.hb>X.t)||f.fear>0||f.x===undefined||cell(f.x,f.z)===1)continue;const o=Math.hypot(f.x-PL.x,f.z-PL.z)<Math.hypot(f.x-B.x,f.z-B.z)?PL:B,dx=o.x-f.x,dz=o.z-f.z,d=Math.hypot(dx,dz);if(d<3||d>11)continue;
+  if((s.hb-=dt)<0){s.hb=.25;const B=A||(s.look?{x:s.look[0],z:s.look[2]}:PL);for(const f of folk){if(f.gone||f.sat||f.fixed||f.stay||f.rest>0&&!(f.hb>X.t)||f.fear>0||f.x===undefined||cell(f.x,f.z)===1)continue;const o=Math.hypot(f.x-PL.x,f.z-PL.z)<Math.hypot(f.x-B.x,f.z-B.z)?PL:B,dx=o.x-f.x,dz=o.z-f.z,d=Math.hypot(dx,dz);if(d<3||d>11)continue;
     if(f.hb>X.t||dx*Math.sin(f.yaw)+dz*Math.cos(f.yaw)>0&&Math.abs(dx*Math.cos(f.yaw)-dz*Math.sin(f.yaw))<2.6){if(!(f.hb>X.t)){f.does=['lookabout','stand','text','wait'][Math.floor(Math.random()*4)];f.ty=f.yaw+f.side*(1+Math.random())}f.hb=X.t+1;f.rest=Math.max(f.rest||0,.6)}}}
   const T=HUD.talking(),b=s.beats[s.i];if(!b)return;
   if(b.cut&&!s.sub&&T&&s.bt>=b.cut[0]*T.len){s.sub=1;/* (a thing that moves is looked for at the cut, not when the scene was written) */const q=typeof b.cut[2]==='function'?b.cut[2]():b.cut[2];if(q!==null&&q!==false)try{frame(b.cut[1],q||{})}catch(e){console.warn('shot',s.name,e)}if(q!==null&&b.cut[3])HUD.sub(b.cut[3])}

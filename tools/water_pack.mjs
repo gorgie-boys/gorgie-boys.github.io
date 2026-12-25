@@ -1,0 +1,25 @@
+import {make,heights} from './tile.js';import {levels,outline} from './water.js';
+globalThis.atob=s=>{const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';let o='',b=0,n=0;for(const c of s){if(c==='=')break;b=b<<6|A.indexOf(c);n+=6;if(n>=8){n-=8;o+=String.fromCharCode(b>>n&255);b&=(1<<n)-1}}return o};
+const b64=a=>{const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';let o='';for(let i=0;i<a.length;i+=3){const b=a[i]<<16|(a[i+1]||0)<<8|(a[i+2]||0);o+=A[b>>18]+A[b>>12&63]+(i+1<a.length?A[b>>6&63]:'=')+(i+2<a.length?A[b&63]:'=')}return o};
+const [k]=arguments,D='./tmp/';const J=make(k,k,JSON.parse(read(D+'J.json')),JSON.parse(read(D+'st.json'))),H=heights(J),g=J.G.water,v=g.v,I=g.i,[ox,oz]=J.o;
+const c=JSON.parse(read('./cells/'+k+'.json')).c,lv=JSON.parse(read('./lev/'+k+'.json')),M=new Map(),can=new Set(lv.c);let p=0;for(let i=0;i<c.length;i+=2){p+=c[i];M.set(p,[lv.l[i/2]/100,can.has(i/2)?1:0])}
+const key=(i,j)=>(j+4000)*16384+i+4000,C=2;
+// the level at a point, of the one water or the other
+const at=(x,z,cl)=>{const fx=(x+ox)/C-.5,fz=(z+oz)/C-.5,i=Math.floor(fx),j=Math.floor(fz),u=fx-i,t=fz-j;let s=0,q=0;for(const[a,b,f]of[[0,0,(1-u)*(1-t)],[1,0,u*(1-t)],[0,1,(1-u)*t],[1,1,u*t]]){const e=M.get(key(i+a,j+b));if(!e||e[1]!==cl)continue;s+=e[0]*(f+1e-6);q+=f+1e-6}
+  if(q)return s/q;let b=[1e9,null];for(let dj=-4;dj<=4;dj++)for(let di=-4;di<=4;di++){const e=M.get(key(i+di,j+dj));if(e&&e[1]===cl){const d=di*di+dj*dj;if(d<b[0])b=[d,e[0]]}}return b[1]};
+const n=v.length/2,Y=new Array(n).fill(null),cls=new Int8Array(n).fill(-1),over=[];
+for(let t=0;t<I.length;t+=3){const q=[I[t],I[t+1],I[t+2]],x=(v[q[0]*2]+v[q[1]*2]+v[q[2]*2])/3,z=(v[q[0]*2+1]+v[q[1]*2+1]+v[q[2]*2+1])/3,e=M.get(key(Math.floor((x+ox)/C),Math.floor((z+oz)/C)));let cl=e?e[1]:0;
+  if(!e&&can.size){const a=at(x,z,1),b=at(x,z,0);cl=b===null?1:0}
+  for(let m=0;m<3;m++){const p=q[m];let y=at(v[p*2],v[p*2+1],cl);if(y===null)y=H(v[p*2],v[p*2+1]);if(cls[p]<0||cls[p]===cl||Math.abs(Y[p]-y)<.6){if(cls[p]<0){cls[p]=cl;Y[p]=y}}else over.push(t+m,Math.round(y*50))}}
+const B=[];let a=0;for(let i=0;i<n;i++){const y=Y[i]===null?a:Math.round(Y[i]*50),d=y-a;a=y;if(Math.abs(d)<=127)B.push(d+127);else{const w=d+32768;B.push(255,w>>8,w&255)}}
+const Q=[n,b64(B)];if(over.length)Q.push(over);print('@@'+JSON.stringify([k,Q]));
+/* ---------- the proof ---------- */
+const y0=new Float32Array(n);for(let i=0;i<n;i++)y0[i]=H(v[i*2],v[i*2+1]);
+const measure=(g,y)=>{const o=outline(g,y),{X,Z,rim}=o,Yo=o.Y,CE=8,R=new Map();rim.forEach(([p,q],i)=>{const x0=Math.floor(Math.min(X[p],X[q])/CE),x1=Math.floor(Math.max(X[p],X[q])/CE),z0=Math.floor(Math.min(Z[p],Z[q])/CE),z1=Math.floor(Math.max(Z[p],Z[q])/CE);for(let j=z0;j<=z1;j++)for(let i2=x0;i2<=x1;i2++){const k=j*4096+i2;(R.get(k)||R.set(k,[]).get(k)).push(i)}});
+  const out=[];rim.forEach(([p,q],i)=>{const dx=X[q]-X[p],dz=Z[q]-Z[p],l=Math.hypot(dx,dz);if(l<.6)return;const nx=-dz/l,nz=dx/l,mx=(X[p]+X[q])/2,mz=(Z[p]+Z[q])/2;let best=[30,-1,0];const seen=new Set();for(let s=0;s<=30;s+=3){const cx=Math.floor((mx+nx*s)/CE),cz=Math.floor((mz+nz*s)/CE);for(let j=-1;j<=1;j++)for(let a=-1;a<=1;a++)for(const e of R.get((cz+j)*4096+cx+a)||[]){if(e===i||seen.has(e))continue;seen.add(e);const[c,d]=rim[e],ex=X[d]-X[c],ez=Z[d]-Z[c],den=nx*ez-nz*ex;if(Math.abs(den)<1e-6)continue;const wx=X[c]-mx,wz=Z[c]-mz,t=(wx*ez-wz*ex)/den,u=(wx*nz-wz*nx)/den;if(t>.3&&t<best[0]&&u>=0&&u<=1)best=[t,(ex*dx+ez*dz)/(l*Math.hypot(ex,ez))<-.8?e:-2,u]}}
+    if(best[1]<0)return;const[c,d]=rim[best[1]];if(Math.abs(Yo[p]-Yo[c])>8)return;out.push([Math.abs((Yo[p]+Yo[q])/2-(Yo[c]+(Yo[d]-Yo[c])*best[2])),mx,mz,best[0]])});return out.sort((a,b)=>b[0]-a[0])};
+const near=(x,z)=>{let b=[1e9,''];for(const r of J.roads){if(!r.n)continue;for(let i=0;i<r.l.length;i+=2){const d=Math.hypot(r.l[i]-x,r.l[i+1]-z);if(d<b[0])b=[d,r.n]}}return b[1]+' '+b[0].toFixed(0)+' m'};
+const rise=(g,y)=>{let m=0;for(let t=0;t<g.i.length;t+=3){const p=[0,1,2].map(q=>{const i=g.i[t+q];return[g.v[i*2],y[i],g.v[i*2+1]]});const ax=p[1][0]-p[0][0],ay=p[1][1]-p[0][1],az=p[1][2]-p[0][2],bx=p[2][0]-p[0][0],by=p[2][1]-p[0][1],bz=p[2][2]-p[0][2],nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx;if(Math.abs(ny)>.5)m=Math.max(m,Math.hypot(nx,nz)/Math.abs(ny))}return m};
+const b=measure({v,i:I},y0),r0=rise({v,i:I},y0),g2={v,i:Int32Array.from(I)},T0=preciseTime(),yy=levels(g2,Q),T1=preciseTime();const f=measure(g2,yy),r1=rise(g2,yy);
+let over2=0,om=0;for(let i=0;i<n;i++)if(cls[i]===0&&Y[i]>y0[i]+.05){over2++;om=Math.max(om,Y[i]-y0[i])}
+const pc=(a,q)=>a.length?a[Math.min(a.length-1,a.length*q|0)][0]:0;print('##'+JSON.stringify({k,n:f.length,b:[b[0]?.[0]||0,pc(b,.01),pc(b,.1)],a:[f[0]?.[0]||0,pc(f,.01),pc(f,.1)],bad:f.filter(e=>e[0]>=.15).length,wa:f.slice(0,3).map(e=>[+e[0].toFixed(2),Math.round(e[1]),Math.round(e[2]),near(e[1],e[2])]),wb:b.slice(0,3).map(e=>[+e[0].toFixed(2),Math.round(e[1]),Math.round(e[2]),near(e[1],e[2])]),r0,r1,ov:over.length/2,above:[over2,om],ms:(T1-T0)*1e3}));

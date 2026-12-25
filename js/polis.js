@@ -138,7 +138,7 @@ export function lifted(){const s=station(),k=P.k,v=SV.polis;v.lift++;v.since=1;v
 export function door(){const s=P.at;if(!s)return null;const x=s.g[0]-TILE.o[0],z=s.g[1]-TILE.o[1];if(x>CORE[0]+12&&x<CORE[1]-12&&z>CORE[2]+12&&z<CORE[3]-12){const f=front(s,x,z),q=X.G.TR.spot(f[0],f[1]);return[q[0],q[1],q[2]||0]}if(!SV.done.shutter){P.at=null;P.bail=1;return null}P.go=s;return null}
 export function released(){const s=P.at;if(!s){if(P.bail){P.bail=0;toast('Big Shug came and got you out. You owe him one.')}return}P.at=null;P.px=PL.x;P.pz=PL.z;if(P.go){P.go=null;SV.polis.out=s.n;X.G.TR.to(s.g[0],s.g[1],{n:s.n,word:'Out the front door'});return}toast(`Out the front door of ${s.n}. They kept your can. This one\u2019s your spare.`)}
 // a job's end card: a fiver if you have not been lifted since the last one
-export function clean(){const s=SV.polis,ok=!s.since,e=Math.min(5,s.n||0);s.since=0;s.n=0;return ok?5+2*e:0}
+export function clean(){P.cool=Math.max(P.cool,12);const s=SV.polis,ok=!s.since,e=Math.min(5,s.n||0);s.since=0;s.n=0;return ok?5+2*e:0}
 
 /* ---------- the bar, and the mark over whoever has seen you ---------- */
 // (the label is left as it was while the bar fades away)

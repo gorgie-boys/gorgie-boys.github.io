@@ -21,7 +21,7 @@ export const ground=(x,z)=>{const d=W.deck&&W.deck(x,z);return d!==undefined?d:H
 /* ---------- faces and clothes ---------- */
 // coats, jackets and hooded tops are every other one, so that any dozen in a row is a fair mix. (Male_Adult_04 stays at home: his curls look like wire. Male_Adult_05 is Big Shug, and there is one of him)
 const EVERY=['Female_Adult_09','Male_Adult_08','Male_Adult_07','Female_Adult_05','Male_Adult_12','Female_Adult_07','Male_Adult_02','Female_Adult_14','Male_Adult_17','Female_Adult_01','Business_Male_04','Female_Adult_15','Male_Adult_20','Female_Adult_08','Male_Adult_14','Female_Adult_04','Delivery_Male_01','Female_Adult_11','Male_Adult_13','Business_Female_03','Male_Adult_01','Business_Male_07','Female_Adult_03'];
-let FOLK=[];export const faces=()=>{if(FOLK.length)return FOLK;let h=7;for(const c of TILE.k)h=(h*31+c.charCodeAt(0))%9973;const n=EVERY.length;return FOLK=[...Array(TILE.k==='castle'||TILE.k==='3_-2'?FEW.fest:FEW.faces)].map((_,i)=>EVERY[(h+i*(h%2?1:n-1))%n])};
+let FOLK=[];export const faces=()=>{if(FOLK.length)return FOLK;let h=7;for(const c of TILE.k)h=(h*31+c.charCodeAt(0))%9973;const n=EVERY.length;return FOLK=[...Array(TILE.k==='castle'||TILE.k==='3_-2'?FEW.fest:FEW.faces)].map((_,i)=>EVERY[(h+i*(h%2?1:n-1))%n]).filter(n=>n!=='Delivery_Male_01')/* he is the wee man of the films (scenes.js), and there is one of him */};
 // patterns a new colour would spoil, and hair that is right as it is
 // men with thick loose strands: in the sun they throw hard little shadows on each other, which light hair shows as spots
 const LOOSE=/Male_Adult_(02|05|08|09|10)$|Female_Adult_(07|14)/;

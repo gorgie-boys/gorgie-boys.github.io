@@ -34,20 +34,24 @@ function sight(x,z,w,walls){
   const post=(l,r)=>!(l||[]).some(p=>{const a=p[0]-x,b=p[1]-z,k=a*ux+b*uz;return k>.3&&k<D+.4&&abs(a*uz-b*ux)<r});
   return post(W.map.trees,.75)&&post(W.map.lamps,.5)&&!(W.stopAt||[]).some(p=>{const a=p.x-x,b=p.z-z,k=a*ux+b*uz;return k>-1&&k<D&&abs(a*uz-b*ux)<2.2})}
 const level=(x,z)=>[[.75,0],[-.75,0],[0,.75],[0,-.75],[.55,.55],[.55,-.55],[-.55,.55],[-.55,-.55]].every(([a,b])=>cell(x+a,z+b)===0&&abs(footY(x+a,z+b)-footY(x,z))<.12);
+// off the road by a step and a half, and not where a bus draws up between you and the wall
+const quiet=(x,z)=>{for(const r of W.map.roads){const l=r.l,far=(r.w||6)/2+1.5;for(let i=0;i+3<l.length;i+=2){const dx=l[i+2]-l[i],dz=l[i+3]-l[i+1],q=dx*dx+dz*dz||1,t=max(0,min(1,((x-l[i])*dx+(z-l[i+1])*dz)/q));if(hypot(x-l[i]-dx*t,z-l[i+1]-dz*t)<far)return false}}
+  return!(W.stopAt||[]).some(p=>hypot(p.x-x,p.z-z)<14)};
 // where to stand: 8 to 14 m straight out from the wall, on pavement or open ground
 function chalkFor(w){
   const{nx,nz,dx,dz}=w.s;
-  for(const walls of[1,0])for(const k of[11,12,10,13,9,14,8.2])for(const o of[0,.8,-.8,1.6,-1.6]){
-    const x=w.x+nx*k+dx*o,z=w.z+nz*k+dz*o;if(cell(x,z)!==0||!level(x,z))continue;const q=SD.safe(x,z,0);if(q&&level(q[0],q[1])&&sight(q[0],q[1],w,walls))return q}
+  for(const calm of[1,0])for(const walls of[1,0])for(const k of[11,12,10,13,9,14,8.2])for(const o of[0,.8,-.8,1.6,-1.6]){
+    const x=w.x+nx*k+dx*o,z=w.z+nz*k+dz*o;if(cell(x,z)!==0||!level(x,z))continue;const q=SD.safe(x,z,0);if(q&&level(q[0],q[1])&&(!calm||quiet(q[0],q[1]))&&sight(q[0],q[1],w,walls))return q}
   return null}
 function photoPlan(d,rnd,from){
   const me=[from.x,from.z],pts=[];
   for(const s of d.streets)for(const p of s.p){const q=hypot(p[0]-me[0],p[1]-me[1]);if(q>55&&q<230)pts.push([p[0],p[1],s.n])}
   if(!pts.length)return null;if(!X.job)resetWalls();
-  for(let i=0;i<14;i++){
+  // a walk worth the money first; a short one only where there is nothing else
+  for(let i=0;i<22;i++){const least=i<14?160:85;
     const q=pts[floor(rnd()*pts.length)],w=SD.wall(q[0],q[1],0,30,.95);if(!w||!SD.inIN(w.x,w.z))continue;
     const m=chalkFor(w),f=m&&SD.front(w);if(!m||!f)continue;
-    const way=SD.reach(me,m,430);if(way===Infinity||way<40||SD.reach(m,f,60)===Infinity)continue;
+    const way=SD.reach(me,m,430);if(way===Infinity||way<least||SD.reach(m,f,60)===Infinity)continue;
     const team=SD.rivals(),l=SPELT[team]||SPELT.hibs;
     return{w,m,f,way,team,word:l[floor(rnd()*l.length)],street:SD.streetOf(w.x,w.z)||q[2]}}
   return null}
@@ -68,6 +72,14 @@ function chalkMesh([x,z]){
   const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:t,transparent:true,depthWrite:false,roughness:1,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-8}));
   m.position.set(x,y,z);return m}
 
+// the mark as the film shows it: looked down on from whichever side has nobody and nothing in the way at the cut, on the pavement rather than out in the traffic
+function overChalk(m,n){
+  const a0=atan2(n[0],n[1]),y=footY(m[0],m[1])+1.2,far=(l,x,z,r)=>!l.some(f=>f.x!==undefined&&!f.hide&&(hypot(f.x-x,f.z-z)<r||hypot(f.x-m[0],f.z-m[1])<.6||hypot(f.x-(x+m[0])/2,f.z-(z+m[1])/2)<.7));
+  let ok=null;for(const road of[0,1])for(const r of[3,2.4,1.9])for(const k of[0,.5,-.5,1,-1,1.5,-1.5,2.1,-2.1,2.7,-2.7,3.14]){
+    const u=Math.sin(a0+k),v=Math.cos(a0+k),x=m[0]+u*r,z=m[1]+v*r,c=cell(x,z);if(c===2||c===1&&!road||rayWall({x:m[0],y,z:m[1]},{x:u,y:0,z:v},r+.4))continue;
+    if(W.cars.some(c=>[.5,1].some(t=>{const a=m[0]+u*r*t-c.x,b=m[1]+v*r*t-c.z;return abs(a*c.ux+b*c.uz)<c.l+.4&&abs(-a*c.uz+b*c.ux)<c.w+.4})))continue;
+    const o=SD.at(m[0],m[1],{y:.1,r,h:1.75,fov:38,dir:[u,v]});if(far(folk,x,z,1)&&far(fans,x,z,1))return o;ok=ok||o}
+  return ok||SD.at(m[0],m[1],{y:.1,r:2.4,h:1.75,fov:38,dir:n})}
 // on the ground from the moment the film shows it; rubbed out (and the tag with it, unless it was won) once nobody has the job any more
 let CHK=null;
 const rub=()=>{if(!CHK)return;const{m,p}=CHK;CHK=null;m.removeFromParent();m.geometry.dispose();m.material.map.dispose();m.material.dispose();if(!p.won)wipe(p)};
@@ -138,7 +150,7 @@ SD.kind('photo',{
   form:'call',who:'tam',title:'Exhibit A',pay:12,
   plan:photoPlan,
   look(p){lay(p);const n=[p.w.s.nx,p.w.s.nz];return[SD.at(p.w.x,p.w.z,{y:p.w.y-footY(p.w.x,p.w.z),r:6,h:.15,fov:34,dir:n}),
-    SD.at(p.m[0],p.m[1],{y:.1,r:3.4,h:1.5,fov:36,dir:n,note:'[He used a ruler.]'})]},
+    Object.assign(()=>overChalk(p.m,n),{note:'[He used a ruler.]'})]},
   close(p){return SD.at(p.w.x,p.w.z,{y:p.w.y-footY(p.w.x,p.w.z),r:4.6,h:.05,fov:32,dir:[p.w.s.nx,p.w.s.nz]})},
   begin(J,p){
     Object.assign(J,{st:0,up:0,zoom:0,sus:0,chk:0,block:0,lads:[]});lay(p);

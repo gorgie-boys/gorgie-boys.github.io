@@ -90,9 +90,9 @@ function jambo() {
     slit([[-2, 2], [-3.4, 10], [-1.4, 19], [5, 26], [13, 27.4], [18.6, 24]], 1.15, .25),   // the haunch
     slit([[-9.6, 2], [-9.2, 12], [-8, 23], [-8.8, 32]], 1.05, .25),                        // the front leg
     slit([[-16.6, 54.2], [-9, 51.6], [-2, 53.6], [6.4, 58.6]], 1, 1),                      // the collar
-    smooth([[-15.7, 66.1, 1], [-14, 68.8], [-9.6, 70.2, 1], [-10.7, 66.9]], 1),            // the eye, closed all round
-    // what holds it: up the front of the near ear to the notch, so the face's outline is whole; so thin that the paint nearly closes it
-    slit([[-10.9, 69.1], [-8.4, 71.3], [-7.2, 74.4], [-7, 78.4]], .13, .3),
+    // the eye: small and round, the pupil hanging from the lid. A loose piece of card laid on by hand, so that no bridge crosses the face
+    [...arc(-12.6, 67.2, 2, 1.85, 116, 424, 24), ...arc(-12.65, 67.65, .68, .95, 420, 120, 12)],
+    slit([[-6.9, 78.6], [-7.3, 75.6], [-6.6, 73.2]], .45, .12),                             // the front of the near ear, from the notch down
   ], .0088, .005, -.352)};
 }
 const CARDS = [year, winged, jambo];
@@ -106,13 +106,12 @@ const within = (p, x, y) => {
   return c;
 };
 const cut = [];                                        // each card is worked out once
-const drop = 'drop', run = 'run';
 function plan(o) {
   const v = (o.v | 0) % CARDS.length, c = cut[v] ||= CARDS[v](), R = o.rnd, [w, h] = c.card;
   const a = (R() - .5) * .05, cs = Math.cos(a), sn = Math.sin(a), turn = ([x, y]) => [x * cs - y * sn, x * sn + y * cs];
   const all = l => l.map(p => p.map(turn)), open = all(c.open), shut = all(c.shut);
   const card = [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]].map(turn);
-  const dabs = [], more = new Map(), rows = Math.round(h / ROW), n = Math.ceil((w + .06) / STEP);
+  const dabs = [], stray = [], more = new Map(), rows = Math.round(h / ROW), n = Math.ceil((w + .06) / STEP);
   for (let pass = 0; pass < 2; pass++) for (let j = 0; j <= rows - pass; j++) for (let i = 0; i <= n; i++) {
     // the second pass runs back up between the rows of the first
     const e = i / n - .5, y = (h / 2 + .02) * (1 - 2 * (j + pass / 2) / rows), wob = Math.sin(i * .31 + j * 2.1 + pass) * .008;
@@ -124,22 +123,22 @@ function plan(o) {
     const t = R() * (w + h) * 2, d = .008 + .13 * R() * R();
     const q = t < w ? [t - w / 2, h / 2 + d] : t < w * 2 ? [t - w * 1.5, -h / 2 - d]
       : t < w * 2 + h ? [w / 2 + d, t - w * 2 - h / 2] : [-w / 2 - d, t - w * 2 - h * 1.5];
-    put(Math.floor(R() * dabs.length), [drop, ...turn(q), .0012 + .0028 * R() ** 5, .3 + R() * .5]);
+    R(); stray.push([...turn(q), .0014 + .0028 * R() ** 5, d]); R();   // two numbers not used: the runs below stay where saved works have them
   }
   // the bottom of a cut is where wet paint gathers: more often than not one of them lets go of a short run
   for (let k = R() < .62 ? R() < .25 ? 2 : 1 : 0; k > 0; k--) {
     const p = open[Math.floor(R() * open.length)], lo = Math.min(...p.map(q => q[1])), t = R(), when = .6 + R() * .3, much = 8 + R() * 11;
     const l = p.filter(q => q[1] < lo + .02).map(q => q[0]), x0 = Math.min(...l), x = x0 + (Math.max(...l) - x0) * (.2 + t * .6);
     for (let y = lo + .004; y < lo + .04; y += .004) {
-      if (within(p, x - .01, y) && within(p, x + .01, y)) { put(Math.floor(dabs.length * when), [run, x, y + .008, much]); break; }
+      if (within(p, x - .01, y) && within(p, x + .01, y)) { put(Math.floor(dabs.length * when), [x, y + .008, much]); break; }
     }
   }
   return {w: w + .06, h: h + .06, cols: [o.cols.own], stages: [{name: 'Stencil', dabs}], guide: [card, ...open, ...shut].map(p => [...p, p[0]]),
-    open, shut, card, more, cs, sn, W: w / 2, H: h / 2};
+    open, shut, card, more, cs, sn, W: w / 2, H: h / 2, mist: mist(w / 2, h / 2, cs, sn, stray, o.seed | 0)};
 }
 
 /* ---------- the paint ---------- */
-const SPECK = .8, grain = new Float32Array(65536), OUT = .17;                    // OUT: how far past the card the haze is worked out
+const grain = new Float32Array(65536), OUT = .17;       // OUT: how far past the card the haze is worked out
 { const r = rng(1874); for (let i = 0; i < 65536; i++) { let s = 0; for (let k = 0; k < 3; k++) s -= Math.log(1 - r() * .9999); grain[i] = s / 3; } }
 const mix = (x, y, sd) => {
   let k = Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(sd, 83492791);
@@ -151,6 +150,21 @@ const cloud = (x, y, seed) => {
   const i = Math.floor(x), j = Math.floor(y), s = t => t * t * (3 - 2 * t), u = s(x - i), v = s(y - j), h = (a, b) => mix(a, b, seed) / 4294967296;
   return (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v;
 };
+// The droplets that miss the card: x, y, how big (metres) and how far out, thicker the nearer the card. Most are finer than a point of the sheet
+// and a few are fat, as from a real can; in metres, so that every sheet and the phone build have the same ones
+const THICK = 80000, FALL = .035;                      // droplets to a square metre where they lie thickest; how soon they thin out
+function mist(W, H, cs, sn, stray, sd) {
+  const r = rng(sd ^ 0x2f6e2b1), l = stray.flat(), side = 4 * (W + H), most = side + 2 * Math.PI * OUT;
+  for (let n = Math.round(THICK * most * (1.9 * FALL + .006 * OUT)); n > 0; n--) {
+    // how far out, then where along the line that runs round the card at that distance; a few land anywhere
+    const far = r() < .015, d = far ? r() * OUT : -Math.log(1 - r()) * FALL, s = r() * most, a = (s - side) / d; if (d > OUT || a >= 2 * Math.PI) continue;
+    const [u, v] = s < 2 * W ? [s - W, H + d] : s < 4 * W ? [s - 3 * W, -H - d] : s < 4 * W + 2 * H ? [W + d, s - 4 * W - H] : s < side ? [-W - d, s - 4 * W - 3 * H]
+      : [Math.sign(Math.cos(a)) * W + Math.cos(a) * d, Math.sign(Math.sin(a)) * H + Math.sin(a) * d];
+    const x = u * cs - v * sn, y = u * sn + v * cs;
+    if (far || r() < (.24 + .76 * cloud(x * 6, y * 6, sd + 3)) ** 1.7) l.push(x, y, .0006 + .0009 * r() + .0034 * r() ** 11, d);
+  }
+  return Float32Array.from(l);
+}
 let cv = null;
 // How much of the spray gets to each point of a sheet: the card drawn at that sheet's own points, so a cut's edge is one point wide
 function mask(job, p) {
@@ -182,13 +196,21 @@ function mask(job, p) {
     if (m > .02) f = -Math.log(1 - m * C) / (2.3 * COAT) * (1 + (cloud(x * 9, y * 9, sd) - .55) * .42 + g * .1 * G);
     if (m < .98 && a[i] > .01) { const q = cloud(x * 24, y * 24, sd + 7); f += a[i] * (1 - m) * 1.5 * q * q * Math.max(.2, 1 + g * .6 * G); }
     if (on < 1) {
-      // past the card: a thin fog, and specks in it that lie thicker the nearer the card, so its edge shows as a line where they stop
+      // past the card: a thin fog, thicker the nearer the card, so its edge shows as a line where it stops
       const X = Math.max(0, Math.abs(x * pl.cs + y * pl.sn) - pl.W), Y = Math.max(0, Math.abs(y * pl.cs - x * pl.sn) - pl.H), d = Math.hypot(X, Y);
       const near = Math.exp(-d / .06) * (.35 + 1.1 * cloud(x * 6, y * 6, sd + 3));
-      const q = pick(x0 + k, y0 + j, sd + 99), z = q > 3.4 - 2.4 * Math.sqrt(near) ? Math.min(1.1, .1 + .5 * q) : 0;
-      f = f * on + (1 - on) * (.22 * near + z * SPECK * G) * Math.min(4, Math.exp((d / .085) ** 2));   // the spray falls off out here
+      f = f * on + (1 - on) * .24 * near * (1 + g * .25 * G) * Math.min(4, Math.exp((d / .085) ** 2));   // the spray falls off out here
     }
     F[i] = Math.max(0, f);
+  }
+  // and the droplets in it: round and soft at the edge; one finer than a point of the sheet is a fainter dot, not a square
+  const L = pl.mist;
+  for (let q = 0; q < L.length; q += 4) {
+    const X = cx + L[q] * K - x0, Y = cy + L[q + 1] * K - y0, r = L[q + 2] * K, s = Math.max(.56, r / 1.75), R = s * 2.6;
+    const much = 1.25 * Math.min(1, r / .98) ** 1.5 * Math.min(5, Math.exp((L[q + 3] / .085) ** 2));
+    for (let j = Math.max(0, Math.ceil(Y - R)); j <= Math.min(h - 1, Y + R); j++) for (let k = Math.max(0, Math.ceil(X - R)); k <= Math.min(w - 1, X + R); k++) {
+      const i = j * w + k, on = D[i * 4 + 1] / 255; if (on < 1) F[i] += (1 - on) * much * Math.exp(-((k - X) ** 2 + (j - Y) ** 2) / (2 * s * s));
+    }
   }
   return {x0, y0, w, h, F};
 }
@@ -216,9 +238,8 @@ function paint(job, stage, i0, i1) {
       }
       p.mark(xa, ya, xb, yb);
     }
-    for (const [what, u, v, z, f] of job.plan.more.get(i) || []) for (const p of sheetsAt(job, u, v, .01)) {
-      const {K} = sheetInfo(p), [X, Y] = px(p, job, u, v); p.wake(); p.first(c); p.wetT = 26;
-      if (what === drop) p.drop(X, Y, z * K, f, c); else p.dr.push({x: X, y: Y, m: z, v: 0, c, age: 0, ph: (job.seed & 63) / 7});
+    for (const [u, v, m] of job.plan.more.get(i) || []) for (const p of sheetsAt(job, u, v, .01)) {
+      const [X, Y] = px(p, job, u, v); p.wake(); p.first(c); p.wetT = 26; p.dr.push({x: X, y: Y, m, v: 0, c, age: 0, ph: (job.seed & 63) / 7});
     }
   }
 }

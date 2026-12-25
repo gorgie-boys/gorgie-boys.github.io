@@ -5,6 +5,7 @@ import {layer,lay} from './streetdata.js';
 import {decks} from './deck.js';
 import {byHand} from './byhand.js';
 import {morePubs} from './pubdata.js';
+import {levels} from './water.js';
 export const CORE=[-425,485,-335,335];
 // a file two of us want while a district loads: the first keeps it for the second
 const KEPT=new Map();
@@ -39,11 +40,11 @@ function onRim(J,R,buf){if(!R.length)return;const[ox,oz]=J.o,b=J.b,H=heights(J),
   // where the file has the street right to within a metre it is left as it is
   for(const[q,e]of R){const{hi,lo,m}=corners(q,at);if(Math.abs(hi-q.y)<1&&Math.abs(lo-q.y0)<1)continue;q.y=two(hi);q.y0=two(lo);q.h=two(Math.max(2,e-(hi-m)))}}
 export async function loadTile(){const k=await where,st=layer(k,gz),hills=gz(HILLS).then(b=>(KEPT.set(HILLS,b),b)).catch(()=>null);
-  const td=b=>JSON.parse(new TextDecoder().decode(b)),[J,land,L,mt,bays,ways]=await Promise.all([gz(`data/t/${k}.json.gz`).then(td),gz(`data/t/${k}.land.gz`).then(td).catch(()=>({})),read('data/lines.json').then(r=>r.json()).catch(()=>null),read('data/trees.json').then(r=>r.json()).then(j=>j[k]?Uint8Array.from(atob(j[k]),c=>c.charCodeAt(0)):null).catch(()=>null),read(`data/t/${k}.bays`).then(r=>r.ok?r.arrayBuffer():null).then(b=>b&&new Int16Array(b)).catch(()=>null),gz('data/ways.gz').then(td).catch(()=>null)]);J.bays=bays;J.ways=nearWays(ways,J);for(const i in land)if(J.B[i]&&J.B[i].k!=='stand')J.B[i].L=land[i];if(J.trees)J.trees.forEach((t,i)=>{t[3]=!mt||i>>3>=mt.length?1:mt[i>>3]>>(i&7)&1});T={k,o:J.o,name:INDEX[k].n,J,L};
+  const td=b=>JSON.parse(new TextDecoder().decode(b)),[J,land,L,mt,bays,ways,wl]=await Promise.all([gz(`data/t/${k}.json.gz`).then(td),gz(`data/t/${k}.land.gz`).then(td).catch(()=>({})),read('data/lines.json').then(r=>r.json()).catch(()=>null),read('data/trees.json').then(r=>r.json()).then(j=>j[k]?Uint8Array.from(atob(j[k]),c=>c.charCodeAt(0)):null).catch(()=>null),read(`data/t/${k}.bays`).then(r=>r.ok?r.arrayBuffer():null).then(b=>b&&new Int16Array(b)).catch(()=>null),gz('data/ways.gz').then(td).catch(()=>null),read('data/water.json').then(r=>r.json()).then(j=>j[k]).catch(()=>null)]);J.bays=bays;J.ways=nearWays(ways,J);for(const i in land)if(J.B[i]&&J.B[i].k!=='stand')J.B[i].L=land[i];if(J.trees)J.trees.forEach((t,i)=>{t[3]=!mt||i>>3>=mt.length?1:mt[i>>3]>>(i&7)&1});T={k,o:J.o,name:INDEX[k].n,J,L};
   const pair=(v,s)=>{const o=new Float32Array(v.length);let a=0,b=0;for(let i=0;i<v.length;i+=2){a+=v[i];b+=v[i+1];o[i]=a/s;o[i+1]=b/s}return o};
   for(const g in J.G){const q=J.G[g];if(!q)continue;q.v=pair(q.v,50);let a=0;q.i=Int32Array.from(q.i,d=>a+=d)}J.G.grass||={v:[],i:[]};J.G.yard||={v:[],i:[]};
   J.kerb=J.kerb.map(k=>pair(k,50));{const m=J.mk||={};for(const k of['e','c','p'])m[k]=(m[k]||[]).map(a=>[a[0],Array.from(pair(a.slice(1),200))]);for(const k of['s','g','x','w','z','q','d','i'])m[k]||=[];J.fur||=[]}for(const b of J.B)b.tv=b.i?b.i.c:b.r.flatMap(r=>r.c);
-  const W=J.hw,Hh=J.hh,h=new Float32Array(W*Hh);for(let j=0;j<Hh;j++){let a=0;for(let i=0;i<W;i++)h[j*W+i]=(a+=J.hg[j*W+i])/50}J.hg=h;const R=rimHouses(J);lay(J,await st);onRim(J,R,await hills);decks(J);byHand(J,heights(J));morePubs(J);
+  const W=J.hw,Hh=J.hh,h=new Float32Array(W*Hh);for(let j=0;j<Hh;j++){let a=0;for(let i=0;i<W;i++)h[j*W+i]=(a+=J.hg[j*W+i])/50}J.hg=h;const R=rimHouses(J);lay(J,await st);onRim(J,R,await hills);decks(J);byHand(J,heights(J));morePubs(J);J.wl=levels(J.G.water,wl);
   // one entry for wherever you were heading, kept through the change of district
   let at=null;try{at=JSON.parse(sessionStorage.getItem('gb-at')||'null');sessionStorage.removeItem('gb-at')}catch{}if(at&&at.k===k)T.at=at;return J}
 export function heights(J){const{hw:w,hh:n,hs:s,hg:g,b}=J;return(x,z)=>{x=(x-b[0])/s;z=(z-b[2])/s;let i=Math.floor(x),j=Math.floor(z);i=i<0?0:i>w-2?w-2:i;j=j<0?0:j>n-2?n-2:j;let u=x-i,v=z-j;u=u<0?0:u>1?1:u;v=v<0?0:v>1?1:v;const o=j*w+i,B=g[o+1],C=g[o+w];if(u+v<=1){const A=g[o];return A+(B-A)*u+(C-A)*v}const D=g[o+w+1];return D+(C-D)*(1-u)+(B-D)*(1-v)}}

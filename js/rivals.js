@@ -237,7 +237,7 @@ export function fight(f,dt,T,dx,dz,d,los,o){const k=f.kd,me=T===PL,p=f.p;
       if(PL.block||PL.safe>0){f.nosn=X.t+8;f.cd=.7;f.kx-=dx/d*5;f.kz-=dz/d*5;p.stag=.5;S.block();nag('He was after your can. You held on to it.',0,30);return true}
       NOCAN={n:PL.can,f,t:15,st:0,x:f.x,z:f.z,al:0,m:null,s:-1};PL.can=0;f.cang=1;f.thief=1;f.state='flee';f.t=0;f.node=null;S.pick();tell(f,k.lines[0]);toast('He\u2019s away wi\u2019 your can. Catch him.',1);return true}break;
   // in among his pals when it starts: he is off to find a heart of yours, or just off
-  case'painter':if(!f.jobbed){shy(f);return true}break}
+  case'painter':if(!f.jobbed&&shy(f))return true;break}
   return false}
 // somebody lands one on him: what he makes of it
 export function struck(f,dmg,dx,dz,from,kind){const k=f.kd;if(from!==PL)return;
@@ -257,7 +257,7 @@ export function fell(f,from){const k=f.kd;if(from===PL&&!k.boss&&!NAMED[k.id]){N
   else if(k.id==='top'){let q=null;for(const g of fans)if(g!==f&&g.kd&&!g.kd.boss&&g.state==='chase'&&(g.crew===f.crew||Math.hypot(g.x-f.x,g.z-f.z)<22)){g.hard=0;g.run();q=q||g}if(q)tell(q,pk(LINE.top))}
   if(f.cang)canBack(1);if(f.took)regain(f)}
 // he would square up to you: the Painter never does, and an Auld Heid who has said his piece is done
-export function shy(f){const k=f.kd;if(f.quit>X.t)return true;if(k.id!=='painter'||f.jobbed&&f.state!=='spray')return false;if(f.state==='flee'||f.state==='down'||f.state==='sit')return true;
+export function shy(f){const k=f.kd;if(f.quit>X.t)return true;if(k.id!=='painter'||f.jobbed&&f.state!=='spray'||/^raid/.test(f.crew)&&!f.took)return false;if(f.state==='flee'||f.state==='down'||f.state==='sit')return true;
   // a heart of yours nearby and nobody on it: that is what he came for; his pals can see to you
   if(f.state!=='spray'&&!f.took&&!f.tried){f.tried=1;let b=null,bd=70;for(const q of P.patches)if(q.team==='hearts'&&q.px!==undefined){const e=Math.hypot(q.px-f.x,q.pz-f.z);if(e<bd&&Math.hypot(q.px-PL.x,q.pz-PL.z)>9&&!fans.some(g=>g.job===q&&g.state==='spray')){bd=e;b=q}}
     if(b){rouse(f);f.state='spray';f.job=b;f.t=0;f.jt=0;f.fl=new Flow();f.fl.to(b.px+b.s.nx*1.2,b.pz+b.s.nz*1.2,60);if(R()<.7)tell(f,pk(k.lines));return true}}

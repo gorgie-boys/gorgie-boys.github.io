@@ -24,7 +24,7 @@ import {ticks,always,dead} from './plug.js';
 /* ---------- what is switched on ---------- */
 export const ON=['wheels','hot','quiet','feet','eye'];         // packages in the game: filled by whoever joins them up, nobody else
 const ALL=['wheels','hot','quiet','feet','eye'];               // packages there are
-const LATER=['sprint','tail','stencil','escort','photo'];      // kinds kept back: the race was seldom won; the others were not played after their last change
+const LATER=[];                                                // kinds kept back: none, all of them have been played and won in two districts since their last change
 const Q=new URLSearchParams(location.search);
 export const LIVE=!Q.has('noside');
 const want=LIVE?[...new Set([...ON,...(Q.get('packs')||'').split(',').flatMap(p=>p==='all'?ALL:ALL.includes(p)?[p]:[])])]:[];

@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import * as FE from './fest.js';
 import {W, footY, cell} from './world.js';
 import {T as TILE} from './tile.js';
+import {ROSS, rossAt} from './civic.js';
 import {PL} from './state.js';
 import {more} from './folk.js';
 import {mile, shut} from './shut.js';
@@ -714,7 +715,7 @@ function over(a, c) {
 }
 // how near a line comes to the front of the stage at the bandstand: no pole and no flags between the piper and the benches
 function stage(x0, z0, x1, z1) {
-  const cx = 2087 - TILE.o[0], cz = -1343 - TILE.o[1], dx = x1 - x0, dz = z1 - z0;
+  const q = rossAt(0, 7), cx = q[0] - TILE.o[0], cz = q[1] - TILE.o[1], dx = x1 - x0, dz = z1 - z0;
   const t = Math.max(0, Math.min(1, ((cx - x0) * dx + (cz - z0) * dz) / (dx * dx + dz * dz || 1)));
   return Math.hypot(x0 + dx * t - cx, z0 + dz * t - cz);
 }
@@ -857,7 +858,8 @@ const STAND = {
   mound: {hut: [[2361.2, -1431.2]], sign: [[2343.7, -1478]], tower: [[2374.1, -1462.7], [2347.7, -1469.4], [2352.1, -1438]], run: [[2354.6, -1424.4], [2353.1, -1479.9]]},
   grass: {sign: [[2349.9, -1002.4]], tower: [[2319.4, -977.1], [2353, -997.2], [2309, -986.2]], run: [[2299.1, -979.3]], far: [[2300.8, -973.9], [2284.8, -976.2]]},
   bristo: {hut: [[2797.8, -778.7], [2766.9, -765.3]], sign: [[2799.4, -748.1]], tower: [[2782.4, -776.8], [2772.2, -758.7], [2782.9, -745.1], [2799.9, -763]],
-    run: [[2782.7, -782.3], [2783.2, -738.5]]}
+    run: [[2782.7, -782.3], [2783.2, -738.5]]},
+  band: {tower: [[2080.5, -1368], rossAt(15, 8.5)]}      // clear of the benches: nobody pays to look at a poster tower
 };
 const set = (p, what, k) => p.laid && p.laid[what] && p.laid[what][k] || null;
 // All of that ground is taken at once, before anything is built: the people with flyers and the knots of friends look for room at the same time, and
@@ -984,19 +986,17 @@ async function dressPlace(p, b, f, lite) {
   }
   await rest();
   if (rc[5] === 'banner') {
-    // over the front of the stage: two poles and the board between them
-    const cx = 2087 - TILE.o[0], cz = -1341 - TILE.o[1], L = ask(p, .45, cx - 5.6, cz + 1.2, {reach: 3}), Rr = ask(p, .45, cx + 5.6, cz + 1.2, {reach: 3});
-    if (L && Rr) {
-      const A = pole(b, L.x, L.z, 5.4), B = pole(b, Rr.x, Rr.z, 5.4), yaw = Math.atan2(B[0] - A[0], B[2] - A[2]) - Math.PI / 2;
-      const w = Math.hypot(B[0] - A[0], B[2] - A[2]), M = at((A[0] + B[0]) / 2, Math.min(A[1], B[1]) - .7, (A[2] + B[2]) / 2, yaw);
-      b.add(plane(w - .2, w / 7, 0, 0, .02), WHITE, BANNER, M); b.add(plane(w - .2, w / 7, 0, 0, .02), WHITE, BANNER, M.clone().multiply(turn(Math.PI)));
-      note('banner', (A[0] + B[0]) / 2, (A[2] + B[2]) / 2);
-    }
+    // the banner is tied along the front edge of the canopy, a hand below its top, and hangs a little under it
+    const here = (u, v) => { const q = rossAt(u, v); return [q[0] - TILE.o[0], q[1] - TILE.o[1]]; };
+    const yaw = ROSS.yaw * Math.PI / 180, w = 9.1, h = w / 7, [bx, bz] = here(0, ROSS.lip + .05), M = at(bx, ROSS.a + ROSS.top - .07 - h / 2, bz, yaw);
+    b.add(plane(w, h, 0, 0, .02), WHITE, BANNER, M); b.add(plane(w, h, 0, 0, .02), WHITE, BANNER, M.clone().multiply(turn(Math.PI)));
+    for (const y of [-h / 2, h / 2]) b.add(box(w + .16, .045, .045, 0, y, 0), DARK, null, M);
+    note('banner', bx, bz);
     // rows of benches in front of the stage, an aisle up the middle, everybody facing the music
     const rows = lite ? 3 : 6, cols = lite ? [-1.6, 1.6] : [-4.5, -1.7, 1.7, 4.5];
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols.length; c++) {
-      const s = ask(p, 1.0, cx + cols[c], cz - 6.5 - r * 2.1, {reach: 0, low: 1, any: 1});
-      if (s) bench(b, s.x, s.z, 0, r * 4 + c);
+      const [x, z] = here(-cols[c], 12.3 + r * 2.1), s = ask(p, 1.0, x, z, {reach: 0, low: 1, any: 1});
+      if (s) bench(b, s.x, s.z, yaw - Math.PI, r * 4 + c);
     }
   }
 }

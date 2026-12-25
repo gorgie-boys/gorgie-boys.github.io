@@ -149,14 +149,21 @@ const CUP=[7.6,4.5,3.35,.083];
 export function drink(p,ik){if(!p.gear)return;const f=p.sip,w=p.w.drink||0;if(!f&&w<.5||!glass(p))return;let k,th;if(f){k=f[0];th=f[1]}else{const t=(p.mix.time+(p.sp0===undefined?p.sp0=Math.random()*12:p.sp0))%12,u=t<1?t:t<2.9?1:t<3.9?3.9-t:0;k=u*u*(3-2*u)*Math.min(1,(w-.5)*2.5);th=.42+.5*Math.min(1,Math.max(0,(t-1)/1.9))}
   if(k>.01)lift(p,ik,k,th);around(p,'R',CUP)}
 // the rim on the lower lip, the glass tipped towards the face, the head going back with it; the hand beside the glass, palm to the middle, elbow out and coming up as the glass tips
-function lift(p,ik,k,th){const B=p.B,H=B.R_Hand,tb=Math.max(0,th-.55)*.5*k;if(tb>.01){p.rot('Neck',-tb*.4,0);p.rot('Head',-tb*.6,0)}
-  const hd=B.Head.getWorldPosition(E1),re=B.REye.getWorldPosition(E2),le=B.LEye.getWorldPosition(E3),q=re.distanceTo(le)/6.38,lat=E4.copy(re).sub(le).normalize(),mid=F1.copy(re).add(le).multiplyScalar(.5),m=E5.copy(mid).sub(hd);m.addScaledVector(lat,-m.dot(lat)).normalize();
+function lift(p,ik,k,th){const B=p.B,tb=Math.max(0,th-.55)*.5*k;if(tb>.01){p.rot('Neck',-tb*.4,0);p.rot('Head',-tb*.6,0)}
+  const q=atLips(p,th,E7,E5);holdGlass(p,ik,E7,E5,E4,E2,E3,q,k,th)}
+// G: the middle of a glass whose rim lies on the lower lip, tipped by th; A: the way it stands. What it leaves behind for holdGlass: E4 his right, E2 the head's own up, E3 its front. It returns the measure of the body (metres to one of its centimetres)
+export function atLips(p,th,G,A){const B=p.B,hd=B.Head.getWorldPosition(E1),re=B.REye.getWorldPosition(E2),le=B.LEye.getWorldPosition(E3),q=re.distanceTo(le)/6.38,lat=E4.copy(re).sub(le).normalize(),mid=F1.copy(re).add(le).multiplyScalar(.5),m=E5.copy(mid).sub(hd);m.addScaledVector(lat,-m.dot(lat)).normalize();
   const sv=E6.crossVectors(lat,m),up=E2.copy(m).multiplyScalar(.738).addScaledVector(sv,.674),fw=E3.copy(m).multiplyScalar(.674).addScaledVector(sv,-.738),c=Math.cos(th),s=Math.sin(th);
-  // a: the way the glass stands; e: from its middle line to the lip; g: its middle
-  const a=E5.copy(up).multiplyScalar(c).addScaledVector(fw,-s),e=E6.copy(fw).multiplyScalar(-c).addScaledVector(up,-s),g=E7.copy(mid).addScaledVector(up,-8.2*q).addScaledVector(fw,1.9*q).addScaledVector(e,-3.95*q).addScaledVector(a,-7.2*q);
-  // the hand: z along the glass, y from the palm to the glass, x the way the fingers set off; turned a little round the glass so that the wrist is out to the side
+  // e: from its middle line to the lip
+  A.copy(up).multiplyScalar(c).addScaledVector(fw,-s);const e=E6.copy(fw).multiplyScalar(-c).addScaledVector(up,-s);G.copy(mid).addScaledVector(up,-8.2*q).addScaledVector(fw,1.9*q).addScaledVector(e,-3.95*q).addScaledVector(A,-7.2*q);return q}
+// the right hand goes (k of the way) to a glass that has its middle at g and stands along a. lat, up, fw: his right, up and front; th: how far it is tipped, for the elbow
+export function holdGlass(p,ik,g,a,lat,up,fw,q,k,th){const B=p.B,H=B.R_Hand;
+  // z along the glass, y from the palm to the glass, x the way the fingers set off; turned a little round the glass so that the wrist is out to the side
   const y0=F2.copy(lat).negate(),x0=F3.crossVectors(y0,a),x=T4.copy(x0).multiplyScalar(.92).addScaledVector(y0,.39),y=T5.copy(y0).multiplyScalar(.92).addScaledVector(x0,-.39),t=E8.copy(g).addScaledVector(x,-7.6*q).addScaledVector(y,-4.6*q),at=H.getWorldPosition(E1);
   t.lerpVectors(at,t,k);const sh=B.R_UpperArm.getWorldPosition(E6);ik(B.R_UpperArm,B.R_Forearm,H,t,sh.addScaledVector(lat,.5).addScaledVector(up,-.5+.42*Math.min(1,th)).addScaledVector(fw,.35));setHand(H,x,y,k)}
+// his pint in the film is a real one, wider than the cups of the street: the fingers lie on it and not in it
+const PINT=[7.6,4.5,3.65,.09];
+export const closeOn=p=>around(p,'R',PINT);
 /* ---------- a scarf that stays behind the arm ---------- */
 // The wool hangs on the chest and knows nothing of the arms, so an arm across the chest went through it. Now each person's scarf is told where that person's arms are
 // (three round-ended lengths an arm: upper arm, forearm, hand), and any of it that would be inside an arm is pressed back behind it, as an arm does to a scarf.

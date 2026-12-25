@@ -7,7 +7,7 @@ import {G,box,cyl,lathe,clear} from './kit.js';
 import {close,inCastle} from './castle.js';
 import {tramPoles} from './tram.js';
 const J=a=>mergeGeometries(a),V2=(x,y)=>new THREE.Vector2(x,y);
-const GAL=[.20,.21,.217],LED=[.20,.21,.22],PALE=[.74,.73,.68],TRAM=[.075,.088,.100],BLK=[.017,.018,.020],DARK=[.045,.05,.058],DOOR=[.11,.115,.12];
+const GAL=[.08,.084,.088],LED=[.20,.21,.22],PALE=[.74,.73,.68],TRAM=[.075,.088,.100],BLK=[.017,.018,.020],DARK=[.045,.05,.058],DOOR=[.11,.115,.12];
 // a tube through points that lie in the plane of the arm
 const tube=(P,r,c,n=6,rg=45)=>{const R=i=>Array.isArray(r)?r[i]:r,f=P.map((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[-(b[1]-a[1])/l,(b[0]-a[0])/l]}),p=[],q=[],at=(i,j)=>{const t=j/n*Math.PI*2,x=f[i][0]*Math.cos(t),y=f[i][1]*Math.cos(t),z=Math.sin(t);p.push(P[i][0]+x*R(i),P[i][1]+y*R(i),z*R(i));q.push(x,y,z)};
   for(let i=0;i<P.length-1;i++)for(let j=0;j<n;j++){at(i,j);at(i,j+1);at(i+1,j+1);at(i,j);at(i+1,j+1);at(i+1,j)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(q,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(p.length/3*2),2));return G(g,c,0,rg)};
@@ -40,7 +40,7 @@ function near(){const o=[];
   // 6: an arm on a wall, 0 is where it is bolted on
   o[6]=J([box(.03,.46,.13,.015,-.05,0,GAL,0,55),box(.07,.16,.11,.05,-.55,0,LED,0,55),tube([[.05,-.62],[.05,-2.4]],.012,LED,5),tube([[.02,-.16],[.55,.04],[1.05,.13],[1.4,.15]],[.032,.03,.027,.025],GAL,7,50),...led(1.34,.17,.60)]);
   // 7: tall plain mast
-  o[7]=J([lathe([[.26,0],[.26,.03],[.14,.06],[.135,2.2],[.06,11.4],[0,11.42]],[.26,.27,.28],12,45),...door(.137,.95,.7,DOOR),...[1,-1].flatMap(s=>[box(.42,.05,.05,.21,11.25,0,LED),...led(.36,11.26,.72)].map(g=>s>0?g:turn(g)))]);
+  o[7]=J([lathe([[.26,0],[.26,.03],[.14,.06],[.135,2.2],[.06,11.4],[0,11.42]],GAL,12,45),...door(.137,.95,.7,DOOR),...[1,-1].flatMap(s=>[box(.42,.05,.05,.21,11.25,0,LED),...led(.36,11.26,.72)].map(g=>s>0?g:turn(g)))]);
   // 9: a tram pole with nothing on it but the wires
   o[9]=J([lathe([[.22,0],[.22,.03],[.158,.05],[.152,2.6],[.132,2.66],[.092,7.9],[.10,7.92],[.10,7.98],[0,8.0]],TRAM,12,42),...door(.154,1.0,.62,[.07,.083,.098])]);
   return o}
@@ -52,7 +52,7 @@ function far(){const b=(x0,y0,z0,x1,y1,z1,c)=>{const p=new THREE.BoxGeometry(x1-
     0,0,0,0,0,0].map((g,i)=>g||{4:J([col(.1,.1,0,1.4,BLK),col(.07,.05,1.4,8.4,BLK),slope(0,8.06,1.17,8.3,.055,BLK),slope(.04,7.05,.95,8.1,.04,BLK),G(new THREE.CylinderGeometry(.09,.36,.34,8).translate(1.15,7.57,0),BLK,0,45)]),
       5:J([G(new THREE.CylinderGeometry(.10,.155,.95,6).translate(0,.47,0),BLK,0,45),col(.066,.045,.95,3.2,BLK),b(-.28,2.825,-.012,.28,2.85,.012,BLK),G(new THREE.CylinderGeometry(.27,.17,.48,4,1,true).rotateY(Math.PI/4).translate(0,3.46,0),[.42,.43,.42],0,20),G(new THREE.CylinderGeometry(.06,.33,.34,4).rotateY(Math.PI/4).translate(0,3.89,0),BLK,0,45)]),
       6:J([slope(.02,-.16,1.4,.15,.06,GAL),b(1.34,.13,-.11,1.94,.2,.11,LED),b(0,-.6,-.06,.06,.15,.06,LED)]),
-      7:J([col(.137,.12,0,2.2,[.26,.27,.28]),col(.12,.06,2.2,11.4,[.26,.27,.28]),b(-1.08,11.22,-.11,1.08,11.29,.11,LED)]),
+      7:J([col(.137,.12,0,2.2,GAL),col(.12,.06,2.2,11.4,GAL),b(-1.08,11.22,-.11,1.08,11.29,.11,LED)]),
       8:J([col(.1,.1,0,1.4,BLK),col(.07,.05,1.4,8.4,BLK),...[1,-1].flatMap(s=>[slope(0,8.06,s*1.17,8.3,.055,BLK),slope(s*.04,7.05,s*.95,8.1,.04,BLK),G(new THREE.CylinderGeometry(.09,.36,.34,8).translate(s*1.15,7.57,0),BLK,0,45)])]),
       9:J([col(.156,.15,0,2.6,TRAM),col(.132,.092,2.6,8,TRAM)])}[i])}
 export const TALL=[9.09,5.5,10.4,7.4,8.4,4.2,1,11.4,8.4,8];

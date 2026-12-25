@@ -100,7 +100,7 @@ const BILL = {
   meadow: [['acap', 2606, -432]],
   sas: [['quartet', 2515, -1722]],
   asm: [['statue', 2160, -1634, {wall: 1}]],
-  band: [['piper', 2087, -1341, {yaw: Math.PI}]]};
+  band: [['piper', 2083.9, -1339.1, {yaw: 3.5}]]};      // on the grass in the middle of the stage's front, his back to it (civic.js, ROSS)
 // the performer's own circle and the depth of crowd kept clear round it, until the act's own file says otherwise
 const ROOM = {unicycle: [4, 2.4], escape: [3.4, 2.4], magic: [2.6, 2.4], statue: [1, 1.5], piper: [1.5, .6], quartet: [2.4, 1.6],
   acap: [2.2, 2.4], caric: [1.6, 1.5], poet: [1.2, .8], oneman: [1.6, 1.6]};
@@ -383,7 +383,7 @@ export function calm(w) {
 // Whole bodies, with fingers and a face, are ten at a time and three on a phone, and one of them costs as much to draw as a dozen figures. Of an audience only the
 // three who matter most have one: the nearest within a few steps, those who look your way before those who show you their back. The others are left for whoever
 // comes up to you.
-const WHOLE = LITE ? 1 : 3, CLOSE = LITE ? 5 : 7, front = [];
+const WHOLE = LITE ? 1 : 5, CLOSE = LITE ? 5 : 7, front = [];
 function share() {
   front.length = 0;
   for (const p of places) if (p.near) for (const s of p.spots) {
@@ -440,7 +440,7 @@ function fill() {
     try { if (person(s)) { alive++; made++; } } catch (e2) { warn('somebody in an act could not be made', e2); return; }
   }
   for (const p of byD) for (const s of p.spots) {
-    if (made > 3 || alive >= CAP) return;
+    if (made > (isFresh() ? 60 : 3) || alive >= CAP) return;
     if (s.w) continue;
     const e = Math.hypot(s.x - PL.x, s.z - PL.z);
     if (e > 108 || e < 1 || !(isFresh() || unseen(s.x, s.z, e))) continue;

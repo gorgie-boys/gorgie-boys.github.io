@@ -58,6 +58,7 @@ function sees(f){
   const dx=PL.x-f.x,dz=PL.z-f.z,l=Math.hypot(dx,dz)||1;
   return(l<2.6||(Math.sin(f.yaw)*dx+Math.cos(f.yaw)*dz)/l>-.1)&&clear(f.x,f.z,PL.x,PL.z);
 }
+const roomAt=(x,z)=>cell(x,z)!==2&&!W.cars.some(c=>{if(c.dyn)return false;const a=x-c.x,b=z-c.z;return Math.abs(a*c.ux+b*c.uz)<c.l+.35&&Math.abs(-a*c.uz+b*c.ux)<c.w+.35});
 // walls on two or three streets about the giver, each with a place to stand that can be walked to
 function walls(d,rnd,a,want){
   const near=[],fill=out=>{near.length=0;for(const st of d.streets){
@@ -72,6 +73,8 @@ function walls(d,rnd,a,want){
     const p=near[t%near.length].p,q=p[Math.floor(rnd()*p.length)],w=SD.wall(q[0],q[1],0,34);
     if(!w)continue;
     const f=SD.front(w);if(!f||gap(f[0],f[1],w.x,w.z)>2.6)continue;
+    // not behind the bins, nor squeezed in beside a parked car: there has to be a way up to it that you can see
+    if([0,1,2,3,4,5,6,7].filter(i=>roomAt(f[0]+Math.cos(i*.785)*1.5,f[1]+Math.sin(i*.785)*1.5)).length<4)continue;
     if(got.some(o=>gap(o.x,o.z,w.x,w.z)<13))continue;
     const far=SD.reach(a,f,260);if(!isFinite(far))continue;
     got.push({s:w.s,u:w.u,y:w.y,x:w.x,z:w.z,f,far});
@@ -491,7 +494,7 @@ SD.kind('tail',{
     }
     J.sus=cl(J.sus+up*dt,0,1);J.part=J.sus;
     J.gone=d>LOST?J.gone+dt:Math.max(0,J.gone-dt*2);
-    J.line=J.st!=='walk'?J.say:d<NEAR?`Too close. ${Math.round(d)} m`:d>LOST?`Losing him: ${Math.max(0,Math.ceil(GONE-J.gone))}`:
+    J.line=J.st==='look'&&!see?'He cannae see ye there':J.st!=='walk'?J.say:d<NEAR?`Too close. ${Math.round(d)} m`:d>LOST?`Losing him: ${Math.max(0,Math.ceil(GONE-J.gone))}`:
       d>FAR?`Too far back. ${Math.round(d)} m`:`Follow him. ${Math.round(d)} m`;
     if(J.sus>=1)clocked(J,'');else if(J.gone>GONE)SD.fail(J,'You lost him.');
   },

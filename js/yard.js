@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {dress,U} from './render.js';
 import {W,H,cell,rng,mb,inst,MAT as M} from './world.js';
 import {LITE} from './pix.js';
-import {bridges} from './bridge.js';
+import {bridges,low} from './bridge.js';
 import {edges} from './deck.js';
 import {flights} from './byhand.js';
 import {wc0,CUT,cast} from './stone.js';
@@ -47,9 +47,11 @@ export function bars(scene,map){const R=rng(61),hedge=[];W.railf=[];
   const street=(x,z)=>{for(const r of[2,4,6])for(let k=0;k<8;k++)if(cell(x+Math.cos(k*.785)*r,z+Math.sin(k*.785)*r)===1)return true;return false};
   for(const[bi,b]of(map.bars||[]).entries()){const l=b.l;const tone=[[.92,.86,.76],[.70,.69,.66],[.60,.58,.55]][Math.floor(R()*3)],wood=[[1.5,1.25,.95],[1.1,.95,.8],[.8,.95,.75]][Math.floor(R()*3)],town=Math.hypot(TILE.o[0]+l[0]-2588,TILE.o[1]+l[1]+1493)<1700,md=(l.length>>2)*2,col=b.k==='f'&&(R()<.45||town||street(l[0],l[1])||street((l[md]+l[md-2]||l[md]*2)/2,(l[md+1]+l[md-1]||l[md+1]*2)/2)),g0=(tone[0]+tone[1]+tone[2])/3,grey=[g0*.58,g0*.70,g0*.84];if(Math.hypot(TILE.o[0]+l[0]-3059,TILE.o[1]+l[1]+1771)<9)continue;
     for(let i=0;i<l.length-2;i+=2){const ax=l[i],az=l[i+1],L0=Math.hypot(l[i+2]-ax,l[i+3]-az);if(L0<.3)continue;const dx=(l[i+2]-ax)/L0,dz=(l[i+3]-az)/L0,n=Math.max(1,Math.round(L0/3)),L=L0/n,h=Math.min(1.7,b.h);
-      for(let j=0;j<n;j++){const x0=ax+dx*L*j,z0=az+dz*L*j,x=x0+dx*L/2,z=z0+dz*L/2;if(cell(x,z)===1&&b.k!=='p')continue;const ya=H(x0,z0),yb=H(x0+dx*L,z0+dz*L),y=(ya+yb)/2,sl=(yb-ya)/L;
+      // a wall of the map out over the river, in front of a bridge that has a parapet of its own: it would hang in the air and hide the arch
+      const hang=W.lake&&(b.k==='w'||b.k==='r')&&(map.spans||[]).length?j=>{const x=ax+dx*L*(j+.5),z=az+dz*L*(j+.5);return map.spans.some(o=>o.spare(x,z,dx,dz))&&W.lake(x,z)!==null}:()=>false;
+      for(let j=0;j<n;j++){const x0=ax+dx*L*j,z0=az+dz*L*j,x=x0+dx*L/2,z=z0+dz*L/2;if(cell(x,z)===1&&b.k!=='p'||hang(j))continue;const ya=H(x0,z0),yb=H(x0+dx*L,z0+dz*L),y=(ya+yb)/2,sl=(yb-ya)/L;
         for(let a=Math.floor((Math.min(x0,x0+dx*L)-.8)/4);a<=Math.floor((Math.max(x0,x0+dx*L)+.8)/4);a++)for(let c=Math.floor((Math.min(z0,z0+dz*L)-.8)/4);c<=Math.floor((Math.max(z0,z0+dz*L)+.8)/4);c++){const k=a+','+c;(lows.get(k)||lows.set(k,[]).get(k)).push([x0,z0,dx,dz,L,h])}
-        const E0=j?0:1,E1=j===n-1?1:0,bx=(mat,w,y0,y1,c,sc,top=1)=>{const m=mb(mat,x,z),k=w/2,A=-L/2-(E0?k:0),B=L/2+(E1?k:0),u=L*j,U=a=>(u+a+L/2)/sc,p=(a,b2,yy)=>[x+dx*a-dz*b2,y+sl*a+yy,z+dz*a+dx*b2],V0=y0/sc,V1=y1/sc;
+        const E0=j&&!hang(j-1)?0:1,E1=j===n-1||hang(j+1)?1:0,bx=(mat,w,y0,y1,c,sc,top=1)=>{const m=mb(mat,x,z),k=w/2,A=-L/2-(E0?k:0),B=L/2+(E1?k:0),u=L*j,U=a=>(u+a+L/2)/sc,p=(a,b2,yy)=>[x+dx*a-dz*b2,y+sl*a+yy,z+dz*a+dx*b2],V0=y0/sc,V1=y1/sc;
           m.quad(p(A,k,y0),p(B,k,y0),p(B,k,y1),p(A,k,y1),[-dz,0,dx],[U(A),V0,U(B),V0,U(B),V1,U(A),V1],c);m.quad(p(B,-k,y0),p(A,-k,y0),p(A,-k,y1),p(B,-k,y1),[dz,0,-dx],[U(B),V0,U(A),V0,U(A),V1,U(B),V1],c);
           if(E1)m.quad(p(B,k,y0),p(B,-k,y0),p(B,-k,y1),p(B,k,y1),[dx,0,dz],[0,V0,w/sc,V0,w/sc,V1,0,V1],c);if(E0)m.quad(p(A,-k,y0),p(A,k,y0),p(A,k,y1),p(A,-k,y1),[-dx,0,-dz],[0,V0,w/sc,V0,w/sc,V1,0,V1],c);
           if(top)m.quad(p(A,k,y1),p(B,k,y1),p(B,-k,y1),p(A,-k,y1),[0,1,0],[U(A),0,U(B),0,U(B),w/sc,U(A),w/sc],c)};
@@ -57,6 +59,8 @@ export function bars(scene,map){const R=rng(61),hedge=[];W.railf=[];
         const cope=(w,y0,y1,c)=>{const m=mb('cope',x,z),k=w/2,q=k*.62,e=Math.min(.045,(y1-y0)*.45),A=-L/2-(E0?k:0),B=L/2+(E1?k:0),u=L*j,U=a=>(u+a+L/2)/3,p=(a,b2,yy)=>[x+dx*a-dz*b2,y+sl*a+yy,z+dz*a+dx*b2],F=(b0,h0,b1,h1,nb,ny)=>m.quad(p(A,b0,h0),p(B,b0,h0),p(B,b1,h1),p(A,b1,h1),[-dz*nb,ny,dx*nb],[U(A),h0/3,U(B),h0/3,U(B),(h1+Math.abs(b1-b0))/3,U(A),(h1+Math.abs(b1-b0))/3],c),B2=(b0,h0,b1,h1,nb,ny)=>m.quad(p(B,b0,h0),p(A,b0,h0),p(A,b1,h1),p(B,b1,h1),[-dz*nb,ny,dx*nb],[U(B),h0/3,U(A),h0/3,U(A),(h1+Math.abs(b1-b0))/3,U(B),(h1+Math.abs(b1-b0))/3],c);
           F(k,y0,k,y1-e,1,0);F(k,y1-e,q,y1,.6,.8);F(q,y1,-q,y1,0,1);B2(-k,y0,-k,y1-e,-1,0);B2(-k,y1-e,-q,y1,-.6,.8);
           for(const[f,a,s]of[[E1,B,1],[E0,A,-1]])if(f){const o=[p(a,s*k,y0),p(a,-s*k,y0),p(a,-s*k,y1-e),p(a,-s*q,y1),p(a,s*q,y1),p(a,s*k,y1-e)],nn=[dx*s,0,dz*s];m.quad(o[0],o[1],o[2],o[5],nn,[0,0,.1,0,.1,.03,0,.03],c);m.quad(o[5],o[2],o[3],o[4],nn,[0,.03,.1,.03,.09,.05,.01,.05],c)}};
+        // where it stands over a river that lies deeper than the ground, stone goes down to the river bed; not on a bridge of js/water.js, the river goes through there
+        if(W.lake&&b.k!=='p'&&!(map.spans||[]).some(o=>o.along(x,z,dx,dz))){let f=null;for(const a of[-L/2,-L/4,0,L/4,L/2])for(const o of[-.9,0,.9]){const q=W.lake(x+dx*a-dz*o,z+dz*a+dx*o);if(q!==null&&(f===null||q<f))f=q}if(f!==null&&f<Math.min(ya,yb)-.3&&low(x,z)>H(x,z)-.5)bx('rubble',.34,f-.5-Math.max(ya,yb),b.k==='w'||b.k==='r'?-.38:.02,tone,1.7)}
         if(b.k==='w'||b.k==='r'){bx('rubble',.34,-.4,h-.12,tone,1.7,0);cope(.45,h-.12,h,grey)}
         else if(b.k==='p'&&b.s){const c=b.s===1?[.225,.212,.184]:[.40,.40,.385],m=b.s===1?'paint':'smooth';bx('smooth',.36,-(b.d||.6),.14,[.60,.68,.74],2.4);bx(b.s===1?'ppt':m,b.s===1?.05:.22,.14,h-.10,c,b.s===1?1:2.4,0);bx(m,b.s===1?.20:.30,h-.10,h,c.map(v=>v*1.1),2.4);if(b.s===1){for(const q of[-L/2,0]){const e=.075,X=x+dx*(q+.02),Z=z+dz*(q+.02),Y=y+sl*q,P=(a,o,yy)=>[X+dx*a-dz*o,Y+yy,Z+dz*a+dx*o],M2=mb('paint',X,Z);for(const o of[1,-1]){const n=[-dz*o,0,dx*o],k=o*.095;o>0?M2.quad(P(-e,k,.14),P(e,k,.14),P(e,k,h-.1),P(-e,k,h-.1),n,[0,0,.1,0,.1,1,0,1],c):M2.quad(P(e,k,.14),P(-e,k,.14),P(-e,k,h-.1),P(e,k,h-.1),n,[0,0,.1,0,.1,1,0,1],c);for(const s of[1,-1]){const t=[dx*s,0,dz*s];s*o>0?M2.quad(P(e*s,k,.14),P(e*s,0,.14),P(e*s,0,h-.1),P(e*s,k,h-.1),t,[0,0,.1,0,.1,1,0,1],c):M2.quad(P(e*s,0,.14),P(e*s,k,.14),P(e*s,k,h-.1),P(e*s,0,h-.1),t,[0,0,.1,0,.1,1,0,1],c)}}
             // a raised frame on each panel

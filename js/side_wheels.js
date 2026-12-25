@@ -11,6 +11,7 @@ import {sit} from './rider.js';
 import {hook} from './act.js';
 import {npcs} from './jobs.js';
 import {ticks} from './plug.js';
+import {clearFor} from './traffic.js';
 import * as S from './sound.js';
 import * as HUD from './hud.js';
 
@@ -279,12 +280,28 @@ const side=(P,off,i)=>{const[x,z]=P[i],[ux,uz]=head(P,i);return[x+uz*off[i],z-ux
 function kerbs(P,off){const o=[];let was=1,S=0,last=-9;
   for(let i=1;i<P.length;i++){const a=side(P,off,i-1),b=side(P,off,i);for(let k=1;k<=6;k++){const c=cell(a[0]+(b[0]-a[0])*k/6,a[1]+(b[1]-a[1])*k/6);S+=STEP/6;if(c===0&&was===1&&S-last>1.5){o.push(i);last=S}was=c}}
   return o}
-// the line to take: on the road, on the left where there is room, clear of walls and railings and of the cars at the kerb
+// the line to take: on the road, on the left where there is room, clear of walls and railings and of the cars at the kerb, all of it one way
+// that can be ridden: worked out from end to end, half a metre at a time across the road. shut: how many of its points have no way through
+const LANES=16,lane=j=>j*.5-3.5;
 function lineOf(P){
-  const off=P.map((p,i)=>{const[ux,uz]=head(P,i),at=o=>[p[0]+uz*o,p[1]-ux*o],free=o=>{const[x,z]=at(o);return!solid(x,z,.6)&&!onTrack(x,z,ux,uz)&&!W.cars.some(q=>!q.dyn&&inCar(q,x,z,.5))},L=[1.3,.8,.3,-.3,-.9,2,2.7,-1.6,-2.3,3.4,4.2];
-    const on=L.find(o=>cell(...at(o))===1&&cell(...at(o+.5))===1&&cell(...at(o-.5))===1&&free(o));return on??L.slice(0,5).find(free)??0});
-  for(let t=0;t<3;t++)for(let i=1;i<off.length-1;i++)off[i]=(off[i-1]+off[i]*2+off[i+1])/4;
+  const n=P.length,D=new Float32Array(n*LANES),F=new Uint8Array(n*LANES),cost=new Float32Array(LANES),cars=W.cars.filter(c=>!c.dyn);
+  for(let i=0;i<n;i++){
+    const p=P[i],[ux,uz]=head(P,i),near=cars.filter(c=>Math.abs(c.x-p[0])<10&&Math.abs(c.z-p[1])<10),road=j=>cell(p[0]+uz*lane(j),p[1]-ux*lane(j))===1;
+    for(let j=0;j<LANES;j++){
+      const o=lane(j),x=p[0]+uz*o,z=p[1]-ux*o;let v=Math.abs(o-.9)*.12;
+      if(cell(x,z)===2)v+=900;
+      else if(solid(x,z,.6)||near.length&&[0,1,2].some(m=>near.some(c=>inCar(c,x+ux*m,z+uz*m,.55))))v+=300;
+      else{if(!road(j))v+=2.5;else if(!road(j+1)||!road(j-1))v+=.8;if(onTrack(x,z,ux,uz))v+=3}
+      cost[j]=v}
+    for(let j=0;j<LANES;j++){let b=1e9,bk=j;if(!i)b=0;else for(let k=Math.max(0,j-2);k<=Math.min(LANES-1,j+2);k++){const v=D[(i-1)*LANES+k]+(k-j)*(k-j)*.35;if(v<b){b=v;bk=k}}
+      D[i*LANES+j]=b+cost[j];F[i*LANES+j]=bk}}
+  let j=0;for(let k=1;k<LANES;k++)if(D[(n-1)*LANES+k]<D[(n-1)*LANES+j])j=k;const off=new Array(n);off.shut=0;
+  for(let i=n-1;i>=0;i--){off[i]=lane(j);const k=F[i*LANES+j];if(D[i*LANES+j]-(i?D[(i-1)*LANES+k]:0)>=300)off.shut++;j=k}
+  for(let t=0;t<2;t++)for(let i=1;i<n-1;i++)off[i]=(off[i-1]+off[i]*2+off[i+1])/4;
   return off}
+// is there a tram line under this bit of it, or beside it? No gate goes there: you would be looking for chalk and not for the tram
+function byTram(p){const l=tram().at.get(Math.floor(p[0]/16)+','+Math.floor(p[1]/16));
+  return!!l&&l.some(([ax,az,ux,uz,n])=>{const k=(p[0]-ax)*ux+(p[1]-az)*uz;return k>-4&&k<n+4&&Math.abs((p[1]-az)*ux-(p[0]-ax)*uz)<4})}
 function trial(d,rnd,spot){
   const N=net().N;let s=null,sd=16;for(const n of N){if(!n.e.some(e=>d.main&&e[3].n===d.main.n))continue;const q=gap(n.x,n.z,spot.x,spot.z);if(q<sd){sd=q;s=n}}
   if(!s)for(const n of N){const q=gap(n.x,n.z,spot.x,spot.z);if(q<sd&&n.e.length){sd=q;s=n}}
@@ -293,11 +310,12 @@ function trial(d,rnd,spot){
   // (where no street in the district goes round in a ring, out to the end of one and back)
   let P=null,worst=1e9,rail=0,off=null,kb=null;
   for(let i=0;i<6&&worst>.1;i++){const c=circuit(s,rnd,520,900,m)||circuit(s,rnd,400,1000,m)||circuit(s,rnd,400,900,m,1);if(!c)break;
-    const R=ridden(c.l);if(R.some(p=>cell(p[0],p[1])===2)||barred(R))continue;const l=lineOf(R),n=tracks(R,l),b=kerbs(R,l),t=R.filter((p,i)=>solid(...side(R,l,i),.45)).length,k=steep(R)+n*.01+b.length*.03+t*.05;if(k<worst){worst=k;P=R;rail=n;off=l;kb=b}}
+    const R=ridden(c.l);if(R.some(p=>cell(p[0],p[1])===2)||barred(R))continue;const l=lineOf(R),n=tracks(R,l),b=kerbs(R,l),t=R.filter((p,i)=>solid(...side(R,l,i),.45)).length+l.shut*4,k=steep(R)+n*.01+b.length*.03+t*.05;if(k<worst){worst=k;P=R;rail=n;off=l;kb=b}}
   if(!P)return null;
   // a gate just after a bend where there is one near, so that the next one always shows you the way
   const B=bends(P),L=P.length-1,g=[];
-  for(let k=1;k<GATES;k++){const w=L*k/GATES,b=B.map(i=>i+5).filter(i=>Math.abs(i-w)<L/11&&i<L-14&&(!g.length||i-g[g.length-1]>12)).sort((a,b)=>Math.abs(a-w)-Math.abs(b-w))[0];g.push(Math.round(b??w))}
+  for(let k=1;k<GATES;k++){const w=L*k/GATES,b=B.map(i=>i+5).filter(i=>Math.abs(i-w)<L/11&&i<L-14&&(!g.length||i-g[g.length-1]>12)).sort((a,b)=>Math.abs(a-w)-Math.abs(b-w))[0];let i=Math.round(b??w);
+    for(let o=1;o<=14&&byTram(P[i]);o++)for(const j of[i+o,i-o])if(j>(g[g.length-1]||4)+8&&j<L-14&&!byTram(P[j])){i=j;break}g.push(i)}
   g.push(L);
   return{P,off,g,rail,kb,len:Math.round(L*STEP),start:P[0],street:d.main&&d.main.n||''}}
 // when he passes each point: a pace he can keep up on the straight, less of it round a bend and up a hill
@@ -319,13 +337,16 @@ function chalk(P,g,W2=3.1){
     const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;
     chalkM=new THREE.MeshStandardMaterial({color:0xd9d6cc,alphaMap:t,transparent:true,opacity:.82,roughness:1,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-40})}
   const V=[],U=[],quad=(q,fx,fz,a0,a1,b0,b1)=>{const v=(a,b)=>{const x=q[0]+fz*a+fx*b,z=q[1]-fx*a+fz*b;V.push(x,footY(x,z)+.035,z);U.push(x*1.7,z*1.7)};v(a0,b0);v(a0,b1);v(a1,b0);v(a1,b0);v(a0,b1);v(a1,b1)};
+  const arrow=h=>{const o=P[h],[ux,uz]=head(P,h);
+    for(const m of[1,-1])for(let j=0;j<4;j++){const v=(a,b)=>{const x=o[0]+uz*a+ux*b,z=o[1]-ux*a+uz*b;V.push(x,footY(x,z)+.035,z);U.push(x*1.7,z*1.7)},a0=m*j*.27,a1=m*(j+1)*.27,b0=1.1-j*.42,b1=1.1-(j+1)*.42;
+      v(a0,b0);v(a0,b0-.62);v(a1,b1);v(a1,b1);v(a0,b0-.62);v(a1,b1-.62)}};
   g.forEach((i,k)=>{const q=P[i],[fx,fz]=head(P,i),end=k===g.length-1;
     // wide enough to be seen from a saddle twenty metres off
     const S=W2/5;for(let j=0;j<10;j++){const a=-W2+j*S;if(!end)quad(q,fx,fz,a,a+S,-.16,.16);else for(let r=0;r<3;r++)if((j+r)%2)quad(q,fx,fz,a,a+S,(r-1.5)*.7,(r-.5)*.7)}
     // three arrowheads on the way up to it
-    if(!end)for(const back of[3,5,7]){const h=Math.max(0,i-back),o=P[h],[ux,uz]=head(P,h);
-      for(const m of[1,-1])for(let j=0;j<4;j++){const v=(a,b)=>{const x=o[0]+uz*a+ux*b,z=o[1]-ux*a+uz*b;V.push(x,footY(x,z)+.035,z);U.push(x*1.7,z*1.7)},a0=m*j*.27,a1=m*(j+1)*.27,b0=1.1-j*.42,b1=1.1-(j+1)*.42;
-        v(a0,b0);v(a0,b0-.62);v(a1,b1);v(a1,b1);v(a0,b0-.62);v(a1,b1-.62)}}});
+    if(!end)for(const back of[3,5,7])arrow(Math.max(0,i-back))});
+  // and into and out of every bend between them, so that the road tells you where it goes
+  for(const b of bends(P))if(g.every(i=>Math.abs(i-b-5)>5))for(const o of[-6,-4,-2,1,3])if(P[b+o]&&b+o>3)arrow(b+o);
   // every piece face up, whichever way round it was drawn
   for(let t=0;t<V.length;t+=9)if((V[t+5]-V[t+2])*(V[t+6]-V[t])-(V[t+3]-V[t])*(V[t+8]-V[t+2])<0){const u=t/9*6;for(let k=0;k<3;k++)[V[t+3+k],V[t+6+k]]=[V[t+6+k],V[t+3+k]];for(let k=0;k<2;k++)[U[u+2+k],U[u+4+k]]=[U[u+4+k],U[u+2+k]]}
   const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(V,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));G.computeVertexNormals();
@@ -422,8 +443,8 @@ if(SD.LIVE!==false)ticks.push(stands);
 /* ---------- the time trial ---------- */
 SD.person('sd_courier',{n:'Skid',no:14,met:'Nae brakes. Nae regrets.',g:'m',
   b:['Male_Adult_12'],s:1});
-// (a rider who only holds W beats the first pace by about a quarter of the time, and the last one, falls and all, by a tenth)
-const paceNow=()=>6*Math.min(1.18,Math.pow(1.03,wins('sprint')));
+// (a careful rider at three quarters of full speed, slowing for bends and buses, beats the first pace; the last one wants W held down)
+const paceNow=()=>5.4*Math.min(1.18,Math.pow(1.03,wins('sprint')));
 // he rides: where he should be by now, a body on a bike, out round whatever is coming
 function drive(J,dt){
   const q=J.rd,s=SETS.sprint,P=q.P,e=q.go?q.T-Math.max(0,J.time):0,t=q.c.t;while(q.i<P.length-2&&t[q.i+1]<=e)q.i++;
@@ -483,7 +504,7 @@ SD.kind('sprint',{
     J.time=q.T;J.hold=1;J.late='He\u2019s in. He\u2019s already telling folk.';J.line='Get on the bike';
     const had=LAID&&LAID.plan===plan&&LAID.m;if(had){LAID=null;chalkM.opacity=CHALK}else lift();SD.prop(J,had||chalk(P,plan.g)).castShadow=false;
     const body=n&&n.body;if(s&&body&&ready(body)){s.racing=1;s.leg.visible=false;q.p=new Person(body,undefined,X.scene,false);q.p.g.scale.setScalar(.01*(n&&n.tall||1));if(n)n.hide=true;drive(J,.016)}
-    gates(J);
+    gates(J);J.nar=clearFor(P,PL);
     // turned to look along the way you are going, not at where he was standing
     if(!BK.on)PL.yaw=Math.atan2(-(P[3][0]-PL.x),-(P[3][1]-PL.z))},
   tick(J,dt){
@@ -504,7 +525,7 @@ SD.kind('sprint',{
     if(q.n<n){S.pick();gates(J);return}
     SD.done(J,{pay:Math.min(14,8+Math.floor(Math.max(0,d)/3)),line:SD.L('sprint',d<1.5?'close':'win'+wins('sprint')%2),who:'sd_courier',best:+Math.max(.1,d).toFixed(1),banner:'First tae the line'})},
   end(J,ok){
-    const q=J.rd,n=giver('sd_courier');
+    clearFor(null);const q=J.rd,n=giver('sd_courier');
     // beaten, he is there at the line to say why; he goes back to his spot by himself
     if(n&&ok&&q){const l=q.P.length-1,e=q.P[l],h=head(q.P,l),a=you(n.x,n.z)>9&&SD.safe(e[0]+h[0]*3,e[1]+h[1]*3,12),s=SETS.sprint;
       // (where the line is right by his stand he is beside his bike already, and must not be put through its front wheel)

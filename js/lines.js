@@ -91,7 +91,7 @@ export const TALK={hibs:['Hibees! Come on then!','Away back tae Gorgie!','That\u
  tour:['On your left, the castle. On your right, somebody with a spray can.','This castle\u2019s been besieged twenty-six times. Now it\u2019s coach parties.','Four hundred years of history on your left. Four hundred years of potholes underneath.','People ask me what time the one o\u2019clock gun goes off.','There are dozens of closes off the High Street. I\u2019ve lost folk down most of them.'],
  cab:['Where tae, pal?','Twenty mile an hour. I\u2019ve been overtaken by a pram.','Dinnae get me started on the Sheriffhall roundabout.','Nice heart, that. Keep it aff ma cab.','I went tae the Fringe once. The boy was a tree for an hour.','Quiet the day. Quiet every day.']};
 // lines somebody says once, at a certain moment
-export const ONCE={mine:['hibs','Hey! That was mine!'],flag:['isla','Somebody\u2019s away wi\u2019 ma flag! Get ower here!'],kit:['kit','It\u2019s the kitman. Come and see me at Tynecastle. Bring the paint.'],toon:['isla','That\u2019s Gorgie done. Noo the rest o\u2019 the toon. Open the map.'],leith:['tam','Time we went doon Leith.'],hill:['jean','You wi\u2019 the paint. Fancy a hill?'],hame:['isla','That\u2019s the five. Come hame.'],
+export const ONCE={mine:['hibs','Hey! That was mine!'],flag:['isla','Somebody\u2019s away wi\u2019 ma flag! Get ower here!'],kit:['kit','It\u2019s the kitman. Come and see me at Tynecastle. Bring the paint.'],toon:['isla','That\u2019s the derby done. Eight streets in Gorgie pays fifty quid, mind. Then the rest o\u2019 the toon. Open the map.'],leith:['tam','Time we went doon Leith.'],hill:['jean','You wi\u2019 the paint. Fancy a hill?'],hame:['isla','That\u2019s the five. Come hame.'],
  castle:['tam','No on the castle. It\u2019s suffered enough.'],kirk:['tam','No on a kirk. Yer granny would ken.'],stone:['tam','No on that. That\u2019s for the lads that never came hame.']};
 /* true stories, told on the spot where they happened. at: [lat, lon] */
 export const TALES=[
@@ -590,7 +590,6 @@ sd_clues_slow0_0 M03.13
 sd_photo_offer0_0 M03.12
 sd_photo_offer1_1 M03.8
 sd_photo_win0_0 M03.7
-sd_photo_win1_0 M03.15
 sd_photo_thumb_0 M03.1
 sd_sweep_cue0_0 M20.27
 sd_sweep_win1_0 M20.24
@@ -610,9 +609,6 @@ sd_paper_win1_0 F14.2
 sd_paper_hedge_0 F14.17
 sd_sprint_offer1_0 M12.44
 sd_sprint_win0_0 M12.6
-sd_sprint_win1_0 M12.9
-sd_escort_offer0_1 M08.10
-sd_escort_offer1_0 M08.6
 sd_escort_win1_0 M08.14
 sd_banner_offer0_0 M07.2
 sd_banner_offer1_0 M07.6

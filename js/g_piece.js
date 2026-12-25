@@ -1,10 +1,11 @@
 // A kind of graffiti for designs.js: the piece. HEARTS or GORGIE in big letters over a whole bare wall, in four holds of the key: sketch, fill, outline, shine.
 // Below it, the other lot's variety: about half of the scribbles they have in a district are done again in their other styles.
-import {register, rival, spray, sheetInfo, KINDS} from './designs.js';
+import {register, rival, spray, sheetInfo, front, about, KINDS} from './designs.js';
 import {write, fat, pace} from './strokefont.js';
 import {patches} from './paint.js';
 import {PL, X} from './state.js';
 import {SV} from './save.js';
+import {H} from './world.js';
 
 /* ---------- the letters ---------- */
 const WORDS = ['HEARTS', 'GORGIE'], W = 3.5, HIGH = 1.92;
@@ -118,11 +119,12 @@ function plan(o) {
     star(b[0] + sx * .01, b[1] + sy * .01, s);
   }
   const p = {w: W, h: HIGH, cols, guide: edges.flat(), stages: [{name: 'Sketch', dabs: sketch}, {name: 'Fill', dabs: fill}, {name: 'Outline', dabs: dark}, {name: 'Shine', dabs: shine}]};
-  // designs.js looks for room by the plan's width, and it cannot see the windows in the back of a house. So one that is not begun is wider than any
-  // wall while you look at a wall that is not bare: no plan is shown there, and the key says what it wants. One read back from the save is its true size
+  // designs.js looks for room by the plan's width, and it cannot see the windows in the back of a house, nor what stands in front of a wall. So one that
+  // is not begun is wider than any wall while the place it would go to is not bare and in plain view: no plan is shown there, and the key says what it
+  // wants. One read back from the save is its true size. (designs.js reads the width and writes it back once as it makes the plan: true until then)
   if (o.team === 'hearts' && !(SV.graf || []).some(g => g.kd === 'piece' && g.sd === o.seed)) {
-    let w = W; p.open = 1;
-    Object.defineProperty(p, 'w', {enumerable: true, set: v => { w = v; }, get: () => p.open && PL.wall && !clear(PL.wall, w) ? 99 : w});
+    let w = W, made = false; p.open = 1;
+    Object.defineProperty(p, 'w', {enumerable: true, set: v => { w = v; made = true; }, get: () => made && p.open && PL.wall && !clear(PL.wall, w, p.h) ? 99 : w});
   }
   return p;
 }
@@ -131,11 +133,42 @@ function plan(o) {
 // is there wall and nothing but wall for w metres, with h in the middle? Walls on a street carry a list of what is on them, and designs.js reads that. The
 // backs of houses carry none, and all of them have windows: only a gable (an edge shared with the house next door) has not, and that house may hide part of it
 let last = null;
-function clear(h, w) {
-  const s = h.s, at = Math.round(h.u * 20);
-  if (last && last.s === s && last.at === at && last.w === w) return last.ok;
-  last = {s, at, w, ok: look0(s, h.u, w / 2 + .05)};
+function clear(h, w, hh) {
+  const s = h.s, at = Math.round(h.u * 20), ay = Math.round(h.y * 10), n = patches.length;
+  if (last && last.s === s && last.at === at && last.ay === ay && last.w === w && last.n === n) return last.ok;
+  last = {s, at, ay, w, n, ok: lands(h, w, hh)};
   return last.ok;
+}
+// Where you aim is not always where it goes: room() in designs.js steps along the wall, up to two metres, past a door or your own work. So every place it
+// may come to has to be bare: this goes through them in room()'s own order, and stops at the first that nothing of yours can push it on from
+const STEPS = [];
+[0, .4, -.4, .8, -.8, 1.2, -1.2, 1.6, -1.6, 2, -2].forEach(du => [0, -.25, .25, .5].forEach(dy => STEPS.push([du, dy, Math.abs(du) * .8 + Math.abs(dy)])));
+STEPS.sort((a, b) => a[2] - b[2]);
+function lands(h, w, hh) {
+  const s = h.s, g = H(s.ax + s.dx * h.u + s.nx * .6, s.az + s.dz * h.u + s.nz * .6), a = w / 2 + .04, b = hh / 2 + .04, low = g + b + .2;
+  const y = Math.max(low, Math.min(h.y, Math.max(low, g + 2.45 - b))), been = new Map(), by = about(s, h.u);
+  for (const [du, dy] of STEPS) {
+    const u = h.u + du, v = y + dy;
+    if (v - b < g + .12 || !flat(s, u, v, a, b)) continue;
+    if (front(s, u, w / 2, g, v - hh / 2 + .06, v + hh / 2 - .06, by)) continue;               // room() goes past such a place too
+    if (!been.has(du)) been.set(du, look0(s, u, w / 2 + .05));
+    if (!been.get(du)) return false;
+    if (!patches.some(p => p.s === s && p.team === 'hearts' && Math.abs(p.u - u) < a + 1.6)) return true;
+  }
+  return true;
+}
+// room()'s own test of a place: one material, all in one plane, no glass, no door
+function flat(s, u, y, a, b) {
+  if (!s.ar || !s.ar.length) return u > a && u < s.L - a && y - b > s.y0 && y + b < s.y1;
+  const ni = Math.ceil((a * 2 - .08) / .28), nj = Math.ceil((b * 2 - .08) / .28); let one = null, lo = 9, hi = -9;
+  for (let j = 0; j <= nj; j++) for (let i = 0; i <= ni; i++) {
+    const x = u - a + a * 2 * i / ni, v = y - b + b * 2 * j / nj; let top = null;
+    for (const q of s.ar) if (x >= q[0] && x <= q[1] && v >= q[2] && v <= q[3] && (!top || q[4] > top[4])) top = q;
+    if (!top || /door|sign|glass/.test(top[5]) || one && one !== top[5]) return false;
+    one = top[5]; lo = Math.min(lo, top[4]); hi = Math.max(hi, top[4]);
+    if (hi - lo > .03) return false;
+  }
+  return true;
 }
 function look0(s, u, half) {
   const W = X.G && X.G.W, B = W && W.map && W.map.B;
@@ -173,7 +206,7 @@ function paint(job, stage, i0, i1) {
 }
 
 register({
-  id: 'piece', name: 'Piece', w: W, h: HIGH, T: [30, 30, 30, 30], cost: [45, 45, 45, 45], heat: [10, 10, 10, 10], pay: 40, where: 'blank', variants: WORDS.length, plan, paint,
+  id: 'piece', name: 'Piece', w: W, h: HIGH, T: [30, 30, 30, 30], cost: [45, 45, 45, 45], heat: [10, 10, 10, 10], pay: 40, where: 'blank', variants: WORDS.length, plan, paint, fits: (h, w) => look0(h.s, h.u, w / 2 + .05),
   lock: () => SV.done.derby ? '' : 'After the derby',
   done: () => 'That\u2019s a proper piece. Folk will stop and look.',
   icon: '<path d="M2.6 5.2 7.4 4v5.2l4-.6V3.3L16.2 2v13.6l-4.8 1v-4.4l-4 .7v4.6l-4.8 1z"/><path d="M17.8 5v12.2l-12 2.7v1.9l14.6-3.2V4.4z" opacity=".55"/>'});
@@ -220,4 +253,4 @@ function look() {
   }
 }
 const clock = setInterval(() => { try { look(); } catch (e) { clearInterval(clock); console.warn('their variety left out', e); } }, 1000);
-if (new URLSearchParams(location.search).has('test')) window.PIECE = {plan, list, clear: look0, state: () => ({list: list.length, turn, v, wait, busy: !!busy})};
+if (new URLSearchParams(location.search).has('test')) window.PIECE = {plan, list, clear: look0, hidden: front, lands, state: () => ({list: list.length, turn, v, wait, busy: !!busy})};

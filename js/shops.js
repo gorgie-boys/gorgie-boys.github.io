@@ -145,7 +145,7 @@ export function shopStyle(real,R,kind,area){real=real&&real.replace(/’/g,"'").
   // the last sixty places belong to the closes and the landmarks
   if(d&&!pub&&left<62&&!done.has(d[0]+'|'+d[1])){const m=said['room '+SORT[kind]];if(m&&m.length){d=m[hs(d[0])%m.length];h=false}}
   if(!d){d=l[(nth++*7+Math.floor(R()*2))%l.length];h=true}
-  return{n:d[0],s:d[1],bg:dull(d[2]),fg:d[3],frame:lin(dull(d[4])),face:lin(dull(d[2])),st:d[5],x:(d[6]||'')+(GAR.test(kind)?'D':''),real:!!real,hand:h,k:d[7]||(l===FP&&h&&!k?d[7]:'')||''}}
+  return{n:d[0],s:d[1],bg:dull(d[2]),fg:d[3],frame:lin(dull(d[4],.58)),face:lin(dull(d[2])),st:d[5],x:(d[6]||'')+(GAR.test(kind)?'D':''),real:!!real,hand:h,k:d[7]||(l===FP&&h&&!k?d[7]:'')||''}}
 const FONT={b:'700 S "Trebuchet MS",Arial',c:'700 S "Arial Narrow",Impact,Arial',s:'700 S Georgia,serif',i:'italic 700 S Georgia,serif',w:'900 S Verdana,Arial',l:'400 S "Century Gothic","Segoe UI",Arial'};
 // all the boards of a district share one sheet, four across; it grows as they are painted and goes to the chip no longer than it has to be
 export const ROWS=112,COLS=5,CAP=ROWS*COLS,PX=LITE?.5:.75;let cv,cx,rows=0,n=0;const done=new Map();

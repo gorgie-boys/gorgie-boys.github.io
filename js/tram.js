@@ -41,7 +41,7 @@ export function rails(scene,map){grid(map);const wires=[],arms=[],flat=(p,q,o,w,
     h.forEach((e,i)=>{const[x,z]=Y[i][2],l=e.l,d=Math.hypot(x-l.x,z-l.z)||1,ux=(x-l.x)/d,uz=(z-l.z)/d,ya=l.y+(l.t===2?6.4:6.3),yb=Y[i][1]+.62,ex=x+ux*.35,ez=z+uz*.35,D=d+.35,g=new THREE.CylinderGeometry(.034,.034,Math.hypot(D,yb-ya),6).rotateZ(-Math.PI/2+Math.atan2(yb-ya,D)).rotateY(-Math.atan2(uz,ux)).translate((l.x+ex)/2,(ya+yb)/2,(l.z+ez)/2);arms.push(G(g,[.40,.41,.42],0,40));
       const ins=new THREE.CylinderGeometry(.055,.055,.34,7).rotateZ(-Math.PI/2).rotateY(-Math.atan2(uz,ux)).translate(l.x+ux*.55,ya+(yb-ya)*.55/D,l.z+uz*.55);arms.push(G(ins,[.10,.045,.03],0,40));wires.push(x,yb,z,x,Y[i][1],z,l.x+ux*.1,ya+1.5,l.z+uz*.1,x,yb,z)})}
   if(arms.length&&W.kitMat){const m=new THREE.Mesh(pack(mergeGeometries(arms)),W.kitMat);m.geometry.computeBoundingSphere();m.matrixAutoUpdate=false;scene.add(m);W.lod.push([m,260])}
-  if(wires.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(wires,3));scene.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x15161a})))}
+  if(wires.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(wires,3));scene.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x15161a,transparent:true,opacity:.5,depthWrite:false})))}
   heart(scene);line(map);if(LEN>150)make(scene)}
 // the longest stretch of line that joins end to end
 function line(map){const T=(map.rails||[]).filter(r=>r.k==='tram').map(r=>{const p=[];for(let i=0;i<r.l.length;i+=2)p.push([r.l[i],r.l[i+1]]);return{p}}).filter(r=>r.p.length>1),D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);let best=[],bl=0;

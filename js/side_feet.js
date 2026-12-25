@@ -41,7 +41,7 @@ function lively(dt){if(!SET)return;const p=SET.p,c=p.can;if(!playing()&&!SD.J()&
 const lead=f=>{let b=null,bd=0;for(const n of X.nodes||[]){const g=gap(n,f);if(g<9||g>60)continue;const d=SD.dist(n.x,n.z)-g*.3;if(d>bd&&clear(f.x,f.z,n.x,n.z)){bd=d;b=n}}if(b)f.node=b};
 const say=(f,s=2.2)=>{if(f&&f.p)f.p.tk=s};
 // a small mark over each of them, after the first k markers: the same few objects every frame
-function dots(J,k,l){const D=J.dots||(J.dots=[]);J.t.length=k;for(let i=0;i<l.length;i++){const m=D[i]||(D[i]={x:0,z:0,y:2.2,label:'',main:0});m.x=l[i].x;m.z=l[i].z;J.t.push(m)}}
+function dots(J,k,l){const D=J.dots||(J.dots=[]);J.t.length=k;for(let i=0;i<l.length;i++){const m=D[i]||(D[i]={x:0,z:0,y:2.2,label:'Him',main:0});m.x=l[i].x;m.z=l[i].z;J.t.push(m)}}
 
 // a few of them for the film, side by side: no two with the same face while there is a body loaded that nobody has, and none with yours
 const YOU='Male_Adult_10',CAPS=/Male_Adult_17|Delivery_Male_01/,LADS=['06','16','09','11','01','08','20','12','07','02'].map(n=>'Male_Adult_'+n);let band=9000;
@@ -76,6 +76,10 @@ function wallAt(x,z,far=6){let b=null;const y=footY(x,z)+1.8; // higher than a g
 const PO={x:0,z:0};
 const firm=(x,z)=>{if(cell(x,z)!==0||W.wet&&W.wet(x,z))return false;PO.x=x;PO.z=z;pushOut(PO,.4);
   return hypot(PO.x-x,PO.z-z)<.05&&!W.cars.some(c=>{if(c.dyn)return false;const a=x-c.x,b=z-c.z;return Math.abs(a*c.ux+b*c.uz)<c.l+.35&&Math.abs(-a*c.uz+b*c.ux)<c.w+.35})};
+// is this bit of ground a tram's? Nobody is walked along the rails, or left standing on them (worked out once for each district)
+let TRK=null;const key1=(x,z)=>(floor(x)+4096)*8192+floor(z)+4096;
+const onTram=(x,z)=>{if(!TRK||TRK.m!==W.map){const s=new Set();for(const r of W.map.rails||[])if(r.k==='tram')for(let i=0;i+3<r.l.length;i+=2){const ax=r.l[i],az=r.l[i+1],dx=r.l[i+2]-ax,dz=r.l[i+3]-az,L=hypot(dx,dz)||1;
+    for(let t=0;t<=L;t+=.8)for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)if(a*a+b*b<6)s.add(key1(ax+dx*t/L+a,az+dz*t/L+b))}TRK={m:W.map,s}}return TRK.s.size>0&&TRK.s.has(key1(x,z))};
 // a way on foot from a to b that keeps to the pavement: a metre of road costs as much as six of slab, so roads are crossed, not walked down
 const DX=[1,-1,0,0,1,1,-1,-1],DZ=[0,0,1,-1,1,-1,1,-1],EDGE=34;
 function pavement(a,b){
@@ -88,7 +92,7 @@ function pavement(a,b){
   for(const q of W.map.bars||[])for(let i=0;i<q.l.length-3;i+=2)bar(q.l[i],q.l[i+1],q.l[i+2],q.l[i+3]);
   const met=new Set();for(let i=floor(x0/10);i<=(x0+w)/10;i++)for(let j=floor(z0/10);j<=(z0+h)/10;j++)for(const q of W.segs.get(i+','+j)||[])if(!met.has(q)){met.add(q);const y=footY(q.ax+q.nx*.4,q.az+q.nz*.4);if(q.y1>y+.35&&q.y0<y+1.7)bar(q.ax,q.az,q.ax+q.dx*q.L,q.az+q.dz*q.L)}
   const near=(i,k)=>Math.abs(i%w-k%w)<2&&Math.abs(floor(i/w)-floor(k/w))<2;
-  const of=i=>{if(cost[i])return cost[i];const x=x0+i%w+.5,z=z0+floor(i/w)+.5,c=cell(x,z);let k=c===1?60:10;
+  const of=i=>{if(cost[i])return cost[i];const x=x0+i%w+.5,z=z0+floor(i/w)+.5,c=cell(x,z);let k=c===1||onTram(x,z)?60:10;
     if(c===2||!SD.inIN(x,z)||W.wet&&W.wet(x,z))k=255;else if(cell(x+.7,z)===2||cell(x-.7,z)===2||cell(x,z+.7)===2||cell(x,z-.7)===2)k=near(i,A)||near(i,B)?10:255;return cost[i]=k};
   const guess=i=>{const x=Math.abs(i%w-bx),z=Math.abs(floor(i/w)-bz);return x>z?10*x+4*z:10*z+4*x};
   const Q=Array.from({length:128},()=>[]);let f=guess(A),left=1,seen=0;g[A]=0;Q[f&127].push(A);
@@ -99,7 +103,7 @@ function pavement(a,b){
   const raw=[];for(let i=B;i>=0;i=from[i])raw.push([x0+i%w+.5,z0+floor(i/w)+.5]);raw.reverse();
   // the grid's corners taken off, where that does not take it off the pavement
   for(let t=0;t<3;t++)for(let i=1;i<raw.length-1;i++){const p=raw[i-1],q=raw[i],r=raw[i+1],x=(p[0]+q[0]*2+r[0])/4,z=(p[1]+q[1]*2+r[1])/4;if(cell(x,z)===cell(q[0],q[1])&&cost[(floor(z)-z0)*w+floor(x)-x0]!==255&&cell(x+.4,z)!==2&&cell(x-.4,z)!==2&&cell(x,z+.4)!==2&&cell(x,z-.4)!==2)raw[i]=[x,z]}
-  const p=[[a[0],a[1]]];let len=0,road=0;for(let i=1;i<raw.length;i++){len+=hypot(raw[i][0]-raw[i-1][0],raw[i][1]-raw[i-1][1]);if(cell(raw[i][0],raw[i][1])===1)road++;if(i%3===0)p.push(raw[i])}p.push([b[0],b[1]]);
+  const p=[[a[0],a[1]]];let len=0,road=0;for(let i=1;i<raw.length;i++){len+=hypot(raw[i][0]-raw[i-1][0],raw[i][1]-raw[i-1][1]);if(cell(raw[i][0],raw[i][1])===1||onTram(raw[i][0],raw[i][1]))road++;if(i%3===0)p.push(raw[i])}p.push([b[0],b[1]]);
   return{p,len,road}}
 
 /* ---------- a mate, cornered ---------- */
@@ -203,7 +207,7 @@ function route(d,s,rnd){
   if(d.ground)for(const st of d.streets)for(let i=0;i<st.p.length;i++){const g=hypot(st.p[i][0]-d.ground.x,st.p[i][1]-d.ground.z),a=D0(st.p[i]);if(g<130&&a>110&&a<285)l.push([g+rnd()*40,st,i,1])}
   if(!l.length){for(const q of d.stops){const a=D0([q.x,q.z]);if(a>130&&a<270)l.push([rnd()*60,null,0,0,[q.x,q.z]])}if(d.main)for(let i=0;i<d.main.p.length;i+=3){const a=D0(d.main.p[i]);if(a>140&&a<270)l.push([40+rnd()*60,d.main,i,0])}}
   l.sort((a,b)=>a[0]-b[0]);const got=[];
-  for(let k=0;k<l.length&&k<30&&got.length<1;k+=d.ground?2:1){const[,st,i,g,at]=l[k],q=at?SD.safe(at[0]+2.5,at[1],4):SD.kerb(st,i,1)||SD.kerb(st,i,-1);if(!q||D0(q)<100)continue;const w=pavement([s.x,s.z],q);
+  for(let k=0;k<l.length&&k<30&&got.length<1;k+=d.ground?2:1){const[,st,i,g,at]=l[k],q=at?SD.safe(at[0]+2.5,at[1],4):SD.kerb(st,i,1)||SD.kerb(st,i,-1);if(!q||D0(q)<100||onTram(q[0],q[1]))continue;const w=pavement([s.x,s.z],q);
     if(!w||w.len<140||w.len>335||w.road>w.len*.3)continue;got.push({way:w.p,len:w.len,x:q[0],z:q[1],ground:g,street:SD.streetOf(q[0],q[1])})}
   if(got.length)routes.set(key,[...(had||[]),...got]);return got[0]||null}
 SD.kind('escort',{
@@ -221,7 +225,7 @@ SD.kind('escort',{
     const l=[],m=d.main;if(!m)return null;for(const q of d.stops)if(m.p.some(p=>hypot(p[0]-q.x,p[1]-q.z)<m.w/2+9)){const s=SD.safe(q.x+3,q.z,3);if(s)l.push(s)}
     for(let i=1;i<m.p.length;i+=4)for(const k of[1,-1]){const q=SD.kerb(m,i,k);if(q)l.push(q)}
     // not on top of anybody in the story, and the right walk from the ground if there is one
-    const o=l.filter(q=>npcs.every(n=>n.key==='sd_scarf'||n.extra||hypot(n.x-q[0],n.z-q[1])>28)).map(q=>[rnd()*40+(d.ground?Math.abs(hypot(q[0]-d.ground.x,q[1]-d.ground.z)-205):0),q]).sort((a,b)=>a[0]-b[0]);
+    const o=l.filter(q=>!onTram(q[0],q[1])&&npcs.every(n=>n.key==='sd_scarf'||n.extra||hypot(n.x-q[0],n.z-q[1])>28)).map(q=>[rnd()*40+(d.ground?Math.abs(hypot(q[0]-d.ground.x,q[1]-d.ground.z)-205):0),q]).sort((a,b)=>a[0]-b[0]);
     for(let i=0;i<o.length&&i<6;i++){const s={x:o[i][1][0],z:o[i][1][1]};const r=route(d,s,rnd);if(r){made={key:Math.round(s.x)+','+Math.round(s.z),r};return s}}return null},
   plan(d,rnd,s){const r=s&&route(d,s,rnd);return r&&{...r,n:TEN}},
   look:p=>{const n=who('sd_scarf'),r=n&&rackAt(n),o=[],e=p.see||(p.see=farEnd(p));if(r)o.push(SD.at(r[0],r[1],{y:1.55,r:2.1,h:.05,fov:34,dir:[sin(n.yaw),cos(n.yaw)]}));
@@ -255,8 +259,8 @@ SD.kind('escort',{
     if(J.tr&&!bad&&!l.length&&J.bk<1){J.bk=5;SD.bark(n,one('escort','onward'))}J.tr=bad;
     // the patter, on the quiet bits
     if(l.length||bad||d>12||J.here||J.bk>-1)J.hush=max(J.hush,3);else if((J.hush-=dt)<0){J.hush=9+Math.random()*4;SD.bark(n,SD.L('escort','walk',undefined,J.pt++).t)}
-    n.wait=!!(d>14||bad);n.act=bad?'angry':'stand';
-    if(d>14&&!bad){J.line='Stay wi\u2019 Rab';if(J.bk<0){J.bk=7;SD.bark(n,one('escort','wait'))}}else J.line=(bad?'Get them aff him. ':'Walk him doon. ')+(J.left===1?'One scarf left':J.left+' scarves');
+    /* one distance to lose him, a nearer one to have him back, or the words flicker */J.far=d>(J.far?11:14);n.wait=!!(J.far||bad);n.act=bad?'angry':'stand';
+    if(J.far&&!bad){J.line='Stay wi\u2019 Rab';if(J.bk<0){J.bk=7;SD.bark(n,one('escort','wait'))}}else J.line=(bad?'Get them aff him. ':'Walk him doon. ')+(J.left===1?'One scarf left':J.left+' scarves');
     if(d>60){if((J.gone+=dt)>8){SD.fail(J,'Ye left him. So did the scarves.');return}}else J.gone=0;
     // there: and nobody hanging on to him
     if(J.here&&d<14&&(past||!l.some(f=>gap(f,n)<10||f.d<10)))SD.done(J,{pay:4+J.left,line:SD.L('escort',J.left>7?'win0':'win1'),npc:n,best:J.left,banner:J.left===TEN?'A\u2019 ten':`${J.left} scarves left`})},
