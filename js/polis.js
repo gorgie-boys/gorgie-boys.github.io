@@ -124,7 +124,7 @@ export const grabWord=()=>touch()?'Tap Struggle':`Tap ${keyName('left')} and ${k
 export function struck(f,kind){if(f.team!=='police')return;if(kind!=='shove'&&!P.wn){P.wn=1;toast('Hit the polis and the fine doubles. And more of them come.',1)}if(!P.cops.includes(f)){if(!P.old.includes(f))return;P.cops.push(...P.old.splice(0))}if(P.st!=='chase')after(f)}
 // one of them on the deck brings two more, and doubles what it costs you
 function decked(f){if(f.dn)return;f.dn=1;P.k=2;if(P.cops.length+P.more.length*2<6){P.more.push(X.t+18+R()*10);toast('Two more on their way. The fine\u2019s doubled.',1)}}
-function more(){if(P.more.length&&X.t>P.more[0]){if(arrive(2,1)){P.more.shift();S.siren(1,.36,1,pan(P.cops.at(-1)))}else P.more[0]=X.t+2}}
+function more(){if(P.more.length&&X.t>P.more[0]){if(arrive(2,1)){P.more.shift();S.siren(1,.28,1,pan(P.cops.at(-1)))}else P.more[0]=X.t+2}}
 function search(){P.st='search';P.t=0;if(!P.fl)P.fl=new A.Flow();P.fl.to(P.lx,P.lz,110);let i=0;for(const f of P.cops)if(f.state!=='down'){f.state='scene';f.t=0;f.to=[P.lx,P.lz];f.fl=P.fl;f.arr=2.5+i++*1.6;f.pace=4.2;f.act=null;f.look=Math.atan2(P.lx-f.x,P.lz-f.z)+(R()-.5)}}
 function hiding(){if(P.hide>0||W.room)return'in';const gx=PL.x+TILE.o[0],gz=PL.z+TILE.o[1];for(const y of YARDS)if(Math.hypot(gx-y[0],gz-y[1])<y[2])return'kirkyard';const s=A.streetAt(PL.x,PL.z);if(s&&CLOSE.test(s))return'close';let n=0;for(const f of folk)if(f.d<5.5&&++n>=6)return'crowd';return''}
 function escaped(k='lost'){const s=SV.polis;s.esc++;s.run=(s.run||0)+1;s.n=(s.n||0)+1;s.long=Math.max(s.long,Math.round(P.ch));save();banner('Lost them.',(s.run>1?`That\u2019s ${s.run} in a row. `:'')+(s.lift?`Slipped them ${s.esc}, lifted ${s.lift}.`:'Never lifted.'),3);for(const f of P.cops)if(f.state!=='down'&&f.d<45){line(f,k);break}off();idle(25,'Clear')}
@@ -194,7 +194,7 @@ export function tick(dt,api){A=api;if(P.grip&&X.t-P.gt>.5)P.grip=0;
     else{P.c+=dt*(P.hit?1.6:1);if(P.c>=8){if(ok){if(w.d<24&&P.vis&&!(w.fear>0))line(w,'done');w.does='idle';w.gawk=P.hit?0:3}P.st='coming';P.t=0;P.try=0;P.eta=eta()*(P.hit?.6:1);toast('The polis are coming.',1)}}
     if(P.st===st)bar(dt,35+25*cl(P.c/8,0,1),'Phoning')}
   else if(st==='coming'){if(P.t>P.eta*.55&&!P.sir){P.sir=1;S.siren(1,.20)}
-    if(P.t>=P.eta&&(P.try-=dt)<0){P.try=1.5;if(Math.hypot(PL.x-P.x,PL.z-P.z)>260){toast('The polis came and found nobody.');idle(5)}else if(ready('Police_Male_03')||P.t>P.eta+15){if(arrive(2)){S.siren(1,.36,1,pan(P.cops[0]));P.st='scene';P.t=0;P.look=0;P.q=0;toast('The polis are round the corner.',1)}else if(P.t>P.eta+14){toast('The polis never showed.');idle(15)}}}
+    if(P.t>=P.eta&&(P.try-=dt)<0){P.try=1.5;if(Math.hypot(PL.x-P.x,PL.z-P.z)>260){toast('The polis came and found nobody.');idle(5)}else if(ready('Police_Male_03')||P.t>P.eta+15){if(arrive(2)){S.siren(1,.28,1,pan(P.cops[0]));P.st='scene';P.t=0;P.look=0;P.q=0;toast('The polis are round the corner.',1)}else if(P.t>P.eta+14){toast('The polis never showed.');idle(15)}}}
     if(P.st===st)bar(dt,60+40*cl(P.t/P.eta,0,1),'Coming')}
   else if(st==='scene'){const f0=spotted();if(!P.cops.length)idle(10);else if(f0)after(f0);else{let here=1;for(const f of P.cops)if(f.state==='scene')here=0;else if(f.state==='down')decked(f);
       // nobody about: a look at the wall, a word with whoever phoned, and away
