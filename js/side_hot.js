@@ -109,7 +109,9 @@ const loaded=giver=>{const g=WHO[giver][1],l=strangers().filter(ready);return(l.
 // how far off the nearest wearer of each body is (somebody who is in the scene: nought), so that the man at the far end is not the double of the one at your elbow
 function worn(s){const m=new Map(),put=(f,d)=>{const n=f.body||f.name||f.p&&f.p.name;if(n&&!(m.get(n)<=d))m.set(n,d)};
   for(const f of[...fans,...folk,...JB.npcs])put(f,hypot(f.x-PL.x,f.z-PL.z));if(s)for(const e of s.extras)put(e,0);return n=>min(60,m.has(n)?m.get(n):60)}
-function face(key,giver,s){const w=WHO[key],off=worn(s);if(w[1]&&ready(w[1])&&off(w[1])>=60)return w[1];
+// (never the giver's own face: he is not the man at the far end)
+const apart=(key,giver)=>{if(WHO[key][1]===WHO[giver][1])WHO[key][1]=''};
+function face(key,giver,s){apart(key,giver);const w=WHO[key],off=worn(s);if(w[1]&&ready(w[1])&&off(w[1])>=60)return w[1];
   // a body the story uses counts as somewhat nearer than it is; the furthest wins
   const own=new Set(Object.entries(WHO).filter(([k])=>k!==key).map(([,q])=>q[1])),g=WHO[giver][1],v=n=>off(n)-(own.has(n)?12:0),
     l=[...new Set([...loaded(giver),...locals().filter(ready)])].filter(n=>!isFem(n)&&n!==g).sort((a,b)=>v(b)-v(a));
@@ -172,7 +174,7 @@ SD.kind('supper',{
       c.C('d','at',m,{o:q,d:2.6,do:s=>{const[x,z]=step(p);stander(s,face('sd_punter','sd_chippy',s),null,x,z,Math.atan2(p.nx,p.nz),'wait')}}),
       c.L(2,'two',{cut:[.55,'cu']})]},
   begin(J,p){J.p=p;J.w=1;J.full=p.len*.75+20;J.part=1;J.hu=PL.hurt;J.d0=SD.dist(p.x,p.z);SD.mark(J,p.x,p.z,p.street,{main:1});
-    const[x,z]=step(p),n=J.man=SD.npc(J,'sd_punter',x,z,Math.atan2(p.nx,p.nz));n.act='wait';
+    apart('sd_punter','sd_chippy');const[x,z]=step(p),n=J.man=SD.npc(J,'sd_punter',x,z,Math.atan2(p.nx,p.nz));n.act='wait';
     // two lads who have not had their tea, round a corner about half way
     const q=ahead([p.sx,p.sz],[p.x,p.z],.42,.72);J.lads=q?SD.gang(J,null,2,q,{exact:1,state:'hold',kind:'scarfer'}):[];for(const f of J.lads){f.look=Math.atan2(p.sx-q[0],p.sz-q[1]);f.act='lookabout'}
     X.empty=true;carry('supper',()=>[J.w,1])},
@@ -270,7 +272,7 @@ SD.kind('pie',{
       c.L(1,'ots',{cut:[.36,'at',close('pie')]}),
       c.L(2,'two',{cut:[.5,'cu']})]},
   begin(J,p){J.p=p;J.left=1;J.part=1;J.time=Math.round(p.len/2.2+40);J.late='That\u2019s the whistle.';J.sx=J.sz=J.ux=J.uz=0;J.vx=J.vz=0;J.om=0;J.q=[];SD.mark(J,p.x,p.z,'Dougie',{main:1});
-    const n=J.man=SD.npc(J,'sd_queue',p.x,p.z,p.yaw);n.act='lookabout';gather(J,p);X.empty=true;carry('pie',()=>[.35+.65*J.left,J.left,J.sx,J.sz])},
+    apart('sd_queue','sd_pie');const n=J.man=SD.npc(J,'sd_queue',p.x,p.z,p.yaw);n.act='lookabout';gather(J,p);X.empty=true;carry('pie',()=>[.35+.65*J.left,J.left,J.sx,J.sz])},
   tick(J,dt){const p=J.p,d=SD.dist(p.x,p.z),v=speed();
     // the rest of the queue is there by the time you can see it
     if(!J.lined&&d<105){J.lined=1;queue(p).forEach((n,i)=>{const q=p.line[i],f=new Fan('hearts',q[0],q[1],'queue',{state:'hold',shirt:true,stay:1,name:n});f.jobbed=1;f.calm=1;f.yaw=f.look=p.yaw;f.act=WAIT[i];J.q.push(f)})}
