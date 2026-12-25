@@ -21,7 +21,7 @@ import * as JB from './jobs.js';
 import {ticks,dead} from './plug.js';
 
 /* ---------- what is switched on ---------- */
-export const ON=[];                                            // packages in the game: filled by whoever joins them up, nobody else
+export const ON=['wheels','hot','quiet','feet','eye'];         // packages in the game: filled by whoever joins them up, nobody else
 const ALL=['wheels','hot','quiet','feet','eye'];               // packages there are
 const Q=new URLSearchParams(location.search);
 export const LIVE=!Q.has('noside');
@@ -226,7 +226,9 @@ function renew(j){const K=KINDS[j.kind],p=planFor(K,{x:j.xz[0],z:j.xz[1]},'again
 // one kind a second is tried in a new district, so that nothing stutters
 function setStands(){
   if(fresh){fresh=0;todo=Object.values(KINDS).filter(K=>K.form==='stand'&&!(X.side||[]).some(j=>j.kind===K.id));fit=[]}
-  if(!todo||X.job||X.talk)return;const K=todo.shift();
+  if(!todo||X.job||X.talk)return;
+  // somebody whose body has not come yet does not keep the rest off the street: with three to put out, five more looks are enough
+  if(fit.length>2&&todo.every(K=>K.tries>5))todo=[];const K=todo.shift();
   if(K){try{const s=body(K.who)&&K.spot&&K.spot(D(),rng(seedOf(K,'spot')));if(s){const p=planFor(K,s);if(p)fit.push([K,s,p])}else if(!body(K.who)&&(K.tries=(K.tries||0)+1)<90)todo.push(K)}catch(e){oops('spot '+K.id,e)}return}
   todo=null;const n=SV.side.n,r=SV.side.r,o=X.side||[];fit.sort((a,b)=>(n[a[0].id]||0)-(n[b[0].id]||0)||hash(TILE.k+a[0].id+r)-hash(TILE.k+b[0].id+r));
   const far=(s,l,d)=>l.every(q=>hypot(q.x-s.x,q.z-s.z)>d);
@@ -261,7 +263,7 @@ export function tick(dt){
 /* ---------- handles for a test page ---------- */
 if(LIVE&&Q.has('test'))queueMicrotask(function put(){if(!X.G||!X.G.JB){setTimeout(put,200);return}X.G.SD={
   kinds:()=>Object.keys(KINDS),D,safe,reach,trail,voiceList,auto:v=>{auto=!!v;if(v)quiet=2},plan:(id,seed=0)=>{const K=KINDS[id],s=K.spot?K.spot(D(),rng('t'+seed)):{x:PL.x,z:PL.z};return s&&planFor(K,s,'t'+seed)},
-  show(id,seed=0){const K=KINDS[id];if(!body(K.who))return'no body yet';const s=K.spot(D(),rng('t'+seed));if(!s)return null;const p=planFor(K,s,'t'+seed);if(!p)return null;X.side=(X.side||[]).filter(j=>j.kind!==id);X.side.push(stand(K,s,p));JB.arrived();return[s.x,s.z]},
+  show(id,seed=0){const K=KINDS[id];if(!body(K.who))return'no body yet';const s=K.spot(D(),rng('t'+seed));if(!s)return null;const p=planFor(K,s,'t'+seed);if(!p)return null;const was=PEOPLE[K.who]&&JB.who(K.who);if(was)was.remove();X.side=(X.side||[]).filter(j=>j.kind!==id);X.side.push(stand(K,s,p));JB.arrived();return[s.x,s.z]},
   ring:(id,seed=0)=>ringUp(KINDS[id],'t'+seed),state:()=>({on:want,side:(X.side||[]).map(j=>j.kind),wait:wait&&wait.K.id,run:RUN&&RUN.g.kind,out:!!OUT,late:!!LATE,extra:EXTRA.length,quiet}),
   force(id,seed=0){const K=KINDS[id],s=K.spot?K.spot(D(),rng('t'+seed)):{x:PL.x,z:PL.z},p=s&&planFor(K,s,'t'+seed);if(!p)return null;JB.start(desc(K,p,K.form==='stand'?[s.x,s.z]:[PL.x,PL.z],safe(PL.x,PL.z,6)||[PL.x,PL.z]));return p}}});
 
