@@ -8,7 +8,7 @@
    high over your head the rest of the time. Football rivalry only in here: nothing else. */
 import * as THREE from 'three';
 import {PL,X,fans,cl,R} from './state.js';
-import {W,H,MAT,cell} from './world.js';
+import {W,H,MAT,cell,near as walls,go as go1} from './world.js';
 import {T as TILE} from './tile.js';
 import {Person,ready,need} from './people.js';
 import {SV,save} from './save.js';
@@ -71,19 +71,38 @@ const COST={er:4,gorgie:4,dalry:4,walk:4,leith:5,toon:5,toll:5,old:6,grass:6,ros
 // Theirs is given here: [the name lettered over the door, the name in the map, the middle of the hand-built house as mile.js has it, the door, the way out of it], city metres
 const HAND=[['The Crooked Deacon',"Deacon Brodie's Tavern",2505,-1216,2529.01,-1217.09,.191,.982],['Greyfriars Boaby\u2019s Bar','Greyfriars Bobby',2622.05,-921.85,2621.78,-922.36,.888,-.460]];
 let list=null,at=null;
-// the pubs of this district: every pub or bar that has a shopfront and a door of its own
+// can you walk away from here? taken in steps a person could take: a lane too narrow to get down, or a yard with no way out of it, is no place for a door
+const free=(x,z)=>{if(cell(x,z)===2)return false;const step=(a,b,k)=>go1({x:a+Math.cos(k*.7854)*.5,z:b+Math.sin(k*.7854)*.5},a,b,.36),far=q=>Math.hypot(q.x-x,q.z-z)>14;
+  for(let k=0;k<8;k++){let q={x,z};for(let i=0;i<36&&!far(q);i++)q=step(q.x,q.z,k);if(far(q))return true}
+  const S=new Set(),Q=[{x,z}];for(let h=0;h<Q.length&&h<900;h++)for(let k=0;k<8;k++){const q=step(Q[h].x,Q[h].z,k),n=Math.round(q.x*3)+','+Math.round(q.z*3);if(S.has(n))continue;if(far(q))return true;S.add(n);Q.push(q)}return false};
+// a door on the front of house b nearest to (x,z) that a person can walk up to: a real one if there is one close by, or else the wall. b null: whichever wall is nearest, for the big hotels, which are built by hand. [the wall, the way out]
+function front(b,x,z){const c=[],seen=new Set();let m=null;for(let i=-3;i<4;i++)for(let j=-3;j<4;j++)for(const s of walls(x+i*10,z+j*10)){if(seen.has(s))continue;seen.add(s);if(s.L<1.6||(b===null?s.y1-H(s.ax+s.nx,s.az+s.nz)<2.5:s.b!==b||!s.fr))continue;
+    const u=cl((x-s.ax)*s.dx+(z-s.az)*s.dz,.8,s.L-.8),X=s.ax+s.dx*u,Z=s.az+s.dz*u,d=Math.hypot(X-x,Z-z);if(d<30)c.push([d,X,Z,s.nx,s.nz])}
+  c.sort((p,q)=>p[0]-q[0]);for(const q of c)if(free(q[1]+q[3]*.95,q[2]+q[4]*.95)){m=q.slice(1);break}
+  if(m){let e=6,g=null;for(const q of W.doors){const d=Math.hypot(q.x-m[0],q.z-m[1]);if(d<e&&q.nx*m[2]+q.nz*m[3]>.95&&free(q.x+q.nx*.95,q.z+q.nz*.95)){e=d;g=q}}if(g)m=[g.x,g.z,g.nx,g.nz]}return m}
+const stand=(p,m)=>{p.wx=m[0];p.wz=m[1];p.nx=m[2];p.nz=m[3];p.x=m[0]+m[2]*.95;p.z=m[1]+m[3]*.95};
+// every pub the map has, by the house it is in
+const each=fn=>{const l=W.map&&W.map.shops||{};for(const b in l)for(const q of l[b])if(/^(pub|bar)$/.test(q[2]||'')&&q[3])fn(+b,q)};
+// a shopfront nobody can get to: the same house may have a side to the street, or else it is asked for at the nearest wall that is on one
+function yards(){for(const p of list)if(!free(p.x,p.z))each((b,q)=>{if(fix(q[3])!==p.real||Math.hypot(q[4]-p.x,q[5]-p.z)>40)return;const m=front(b,q[4],q[5])||front(null,q[4],q[5]);if(m)stand(p,m)})}
+// and a pub that never got a shopfront, because its wall is too short for one or its house is of another kind, is still a pub
+function strays(ox,oz){each((b,q)=>{const real=fix(q[3]),x=q[4],z=q[5];if(x<-450||x>510||z<-360||z>360||list.some(p=>p.real===real&&Math.hypot(p.x-x,p.z-z)<70))return;const m=front(b,x,z)||front(null,x,z);if(!m)return;
+  let id=-1,bd=70;PUBS.forEach((r,i)=>{if(fix(r[0])!==real)return;const e=Math.hypot(r[1]-x-ox,r[2]-z-oz);if(e<bd){bd=e;id=i}});if(id<0||list.some(p=>p.id===id))return;
+  const name=pubName(real).replace(/'/g,'\u2019'),st=streetAt(m[0]+m[2],m[1]+m[3])||'',area=part(x+ox,z+oz,st.replace(/ (East|West)$/,''),real),p={s:{n:name},name,real,id,st,area,cost:COST[area],down:false};stand(p,m);list.push(p)})}
+// the pubs of this district: every pub or bar the map has
 export function pubs(){if(list&&at===W.shopf)return list;if(!W.shopf)return[];at=W.shopf;list=[];const[ox,oz]=TILE.o;
   for(const s of W.shopf){if(!/^(pub|bar)$/.test(s.kind||''))continue;const u=s.dm??s.z-.795,w=s.P(u,0,0),real=fix(s.rn);let d=s.P(u,0,.95);
     // where you stand to ask: on the pavement if there is any
     for(const k of[.95,.7,1.25,.5,1.6]){const q=s.P(u,0,k);if(cell(q[0],q[2])===0){d=q;break}}const X0=w[0]+ox,Z0=w[2]+oz;
     let id=-1,bd=70;PUBS.forEach((q,i)=>{if(q[0]!==real)return;const e=Math.hypot(q[1]-X0,q[2]-Z0);if(e<bd){bd=e;id=i}});
     const name=(s.n&&!PLAIN.test(s.n)?s.n:real?pubName(real):s.n||'Public Bar').replace(/'/g,'\u2019'),st=streetAt(d[0],d[2])||'',area=part(X0,Z0,st.replace(/ (East|West)$/,''),real);
-    list.push({s,x:d[0],z:d[2],wx:w[0],wz:w[2],nx:d[0]-w[0],nz:d[2]-w[2],name,real,id:id<0?'x'+Math.round(X0/15)+'_'+Math.round(Z0/15):id,st,area,cost:COST[area],shut:!!s.closed})}
+    list.push({s,x:d[0],z:d[2],wx:w[0],wz:w[2],nx:d[0]-w[0],nz:d[2]-w[2],name,real,id:id<0?'x'+Math.round(X0/15)+'_'+Math.round(Z0/15):id,st,area,cost:COST[area],down:!!s.closed})}
   // the hand-built ones, wherever the district is the one that builds them (the same test as civic.js plan())
   {const b=W.map&&W.map.b;if(b)for(const[n,real,cx,cz,X0,Z0,ux,uz]of HAND){const lx=cx-ox,lz=cz-oz;if(!(lx>b[0]+3&&lx<b[1]-3&&lz>b[2]+3&&lz<b[3]-3)||list.some(p=>p.real===real))continue;const wx=X0-ox,wz=Z0-oz;let d=[wx+ux*.95,wz+uz*.95];
     for(const k of[.95,.7,1.25,.5,1.6]){const x=wx+ux*k,z=wz+uz*k;if(cell(x,z)===0){d=[x,z];break}}let id=-1,bd=70;PUBS.forEach((q,i)=>{if(q[0]!==real)return;const e=Math.hypot(q[1]-X0,q[2]-Z0);if(e<bd){bd=e;id=i}});
-    const st=streetAt(d[0],d[1])||'',area=part(X0,Z0,st.replace(/ (East|West)$/,''),real);list.push({s:{n},x:d[0],z:d[1],wx,wz,nx:d[0]-wx,nz:d[1]-wz,name:n,real,id:id<0?'x'+Math.round(X0/15)+'_'+Math.round(Z0/15):id,st,area,cost:COST[area],shut:false})}}
-  for(const p of list){const l=Math.hypot(p.nx,p.nz)||1;p.nx/=l;p.nz/=l;const f=()=>go(p);p.buy=[`A pint in ${p.name}  \u00a3${p.cost}`,f];p.use=p.area==='er'?[`Chance a pint in ${p.name}`,f]:p.buy;p.soon=[`${p.name}: ye were just in`,f];p.no=[`${p.name}: shut the day`,()=>HUD.toast('Shutters are doon. Try the next yin.')]}
+    const st=streetAt(d[0],d[1])||'',area=part(X0,Z0,st.replace(/ (East|West)$/,''),real);list.push({s:{n},x:d[0],z:d[1],wx,wz,nx:d[0]-wx,nz:d[1]-wz,name:n,real,id:id<0?'x'+Math.round(X0/15)+'_'+Math.round(Z0/15):id,st,area,cost:COST[area],down:false})}}
+  yards();strays(ox,oz);
+  for(const p of list){const l=Math.hypot(p.nx,p.nz)||1;p.nx/=l;p.nz/=l;const f=()=>go(p);p.buy=[`${p.down?'Chap the shutters at':'A pint in'} ${p.name}  \u00a3${p.cost}`,f];p.use=p.area==='er'?[`Chance a pint in ${p.name}`,f]:p.buy;p.soon=[`${p.name}: ye were just in`,f]}
   wake();return list}
 const been=()=>SV.pubs||(SV.pubs={});
 // what the pause screen says
@@ -103,7 +122,7 @@ function wake(){try{const o=JSON.parse(sessionStorage.getItem(KEY)||'null');if(!
 // hurt, and good for the price of it: no rule of the house comes between that and a pint (tap water is not a pint: the skint still wait their five minutes)
 const sore=p=>PL.hp<100&&SV.quid>=p.cost;
 // G at a pub door: the line at the bottom of the screen and what the key does
-export function near(){if(busy())return null;const t=X.t;for(const p of pubs()){const dx=PL.x-p.x,dz=PL.z-p.z;if(dx*dx+dz*dz<5.3)return p.shut?p.no:sore(p)?p.buy:p.area!=='er'&&p.t!==undefined&&t-p.t<300?p.soon:p.use}return null}
+export function near(){if(busy())return null;const t=X.t;for(const p of pubs()){const dx=PL.x-p.x,dz=PL.z-p.z;if(dx*dx+dz*dz<5.3)return sore(p)?p.buy:p.area!=='er'&&p.t!==undefined&&t-p.t<300?p.soon:p.use}return null}
 const say=(l,k)=>{let i=Math.floor(R()*l.length);if(l.length>1&&l[i]===last[k])i=(i+1)%l.length;last[k]=l[i];return l[i]};
 function line(p,first){const n=NAMED.find(q=>q[0].test(p.real));if(n&&(first||R()<.34))return n[1];const a=SAY[p.area];return a&&R()<.62?say(a,p.area):say(SAY.any,'any')}
 // lying low: nobody in a uniform saw you go in, so the search goes cold; if they did, they are at the door when you come out
@@ -256,11 +275,11 @@ function out(){const c=cut;if(!c)return;cut=null;X.skip=null;shot(null);HUD.cine
 /* ---------- every frame ---------- */
 // said once in a save, in the first quiet moment after you have been hurt: where health comes from. Held on screen long enough to read
 const TELL='Sair yin, that. Any pub door: a pint pits ye back tae full health.';let tell=0,ouch=0;
-export function tick(dt){const G=X.G;if(!G)return;if(!G.pubMarks){G.pubs=tally;G.pubMarks=marks;G.pubList=()=>pubs().map(p=>({name:p.name,real:p.real,board:p.s.n,x:+p.x.toFixed(1),z:+p.z.toFixed(1),wx:+p.wx.toFixed(1),wz:+p.wz.toFixed(1),id:p.id,area:p.area,cost:p.cost,shut:p.shut,st:p.st,cell:cell(p.x,p.z)}));G.pint=(i,o={})=>{const p=pubs()[i];if(!p)return null;if(o.skint)SV.quid=0;else if(o.quid!==undefined)SV.quid=o.quid;if(o.at){PL.x=p.x;PL.z=p.z}go(p);return p.name};G.pubState=()=>({cut:cut&&{t:+cut.t.toFixed(2),no:!!cut.no,T2:+cut.T2.toFixed(2)},tip:+tip.toFixed(1),off:+(off-X.t).toFixed(0),drunk:drunk.length,tris:grp?grp.tris:0,staff:man&&man.name,reg:reg&&reg.root.visible&&reg.name,words:dom?dom.lastChild.textContent:''})}
+export function tick(dt){const G=X.G;if(!G)return;if(!G.pubMarks){G.pubs=tally;G.pubMarks=marks;G.pubList=()=>pubs().map(p=>({name:p.name,real:p.real,board:p.s.n,x:+p.x.toFixed(1),z:+p.z.toFixed(1),wx:+p.wx.toFixed(1),wz:+p.wz.toFixed(1),id:p.id,area:p.area,cost:p.cost,down:p.down,st:p.st,cell:cell(p.x,p.z)}));G.pint=(i,o={})=>{const p=pubs()[i];if(!p)return null;if(o.skint)SV.quid=0;else if(o.quid!==undefined)SV.quid=o.quid;if(o.at){PL.x=p.x;PL.z=p.z}go(p);return p.name};G.pubState=()=>({cut:cut&&{t:+cut.t.toFixed(2),no:!!cut.no,T2:+cut.T2.toFixed(2)},tip:+tip.toFixed(1),off:+(off-X.t).toFixed(0),drunk:drunk.length,tris:grp?grp.tris:0,staff:man&&man.name,reg:reg&&reg.root.visible&&reg.name,words:dom?dom.lastChild.textContent:''})}
   if(cut){if(cut.no){const f=cut.l[0];if(f&&f.p&&cut.t<cut.T2-.4)f.p.tk=.3;if((cut.t+=dt)>cut.T2)out()}else roll(dt);return}
   if((scan-=dt)<0){scan=.6;const b=been();let nd=900,np=null;for(const p of pubs()){const dx=PL.x-p.x,dz=PL.z-p.z,d=dx*dx+dz*dz;if(d<nd){nd=d;np=p}if(!b[p.id]&&d<1600)b[p.id]=1}
     // whoever is on shift in the nearest pub is fetched before you reach the door; and nobody is served on a bike
-    if(np&&!np.shut){const a=who(np,0),c=who(np,1);if(a)need(a);if(c)need(c);if(BK.on&&nd<7&&X.t>bikeT){bikeT=X.t+25;HUD.toast('Nae bikes at the bar. Hop aff and try the door.')}}
+    if(np){const a=who(np,0),c=who(np,1);if(a)need(a);if(c)need(c);if(BK.on&&nd<7&&X.t>bikeT){bikeT=X.t+25;HUD.toast('Nae bikes at the bar. Hop aff and try the door.')}}
     if(PL.hp<80)ouch=1;if(tell>X.t)HUD.toast(TELL,1);else if(ouch&&!SV.pints&&PL.hp>0&&X.on&&!busy()){const o=SV.once||(SV.once={});if(!o.pint&&!fans.some(f=>f.state==='chase'&&f.team!=='hearts'&&f.d<16)){o.pint=1;tell=X.t+4;HUD.toast(TELL,1);save()}}}
   // three in ten minutes: you walk and aim a wee bit squint for a minute. Never in a boss fight, never in the last half minute of a job against the clock
   if(tip>0){tip-=dt;if(tip<=0)HUD.toast('Head\u2019s clear.');else if(X.on&&!X.boss&&!(X.job&&X.job.time<30)&&PL.down<=0){const k=Math.min(1,tip/6,(60-tip)/3)*(SV.set.shake?1:.35),t=X.t;
