@@ -81,7 +81,7 @@ export function struggle(k){if(!(PL.nab>0)||X.strug===k)return;X.strug=k;PL.arre
 /* ---------- the can ---------- */
 const at=(h,x=0,y=0)=>V(h.s.ax+h.s.dx*(h.u+x)+h.s.nx*.02,h.y+y,h.s.az+h.s.dz*(h.u+x)+h.s.nz*.02);
 export function shake(){if(PL.mode==='none'||X.rattle>0||PL.down>0)return;if(PL.mode==='fists'){PL.mode='can';PL.auto=0}X.rattle=1.1;S.rattle();setTimeout(S.rattle,520);did('shake')}
-function begin(E,d){if(X.job&&X.job.floor)return;const o=X.sten;if(o&&o.off&&X.t-o.off<10&&Math.hypot(o.c.x-PL.x,o.c.z-PL.z)<3.4&&PL.can>2){o.off=0;o.g=.2;return}X.sten=null;
+function begin(E,d){if(X.job&&X.job.floor)return;const o=X.sten;if(o&&o.off&&X.t-o.off<10&&Math.hypot(o.c.x-PL.x,o.c.z-PL.z)<3.4&&PL.can>2&&(!hook.same||hook.same(o))){o.off=0;o.g=.2;return}X.sten=null;
   if(PL.can<=2){flashRing();S.dry();nag(empty9());return}
   const h=PL.wall&&PL.wall.t<3.2?PL.wall:null;if(!h){flashRing();S.tap();nag(rayWall(E,d,12)?'Too far. Get within arm\u2019s reach.':'Walls only, pal.');return}
   const no=refuse(h.s);if(no){flashRing();S.tap();nag(no,1,6);return}

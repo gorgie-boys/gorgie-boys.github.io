@@ -1,7 +1,7 @@
 // Kinds of graffiti: the heart, the tag and whatever else is registered. Which one the can makes, where it fits, how it goes on while the key is held, and how it comes back after a reload.
 // ?oneheart in the address switches all of it off: the can then makes hearts and nothing else, as it always did.
 import * as THREE from 'three';
-import {PL, X} from './state.js';
+import {PL, X, folk} from './state.js';
 import {SV, save, THINGS} from './save.js';
 import * as P from './paint.js';
 import {hook} from './act.js';
@@ -10,7 +10,7 @@ import {near, H} from './world.js';
 import {T as TILE} from './tile.js';
 import {LITE} from './pix.js';
 import {ticks, always} from './plug.js';
-import {toast, nag, flashRing, M, talking, touch, did, known} from './hud.js';
+import {toast, nag, flashRing, M, talking, touch, did, known, KEYS, keyName} from './hud.js';
 import {BK} from './bike.js';
 import * as S from './sound.js';
 import {write, pace, rng} from './strokefont.js';
@@ -22,6 +22,7 @@ const LOCK = '<path d="M7 10V7.5a5 5 0 0 1 10 0V10h1.5v11h-13V10zm2.4 0h5.2V7.5a
 
 /* ---------- the kinds ---------- */
 export const KINDS = [];
+const ORDER = ['heart', 'tag', 'throw', 'stencil', 'roller', 'piece'], place = k => { const i = ORDER.indexOf(k.id); return i < 0 ? 9 : i; };
 // the colours a plan may ask for besides the can's own
 export const COLS = {ink: [18, 14, 16], white: P.COL.white, gold: P.COL.gold, chalk: [205, 200, 188], maroon: MAROON};
 const byId = id => KINDS.find(k => k.id === id);
@@ -34,6 +35,7 @@ export function register(kind) {
   if (!k.lock) k.lock = k.price > 0 ? () => SV.own[k.id] ? '' : `In the Kit, \u00a3${k.price}` : () => '';
   const i = KINDS.findIndex(q => q.id === k.id);
   if (i >= 0) KINDS[i] = k; else KINDS.push(k);
+  KINDS.sort((a, b) => place(a) - place(b));     // the modules arrive in any order; on the card a kind is always in the same place
   if (k.price > 0 && !THINGS.some(t => t[0] === k.id)) THINGS.push([k.id, k.name, k.words || 'Another thing the can does', k.price, 'kind']);
   next = null; drawn = '';
 }
@@ -105,11 +107,20 @@ function room(h, w, hh, where, g) {
 const proud = (s, u, y) => { let o = 0; for (let i = -2; i < 3; i++) { const a = areaAt(s, u + i * .3, y); if (a) o = Math.max(o, a[4]); } return o; };
 
 /* ---------- the sheets of paint under a work, and the dab ---------- */
+// A trimmed sheet (see below) shows less of the wall than it covers: what lies beyond its trimmed edge is on the sheet next to it, or on none
+const shows = (p, a, b) => { const k = p.cut.box; return a > k[0] - .006 && a < k[1] + .006 && b > k[2] - .006 && b < k[3] + .006; };
+function sheetOn(s, u, y) {
+  const o = P.patchAt({s, u, y});
+  if (!o || !o.cut || shows(o, u, y)) return o;
+  for (let i = P.patches.length - 1; i >= 0; i--) { const p = P.patches[i]; if (p.s === s && (p.cut ? shows(p, u, y) : Math.abs(u - p.u) < HALF - .12 && Math.abs(y - p.y) < HALF - .12)) return p; }
+  return null;
+}
+const newSheet = (s, u, y) => { const o = P.patchAt({s, u, y}); return o ? new o.constructor(s, u, y) : P.patchAt({s, u, y}, true); };
 // one: make no more than one new sheet this time (the answer then has .more: ask again next frame)
 function layout(s, u, y, w, hh, one) {
   let fresh = 0;
-  const sheets = [], take = (a, b) => { if (one && fresh) return; const o = P.patchAt({s, u: a, y: b}), p = o || P.patchAt({s, u: a, y: b}, true); if (!o) fresh = 1; p.wetT = Math.max(p.wetT, .5); if (!sheets.includes(p)) sheets.push(p); };
-  const has = (a, b) => sheets.some(p => Math.abs(a - p.u) <= HALF - .02 && Math.abs(b - p.y) <= HALF - .02);
+  const sheets = [], take = (a, b) => { if (one && fresh) return; const o = sheetOn(s, a, b), p = o || newSheet(s, a, b); if (!o) fresh = 1; p.wetT = Math.max(p.wetT, .5); if (!sheets.includes(p)) sheets.push(p); };
+  const has = (a, b) => sheets.some(p => p.cut ? shows(p, a, b) : Math.abs(a - p.u) <= HALF - .02 && Math.abs(b - p.y) <= HALF - .02);
   const n = Math.max(1, Math.ceil((w - .06) / 2.3)), m = Math.max(1, Math.ceil((hh - .06) / 2.3));       // 2.3 apart, a hand of overlap
   for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) take(u + (i - (n - 1) / 2) * 2.3, y + (j - (m - 1) / 2) * 2.3);
   // a sheet that was already on this wall sits where it sits: fill in whatever it leaves bare
@@ -198,8 +209,13 @@ function resume(k, h) {
   for (let i = open.length - 1; i >= 0; i--) if (open[i].sheets.some(p => !P.patches.includes(p))) { const [j] = open.splice(i, 1); if (j.rec) todo.push(j.rec); }
   return open.find(j => j.kind === k && j.h.s === h.s && Math.abs(h.u - j.h.u) < j.plan.w / 2 + .4 && Math.abs(h.y - j.h.y) < j.plan.h / 2 + .9);
 }
+// may a half-done one still in the hand be carried on? Only if it is what the can makes now, and the card is not on something else
+const shut = () => cardT > 0 && view && view.lock() ? view : null;
+const same = s => (s.job ? s.job.kind : KINDS[0]) === (X.job ? KINDS[0] : chosen()) && !(shut() && !X.job);
 function begin(h) {
   if (X.job) return false;                         // a job always gets the heart
+  const no = shut();
+  if (no) { flashRing(); S.tap(); nag(`${no.name} is locked. ${no.lock()}.`); cardT = 2.5; return true; }
   const k = chosen();
   if (!k || !k.plan) return false;
   let job = resume(k, h);
@@ -220,7 +236,10 @@ function begin(h) {
   return true;
 }
 // the dabs for the progress made since the last frame; the paint never falls behind the hand, the hand waits for it
-function run(s) {
+// heat, for a kind: 4 is a tag, which nobody minds more than another; at 14 whoever is already watching you makes up their mind half as fast again
+function run(s, was) {
+  const more = (of(s.job.kind.heat, s.job.st) - 4) * .05 * (s.t - was) * s.T;
+  if (more > 0) for (const f of folk) if (f.pw > 0) f.pw += more;
   const J = s.job, D = J.plan.stages[J.st].dabs, n = D.length;
   let i1 = s.t >= 1 ? n : Math.min(n, Math.floor(s.t * n));
   if (i1 - J.i > CAP) { i1 = J.i + CAP; s.t = Math.min(s.t, i1 / n); }
@@ -230,7 +249,6 @@ function run(s) {
 }
 function done(s) {
   const J = s.job, k = J.kind, st = J.plan.stages[J.st], last = J.st >= J.plan.stages.length - 1;
-  if (!X.job) PL.heat = Math.min(100, PL.heat + of(k.heat, J.st));
   for (const p of J.sheets) p.kind = k.id;
   P.newStroke();
   J.st++; J.i = 0; did('heart'); did('kind');
@@ -255,18 +273,31 @@ function done(s) {
 
 /* ---------- the chalk guide: one quad, shown where the work would go ---------- */
 let guide = null, gcv = null, gT = 0, gFit = null, gFor = null, told = 0;
+let gritty = null;
+function grit(c) {
+  if (gritty) return gritty;
+  const t = document.createElement('canvas'), n = t.width = t.height = 256, x = t.getContext('2d'), I = x.createImageData(n, n), R = rng(7);
+  for (let i = 0; i < n * n; i++) { const v = R(), u = R(); I.data[i * 4 + 3] = v < .20 ? 225 : v < .50 ? 130 * u : 25 * u; }
+  x.putImageData(I, 0, 0); return gritty = c.createPattern(t, 'repeat');
+}
 function drawGuide(nx) {
-  const pl = nx.plan, w = 256, h = Math.max(32, Math.min(256, Math.round(256 * pl.h / pl.w)));
+  const pl = nx.plan, w = pl.w > 2.4 ? LITE ? 768 : 1024 : 512, h = Math.max(32, Math.min(w, Math.round(w * pl.h / pl.w))), q = w / pl.w;
   if (!gcv) gcv = document.createElement('canvas');
   const resize = gcv.width !== w || gcv.height !== h;
   if (resize) { gcv.width = w; gcv.height = h; }
   const c = gcv.getContext('2d');
-  c.clearRect(0, 0, w, h); c.lineCap = c.lineJoin = 'round'; c.setLineDash([6, 4.5]);
+  c.clearRect(0, 0, w, h); c.lineCap = c.lineJoin = 'round';
   // chalk with a dark edge under it: it has to read on pale sandstone and on black soot alike
-  for (const [wide, ink] of [[5.2, 'rgba(24,18,20,.45)'], [2.6, 'rgba(255,253,244,1)']]) {
-    c.lineWidth = wide; c.strokeStyle = ink;
-    for (const s of pl.guide || []) { c.beginPath(); s.forEach(([x, y], i) => { const X0 = (x / pl.w + .5) * w, Y0 = (.5 - y / pl.h) * h; i ? c.lineTo(X0, Y0) : c.moveTo(X0, Y0); }); c.stroke(); }
+  for (const s of pl.guide || []) {
+    if (s.length < 2) continue;
+    const [a, b] = [s[0], s[s.length - 1]], ring = s.length > 7 && Math.hypot(a[0] - b[0], a[1] - b[1]) < .03;
+    c.beginPath(); s.forEach(([x, y], i) => { const X0 = (x / pl.w + .5) * w, Y0 = (.5 - y / pl.h) * h; i ? c.lineTo(X0, Y0) : c.moveTo(X0, Y0); });
+    // a letter that stands in front of the last one hides that part of it, as it will in paint
+    if (ring) { c.closePath(); c.globalCompositeOperation = 'destination-out'; c.fill(); c.globalCompositeOperation = 'source-over'; }
+    for (const [wide, ink] of [[.036, 'rgba(24,18,20,.42)'], [.021, 'rgba(255,253,244,1)']]) { c.lineWidth = Math.max(1.5, wide * q); c.strokeStyle = ink; c.stroke(); }
   }
+  // chalk catches on the high points of the stone and skips the rest
+  c.globalCompositeOperation = 'destination-out'; c.fillStyle = grit(c); c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'source-over';
   if (!guide) {
     const t = new THREE.CanvasTexture(gcv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
     guide = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshLambertMaterial({map: t, emissive: 0x6a6862, emissiveMap: t, transparent: true, opacity: .72, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4}));
@@ -281,7 +312,7 @@ function tickGuide(dt) {
     gT = .2; gFit = null;
     const k = chosen(), w = PL.wall;
     // the T key is news to somebody who has only ever made hearts: said once a visit, until a kind has been used
-    if (!told && !k.plan && SV.hearts.length && !known('kind', 1)) { told = 1; toast(touch() ? 'Tap Kind for other designs.' : 'Press T for other designs.'); }
+    if (!told && !k.plan && SV.hearts.length && !known('kind', 1)) { told = 1; toast(touch() ? 'Tap Kind for other designs.' : `Press ${keyWord()} for other designs.`); }
     if (k.plan && !refuse(w.s)) {
       const on = resume(k, w), nx = on || upcoming(k);
       gFit = on ? {s: on.h.s, u: on.h.u, y: on.h.y, off: on.off} : room(w, nx.plan.w, nx.plan.h, k.where, ground(w));
@@ -320,14 +351,39 @@ function showCard() {
 }
 function cycle() {
   if (!X.on || M.on || X.shot || X.intro || talking() || document.querySelector('#ui.mapup') || PL.mode === 'none' || PL.down > 0 || X.sten && !X.sten.off || KINDS.length < 2) return;
+  if (X.job) { nag('A job wants a heart. Other designs after it.'); return; }
   const i = KINDS.indexOf(view || chosen());
   view = KINDS[(i + 1) % KINDS.length];
   if (!view.lock()) { if (view.id === 'heart') delete SV.wear.kind; else SV.wear.kind = view.id; save(); gT = 0; }
+  if (X.sten && (X.sten.job ? X.sten.job.kind : KINDS[0]) !== chosen()) X.sten = null;     // let go half done, and now something else: go back to its kind and it carries on
   // somebody who has made a heart knows the key: the line that offers them a heart would now be wrong
   if (chosen().plan && SV.hearts.length) (SV.hint || (SV.hint = {})).heart = Math.max(SV.hint.heart || 0, 3);
   did('kind'); S.pick(); showCard();
 }
+// its key: in the list of controls like any other, and free to be changed there. Whoever had already given T to something else gets the next free one
+const keyOf = () => (SV.set.bind && SV.set.bind.kind) || 'KeyT';
+function ownKey() {
+  const b = SV.set.bind || (SV.set.bind = {}); if (b.kind) return;
+  const used = new Set(KEYS.filter(k => k[0] !== 'kind').map(k => b[k[0]] || k[1]));
+  b.kind = ['KeyT', 'KeyU', 'KeyY', 'KeyJ', 'KeyK', 'KeyL'].find(c => !used.has(c)) || 'KeyT';
+}
+const keyWord = () => { ownKey(); const n = keyName('kind'); return n === 'kind' ? 'the right stick' : n; };
+let all = 0, nT = 0, stick = 0;
+// a design you could not make a minute ago: say so, once. What an older save already had is not news
+function tickNew() {
+  ownKey();
+  if (!all || !X.on || M.on || X.job || X.shot || X.intro || X.talk || talking()) return;
+  const got = KINDS.filter(k => k.plan && !k.lock());
+  if (!SV.kinds) { SV.kinds = Object.fromEntries(got.map(k => [k.id, 1])); return; }
+  const k = got.find(q => !SV.kinds[q.id]);
+  if (k) { SV.kinds[k.id] = 1; toast(`New design: ${k.name}. ${touch() ? 'Tap Kind to choose it.' : `Press ${keyWord()} to choose it.`}`, 1); S.good(); save(); }
+}
 function tickCard(dt) {
+  if ((nT -= dt) <= 0) { nT = 1; tickNew(); }
+  if (keyName('fwd') === 'fwd') {                    // a game pad is in use: its right stick, pressed
+    const g = [...navigator.getGamepads()].find(q => q && q.connected && q.mapping === 'standard'), b = g && g.buttons[11] && g.buttons[11].pressed ? 1 : 0;
+    if (b && !stick) cycle(); stick = b;
+  }
   if (cardT > 0 && ((cardT -= dt) <= 0 || M.on)) { cardT = 0; view = null; if (card) card.className = ''; }
   // on a phone: the button that changes the kind, and the big button says what it will make
   if (!tc) { if ((tcT -= dt) > 0) return; tcT = 1; tc = document.getElementById('tc'); if (!tc) return; }
@@ -338,7 +394,7 @@ function tickCard(dt) {
     tbtn.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); cycle(); });
     tc.append(tbtn); hbtn = tc.querySelector('b[data-k=heart]');
   }
-  const on = X.on && PL.mode === 'can' && !BK.on && !(PL.down > 0) && !talking() && KINDS.length > 1 ? '' : 'none';
+  const on = X.on && !X.job && PL.mode === 'can' && !BK.on && !(PL.down > 0) && !talking() && KINDS.length > 1 ? '' : 'none';
   if (tbtn.style.display !== on) tbtn.style.display = on;
   const k = X.job ? KINDS[0] : chosen();
   if (hbtn && hWas !== k.id) { hWas = k.id; hbtn.firstChild.innerHTML = k.icon; hbtn.lastChild.textContent = k.name; }
@@ -439,22 +495,107 @@ export function rival(h, team, id, v = 0, seed = 1) {
 const WORDS = {hearts: ['JAMBOS', 'GORGIE', 'GBOYS'], hibs: ['HIBEES', 'LEITH', 'HFC'], celtic: ['HOOPS', 'BHOYS']};
 // corners cut once, as a quick hand cuts them
 const loose = s => { if (s.length < 3) return s; const o = [s[0]]; for (let i = 0; i < s.length - 1; i++) { const [a, b] = s[i], [c, d] = s[i + 1]; if (i) o.push([a + (c - a) * .22, b + (d - b) * .22]); if (i < s.length - 2) o.push([a + (c - a) * .78, b + (d - b) * .78]); } o.push(s[s.length - 1]); return o; };
+const ROOM = {JA: .06, AM: .17, MB: .15, BO: .07, OS: .05, OR: .07, RG: .06};       // letters that lean into each other, in heights
 function tagPlan(o) {
   const list = WORDS[o.team] || WORDS.hearts, word = list[o.v % list.length], R = o.rnd;
   const hh = .33 + R() * .04, slant = .22 + R() * .1; let L = [], x = 0;
-  for (const ch of word) {
+  for (let n = 0; n < word.length; n++) {
+    const ch = word[n];
     const k = (x ? .88 : 1.12) + R() * .16, g = write(ch, {h: hh * k, slant}), body = g.w - slant * hh * k, dy = (R() - .5) * .03 + (hh * k - hh) / 2;
     for (const s of g.strokes) L.push(loose(s.map(([a, b]) => [x + body / 2 + a, b + dy])));
-    x += body + hh * (R() * .05 - .02);
+    x += body + hh * (R() * .05 - .02 + (ROOM[ch + word[n + 1]] || .03));
   }
   // middle it, tip it up a little to the right, and keep it inside a metre and a third
-  const tilt = .03 + R() * .05, f = Math.min(1, 1.24 / x), cs = Math.cos(tilt) * f, sn = Math.sin(tilt) * f, turn = ([a, b]) => { a -= x / 2; return [a * cs - b * sn, a * sn + b * cs + .05]; };
+  const tilt = .03 + R() * .05, f = Math.min(1, 1.36 / x), cs = Math.cos(tilt) * f, sn = Math.sin(tilt) * f, turn = ([a, b]) => { a -= x / 2; return [a * cs - b * sn, a * sn + b * cs + .05]; };
   L = L.map(s => s.map(turn));
   const under = [turn([-.03, -hh / 2 - .085]), turn([x * .55, -hh / 2 - .075]), turn([x * .96, -hh / 2 - .068]), turn([x + .03, -hh / 2 - .045]), turn([x + .07, -hh / 2]), turn([x + .09, -hh / 2 + .06])].map(([a, b]) => [a, b - .05]);
-  const dabs = [], r = .036 + R() * .008;
+  const dabs = [], r = (.036 + R() * .008) * (LITE ? .78 : .92);
   pace(L, {r, flow: .8, ci: 0, speed: 1.6, ends: .5, wob: .006, rnd: R, dwell: 1}, dabs);
   pace([under], {r: r * 1.12, flow: .92, ci: 0, speed: 1.9, ends: .55, wob: .008, taper: .72, rnd: R, dwell: 1}, dabs);
   return {w: 1.5, h: .62, cols: [o.cols.own], stages: [{name: 'Tag', dabs}], guide: [...L, under]};
+}
+
+/* ---------- the wall under the paint ---------- */
+// paint.js lays every coat over the relief of one kind of stone, whatever wall it is on. Under a dark heart nobody sees that; under a pale fill the
+// courses are plainly those of another house. So each sheet has a picture taken, once, square on, of the wall it really lies on: its own blocks,
+// joints, bricks and grain, just where they are. Kept from it is only how much darker each spot is than the stone round it (128: the same).
+const WN = LITE ? 384 : 512, NEAR = 14;
+const EVEN = new THREE.DataTexture(new Uint8Array([128]), 1, 1, THREE.RedFormat); EVEN.needsUpdate = true;
+// what is changed in the paint's own shader. If paint.js ever reads differently, it is left as it is
+const SWAP = [
+  ['uniform sampler2D film,wn;', 'uniform sampler2D film,wn,wd;float wD=1.;'],
+  ['pN=texture2D(wn,vU1).xyz*2.-1.;', `{const float e=${(1 / WN).toFixed(6)};wD=texture2D(wd,vMapUv).r*1.9922;
+    vec2 dg=vec2(texture2D(wd,vMapUv+vec2(e,0.)).r-texture2D(wd,vMapUv-vec2(e,0.)).r,texture2D(wd,vMapUv+vec2(0.,e)).r-texture2D(wd,vMapUv-vec2(0.,e)).r);
+    pN=hug>.5?texture2D(wn,vU1).xyz*2.-1.:normalize(vec3(-dg*1.5,1.));wD=mix(1.,wD,min(1.,vCav*10.)*(hug>.5?.35:1.));}`],
+  ['(1.-pN.z)*1.9+', '(hug>.5?(1.-pN.z)*1.9:max(0.,1.-wD)*1.5/max(vCav,.1))+'],
+  // a joint is darker through the paint too, and the grain never quite goes: spray is thin
+  ['diffuseColor.rgb*=mix(1.,.80,pW)*', 'diffuseColor.rgb*=mix(1.,clamp(wD,.3,1.16),.92*exp(-pF*.16))*mix(1.,.80,pW)*'],
+  ['mix(vCav*.75*exp(-pF*.5),1.,hug)', 'mix(min(1.,vCav*10.)*exp(-pF*.2)*(1.-.65*pW),1.,hug)'],
+  // wet, but not a mirror: a shine narrower than a point of the screen is a white spark that comes and goes
+  [',.07,smoothstep(.05,.7,pW)', ',.24,smoothstep(.05,.7,pW)'],
+  ['normal=normalize((viewMatrix*vec4(n,0.)).xyz);}', 'normal=normalize((viewMatrix*vec4(n,0.)).xyz);vec3 fn=fwidth(normal);roughnessFactor=max(roughnessFactor,min(.6,length(fn)*.9));}'],
+];
+let gl9 = null, wallCam = null, seenRT = null, cutQ = null, mixed = 0;       // mixed: 1 the new shader is being made, 2 it is ready
+function skin(m, wd) {
+  const was = m.onBeforeCompile, key = m.customProgramCacheKey();
+  m.onBeforeCompile = (s, r) => {
+    was.call(m, s, r); s.uniforms.wd = wd;
+    if (SWAP.every(([a]) => s.fragmentShader.includes(a))) for (const [a, b] of SWAP) s.fragmentShader = s.fragmentShader.replace(a, b);
+    else console.warn('paint: the shader has changed, the wall does not show through');
+  };
+  m.customProgramCacheKey = () => key + 'w'; m.needsUpdate = true;
+}
+const rt9 = (n, o) => new THREE.WebGLRenderTarget(n, n, {depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, ...o});
+function ready9() {
+  if (mixed || !gl9 || !P.patches.length) return;
+  mixed = 1;
+  seenRT = rt9(WN, {type: THREE.HalfFloatType, depthBuffer: true});
+  wallCam = new THREE.OrthographicCamera(-HALF, HALF, HALF, -HALF, .001, .7);
+  cutQ = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({depthTest: false, depthWrite: false, uniforms: {t: {value: seenRT.texture}},
+    vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+    // red less some green: mortar is as light as brick but never as red, and it has to come out as the joint it is
+    fragmentShader: `uniform sampler2D t;varying vec2 v;float f(vec3 c){return max(c.r-.45*c.g,.05*c.r);}
+      void main(){vec4 a=texture2D(t,v),m=vec4(0.);for(int i=0;i<8;i++){float q=float(i)*.7854;m+=textureLod(t,v+vec2(cos(q),sin(q))*(i%2==0?.022:.012),3.);}
+      float d=a.a<.5||m.a<1.?1.:f(a.rgb)/max(f(m.rgb/m.a),1e-5);gl_FragColor=vec4(clamp(d,.12,1.6)*.50196,0.,0.,1.);}`}));
+  cutQ.frustumCulled = false;
+  // the shader is made on the side: made at the moment it is wanted, it would stop the game
+  const p = P.patches[0], m = p.m.material.clone(), q = new THREE.Mesh(p.m.geometry, m), go = () => { mixed = 2; m.dispose(); };
+  m.onBeforeCompile = p.m.material.onBeforeCompile; m.customProgramCacheKey = p.m.material.customProgramCacheKey; q.receiveShadow = true;
+  skin(m, {value: EVEN});
+  const rt = gl9.getRenderTarget();
+  try { gl9.setRenderTarget(seenRT); gl9.compileAsync(q, X.cam, X.scene).then(go, go); } catch (e) { go(); } finally { gl9.setRenderTarget(rt); }
+}
+const CC = new THREE.Color();
+function lookAt(p) {
+  const r = gl9, s = p.s, sc = X.scene, sm = r.shadowMap, c = wallCam, D = .3;
+  c.position.set(p.px + s.nx * D, p.y, p.pz + s.nz * D); c.lookAt(p.px, p.y, p.pz); c.updateMatrixWorld(true);
+  const w = p.wdT || (p.wdT = rt9(WN, {format: THREE.RedFormat, anisotropy: 4}));
+  const was = [sc.background, sm.autoUpdate, sm.needsUpdate, r.getRenderTarget(), r.getClearAlpha(), r.autoClear, sc.matrixWorldAutoUpdate], hid = [];
+  r.getClearColor(CC);
+  for (const o of [guide, ...P.patches.map(q => q.m)]) if (o && o.visible) { o.visible = false; hid.push(o); }
+  sc.background = null; sm.autoUpdate = sm.needsUpdate = false; sc.matrixWorldAutoUpdate = false; r.autoClear = true;
+  try {
+    r.setRenderTarget(seenRT); r.setClearColor(0, 0); r.render(sc, c);
+    r.setRenderTarget(w); r.render(cutQ, c);
+    p.wd.value = w.texture;
+  } finally {
+    [sc.background, sm.autoUpdate, sm.needsUpdate] = was; r.setRenderTarget(was[3]); r.setClearColor(CC, was[4]); r.autoClear = was[5]; sc.matrixWorldAutoUpdate = was[6];
+    for (const o of hid) o.visible = true;
+  }
+}
+function tickWall() {
+  if (mixed < 2) { gl9 ||= X.G && X.G.r; if (!gl9 && P.patches.length) { const q = P.patches[P.patches.length - 1].m; if (!q.gl9) { q.gl9 = 1; q.onBeforeRender = r => { gl9 = r; }; } } ready9(); return; }
+  let b = null, bd = NEAR;
+  for (const p of P.patches) {
+    if (!p.wd) { p.wd = {value: EVEN}; skin(p.m.material, p.wd); p.m.material.addEventListener('dispose', () => { if (p.wdT) p.wdT.dispose(); p.wdT = null; }); }
+    if (p.wdN > 1) continue;
+    // once from as far as it can be made out, and once more from close by, in case something stood in the way
+    const dx = PL.x - p.px, dz = PL.z - p.pz, d = Math.hypot(dx, dz);
+    if (d < (p.wdN ? 3.4 : bd) && d < bd && dx * p.s.nx + dz * p.s.nz > .1) { bd = d; b = p; }
+  }
+  if (!b) return;
+  b.wdN = bd < 3.4 ? 2 : 1;
+  lookAt(b);
 }
 
 /* ---------- on ---------- */
@@ -462,10 +603,12 @@ if (!OFF) {
   KINDS.push({id: 'heart', name: 'Heart', icon: HEART, lock: () => '', where: 'low', variants: 1});
   register({id: 'tag', name: 'Tag', w: 1.5, h: .62, T: 2, cost: 6, pay: 1, heat: 4, where: 'low', bike: 1, variants: 3, rival: 1, plan: tagPlan,
     icon: '<path d="M2.5 14.5c2.6-8 4.6-8 4.6-1.8 0 4.4 2.6 3.6 4.4-3 .9 6.2 2.9 6.2 4.6.4.9 4.8 2.7 4.8 5.4 1.6M3 20.2h15.5l2.6-3" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>'});
-  hook.begin = begin;
+  hook.begin = begin; hook.same = same;
+  if (!KEYS.some(k => k[0] === 'kind')) KEYS.splice(KEYS.findIndex(k => k[0] === 'shake') + 1, 0, ['kind', 'KeyT', 'Change the design']);
   ticks.push(function designs(dt) { tickGuide(dt); tickBack(dt); });
+  ticks.push(function wallUnderPaint() { tickWall(); });
   always.push(function designCard(dt) { tickCard(dt); });
-  addEventListener('keydown', e => { if (e.code === 'KeyT' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !Object.values(SV.set.bind || {}).includes('KeyT')) cycle(); });
-  for (const m of ['g_letters', 'g_stencil', 'g_piece']) import(`./${m}.js`).catch(() => 0);
+  addEventListener('keydown', e => { if (e.code === keyOf() && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) cycle(); });
+  Promise.all(['g_letters', 'g_stencil', 'g_piece'].map(m => import(`./${m}.js`).catch(() => 0))).then(() => { all = 1; });
   if (new URLSearchParams(location.search).has('test')) window.DES = {KINDS, chosen, room, upcoming, open, up, rival, graf, cycle, state: () => ({todo: todo.length, theirs: theirs.length, rj: !!rj, tile})};
 }
