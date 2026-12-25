@@ -428,7 +428,7 @@ function leave(r) {
     if (clearWalk(ox, oz, ox + Math.sin(t) * 12.5, oz + Math.cos(t) * 12.5)) { yaw = t; break }
   }
   if (yaw === null) return;
-  best.w = null;
+  best.w = null; w.shy = 0;
   w.fixed = 0; w.stay = 0; w.keep = 0; w.rest = 0; w.stand = null; w.does = 'idle'; w.off = 0; w.way = null;
   // straight out for twelve metres, then one of the passers-by again: the street takes them from there
   w.think = function (dt) {
@@ -449,27 +449,31 @@ function arrive(r, s) {
     const q = pick(empty), t = Math.atan2(q.x - r.x, q.z - r.z) + (rnd() - .5) * 2.2, l = 10 + rnd() * 16;
     const x = q.x + Math.sin(t) * l, z = q.z + Math.cos(t) * l;
     if (!onFoot(x, z) || !unseen(x, z, Math.hypot(x - PL.x, z - PL.z)) || !clearWalk(x, z, q.x, q.z)) continue;
-    comeOver(new Walker({x, z}, {yaw: Math.atan2(q.x - x, q.z - z), does: 'stand'}), q);
+    comeOver(new Walker({x, z}, {yaw: Math.atan2(q.x - x, q.z - z), does: 'stand', name: FE.who(q.x, q.z, r.q)}), q);
     return;
   }
   if (--s.tries > 0) s.come = 2.5;
 }
 // the nearest single passer-by within thirty metres who could walk straight to an empty place, and that place
 function passer(r, empty) {
-  let best = null, bd = 30;
+  const near = [];
   for (const w of folk) {
     if (w.gone || w.keep || w.stay || w.fixed || w.post || w.pal || w.grp || w.sat || w.goal || w.net || w.pram || w.dog || w.fear > 0) continue;
     if (w.team !== 'folk' || w.off || w.hasOwnProperty('think')) continue;
     const dx = w.x - r.x, dz = w.z - r.z, d = Math.hypot(dx, dz);
-    if (d > bd || d < r.r + 1.5) continue;
-    let q = null, qa = 1.1;
-    const t = Math.atan2(dx, dz);
-    for (const e of empty) { const u = Math.abs(turn(Math.atan2(e.x - r.x, e.z - r.z), t)); if (u < qa) { qa = u; q = e } }
-    if (!q || !clearWalk(w.x, w.z, q.x, q.z) || folk.some(f => f.pal === w)) continue;
-    best = [w, q]; bd = d;
+    if (d < 30 && d >= r.r + 1.5) near.push([d, w, Math.atan2(dx, dz)]);
   }
-  return best;
+  // the long looks (is the way clear, does anybody walk with them) only for the nearest few, and never beside somebody with the same body
+  near.sort((a, b) => a[0] - b[0]);
+  for (const [, w, t] of near.slice(0, 6)) {
+    let q = null, qa = 1.1;
+    for (const e of empty) { const u = Math.abs(turn(Math.atan2(e.x - r.x, e.z - r.z), t)); if (u < qa && !twin(r, e, w.name)) { qa = u; q = e } }
+    if (!q || !clearWalk(w.x, w.z, q.x, q.z) || folk.some(f => f.pal === w)) continue;
+    return [w, q];
+  }
+  return null;
 }
+const twin = (r, e, name) => r.q.some(o => o.w && !o.w.gone && o.w.name === name && Math.hypot(o.x - e.x, o.z - e.z) < 1.3);
 function comeOver(n, q) {
   n.keep = 1; n.walkin = 1; n.own2 = 'stand'; n.i2 = Math.floor(rnd() * 8); n.off = 0; n.way = null; n.rest = 0; q.w = n;
   n.think = function (dt) {
@@ -477,12 +481,12 @@ function comeOver(n, q) {
     const dx = q.x - this.x, dz = q.z - this.z, d = Math.hypot(dx, dz);
     if (this.fear > 0 || this.off > 45 || q.w !== this) {     // never got there: a passer-by after all
       if (q.w === this) q.w = null;
-      this.keep = 0; this.walkin = 0; delete this.think; return;
+      this.keep = 0; this.walkin = 0; this.shy = 0; delete this.think; return;
     }
     if (d < .3) {                                      // in the row: one of the audience from here on
       this.x = q.x; this.z = q.z; this.ty = q.yaw; this.want = 0; this.rest = 1e6; this.stay = 1; this.fixed = 1; this.walkin = 0;
       this.off = 0; this.does = this.own2 = pick(DOES);
-      delete this.think; return;
+      delete this.think; FE.calm(this); return;
     }
     this.ty = Math.atan2(dx, dz); this.want = Math.min(this.pace, .4 + d);
   };
