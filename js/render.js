@@ -118,13 +118,13 @@ const fs=(f,u)=>new THREE.ShaderMaterial({vertexShader:V,fragmentShader:f,unifor
 // the picture's samples are then merged once a frame and not twice, and the street behind the hands is never shaded.
 const HAND='.02';
 // how the eye and the film behave, one number for each: how far the eye opens in the shade (how eagerly, and at most how many times)
-const SHADE=[.9,3.2];
+const SHADE=[.9,3.2],FILM=[.8,2.4];   // (in a film shot it opens less: a face in the sun must not burn out)
 // film shots through a long lens: the street behind whoever is speaking goes soft. The width of the lens in metres (.018 is f/2.8 on a 50 mm);
-// 0 takes it back. Nothing nearer than BEHIND metres past the one it is set on is touched, so a head is sharp from nose to nape.
+// 0 takes it back. Only in true close-ups (under 32 degrees): in wider shots somebody in the middle distance got a stepped outline. Nothing nearer than BEHIND metres past the one it is set on is touched, so a head is sharp from nose to nape.
 const LENS=.018,BEHIND=.35;
 // how far off a point is, from its depth; and how wide it is smeared, in parts of the picture's height
 const FAR_=`uniform vec4 foc;uniform vec2 zz;float Zv(float d){return zz.x*zz.y/(zz.y-d*(zz.y-zz.x));}float coc(float d){float z=Zv(d);return min(foc.z,foc.y*max(0.,z-foc.x)/z);}`;
-// the brightest things (cloud, a white van in the sun) go up to white: .07 more, from .76 of white on, so that a sunlit face is left alone
+// the brightest things (cloud, a white van in the sun) go up to white: .07 more, from .88 of white on, so that a sunlit face or a painted shop board is left alone
 const WHITE='.07';
 // how dark the corners of the picture go
 const CORNER='.26';
@@ -192,7 +192,7 @@ export class Finish{
        if(soft>0.){vec4 b=texture2D(df,u);if(b.a>0.)c=mix(c,b.rgb/b.a,texture2D(mk,u).r);}
        // the wall's corner shading belongs to the wall, never to the hand in front of it
        c*=mix(1.,texture2D(ao,u).r,.92*(1.-hand));c+=texture2D(bl,u).rgb*.05;c*=exposure*(lens>0.?${COOL}:vec3(1.));vec2 q=v-.5;c*=1.-(lens>0.?${CORNER}*smoothstep(.35,1.25,r2):dot(q,q)*.4);c=agx(c);
-       if(lens>0.){float l=dot(c,vec3(.25,.65,.1));c=mix(vec3(l),c,.95);c=mix(c,c*vec3(.995,1.,1.0),1.-l);c*=1.+${WHITE}*smoothstep(.76,.96,l);c=clamp((c-.010)*1.085,0.,1.);
+       if(lens>0.){float l=dot(c,vec3(.25,.65,.1));c=mix(vec3(l),c,.95);c=mix(c,c*vec3(.995,1.,1.0),1.-l);c*=1.+${WHITE}*smoothstep(.88,.99,l);c=clamp((c-.010)*1.085,0.,1.);
         // deeper shade and mid tones, the lights left alone: measured against photographs of the same streets
         c-=tone.x*c*(1.-c)*(1.-c)*(1.-c);l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,tone.y);c*=mix(vec3(.984,1.004,.990),vec3(1.),smoothstep(.35,.70,l));}
        c=mix(c,vec3(dot(c,vec3(.3,.6,.1)))*vec3(1.1,.7,.7),hurt*.5*smoothstep(.1,.7,length(q)));float gl=dot(c,vec3(.3,.6,.1));c+=(h(floor(gl_FragCoord.xy/1.5))-.5)*mix(.020,.007,smoothstep(0.,.6,gl))*(lens>0.?1.:.5)*grain;
@@ -218,7 +218,7 @@ export class Finish{
   size(W,H,k=1){this.W=W;this.H=H;if(this.st)this.st.size(W,H);const w=Math.max(8,Math.round(W*k)),h=Math.max(8,Math.round(H*k));this.k=w<W?k:1;if(w===this.w&&h===this.h)return;this.w=w;this.h=h;this.a.setSize(w,h);if(this.k<1&&!this.st)this.f.setSize(w,h);this.ao.setSize(w>>1,h>>1);this.ao2.setSize(w>>1,h>>1);this.bl.forEach((b,i)=>b.setSize(Math.max(2,w>>(i+1)),Math.max(2,h>>(i+1))));this.bu.forEach((b,i)=>b.setSize(Math.max(2,w>>(i+1)),Math.max(2,h>>(i+1))))}
   // How bright the street is, not the sky over it. The number comes back from the chip a few pictures late, so nothing ever waits for it.
   // In the shade the eye opens up and the sky is held back by as much, the way a photographer's graduated filter does it.
-  meter(el){const r=this.r,street=this.mf.uniforms.lens.value>0,got=()=>{const v=THREE.DataUtils.fromHalfFloat(this.px4[0]);if(v>0)this.E=v},want=()=>street?Math.max(.74,Math.min(SHADE[1],Math.pow(this.K/this.E,SHADE[0]))):1;
+  meter(el){const r=this.r,street=this.mf.uniforms.lens.value>0,got=()=>{const v=THREE.DataUtils.fromHalfFloat(this.px4[0]);if(v>0)this.E=v},H_=X.shot?FILM:SHADE,want=()=>street?Math.max(.74,Math.min(H_[1],Math.pow(this.K/this.E,H_[0]))):1;
     if(this.hot){this.hot=0;this.cuts=(this.cuts||0)+1;r.readRenderTargetPixels(this.ev[0],0,0,1,1,this.px4);got();this.A=want()}
     else{if(!this.fence&&(this.nth=(this.nth||0)+1)%8===0){const gl=r.getContext();r.setRenderTarget(this.ev[0]);if(!this.pbo){this.pbo=gl.createBuffer();gl.bindBuffer(gl.PIXEL_PACK_BUFFER,this.pbo);gl.bufferData(gl.PIXEL_PACK_BUFFER,16,gl.STREAM_READ)}else gl.bindBuffer(gl.PIXEL_PACK_BUFFER,this.pbo);gl.readPixels(0,0,1,1,gl.RGBA,gl.FLOAT,0);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);this.fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);this.fcut=this.cuts;this.fn=0}this.A+=(want()-this.A)*(1-Math.exp(-el*7))}
     U.held.value=Math.pow(Math.max(this.A,1),-.75)}
@@ -228,8 +228,8 @@ export class Finish{
   light(on){this.lite=on;const n=this.st?0:on||LITE?2:4;if(this.a.samples!==n){this.a.samples=n;this.a.dispose()}}
   go(m,t){this.q.material=m;this.r.setRenderTarget(t);this.r.render(this.q,this.c)}
   // film shots: what is behind the one the lens is set on. True when there is something to blur
-  behind(cam,pic,d){const s=X.shot,m=this.mf.uniforms,f=this.foc||(this.foc=new THREE.Vector4());m.soft.value=0;if(!LENS||!s||!s.look||this.lite||cam.fov>=44||this.mf.uniforms.lens.value<=0)return;
-    let l=s.look;if(typeof l==='function'){const k=Math.max(0,Math.min(1,s.k?s.k():s.t/s.dur));l=l(k*k*(3-2*k))}if(!l||l.length<3)return;const F=Math.max(.4,Math.hypot(l[0]-cam.position.x,l[1]-cam.position.y,l[2]-cam.position.z)),e=Math.max(0,Math.min(1,(44-cam.fov)/12));
+  behind(cam,pic,d){const s=X.shot,m=this.mf.uniforms,f=this.foc||(this.foc=new THREE.Vector4());m.soft.value=0;if(!LENS||!s||!s.look||this.lite||cam.fov>=32||this.mf.uniforms.lens.value<=0)return;
+    let l=s.look;if(typeof l==='function'){const k=Math.max(0,Math.min(1,s.k?s.k():s.t/s.dur));l=l(k*k*(3-2*k))}if(!l||l.length<3)return;const F=Math.max(.4,Math.hypot(l[0]-cam.position.x,l[1]-cam.position.y,l[2]-cam.position.z)),e=Math.max(0,Math.min(1,(32-cam.fov)/4));
     const y=LENS*e/(4*F*Math.tan(cam.fov*Math.PI/360));if(y<.0012)return;const w=this.w>>1,h=this.h>>1;if(!this.fa){this.fa=[0,1].map(()=>new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,depthBuffer:false}));this.fk=[0,1].map(()=>new THREE.WebGLRenderTarget(4,4,{format:THREE.RedFormat,depthBuffer:false}))}
     const cut=this.fs!==s||this.fn_!==this.n_-1||this.fk[0].width!==this.w||this.fk[0].height!==this.h;this.fs=s;this.fn_=this.n_;for(const t of this.fa)t.setSize(w,h);for(const t of this.fk)t.setSize(this.w,this.h);
     f.set(F+BEHIND,y,.0125,1/h);const o=this.mfk.uniforms,a=this.mfa.uniforms,b=this.mfb.uniforms;for(const u of[o,a]){u.sz.value.set(this.w,this.h);u.jt.value.set(this.st?this.st.jx:0,this.st?this.st.jy:0);u.zz.value.set(cam.near,cam.far);u.foc.value.copy(f);u.d.value=d}
@@ -240,6 +240,8 @@ export class Finish{
     r.render(scene,cam);let u;
     if(!this.lite){u=this.mao.uniforms;u.d.value=A.depthTexture;u.ip.value.copy(cam.projectionMatrixInverse);u.px.value.set(1/this.w,1/this.h);u.fy.value=cam.projectionMatrix.elements[5]/2;u.turn.value=st?st.n%16:0;this.go(this.mao,this.ao);
       u=this.mbl.uniforms;u.t.value=this.ao.texture;u.px.value.set(1/(this.w>>1),1/(this.h>>1));this.go(this.mbl,this.ao2)}
+    // every cut, into a film, inside it and out of it again: the eye is right in the very first picture
+    if((X.shot||null)!==this.was){this.was=X.shot||null;this.hot=1}
     {const m=this.mev.uniforms;m.t.value=A.texture;m.d.value=A.depthTexture;m.p.value=this.ev[0].texture;m.k.value=this.hot?1:1-Math.exp(-el*1.7);this.go(this.mev,this.ev[1]);this.ev.reverse();this.meter(el)}
     let pic=A.texture;if(st){st.back();pic=st.add((m,t)=>this.go(m,t),this.w,this.h,A,this.lite?this.white:this.ao2.texture,cam,this.movers,this.lite?0:.92)}
     this.behind(cam,pic,A.depthTexture);let src=pic;this.bl.forEach((b,i)=>{const n=this.mdn.uniforms;n.t.value=src;n.px.value.set(.5/b.width,.5/b.height);n.th.value=i?0:1.6;this.go(this.mdn,b);src=b.texture});
