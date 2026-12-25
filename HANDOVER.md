@@ -1,4 +1,4 @@
-NOT READY: not played since main (release 1, f1a1590) was merged in: no game browser came free in the time (list under "TO BE PLAYED"). No mend in it failed its check.
+NOT READY: not played since main (release 1, f1a1590) was merged in: no game browser came free in 25 minutes (list under "TO BE PLAYED"). No mend in it failed its check.
 
 # HANDOVER: mac/fixes, what the judges found wrong in 25c80a3
 
@@ -10,7 +10,9 @@ Both held ones are taken out (see "Taken out"). "game" = seen in the whole game;
 The verifier passed three of them partly on the mender's logged run and the code, not on his own eyes: the first pint, the hands on the bike, Tam's wall.
 
 The merge. Conflicts in five files. `crew.js`, `jobs.js` and `missions.js` are now letter for letter main's: main already holds this team's first-fight and rivals mends in a newer form.
-`touch.js` and `ui.css` hold both sides, joined by hand. What came out of the merge has not been loaded in any browser yet.
+`touch.js` and `ui.css` hold both sides, joined by hand. 
+After the merge, on a plain page in Chrome: all 124 modules but `main.js` load with no error; `main.js` passes a syntax check. On the phone page (844 by 390) the figures, the menu words,
+the answers, the map's buttons, the hint on the bike and Credits measure the same as before the merge, no errors. The game itself, with its streets, has NOT been loaded since the merge.
 
 ## The mends that are new to main (15)
 
@@ -72,7 +74,7 @@ Not tried by anybody: a real iPhone; 30 and 120 pictures a second for the first 
 
 ## TO BE PLAYED
 
-1. The load check, then `?test&d=0_0&small` as a player: walk, sprint, M, then on the bike look down, left, right, brake, get off. `errors()` empty.
+1. `gb.py check` (not run on this branch by the verifier either), then `?test&d=0_0&small` as a player: walk, sprint, M, then on the bike look down, left, right, brake, get off. `errors()` empty.
 2. The phone, `?test&lite&touch&small`, 844 by 390: pause (sideways and upright), map and a spot on it, the bike beside Shug, his talk, "I'm in". `errors()` empty.
 3. Milliseconds a picture against main in the same run, `?test&d=0_0&small`: `G.time(8)`.
 4. Hurt, with a rival chasing you within 16 m, G at a pub door: a pint is poured and he is waiting when you come out.
