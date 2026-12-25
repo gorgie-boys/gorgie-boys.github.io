@@ -123,7 +123,7 @@ export const TALES=[
 /* Everybody's voice is a real person's: sentences cut from public recordings (who, where and under which licence: credits.html, snd/voice/CREDITS.md, tools/voices.json). What is written over a head in the street is word for word what is heard.
    First the body that says it (F15 is Female_Adult_15; GD the guide on the tour bus, CB the cabbie), then one line for each sentence: its number in that person's file, when it fits, the words. A line without words is a laugh.
    f sees your paint   k nearly hit by your bike   s walked into   d after you took a kicking   p you spat for luck   c talk between two   o said alone, or to you   a answers somebody   h football, among fans
-   m your own lot in a fight   r a rival   x running away   t steward or polis   g caught a scarf   w wants a scarf   q behind a stall   e b Eck and the Big Man in their fights   - only opens one of the story lines below
+   m your own lot in a fight   r a rival   x running away   t steward or polis   g caught a scarf   w wants a scarf   q behind a stall   e b Eck and the Big Man in their fights   - only opens one of the story lines below, or is not used (what a visitor would say)
    @m only in the middle of town, @l only in Leith, @g only in Gorgie. After a change here: tools/voices.py
    The people of the story keep their voices to themselves (heard.js): what they have here only opens their own lines, or is theirs in a fight (m e b). A passer-by who has the same body is read, not heard.
    Nobody here reads from a page: the eleven studio readers who used to be in this list are gone, and with them the voices of the polis and the stewards, who are only read now */
@@ -140,13 +140,13 @@ export const CLIPS=`F15
 12 ks I just wasn\u2019t expecting it.
 14 k People shouldn\u2019t be on their bikes!
 15 a That\u2019s a fair point, actually.
-16 co@m Edinburgh really is a lovely place.
+16 - Edinburgh really is a lovely place.
 17 ch We\u2019ll get there, little by little, hopefully.
 18 k Cyclists aren\u2019t really allowed on the pavement.
 19 fg That\u2019s great, that\u2019s lovely there.
 20 ks I actually got a fright.
 21 c We\u2019re really, really lucky.
-22 co@m I do really like Edinburgh.
+22 - I do really like Edinburgh.
 23 fp That\u2019s amazing, really, isn\u2019t it?
 DM01
 1 fg It\u2019s lovely.
@@ -161,7 +161,7 @@ DM01
 11 a It sounds very nice, actually.
 12 c What a lovely place that was!
 13 c Yeah, I\u2019ve certainly not seen one, though.
-14 c@m I love all parts of Scotland.
+14 - I love all parts of Scotland.
 15 ks You need to have eyes in the back of your head!
 16 cd Hopefully they get it sorted soon.
 17 c You always get a good deal, too.
@@ -169,9 +169,9 @@ DM01
 20 c Well, not yet, anyway.
 21 ch A blip in the road.
 22 c I\u2019ll let you know how I get on.
-24 co@m Personally, I prefer Edinburgh.
+24 - Personally, I prefer Edinburgh.
 25 ch@g Do you remember we used to play football out there?
-27 co@m Edinburgh is absolutely lovely anyway.
+27 - Edinburgh is absolutely lovely anyway.
 M08
 1 fg That\u2019s pretty good.
 2 a That sounds good.
@@ -220,8 +220,8 @@ M09
 3 hmg I think we\u2019ve got it!
 4 r Whatever you like, it doesn\u2019t matter.
 6 hmg Yeah, that\u2019s us! Yeah, we\u2019ve done it!
-7 r This is... this is lousy!
-8 g Oh wow! Oh, groovy!
+7 - This is... this is lousy!
+8 - Oh wow! Oh, groovy!
 M11
 1 rha Aye, that\u2019s wrong.
 2 x Sorry, I\u2019ve done it wrong.
@@ -276,7 +276,7 @@ F14
 6 c Is that what you\u2019re saying?
 7 f Oh, I see.
 8 f Is that someone\u2019s?
-9 a That\u2019s a super idea.
+9 - That\u2019s a super idea.
 10 f Is that okay?
 11 a Right, okay, got you.
 13 a Absolutely, yeah.
