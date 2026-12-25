@@ -3,7 +3,11 @@ import * as THREE from 'three';
 import {PL,X,fans,cl,R} from './state.js';
 import {footY,rayWall} from './world.js';
 import {Person,viewArms,ik,fist,aim,grip,CLUB} from './people.js';
+import {canIn} from './grasp.js';
+// the can carried: arm a little bent, hand clear of the leg
+const CARRY={r:{w:[29,4,10],e:[.5,-.2,-.85],d:[.05,-.8,.6],p:[-1,0,-.15]}};
 import {BK,Bike} from './bike.js';
+import {sit,stand} from './rider.js';
 import {dress} from './render.js';
 import {SV} from './save.js';
 import {COL} from './paint.js';
@@ -20,16 +24,19 @@ export const nozzle=()=>{if(PL.tp&&can2)return can2.localToWorld(V(0,.093,-.007)
 // in third person you aim with the middle of the screen, but the paint still leaves from you
 export function aimDir(){const d=ray();if(!PL.tp||!PL.eye)return d;const h=rayWall(cam.position,d,9),k=h?h.t:7;return V(cam.position.x+d.x*k,cam.position.y+d.y*k,cam.position.z+d.z*k).sub(PL.eye).normalize()}
 /* ---------- third person ---------- */
-export function body(dt){if(!me){me=new Person('Male_Adult_10','hearts',scene,true,true);me.root.rotation.order='YXZ';bike=new Bike();scene.add(bike.g);can2=makeCan(true);scene.add(can2);G.me=me;G.bike=bike;dressUp();BK.y=footY(BK.x,BK.z)}
-  const far=Math.hypot(BK.x-PL.x,BK.z-PL.z);bike.g.visible=far<90;if(!BK.on){BK.lean+=(.13-BK.lean)*Math.min(1,dt*6);BK.steer+=(-.35-BK.steer)*Math.min(1,dt*6)}bike.set(BK);
-  if(BK.on){me.look(PL.tp||X.shot?'full':'headless');me.ride(dt,bike,BK,((PL.yaw-BK.yaw+Math.PI*9)%(Math.PI*2)-Math.PI));can2.visible=false;return}
+// feet that stay where they are put: how fast the ground goes by under each way of moving, measured off the planted foot (walk, jog, run), and how long its two steps
+// take. You walk at what is a jog for anybody else, so over 2.2 m/s he jogs, and at a run he runs.
+const PACE=[1.32,2.74,4.6],LAP=[1.07,.77,.6];export const stepsPerM=v=>{const i=v>4.4?2:v>2.2?1:0;return 2/(PACE[i]*LAP[i])};
+export function body(dt){if(!me){me=new Person('Male_Adult_10','hearts',scene,true,true);me.root.rotation.order='YXZ';me.g.scale.setScalar(.01);bike=new Bike();scene.add(bike.g);can2=makeCan(true);scene.add(can2);G.me=me;G.bike=bike;dressUp();BK.y=footY(BK.x,BK.z)}
+  if(!(BK.y>-1e5))BK.y=footY(BK.x,BK.z);const far=Math.hypot(BK.x-PL.x,BK.z-PL.z);bike.g.visible=far<90;if(!BK.on&&!BK.dn){const q=bike.g.position;if(q.x!==BK.x||q.y!==BK.y||q.z!==BK.z)BK.y=footY(BK.x,BK.z);BK.lean+=(.13-BK.lean)*Math.min(1,dt*6);BK.steer+=(-.35-BK.steer)*Math.min(1,dt*6)}bike.set(BK);
+  if(BK.on){const fp=!(PL.tp||X.shot),lk=(PL.yaw-BK.yaw+Math.PI*9)%(Math.PI*2)-Math.PI;me.look(fp?(Math.abs(lk)>1.75?'shadow':'headless'):'full');sit(me,dt,bike,BK,lk,fp,BK.brk?1:0);can2.visible=false;return}stand(me);
   me.look(PL.tp||X.shot?'full':'shadow');const v=Math.hypot(PL.vx,PL.vz),act=PL.on||X.sten||X.show||PL.mode==='fists'&&(PL.block||PL.atk<.7||fans.some(f=>f.state==='chase'&&f.d<6))||PL.kick>0;let want=PL.yaw+Math.PI;if(!act&&v>.5)want=Math.atan2(PL.vx,PL.vz);else if(!act&&me.y0!==undefined)want=me.y0;
-  if(me.y0===undefined)me.y0=want;let d=(want-me.y0+Math.PI*9)%(Math.PI*2)-Math.PI;me.y0+=d*Math.min(1,dt*(act?16:10));let an='idle',ts=1;if(v>3.6){an='run';ts=v/3.3}else if(v>.35){an='walk';ts=v/1.45;const fw=Math.sin(me.y0)*PL.vx+Math.cos(me.y0)*PL.vz;if(fw<0)ts*=-1}me.play(an,ts);
-  me.fallT=PL.down>0?1:0;if(PL.down<=0&&me.fall>.5)me.fall=0;if(PL.atk<dt*1.5&&me.p.t>.15&&PL.atk>=0)me.punch(PL.side);if(PL.hurt>.93)me.stag=.8;const g=PL.block?1.2:PL.mode==='fists'&&act?.9:0;me.guard+=(g-me.guard)*Math.min(1,dt*10);
-  me.root.position.set(PL.x,PL.fy===undefined?footY(PL.x,PL.z):PL.fy,PL.z);me.root.rotation.set(0,me.y0,0);const ad=aimDir(),E=PL.eye||cam.position;let sp=null;if(X.sten&&X.sten.at)sp=X.sten.at.clone();else if(PL.on){const w=PL.wall,k=w?Math.max(.5,w.t):1.5;sp=V(E.x+ad.x*k,E.y+ad.y*k,E.z+ad.z*k)}
+  if(me.y0===undefined)me.y0=want;let d=(want-me.y0+Math.PI*9)%(Math.PI*2)-Math.PI;me.y0+=d*Math.min(1,dt*(act?16:10));let an='idle',ts=1;if(v>.35){an=v>4.4?'sprint':v>2.2?'run':'walk';ts=v/(v>4.4?PACE[2]:v>2.2?PACE[1]:PACE[0]);if(Math.sin(me.y0)*PL.vx+Math.cos(me.y0)*PL.vz<0)ts*=-1}if(PL.jy>0)ts*=.3;me.play(an,ts);
+  me.fallT=PL.down>0||PL.flat>1.2?1:0;if(PL.fs&&(PL.flat>0||PL.down>0))me.fs=PL.fs;if(PL.down<=0&&!(PL.flat>0)&&me.fall>.5)me.fall=0;if(PL.atk<dt*1.5&&me.p.t>.15&&PL.atk>=0)me.punch(PL.side);if(PL.hurt>.93)me.stag=.8;const g=PL.block?1.2:PL.mode==='fists'&&act?.9:0;me.guard+=(g-me.guard)*Math.min(1,dt*10);
+  me.root.position.set(PL.x,(PL.fy===undefined?footY(PL.x,PL.z):PL.fy)+(PL.jy||0),PL.z);me.root.rotation.set(0,me.y0,0);const ad=aimDir(),E=PL.eye||cam.position;let sp=null;if(X.sten&&X.sten.at)sp=X.sten.at.clone();else if(PL.on){const w=PL.wall,k=w?Math.max(.5,w.t):1.5;sp=V(E.x+ad.x*k,E.y+ad.y*k,E.z+ad.z*k)}
   me.update(dt,V(E.x+ad.x,E.y+ad.y-.1,E.z+ad.z),sp);
   // head back, then let fly
-  if(PL.spit>0){const t=1-PL.spit/.62,a=t<.45?-.26*Math.sin(t/.45*1.571):.42*Math.sin(Math.min(1,(t-.45)/.18)*1.571)*(1-Math.max(0,(t-.7)/.3));me.rot('Neck',a,0);me.rot('Spine',a*.55,0)}can2.visible=PL.mode==='can'&&PL.down<=0;if(can2.visible){const B=me.B;fist(B,'R',.72);B.R_Hand.updateWorldMatrix(true,true);const o=B.R_Finger2.getWorldPosition(V()).lerp(B.R_Finger0.getWorldPosition(V()),.45);can2.position.set(o.x,o.y+.01,o.z);if(sp){can2.rotation.set(0,PL.yaw,0)}else can2.quaternion.copy(new THREE.Quaternion().setFromEuler(new THREE.Euler(X.rattle>0?Math.sin(X.t*38)*.3:.25,me.y0+Math.PI,0,'YXZ')));can2.updateMatrixWorld(true);can2.traverse(o=>{if(o.isMesh&&o.material.colorWrite!==!!(PL.tp||X.shot)){o.material.colorWrite=o.material.depthWrite=!!(PL.tp||X.shot)}})}}
+  if(PL.spit>0){const t=1-PL.spit/.62,a=t<.45?-.26*Math.sin(t/.45*1.571):.42*Math.sin(Math.min(1,(t-.45)/.18)*1.571)*(1-Math.max(0,(t-.7)/.3));me.rot('Neck',a,0);me.rot('Spine',a*.55,0)}can2.visible=PL.mode==='can'&&PL.down<=0;if(can2.visible){if(!sp&&me.guard<.05&&me.p.t>.55){me.hold(CARRY,.8);if(X.rattle>0)me.rot('R_Forearm',Math.sin(X.t*38)*.22,0)}canIn(me,can2,sp?1:0,sp?ad:null);can2.traverse(o=>{if(o.isMesh&&o.material.colorWrite!==!!(PL.tp||X.shot)){o.material.colorWrite=o.material.depthWrite=!!(PL.tp||X.shot)}})}}
 /* ---------- first-person arms ---------- */
 export function view(dt){const B=va.B;va.reset();va.g.position.set(0,-1.72,.10);va.g.rotation.y=Math.PI;va.g.updateMatrixWorld(true);const b=PL.bob,v=cl(Math.hypot(PL.vx,PL.vz)/3,0,1.3),bx=Math.sin(b)*.012*v,by=-Math.abs(Math.cos(b))*.014*v,br=Math.sin(X.t*1.4)*.003;
   const f=PL.fm=(PL.fm||0)+((PL.mode==='fists'?1:0)-(PL.fm||0))*Math.min(1,dt*9);const rt=V(.27,-.25,-.56).lerp(V(.17,-.19,-.40),f),lt=V(-.30,-.52,-.30).lerp(V(-.16,-.17,-.46),f);

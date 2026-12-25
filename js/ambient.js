@@ -6,7 +6,7 @@ import {T as TILE} from './tile.js';
 import {PL,X,R} from './state.js';
 import {pan} from './crew.js';
 // where the pipers stand, in city metres, just out of sight up a close and down the steps
-const PIPES=[[2558,-1226],[2744,-1518]];
+const PIPES=[[2559.7,-1219.5],[2744,-1518]];
 let pubs,rail,at='',train=100+R()*80;
 function survey(){at=TILE.k;pubs=W.shopf.filter(s=>s.sr===7&&!s.closed).map(s=>{const p=s.P((s.a+s.z)/2,0,.4);return{x:p[0],z:p[2]}});rail=[];for(const r of W.map.rails||[]){if(r.k==='tram')continue;for(let i=0;i<r.l.length;i+=2)rail.push({x:r.l[i],z:r.l[i+1]})}}
 const near=(l,m)=>{let b=null,d=m;for(const p of l){const q=Math.hypot(p.x-PL.x,p.z-PL.z);if(q<d){d=q;b=p}}return b&&[b,d]};
