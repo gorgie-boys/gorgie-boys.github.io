@@ -254,7 +254,7 @@ function begin(h) {
 }
 // the dabs for the progress made since the last frame; the paint never falls behind the hand, the hand waits for it
 // heat, for a kind: at 8 whoever is watching makes up their mind as fast as they do over a heart (polis.js: .3 or .6 every .3 s, and 1.2 is enough).
-// A tag (4) takes them half as long again, a piece (10) or a throw-up (12) a third less from across the street
+// From across the street, .9 s for a heart: a tag (4) takes them 1.5, a piece (10) or a throw-up (12) .6. Within nine metres a tag .6, the rest .3
 function run(s, was) {
   const ht = of(s.job.kind.heat, s.job.st) - 8, more = ht * (ht > 0 ? .28 : .09) * (s.t - was) * s.T;
   if (more) for (const f of folk) if (f.pw > 0) f.pw = Math.max(.01, f.pw + more);
@@ -447,12 +447,13 @@ function makeRoom() {
 const still = () => {}, hold = p => { if (!Object.hasOwn(p, 'tick')) p.tick = still; }, free = p => { if (p.tick === still) delete p.tick; };
 // dry at once. until: when this frame's time is up. True when it is done
 function dry(p, until = Infinity) {
-  for (p.dn = p.dn || 0; p.dr.length && p.dn < 500; p.dn++) { if (performance.now() > until) return false; p.flow(.05); }
+  for (p.dn = p.dn || 0; p.dr.length && p.dn < 260; p.dn++) { if (performance.now() > until) return false; p.flow(.1); }
   p.dn = 0; p.dr = []; p.wetT = 0; if (p.wet) p.wet.fill(0);
   return true;
 }
-// what has been written goes to the screen: only the part of the sheet that has paint on it
-function send(p) { free(p); if (p.wet) { if (p.bb[2] >= p.bb[0]) p.wide(p.d, ...p.bb); p.tick(0); } }
+// What has been written goes to the screen. The whole sheet, when it is next in view (up: paint.js's word for "send only what has changed"): a part as large
+// as this takes 15 to 50 ms to send, the whole of it 2, and one that is out of sight costs nothing now
+function send(p) { free(p); if (p.wet) { p.up = 0; if (p.bb[2] >= p.bb[0]) p.wide(p.d, ...p.bb); p.tick(0); } }
 // Hearts are put back first, by claims.js, and nothing can be put up over a heart: so one that lies on a work was painted over it, and goes on again
 // over it, dab for dab as paint.js has them (redraw, wholeHeart)
 function heartsOver(j) {
@@ -480,7 +481,9 @@ function tickBack(dt, ms = Math.min(4, dt * 240)) {
   if (tile !== TILE.k) { tile = TILE.k; todo = graf().filter(g => g.k === tile); open.length = up.length = theirs.length = 0; rj = null; rT = 1; next = null; }
   if (!todo.length && !theirs.length && !rj) return;
   if (PL.on || PL.was || X.sten) { for (const j of rj ? [rj, ...theirs] : theirs) for (const p of j.sheets) { free(p); p.m.visible = true; } return; }    // never while you are painting
-  const until = performance.now() + ms;     // four thousandths of a second a frame at 60 a second, two at 120
+  // four thousandths of a second a frame at 60 a second, two at 120; half as much again for one you are standing at, but not on a phone
+  if (rj && !LITE && (rj.h.s.ax + rj.h.s.dx * rj.h.u - PL.x) ** 2 + (rj.h.s.az + rj.h.s.dz * rj.h.u - PL.z) ** 2 < 400) ms *= 1.5;
+  const until = performance.now() + ms;
   if (!rj) {
     if ((rT -= dt) > 0) return; rT = .5;
     let g = null, bd = 6400;
