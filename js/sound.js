@@ -1,14 +1,15 @@
 // Sound: recorded clips (CC0 or public domain, see credits.html) with synthesised ones filling the gaps, mixed in six groups through one limiter.
 // No whistles and no thin beeps in here: they carry over everything else and are the first thing to get on your nerves.
 import {LITE,read} from './pix.js';
-const B={},LP={},V={all:.8,street:1,hits:1,voice:1,music:1};let A,out,mas,G={},nb,hiss,crowd,wind,tyre,road,eng,echo,echoIn,clk=0,duckv=1;
+const B={},LP={},V={all:.8,street:1,hits:1,voice:1,music:1};const UP=1.3;// what the limiter used to add of its own accord to everything quiet
+let A,out,mas,G={},nb,hiss,crowd,wind,tyre,road,eng,echo,echoIn,clk=0,duckv=1;
 const now=()=>A.currentTime,R=Math.random;
 // Safari keeps the sound locked until a finger is lifted: single sounds started meanwhile would all go off together
 let woke=0;const live=()=>!!A&&(A.state==='running'||performance.now()-woke<400);
 export const setVol=v=>mix({all:v});
 // how loud each group is: everything, the street, hits and paint, voices, music
-export function mix(o){Object.assign(V,o);if(!A)return;const t=now();mas.gain.setTargetAtTime(V.all*duckv,t,.08);G.world.gain.setTargetAtTime(V.street,t,.05);G.steps.gain.setTargetAtTime(V.hits,t,.05);G.hits.gain.setTargetAtTime(V.hits,t,.05);G.spray.gain.setTargetAtTime(V.hits,t,.05);G.voice.gain.setTargetAtTime(V.voice,t,.05);G.ui.gain.setTargetAtTime(V.music,t,.05);G.music.gain.setTargetAtTime(V.music,t,.05)}
-export function duck(v){duckv=v;if(A)mas.gain.setTargetAtTime(V.all*v,now(),.1)}
+export function mix(o){Object.assign(V,o);if(!A)return;const t=now();mas.gain.setTargetAtTime(V.all*duckv*UP,t,.08);G.world.gain.setTargetAtTime(V.street,t,.05);G.steps.gain.setTargetAtTime(V.hits,t,.05);G.hits.gain.setTargetAtTime(V.hits,t,.05);G.spray.gain.setTargetAtTime(V.hits,t,.05);G.voice.gain.setTargetAtTime(V.voice,t,.05);G.ui.gain.setTargetAtTime(V.music,t,.05);G.music.gain.setTargetAtTime(V.music,t,.05)}
+export function duck(v){duckv=v;if(A)mas.gain.setTargetAtTime(V.all*v*UP,now(),.1)}
 // everything goes dull and far away, as when you have been knocked flat
 export function muffle(on){if(A)out.frequency.setTargetAtTime(on?480:20000,now(),on?.05:.25)}
 // slices: where each separate hit or shake starts inside a recording
@@ -19,7 +20,7 @@ const CLIPS=['crowd','shake','spray','punch','body','block','step1','step2','ste
 const dec=async a=>{if(!LITE){try{return await new OfflineAudioContext(2,1,32000).decodeAudioData(a.slice(0))}catch{return A.decodeAudioData(a)}}const b=await new OfflineAudioContext(1,1,24000).decodeAudioData(a);if(b.numberOfChannels<2)return b;const m=A.createBuffer(1,b.length,b.sampleRate),d=m.getChannelData(0),p=b.getChannelData(0),q=b.getChannelData(1);for(let i=0;i<d.length;i++)d[i]=(p[i]+q[i])*.5;return m};
 async function fetchAll(){await Promise.all(CLIPS.map(async n=>{try{const b=await dec(await(await read('snd/'+n+'.mp3')).arrayBuffer());let p=0;for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i+=7)p=Math.max(p,Math.abs(d[i]))}B[n]={b,k:.8/Math.max(.05,p)}}catch{}}));if(B.punch)B.punch.c=cut(B.punch.b);
   loop('spray','sprayL','spray',4.3,6,.12);loop('ride','rideL','world',8,33,.3);loop('freewheel','freeL','world',3,12,.3);loop('crowd','crowdL','world',6.6,15.2);loop('street','streetL','world',.3,58.5);loop('tyres','tarL','car',.2,3.3);loop('tyres','settL','car',3.8,6.5);lv('streetL',on.street,.8)}
-const on={street:.4};
+const on={street:.23};
 function loop(n,k,g,a=0,z=0,f=0){const q=B[n];if(!q)return;const s=A.createBufferSource();s.loop=true;let o=a;
   // of a recording that only ever goes round, just the part that goes round is kept
   if(z){const r=q.b.sampleRate,l=Math.min(a,q.b.duration*.7),e=Math.min(z,q.b.duration-.05);if(!/crowd|tyres/.test(n)&&e-l>.5){const i=Math.floor(l*r),m=Math.floor((e-l)*r),b=A.createBuffer(q.b.numberOfChannels,m,r);for(let c=0;c<q.b.numberOfChannels;c++){const src=q.b.getChannelData(c);b.copyToChannel(src.subarray(i,i+m),c);
@@ -44,7 +45,7 @@ let sp='';export function space(k){if(!A||k===sp)return;sp=k;echoIn.disconnect()
 export const desk=()=>A&&{A,G,echo:echoIn};
 // nobody is looking: no sound, and no work for it
 export const hidden=h=>{if(A)(h?A.suspend():A.resume()).catch(()=>0)};
-export function start(){if(A){if(A.state!=='running')woke=performance.now();A.resume();return}woke=performance.now();try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}A=new(window.AudioContext||window.webkitAudioContext)();const lim=A.createDynamicsCompressor();lim.threshold.value=-12;lim.ratio.value=8;lim.attack.value=.003;lim.release.value=.25;lim.knee.value=6;out=A.createBiquadFilter();out.type='lowpass';out.frequency.value=20000;out.Q.value=.3;mas=A.createGain();mas.gain.value=0;mas.connect(out).connect(lim).connect(A.destination);
+export function start(){if(A){if(A.state!=='running')woke=performance.now();A.resume();return}woke=performance.now();try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}A=new(window.AudioContext||window.webkitAudioContext)();const lim=A.createDynamicsCompressor();lim.threshold.value=-5;lim.ratio.value=12;lim.attack.value=.003;lim.release.value=.25;lim.knee.value=3;out=A.createBiquadFilter();out.type='lowpass';out.frequency.value=20000;out.Q.value=.3;mas=A.createGain();mas.gain.value=0;mas.connect(out).connect(lim).connect(A.destination);
   for(const k of['world','steps','hits','voice','spray','ui','music']){G[k]=A.createGain();G[k].connect(mas)}G.car=A.createStereoPanner();G.car.connect(G.world);echo={};for(const k in ROOM){const c=echo[k]=A.createConvolver();c.buffer=impulse(...ROOM[k]);c.connect(mas)}echoIn=A.createGain();echoIn.gain.value=0;space('open');mix({});fetchAll();
   nb=A.createBuffer(1,A.sampleRate*2,A.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1;
   const lp=(f,t,g,q,grp)=>{const s=A.createBufferSource();s.buffer=nb;s.loop=true;const b=A.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q;const v=A.createGain();v.gain.value=g;s.connect(b).connect(v).connect(G[grp]);s.start(0,R());return v};
@@ -58,7 +59,7 @@ const CW=1.9;let cw=0,tk=0;export const crowdAt=(v,floor=0)=>{if(!A)return;cw=Ma
 export function swell(g=1,t=2.5){if(!A)return;const l=LP.crowdL;if(!l)return;const n=now();l.v.gain.cancelScheduledValues(n);l.v.gain.setTargetAtTime(Math.min(3.6,(cw+g)*CW*l.k),n,.12);l.v.gain.setTargetAtTime(cw*CW*l.k,n+t*.35,t*.3)}
 export const hush=(t=1.2)=>{const l=LP.crowdL;if(!l)return;const n=now();l.v.gain.setTargetAtTime(0,n,.05);l.v.gain.setTargetAtTime(cw*CW*l.k,n+t,.5)};
 // the street itself is a bed, not a performance: it stays well under whatever happens on it. Indoors there is none of it, and no car either
-export const street=v=>{on.street=v*.6;if(!A)return;lv('streetL',on.street,.4);if(!v)passBy(99,0)};
+export const street=v=>{on.street=v*.34;if(!A)return;lv('streetL',on.street,.4);if(!v)passBy(99,0)};
 export function cheer(g=.6){if(!A)return;play('crowd',g*.9,.96+R()*.08,0,0,6,'world',.25)}
 function burst(f,type,g,t,q=1,pan=0,dly=0,grp='hits',wet=0){if(!live())return;const s=A.createBufferSource();s.buffer=nb;const b=A.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;const v=A.createGain(),n=now()+dly;v.gain.setValueAtTime(0,now());v.gain.setValueAtTime(g,n);v.gain.exponentialRampToValueAtTime(.0005,n+t);const p=A.createStereoPanner();p.pan.value=pan;s.connect(b).connect(v).connect(p).connect(G[grp]);if(wet)send(p,wet);s.start(n,R());s.stop(n+t)}
 function tone(f0,f1,g,t,type='sine',pan=0,dly=0,grp='hits',wet=0,att=0){if(!live())return;const o=A.createOscillator(),v=A.createGain(),n=now()+dly,p=A.createStereoPanner();o.type=type;p.pan.value=pan;o.frequency.setValueAtTime(f0,n);o.frequency.exponentialRampToValueAtTime(f1,n+t);v.gain.setValueAtTime(att?.0001:g,n);if(att)v.gain.linearRampToValueAtTime(g,n+att);v.gain.exponentialRampToValueAtTime(.0005,n+t);o.connect(v).connect(p).connect(G[grp]);if(wet)send(p,wet);o.start(n);o.stop(n+t)}
@@ -105,6 +106,10 @@ export const gong=(g=.5,p=0)=>play('gong',g*.5,1,p,0,0,'world',.3);
 export const clatter=()=>{burst(1900,'bandpass',.5,.16,1.5,0,0,'hits',.2);tone(420,180,.3,.18,'triangle');burst(3200,'bandpass',.22,.07,2,0,.05,'hits',.15)};
 // the nearest vehicle going past: its tyres on tar or on setts, from the side it is on, and its engine
 let stone=0;export const side=(p,s)=>{stone=s;if(A)G.car.pan.setTargetAtTime(p,now(),.1)};
-export function passBy(d,v,big){if(!A)return;const k=1/(1+d*d*.02),g=Math.min(.6,k*v*.06),r=.8+Math.min(.22,v*.022),a=lv('tarL',stone?0:g,.12,r),b=lv('settL',stone?g*1.2:0,.12,r);road.gain.setTargetAtTime(a&&b?0:Math.min(.24,k*v*.022),now(),.12);eng.gain.setTargetAtTime(k*(big?.75:.34)*(.5+v*.06),now(),.15)}
+// (said again every frame: when nobody says it any more, because the map or a card is up, the car is gone within a second or so)
+const held=(q,g,c)=>{const t=now();q.cancelScheduledValues(t);q.setTargetAtTime(g,t,c);q.setTargetAtTime(0,t+.7,.3)};
+export function passBy(d,v,big){if(!A)return;const k=1/(1+d*d*.02),g=Math.min(.95,k*v*.09),r=.8+Math.min(.22,v*.022),a=LP.tarL,b=LP.settL;
+  if(a&&b){held(a.v.gain,stone?0:g*a.k,.12);held(b.v.gain,stone?g*1.2*b.k:0,.12);(stone?b:a).s.playbackRate.setTargetAtTime(r,now(),.1)}
+  held(road.gain,a&&b?0:Math.min(.24,k*v*.022),.12);held(eng.gain,k*(big?.75:.34)*(.5+v*.06),.15)}
 export const horn=(p,big)=>play('horn',.28,big?.74:.97+R()*.06,p,0,0,'world',.3);
 export const gun=()=>{burst(120,'lowpass',1.6,1.2,1,0,0,'world',1);burst(900,'lowpass',.7,.25,1,0,0,'world',.8);tone(70,28,1.2,.9,'sine',0,0,'world',.8)};

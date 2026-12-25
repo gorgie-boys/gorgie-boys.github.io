@@ -191,7 +191,7 @@ export function tick(dt,api){A=api;if(P.grip&&X.t-P.gt>.5)P.grip=0;
     if(!P.hit&&(end||P.gone>1.6||P.calm>3)){if(ok){w.does='idle';w.gawk=P.gone>1.6?0:2;if(w.d<24)line(w,P.gone>1.6?'run':'calm')}toast('They hung up.');idle(P.gone>1.6?10:20)}
     else{P.c+=dt*(P.hit?1.6:1);if(P.c>=8){if(ok){if(w.d<24&&P.vis&&!(w.fear>0))line(w,'done');w.does='idle';w.gawk=P.hit?0:3}P.st='coming';P.t=0;P.try=0;P.eta=eta()*(P.hit?.6:1);toast('The polis are coming.',1)}}
     if(P.st===st)bar(dt,35+25*cl(P.c/8,0,1),'Phoning')}
-  else if(st==='coming'){if(P.t>P.eta*.55&&!P.sir){P.sir=1;S.siren(1,.06)}
+  else if(st==='coming'){if(P.t>P.eta*.55&&!P.sir){P.sir=1;S.siren(1,.20)}
     if(P.t>=P.eta&&(P.try-=dt)<0){P.try=1.5;if(Math.hypot(PL.x-P.x,PL.z-P.z)>260){toast('The polis came and found nobody.');idle(5)}else if(ready('Police_Male_03')||P.t>P.eta+15){if(arrive(2)){P.st='scene';P.t=0;P.look=0;P.q=0;toast('The polis are round the corner.',1)}else if(P.t>P.eta+14){toast('The polis never showed.');idle(15)}}}
     if(P.st===st)bar(dt,60+40*cl(P.t/P.eta,0,1),'Coming')}
   else if(st==='scene'){const f0=spotted();if(!P.cops.length)idle(10);else if(f0)after(f0);else{let here=1;for(const f of P.cops)if(f.state==='scene')here=0;else if(f.state==='down')decked(f);
