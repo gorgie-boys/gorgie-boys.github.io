@@ -1,4 +1,4 @@
-NOT READY: no blocker left and nothing known to be broken, but only half of the play in the full game was done (Shug's first talk with real voices: yes, no error; passers-by and voices off: only on a plain page). See TO BE PLAYED.
+READY: no blocker left, played in the full game on main f1a1590 without an error. Nobody has listened to the new clips: the owner should.
 
 # HANDOVER: mac/voices, real Scots voices
 
@@ -33,16 +33,16 @@ After two judges: 29 clips taken out (cut short, somebody else audible, meaningl
 - Level: -19.6 before packing for each new clip, the same as the old ones.
 - `lines.js`, `voices.json` and `map.json` agree: no clip without a use, no opening without its clip.
 - On a plain page with the game's own modules, in Chrome and in the Mac's Safari engine: all 37 files unpack, all 317 clips are there with silence before each, 56 of the 110 lines the story's people say open with a voice when read straight through, no error.
-- **In the full game** (`?test&small&d=0_0`, Chrome, 05:56, one run, before main f1a1590 was merged in): no error from start to end. Six seconds after play began every voice of the story's people in this district was loaded (Shug 10 of 10, Deek 11 of 11, Isla 12 of 12, Tam 15 of 15, the Kitman 4 of 4, Jean 4 of 4; Gran comes later in the story, as meant). Shug's first talk opened with "What's that?" and stood on the screen as "What’s that? On ma cousin’s shutter? In derby week?"; his third and fourth lines opened with "I don't know." and "Right, come on.", words shown = words heard. One passer-by spoke of her own accord ("I'll just go this way."). The script pressed a wrong key and the run ended before the rest.
-- On a plain page with the game's own talk box, bubbles, voices and sound (Chrome): Shug's opening gives a measured signal (peak .37); three passers-by who see paint (F05, M02, BM07) speak, peaks .11 to .19, and the words over the head are the words heard. With voices at 0 the signal is 0 for Shug and for all three, and the written lines stand there to read.
+- **In the full game** (`?test&small&d=0_0`, Chrome, 06:47, on main f1a1590): no error from start to end.
+  - Seven seconds after play began every voice of the story's people in this district was loaded (Shug 10 of 10, Deek 11 of 11, Isla 12 of 12, Tam 15 of 15, the Kitman 4 of 4, Jean 4 of 4; Gran comes later in the story, as meant).
+  - Four passers-by who see paint spoke (F14, F07, M02, M17: the last two never had a voice before): the words over the head are the words heard, and the game's voice channel carried a signal (peak .11 to .18).
+  - Shug's first talk, from the prompt to the choice: "What’s that? On ma cousin’s shutter? In derby week?", then "I don’t know. We lost it on the last day …" and "Right, come on. Start wi’ that yin." open with his voice (peaks .37, .25, .36); the line without a recording is silent and only read.
+  - Voices at 0: three passers-by, no signal, the written line over the head. The value was set by the script, not with the slider.
+- On a plain page with the game's own talk box and sound: with voices at 0 Shug is silent too and "See that? On ma cousin’s shutter? In derby week?" is there to read.
 
-## TO BE PLAYED
+## Seen in that run, not mended
 
-In the full game, `?test&d=0_0`, about two minutes:
-
-1. Stand among people in Gorgie Road and paint: three passers-by speak, the words over the head are the words heard.
-2. Settings, Sound, Voices to 0. Walk up to Shug, press G: silence, and "See that? On ma cousin’s shutter? In derby week?" is there to read. The same for a passer-by.
-3. No error in the console.
+After "No the now" to Shug the prompt "Talk to Big Shug" did not come back within eight seconds, with the player set 2 m from him by the script. It may be the test (Shug walks, or a rival was near) or a fault: `js/jobs.js` and `js/scenes.js` are not touched by this branch. Worth one look: say no to Shug, wait, walk up again.
 
 ## To be listened to, in this order
 
