@@ -37,7 +37,7 @@ export function drop(){X.sten=null;S.spray(false);PL.on=PL.was=false;PL.block=0;
 /* ---------- giving it ---------- */
 const ahead=(far,cone)=>{const fx=-Math.sin(PL.yaw),fz=-Math.cos(PL.yaw);let b=null;for(const f of fans){if(f.state==='down'||f.state==='sit'||f.team==='hearts'||f.state==='hold'&&f.calm)continue;const dx=f.x-PL.x,dz=f.z-PL.z,d=Math.hypot(dx,dz)||.01,c=(dx*fx+dz*fz)/d;if(d>far||c<cone)continue;const s=c-d*.2;if(!b||s>b.s)b={s,f,d,dx:dx/d,dz:dz/d}}return b};
 export const facing=()=>{const b=ahead(3.4,.8);return b&&(b.f.state==='chase'||X.t-(b.f.hurtAt||-9)<3)?b.f:null};
-export function punch(){if(PL.atk<.3||PL.st<6||PL.down>0||PL.stun>0||PL.mode!=='fists')return;PL.atk=0;PL.side*=-1;PL.st-=8;PL.hitAt=.12;S.whoosh();const b=ahead(3.2,.64);PL.as=b?{f:b.f,t:.28,s:cl(b.d-1.2,0,.6)}:null}
+export function punch(dt){if(PL.atk<.3||PL.st<6||PL.down>0||PL.stun>0||PL.mode!=='fists')return;PL.atk=PL.atk-.3<dt?PL.atk-.3:0;PL.side*=-1;PL.st-=8;PL.hitAt=.12;S.whoosh();const b=ahead(3.2,.64);PL.as=b?{f:b.f,t:.28,s:cl(b.d-1.2,0,.6)}:null}
 function strike(){const b=ahead(1.9,.7);if(!b){PL.combo=0;return}PL.combo++;const big=PL.combo%3===0||PL.open>0;const r=b.f.hit(big?26:13+R()*4,b.dx,b.dz,big?7:2.2,PL,PL.open>0?'big':'punch');PL.open=0;did('punch');
   if(r==='cover'){PL.st=Math.max(0,PL.st-10);PL.stun=.35;PL.combo=0;kick(PL.side*.03,.01);nag('He\u2019s covering up. Shove him.',0,9);return}
   kick(-PL.side*(big?.035:.016),big?.028:.010);jolt(big?.28:.13);X.slow=Math.max(X.slow||0,r==='ko'?.16:big?.10:.045);/* the last one going down gets a moment to himself */if(r==='ko'&&!X.boss&&!fans.some(f=>f.state==='chase'&&f.tg===PL&&f.d<16)){X.slow=.62;X.slowK=.3}if(!X.job)PL.heat=Math.min(100,PL.heat+2.2)}
@@ -71,8 +71,8 @@ export function player(dt){{const k=Math.exp(-dt*11);PL.ky=(PL.ky||0)*k;PL.kp=(P
   const v=Math.hypot(PL.vx,PL.vz),ob=PL.bob;if(v>.4)did('walk');if(!(PL.jy>0))PL.bob+=v*dt*Math.PI*stepsPerM(v);if(Math.floor(PL.bob/Math.PI)!==Math.floor(ob/Math.PI)&&v>.6&&!(PL.dash>0)){S.step(run,ground());PL.kp=(PL.kp||0)-(run?.008:.003);PL.ky=(PL.ky||0)+(R()-.5)*(run?.006:.002)}
   puffs(dt,run?-5.5/(1+up('legs')*.3):(PL.block?4:17)*(1+up('legs')*.18));if(PL.hitAt>0){PL.hitAt-=dt;if(PL.hitAt<=0)strike()}
   // hands come up when somebody squares up to you, and go back down after
-  const foe=fans.some(f=>f.state==='chase'&&f.tg===PL&&f.d<5);if(foe)PL.near=X.t;if(!W.room&&!X.empty){if(foe&&PL.mode!=='fists'&&!spray&&!(PL.lock>X.t)&&!X.sten)PL.mode='fists',PL.auto=1;else if(PL.auto&&PL.mode==='fists'&&X.t-(PL.near||-9)>6){PL.mode='can';PL.auto=0}else if(PL.mode==='none')PL.mode='can'}else PL.mode='none';
-  can(dt);PL.buf=Math.max(0,(PL.buf||0)-dt);if(PL.mode==='fists'&&(mouse.l||PL.buf>0)){if(PL.atk>=.3)PL.buf=0;punch()}PL.bt=PL.block?(PL.bt??0)+dt:0;PL.open=Math.max(0,(PL.open||0)-dt)}
+  const foe=fans.some(f=>f.state==='chase'&&f.tg===PL&&f.d<5);if(foe)PL.near=X.t;if(!W.room&&!X.empty){if(foe&&PL.mode!=='fists'&&!spray&&!(PL.lock>X.t))PL.mode='fists',PL.auto=1;else if(PL.auto&&PL.mode==='fists'&&X.t-(PL.near||-9)>6){PL.mode='can';PL.auto=0}else if(PL.mode==='none')PL.mode='can'}else PL.mode='none';
+  can(dt);PL.buf=Math.max(0,(PL.buf||0)-dt);if(PL.mode==='fists'&&(mouse.l||PL.buf>0)){if(PL.atk>=.3)PL.buf=0;punch(dt)}PL.bt=PL.block?(PL.bt??0)+dt:0;PL.open=Math.max(0,(PL.open||0)-dt)}
 const puffs=(dt,r)=>{PL.st=cl(PL.st+dt*r,0,100);PL.regen=(PL.regen||0)-dt;if(PL.regen<0)PL.hp=Math.min(100,PL.hp+dt*5)};
 // one ring in the middle of the screen, whoever needs it most
 const empty9=()=>touch()?'Can\u2019s empty. Hold Shake.':`Can\u2019s empty. Hold ${keyName('shake')} and shake.`;
@@ -106,7 +106,7 @@ function can(dt){const E=PL.eye||X.cam.position,d=aimDir();PL.wall=rayWall(E,d,3
 function look(s,dt){const E=PL.eye||X.cam.position,t=s.c.clone().lerp(s.at,.22),dx=t.x-E.x,dy=t.y-E.y,dz=t.z-E.z,k=1-Math.exp(-dt*(s.g>0?16:5));if(PL.tp)return;PL.yaw+=turn(Math.atan2(-dx,-dz),PL.yaw)*k;PL.pitch+=(Math.atan2(dy,Math.hypot(dx,dz))-PL.pitch)*k}
 // a faceful of paint stops anyone
 function faces(d){const E=PL.eye||X.cam.position;for(const f of fans){if(f.state==='down'||f.state==='sit'||f.team==='hearts'||f.d>2.4||f.eye>X.t)continue;const x=f.x-E.x,y=footY(f.x,f.z)+1.62-E.y,z=f.z-E.z,l=Math.hypot(x,y,z);if((x*d.x+y*d.y+z*d.z)/l>.965){f.eye=X.t+3.5;f.p.stag=1;f.cd=2.4;f.tok=0;f.wu=0;f.open=1.6;f.kx+=x/l*2;f.kz+=z/l*2;f.p.blind=2.2;PL.heat=Math.min(100,PL.heat+4);S.shout(pan(f),.2);toast('Right in the coupon!');if(f.state!=='chase')f.alert()}}}
-function mist(dt){const E=PL.eye||X.cam.position,o=nozzle(),t=X.sten&&X.sten.at?X.sten.at:null;let to,h;if(t){to=t;h=t.distanceTo(E)}else{const d=aimDir();h=PL.wall?PL.wall.t:3.2;to=V(E.x+d.x*h,E.y+d.y*h,E.z+d.z*h)}P.emit(o,to.clone().sub(o).normalize(),h,PL.cap,Math.ceil(dt*[260,480,900][PL.cap]))}
+function mist(dt){const E=PL.eye||X.cam.position,o=nozzle(),t=X.sten&&!X.sten.off&&X.sten.at?X.sten.at:null;let to,h;if(t){to=t;h=t.distanceTo(E)}else{const d=aimDir();h=PL.wall?PL.wall.t:3.2;to=V(E.x+d.x*h,E.y+d.y*h,E.z+d.z*h)}P.emit(o,to.clone().sub(o).normalize(),h,PL.cap,Math.ceil(dt*[260,480,900][PL.cap]))}
 // over a wall: hands on the top, legs across, down the other side
 export function vault(x,z,h=2.2,done){if(PL.vault)return;PL.jy=PL.jv=0;drop();S.whoosh();PL.vault={x0:PL.x,z0:PL.z,y0:PL.fy??footY(PL.x,PL.z),x,z,y1:footY(x,z),t:0,d:1.15,h,done}}
 /* ---------- the bike ---------- */

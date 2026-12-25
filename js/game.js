@@ -109,7 +109,7 @@ export function tick(dt){pollPad(dt);if(tch)tch(dt);const fr=dt;PLUG.idle(dt);if
   // meeting somebody: the picture stops on them for a moment
   if(X.intro){const q=X.intro;if(q.on){q.t-=dt;HUD.tick(dt);if(q.t<=0){X.intro=null;X.hold=0;HUD.unmeet();wake();q.go()}return}if((q.t-=dt)<=0){q.on=1;q.t=1.7;HUD.meet(...q.is);S.beat();still()}}
   if(BM.M.on){X.t+=dt;BM.tick(dt);return}
-  if(X.slow>0){X.slow-=dt;dt*=X.slowK||.15;if(X.slow<=0)X.slowK=0}X.t+=dt;if(W.room){mouse.l=0;PL.buf=0;KK.tickKirk(dt,cam)}
+  if(X.slow>0){const s=Math.min(dt,X.slow);X.slow-=s;dt=s*(X.slowK||.15)+dt-s;if(X.slow<=1e-6)X.slow=X.slowK=0}X.t+=dt;if(W.room){mouse.l=0;PL.buf=0;KK.tickKirk(dt,cam)}
   if((st-=dt)<0){st=.25;place=W.room?'St Giles\u2019':BOWL[TILE.k]&&W.bowlAt?.(PL.x,PL.z)?BOWL[TILE.k]:streetAt(PL.x,PL.z)||'';X.inCastle=TILE.k!=='x'&&inCastle(PL.x,PL.z)>0;X.hill=onHill()&&inPark(PL.x,PL.z);if(X.on)ahead();air();BACK.watch()}
   if(X.on&&(sat-=dt)<0){sat=6;keep();save()}PLUG.run(dt);
   if(X.on||PL.down>0){player(dt);if(!W.room){FR.tickFringe(dt);JB.tick(dt,fr);TR.tick(dt);CL.tickClaims(dt)}}
