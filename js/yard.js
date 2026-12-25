@@ -13,8 +13,10 @@ export const GREEN={value:null},LAND={value:null};
 export const GRASSAT=`float grassAt(vec2 w){vec2 u=(w-gb.xz)/(gb.yw-gb.xz);if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return 0.;vec2 g=texture2DLodEXT(greenMap,u,0.).rg;
   float o=texture2DLodEXT(landMap,u,0.).r*32.,n=texture2DLodEXT(sootMap,w*.045,3.).g,n2=texture2DLodEXT(sootMap,w*.4,3.).g;
   return max(smoothstep(.35,.75,g.r+(n2-.5)*.35),step(.5,g.g)*smoothstep(3.6,5.2,o+(n-.5)*7.+(n2-.5)*3.));}`.replace(/texture2DLodEXT/g,'textureLod');
+// a blade shines no more than the lawn it stands in, or a ring of straw follows you over the grass
+const MATT='reflectedLight.directSpecular*=.10;reflectedLight.indirectSpecular*=.25;';
 // a phone: a shorter carpet, a little thinner
-export function blades(scene){const N=LITE?8000:24000,S=LITE?16:24,F0=S/2-(LITE?5:7),R=rng(5),P=[],C=[],X=[];
+export function blades(scene){const N=LITE?8000:24000,S=LITE?16:24,F0=S/2-(LITE?6:9),R=rng(5),P=[],C=[],X=[];
   for(let b=0;b<9;b++){const a=R()*6.28,r=R()*.17,x=Math.cos(a)*r,z=Math.sin(a)*r,w=.0028+R()*.003,h=.55+R()*.45,l=R()*6.28,lx=Math.cos(l)*.35*h,lz=Math.sin(l)*.35*h,dx=Math.cos(a+1)*w,dz=Math.sin(a+1)*w,q=.75+R()*.5;
     const A=[x-dx,0,z-dz],B=[x+dx,0,z+dz],D=[x+dx*.7+lx*.35,h*.6,z+dz*.7+lz*.35],E=[x-dx*.7+lx*.35,h*.6,z-dz*.7+lz*.35],T=[x+lx,h,z+lz];const k=P.length/3;for(let i=0;i<9;i++)R();for(const v of[A,B,D,E,T]){P.push(...v);C.push(q,v[1],0)}X.push(k,k+1,k+2,k,k+2,k+3,k+3,k+2,k+4)}
   const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(P.map((_,i)=>i%3===1?1:0),3));g.setIndex(X);
@@ -24,7 +26,7 @@ export function blades(scene){const N=LITE?8000:24000,S=LITE?16:24,F0=S/2-(LITE?
     vbegin:`{vec2 c=gi.xy+${S}.*floor((cameraPosition.xz-gi.xy)/${S}.+.5);float d=length(c-cameraPosition.xz),k=grassAt(c)*smoothstep(${S/2}.,${F0}.,d),cs=cos(gi.z),sn=sin(gi.z);
       float tall=mix(.028,.075,textureLod(sootMap,c*.21,2.-LV).g+gi.w*.35);vH=position.y;vec3 q=vec3(position.x*cs-position.z*sn,position.y*tall*k,position.x*sn+position.z*cs);q.xz*=k>.02?.9+gi.w*.8:0.;
       q.xz*=mix(1.,.45,position.y);float wv=sin(time*1.7+c.x*.6+c.y*.45)*.014*position.y;transformed=vec3(c.x+q.x+wv,gHv(c)+q.y-.005,c.y+q.z);}`,
-    fpars:'varying float vH;',color:'{float n=texture2D(sootMap,vWp.xz*.045).g;diffuseColor.rgb=mix(vec3(.030,.048,.011),mix(vec3(.062,.098,.024),vec3(.125,.130,.042),n*.8),vH)*vColor.r;diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.34,.56,.10))),diffuseColor.rgb,.72)*vec3(1.05,1.,1.);}',normal:'normal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);'});
+    fpars:'varying float vH;',color:'{float n=texture2D(sootMap,vWp.xz*.045).g;diffuseColor.rgb=mix(vec3(.030,.048,.011),mix(vec3(.062,.098,.024),vec3(.090,.108,.032),n*.8),vH)*vColor.r;diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.34,.56,.10))),diffuseColor.rgb,.72)*vec3(1.05,1.,1.);}',normal:'normal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);',spec:MATT});
   const k=new THREE.Mesh(g,m);k.frustumCulled=false;k.receiveShadow=true;scene.add(k);W.blades=k;
   // only the tufts that stand on grass get drawn, looked up again each time you move a step, and of those only the ones you are looking at: from the left edge of the picture to the right one and a little over, sorted out again when you have turned four degrees or gone a hand's breadth
   const all=I.slice(),at=g.attributes.gi,near=new Float32Array(N*6),RR=(S/2+1)**2,was=new Float32Array(17).fill(9),pm=new THREE.Matrix4(),fr=new THREE.Frustum();let lx=1e9,lz=1e9,nn=0,gy=0;W.mow=(p,cam)=>{const e=cam&&cam.matrixWorld.elements;let go=0;if(Math.hypot(p.x-lx,p.z-lz)>=.8){look(p);go=1}if(!nn){g.instanceCount=0;k.visible=false;return}

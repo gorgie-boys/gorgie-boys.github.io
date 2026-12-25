@@ -13,8 +13,8 @@ export function speak(f,kind,i=-1){const L=TALK[kind];if(!L)return;const fight=F
   if(!fight||pub){if(X.talk&&i<0)return;const w=S.over();if(w>0&&i<0){if(w<2.2&&!f.hush){f.hush=1;setTimeout(()=>{f.hush=0;if(!f.gone)speak(f,kind)},w*1000+300)}return}}
   // round a pub door it can be any of them
   if(pub){i=-1;const l=folk.filter(q=>q.team==='hearts'&&Math.hypot(q.x-f.x,q.z-f.z)<3.2);if(l.length)f=pick(l)}
-  const a=pan(f),g=cl(1.3-f.d/30,.1,1),h=i<0&&utter(f.name||f.p&&f.p.name,pub?'h':WHEN[kind],a,g*.5,own(f));let t=h&&h.w,d=h?h.d:0;
-  if(!h){const k=i<0?unread(L,pub?[0,3,4]:null):i;if(k>=0)[t,d]=opener('t_'+kind+'_'+k,L[k],a,g*.5)}
+  const a=pan(f),g=cl(1.3-f.d/30,.1,1)*(fight&&!pub?.8:.5),h=i<0&&utter(f.name||f.p&&f.p.name,pub?'h':WHEN[kind],a,g,own(f));let t=h&&h.w,d=h?h.d:0;
+  if(!h){const k=i<0?unread(L,pub?[0,3,4]:null):i;if(k>=0)[t,d]=opener('t_'+kind+'_'+k,L[k],a,g)}
   if(t){bubble(f,t,d&&Math.max(2,d+.8));if(f.p)f.p.tk=d||1+t.length*.045}
   // the job has had its words; now something of his own
   if(i>=0&&/^(hibs|celtic|steward)$/.test(kind))setTimeout(()=>{if(!f.gone&&f.state==='chase')speak(f,kind)},2800)}

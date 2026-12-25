@@ -232,7 +232,7 @@ const same = s => (s.job ? s.job.kind : KINDS[0]) === (X.job ? KINDS[0] : chosen
 function begin(h) {
   if (X.job) return false;                         // a job always gets the heart
   const no = shut();
-  if (no) { flashRing(); S.tap(); nag(`${no.name} is locked. ${no.lock()}.`); cardT = 2.5; return true; }
+  if (no) { flashRing(); S.tap(); cardT = 2.5; return true; }
   const k = chosen();
   if (!k || !k.plan) return false;
   let job = resume(k, h);
@@ -333,7 +333,7 @@ function tickGuide(dt) {
     gT = .2; gFit = null;
     const k = chosen(), w = PL.wall;
     // the T key is news to somebody who has only ever made hearts: said once a visit, until a kind has been used
-    if (!told && !k.plan && SV.hearts.length && !known('kind', 1)) { told = 1; toast(touch() ? 'Tap Kind for other designs.' : `Press ${keyWord()} for other designs.`); }
+    if (!told && !k.plan && SV.hearts.length && !known('kind', 1)) { told = 1; toast(touch() ? 'Tap Design for more than hearts.' : `Press ${keyWord()} for other designs.`); }
     if (k.plan && !refuse(w.s)) {
       const on = resume(k, w), nx = on || upcoming(k);
       gFit = on ? {s: on.h.s, u: on.h.u, y: on.h.y, off: on.off} : room(w, nx.plan.w, nx.plan.h, k.where, ground(w));
@@ -397,7 +397,7 @@ function tickNew() {
   const got = KINDS.filter(k => k.plan && !k.lock());
   if (!SV.kinds) { SV.kinds = Object.fromEntries(got.map(k => [k.id, 1])); return; }
   const k = got.find(q => !SV.kinds[q.id]);
-  if (k) { SV.kinds[k.id] = 1; toast(`New design: ${k.name}. ${touch() ? 'Tap Kind to choose it.' : `Press ${keyWord()} to choose it.`}`, 1); S.good(); save(); }
+  if (k) { SV.kinds[k.id] = 1; toast(`New design: ${k.name}. ${touch() ? 'Tap Design to choose it.' : `Press ${keyWord()} to choose it.`}`, 1); S.good(); save(); }
 }
 function tickCard(dt) {
   if ((nT -= dt) <= 0) { nT = 1; tickNew(); }
@@ -410,7 +410,7 @@ function tickCard(dt) {
   if (!tc) { if ((tcT -= dt) > 0) return; tcT = 1; tc = document.getElementById('tc'); if (!tc) return; }
   if (!tbtn) {
     tbtn = document.createElement('b'); tbtn.dataset.k = 'kind';
-    tbtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 7h11.2L12.6 4.4 14 3l5 5-5 5-1.4-1.4L15.2 9H4zM20 17H8.8l2.6 2.6L10 21l-5-5 5-5 1.4 1.4L8.8 15H20z"/></svg><span>Kind</span>';
+    tbtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 7h11.2L12.6 4.4 14 3l5 5-5 5-1.4-1.4L15.2 9H4zM20 17H8.8l2.6 2.6L10 21l-5-5 5-5 1.4 1.4L8.8 15H20z"/></svg><span>Design</span>';
     for (const [a, b] of [['--r', 200], ['--b', 88], ['--s', 50]]) tbtn.style.setProperty(a, b);
     tbtn.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); cycle(); });
     tc.append(tbtn); hbtn = tc.querySelector('b[data-k=heart]');

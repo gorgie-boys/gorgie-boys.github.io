@@ -28,7 +28,7 @@ const SAY={
     'Mind the step on yer way oot. Naebody ever does.','Ye\u2019ve paint on yer hands. I\u2019m no askin\u2019.','Dinnae tell me the score. I\u2019m recordin\u2019 it.','Was that yer breakfast?','Nae rush. We shut in nine hours.',
     'Want a straw for the next yin?','First the day? Dinnae answer that.','That glass was clean when I gied ye it.','Aye, well. Better in than oot.','I pulled that slow, tae let it settle. Mair fool me.'],
   gorgie:['Maroon. Good lad. That yin was poured wi\u2019 love.','The scarf\u2019s welcome. You, we\u2019ll see.','C\u2019mon the Hearts. Noo get oot there and paint somethin\u2019.','Any Jambo pays full price in here. But it\u2019s poured kindly.',
-    'Ma faither drank in here afore every game. Lost maist o\u2019 them. Came back anyway.','Tell them at the ground we\u2019re still open.','Derby day and ye\u2019ve time for yin? Aye. Correct.'],
+    'Ma faither drank in here afore every game. Lost maist o\u2019 them. Came back onywey.','Tell them at the ground we\u2019re still open.','Derby day and ye\u2019ve time for yin? Aye. Correct.'],
   dalry:['Dalry Road. Half way tae the game and half way hame.','Ye can hear Tynecastle fae the door. Ye can hear it fae the cellar, some days.','Scarf\u2019s fine in here. It\u2019s the singin\u2019 we cannae stand.'],
   mile:['Seven pound. The castle\u2019s included in the view.','Ye\u2019re the first the day that\u2019s no asked where the castle is.','No, we dinnae dae a tartan yin.','That\u2019s the local price. Ye should see the ither yin.',
     'Folk have drunk on this street five hunner year. Naebody that fast.'],
@@ -122,7 +122,7 @@ function wake(){try{const o=JSON.parse(sessionStorage.getItem(KEY)||'null');if(!
 // hurt, and good for the price of it: no rule of the house comes between that and a pint (tap water is not a pint: the skint still wait their five minutes)
 const sore=p=>PL.hp<100&&SV.quid>=p.cost;
 // G at a pub door: the line at the bottom of the screen and what the key does
-export function near(){if(busy())return null;const t=X.t;for(const p of pubs()){const dx=PL.x-p.x,dz=PL.z-p.z;if(dx*dx+dz*dz<5.3)return sore(p)?p.buy:p.area!=='er'&&p.t!==undefined&&t-p.t<300?p.soon:p.use}return null}
+export function near(){if(busy()||X.job&&X.job.g.kind==='banner')return null;const t=X.t;for(const p of pubs()){const dx=PL.x-p.x,dz=PL.z-p.z;if(dx*dx+dz*dz<5.3)return sore(p)?p.buy:p.area!=='er'&&p.t!==undefined&&t-p.t<300?p.soon:p.use}return null}
 const say=(l,k)=>{let i=Math.floor(R()*l.length);if(l.length>1&&l[i]===last[k])i=(i+1)%l.length;last[k]=l[i];return l[i]};
 function line(p,first){const n=NAMED.find(q=>q[0].test(p.real));if(n&&(first||R()<.34))return n[1];const a=SAY[p.area];return a&&R()<.62?say(a,p.area):say(SAY.any,'any')}
 // lying low: nobody in a uniform saw you go in, so the search goes cold; if they did, they are at the door when you come out
@@ -230,7 +230,7 @@ function who(p,k){const l=folk();if(!l.length)return null;let h=7;for(const c of
 function staff(p){const l=folk();let n=who(p,0);if(!n)return null;if(!ready(n)){need(n);let h=l.indexOf(n);n=null;for(let i=1;i<l.length&&!n;i++)if(ready(l[(h+i)%l.length]))n=l[(h+i)%l.length];if(!n)return null}const team=p.area==='gorgie'?'hearts':null;
   if(man&&(man.name!==n||man.team!==team)){man.dispose();man=null}if(!man){man=new Person(n,team,X.scene,!!team);man.play('idle',.8)}man.root.visible=true;man.hy=0;return man}
 // one regular at the far end, who was here before you and will be here after
-function regular(p){const n=who(p,1);if(!n||!ready(n)||man&&n===man.name){if(n)need(n);if(reg)reg.root.visible=false;return null}if(reg&&reg.name!==n){reg.dispose();reg=null}if(!reg){reg=new Person(n,null,X.scene,false);reg.play('idle',.6)}reg.root.visible=true;return reg}
+function regular(p){const n=who(p,1);if(!n||!ready(n)||man&&n===man.name){if(n)need(n);if(reg)reg.root.visible=false;return null}if(reg&&reg.name!==n){reg.dispose();reg=null}if(!reg){reg=new Person(n,null,X.scene,false);reg.play('text',.6)}reg.root.visible=true;return reg}
 const lead=()=>X.hill?.12:X.inCastle?.25:/Road|Place|Walk|Princes|Street/.test(streetAt(PL.x,PL.z)||'')?.8:.5;
 function film(p,text,water,three){const G=X.G;if(!grp)make();dress(p);const y=H(PL.x,PL.z)+140,s=W.sun||[.5,.7,.5],yaw=Math.atan2(s[2],-s[0])+.5,c=Math.cos(yaw),sn=Math.sin(yaw),L=(x,h,z)=>[PL.x+x*c+z*sn,y+h,PL.z-x*sn+z*c],sc=G.scene,li=G.csm.lights[0],u=G.fin&&G.fin.mf&&G.fin.mf.uniforms;
   grp.position.set(PL.x,y,PL.z);grp.rotation.y=yaw;grp.visible=true;grp.updateMatrixWorld(true);pv=null;fill(1,water,0);const b=staff(p),r=regular(p);if(b){b.root.position.set(...L(.08,0,SZ));b.root.rotation.set(0,yaw+Math.PI,0)}if(r){r.root.position.set(...L(2.22,0,-.98));r.root.rotation.set(0,yaw-1.2,0)}
@@ -241,7 +241,7 @@ function film(p,text,water,three){const G=X.G;if(!grp)make();dress(p);const y=H(
   sc.environmentIntensity=cut.env*.24;li.color.setRGB(1,.70,.42);li.intensity=cut.int*.50;if(u){u.lens.value=0;u.exposure.value=cut.exp*LIFT}S.street(0);HUD.cine(true);card(p.name,water?'Tap water':`A pint  \u00a3${p.cost}`);X.skip=()=>{if(cut&&cut.t>.35)end()};
   shot({from:L(-2.28,1.47,.20),to:L(-2.02,1.44,.34),look:L(.06,1.37,.64),dur:99,fov:42})}
 const A_drop=()=>{X.sten=null;S.spray(false);PL.on=PL.was=false;PL.block=0},LIFT=1.12;
-function roll(dt){const c=cut,G=X.G,me=G.me,t=c.t+=dt;S.place('pub',.5,0,.3,18.3);if(!me)return end();const r=me.root;r.position.copy(c.o);r.rotation.set(0,c.yaw,0);r.updateMatrixWorld(true);
+function roll(dt){const c=cut,G=X.G,me=G.me,t=c.t+=dt;S.place('pub',.9,0,.3,18.3);if(!me)return end();const r=me.root;r.position.copy(c.o);r.rotation.set(0,c.yaw,0);r.updateMatrixWorld(true);
   // up to the mouth, back it goes, and down on the bar
   const up=sm(t/.55)*(1-sm((t-2.15)/.45)),dr=sm((t-.6)/1.5),tilt=up*(.38+1.10*dr),hb=up*dr;me.rot('Spine',-.10*hb,0);me.rot('Neck',-.34*hb,0);me.rot('Head',-.22*hb,0);
   me.B.Head.getWorldPosition(v1);r.worldToLocal(v1);v1.y+=.045;v1.z+=.115;ax.set(0,Math.cos(tilt),-Math.sin(tilt));v2.copy(v1).addScaledVector(ax,-GH);v2.lerpVectors(P0,v2,up);pint.position.copy(v2);pint.rotation.x=-tilt;

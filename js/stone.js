@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {dress} from './render.js';
 import {T as TILE} from './tile.js';
 // how much of each photograph's own colour to let through over the building's
-const CHROMA=[.45,.25,.7,.45,.35,.6,.7,.8,.7,.6,.6,.9,.9,.9,.7];
+const CHROMA=[.45,.25,.7,.45,.35,.38,.42,.46,.42,.6,.6,.9,.9,.9,.7];
 export const NL=15,SCALE=[[1.62,1.62],[1.5,1.5],[1.7,1.7],[2.05,2.05],[2.6,1.8],[3,3],[2,2],[2,2],[2.1,2.1],[1.5,1.5],[2.2,2.2],[2,2],[2.6,2.6],[1.6,1.6],[1.6,1.6]];
 const lin=h=>[1,3,5].map(i=>{const c=parseInt(h.slice(i,i+2),16)/255;return c<.04045?c/12.92:((c+.055)/1.055)**2.4});
 // layer, soot (0 clean to 7 black) and colour travel together in the wall's colour attribute
@@ -21,30 +21,30 @@ export const CUT=k=>13+16*k,cast=(rgb,soot=1)=>wc0(13,rgb,soot);
 export const OLD={stone:[0,1.7,3,.42],rubble:[7,1.7,3,.36],brick:[15,1.05,3,.30],harl:[10,2.2,1,.62]};
 // true reflectances, set so that each reads on screen as the stone does in photographs taken in sun
 // (measured off photographs: Gorgie cream b5a283, one house in three sooty 8f8770, red 8e5a48, Old Town 9a9481, New Town a39a8a and 7e776a)
-const C={gold:[.205,.170,.121],gold2:[.186,.156,.112],gbr:[.143,.128,.099],pink:[.186,.143,.107],red:[.094,.048,.036],cream:[.230,.198,.146],nbuff:[.144,.133,.111],ngrey:[.132,.123,.104],ndark:[.114,.109,.096],osm:[.143,.134,.107],orub:[.152,.137,.106],opink:[.150,.126,.096],obuf:[.163,.151,.119],oharl:[.228,.210,.170]};
+const C={gold:[.205,.170,.121],gold2:[.186,.156,.112],gbr:[.143,.128,.099],pink:[.186,.143,.107],red:[.094,.048,.036],cream:[.230,.198,.146],nbuff:[.144,.133,.111],ngrey:[.132,.123,.104],ndark:[.114,.109,.096],osm:[.143,.134,.107],orub:[.152,.137,.106],opink:[.146,.129,.103],obuf:[.163,.151,.119],oharl:[.228,.210,.170]};
 // each part of town has its own mix: [front layer, colour, soot from, soot to, weight]
 const MIX={
  old:[[29,'osm',2,5,4.2],[7,'orub',2,5,2.4],[6,'orub',2,5,1.3],[5,'osm',2,5,1.2],[7,'opink',2,4,1.3],[29,'opink',2,4,1],[29,'obuf',2,4,1.5],[8,'oharl',0,3,.8]],
- new:[[45,'nbuff',1,4,3.6],[45,'ngrey',2,4,3],[45,'ndark',4,6,3.4],[45,'gold2',1,3,.5]],
- tene:[[29,'gold',1,3,3],[29,'gold2',1,4,1.8],[29,'gbr',4,6,3.2],[5,'gbr',3,5,.9],[5,'gold',1,3,1.1],[29,'red',1,3,1.1],[5,'red',1,3,.4],[29,'cream',0,2,.4]],
- south:[[29,'gold',1,3,2.6],[5,'gold',1,3,1.4],[29,'pink',1,3,1.8],[29,'red',1,3,1.2],[5,'red',1,3,.5],[29,'cream',0,2,.9],[29,'gbr',4,6,2.4],[5,'gold2',1,4,1]]};
-const OLDT=/Old Town|Holyrood|castle/i,NEWT=/New Town|Silvermills|Stockbridge|Broughton|The Exchange|Dean Village|West Coates|Comely|Pilrig/,SOUTH=/Bruntsfield|Morningside|Merchiston|Grange|Sciennes|Newington|Mayfield|Polwarth|Quartermile|Murrayfield|Inverleith|Trinity|Ravelston|Craighouse|Greenbank|Colinton/;
+ new:[[45,'nbuff',1,3,4.2],[45,'ngrey',1,3,3],[45,'ndark',3,5,1.8],[45,'gold2',1,3,1.2]],
+ tene:[[29,'gold',1,3,3],[29,'gold2',1,4,1.8],[29,'gbr',3,5,2.2],[5,'gbr',3,5,.9],[5,'gold',1,3,1.1],[29,'red',1,3,1.1],[5,'red',1,3,.4],[29,'cream',0,2,.4]],
+ south:[[29,'gold',1,3,2.6],[5,'gold',1,3,1.4],[29,'pink',1,3,1.8],[29,'red',1,3,1.2],[5,'red',1,3,.5],[29,'cream',0,2,.9],[29,'gbr',3,5,1.8],[5,'gold2',1,4,1]]};
+const OLDT=/Old Town|Holyrood|castle/i,NEWT=/New Town|Silvermills|Stockbridge|Broughton|The Exchange|Dean Village|West Coates|Comely|Pilrig/,SOUTH=/Bruntsfield|Morningside|Merchiston|Grange|Sciennes|Newington|Mayfield|Polwarth|Murrayfield|Inverleith|Trinity|Ravelston|Craighouse|Greenbank|Colinton/;
 const h2=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)};
 const pick=(L,r)=>{let t=L.reduce((a,l)=>a+l[4],0)*r;for(const l of L)if((t-=l[4])<=0)return l;return L[0]};
 // the Old Town is the ridge and the closes below it: east of the castle rock, south of the valley where the station lies (city metres)
 const OLD_=(x,z)=>x>2060&&z>-1400&&z<-560;
-export const zoneAt=(x,z,name)=>(OLDT.test(name)||NEWT.test(name))&&OLD_(x+TILE.o[0],z+TILE.o[1])?'old':OLDT.test(name)?(z+TILE.o[1]<-1400?'new':'old'):NEWT.test(name)?'new':SOUTH.test(name)?'south':'tene';
+export const zoneAt=(x,z,name)=>/Quartermile/.test(name)?(z+TILE.o[1]<-745?'old':'new'):(OLDT.test(name)||NEWT.test(name))&&OLD_(x+TILE.o[0],z+TILE.o[1])?'old':OLDT.test(name)?(z+TILE.o[1]<-1400?'new':'old'):NEWT.test(name)?'new':SOUTH.test(name)?'south':'tene';
 // buildings whose colour is known: where their outline starts (city metres), what they are faced with, its colour and soot, and the colour of the dressings
 const KNOWN=[[2638.2,-1739.5,45,'#a8977c',3,'#a8977c'],[2633.9,-1754.2,45,'#a8977c',3,'#a8977c'],[2619.3,-1751.5,45,'#a8977c',3,'#a8977c'],[2602.1,-1794.9,45,'#948874',3,'#948874'],[68.09,-151.98,10,'#cdbc8e',2,'#5a3a2a'],[-132.81,258.78,10,'#cfbb9d',1,'#b79f7e'],[-123.87,215.13,10,'#cfbb9d',1,'#b79f7e']];
 const known=(x,z)=>{x+=TILE.o[0];z+=TILE.o[1];return KNOWN.find(k=>Math.abs(k[0]-x)<.8&&Math.abs(k[1]-z)<.8)};
 export function wear(b,R,name){const x=b.r[0].c[0],z=b.r[0].c[1],zone=zoneAt(x,z,name),kn=known(x,z);if(kn){const t=lin(kn[3]);return{zone,l:kn[2],t,s:kn[4],lum:t[0]*.3+t[1]*.6+t[2]*.1,rear:wc0(kn[2],t,kn[4]+1),trim:cast(lin(kn[5]),1)}}
   // a terrace was built in one go from one quarry, so neighbours mostly match; the odd one was rebuilt or cleaned
-  const a=R(),own=R()<.42,run=h2(Math.floor((x+z*.3)/46),Math.floor((z-x*.3)/46)),p=pick(MIX[zone],own?a:run),j=.85+R()*.23,s=p[2]+(p[3]-p[2])*R(),w=(R()-.5)*.08,t=C[p[1]].map((v,i)=>v*j*(1+(i-1)*-w*2)),lum=t[0]*.3+t[1]*.6+t[2]*.1,rub=[6,7,8].includes(p[0]);
+  const a=R(),own=R()<.18,run=h2(Math.floor((x+z*.3)/46),Math.floor((z-x*.3)/46)),p=pick(MIX[zone],own?a:run),j=.85+R()*.23,s=p[2]+(p[3]-p[2])*R(),w=(R()-.5)*.08,t=C[p[1]].map((v,i)=>v*j*(1+(i-1)*-w*2)),lum=t[0]*.3+t[1]*.6+t[2]*.1,rub=[6,7,8].includes(p[0]);
   // sills and surrounds are the same stone as the wall, a shade cleaner; beside a rough face the smooth stone catches less light, so it is lifted to match
   const rk=[0,3,5].includes(p[0]),lt=rub?1.22:(rk?1.17:1)+[R(),R(),R()][0]*.06,gy=lum*lt,rl=zone==='old'?[7,6][+(R()<.5)]:[6,7,8,5][Math.floor(R()*4)];
   return{zone,l:p[0],t,s,lum,rear:wc0(rl,t.map(v=>v*.86),Math.min(7,s+1)),trim:cast(t.map(v=>rk?v*lt*.85+gy*.15:v*lt),Math.max(0,s-(rub||rk?1:0)))}}
 export const HARL=['#b9ae98','#c0b7a5','#a99e8b','#988c7c','#bdb093','#b7a797','#aba79d'].map(lin);
-export const BRICKC=['#8f5a42','#7c4a38','#a0674a','#8a6550'].map(lin);
+export const BRICKC=['#6b4a3e','#5e4138','#74564a','#6f6055'].map(lin);
 let ready;export function wallMat(r){const N=SMALL?512:1024;
   const arr=(k,srgb)=>{const t=new THREE.DataArrayTexture(null,N,N,NL);t.source.dataReady=false;t.needsUpdate=true;t.format=THREE.RGBAFormat;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=srgb?6:2;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.k=k;t.flipY=old;return t},A=arr('c',1),B=arr('n');
   // each layer goes straight from the unpacked picture to its place on the chip, one at a time
@@ -93,6 +93,9 @@ let ready;export function wallMat(r){const N=SMALL?512:1024;
       al*=1.-(.12+.24*S)*rm*smoothstep(.40,.62,run)*smoothstep(.8,4.,h);
       al=mix(al,vec3(.047,.052,.032),.34*smoothstep(1.1,0.,h+run*.8-.25)*smoothstep(.25,.5,a2+S*.12));
       // splashed and trodden-up dirt along the foot of every wall
-      al*=1.-.25*smoothstep(.34,.02,h+run*.12-.05);diffuseColor.rgb=al;}`,
-    rough:'roughnessFactor=mix(.55,1.,wn_.b);',normal:`{vec3 up=abs(vWn.y)>.9?vec3(0.,0.,-1.):vec3(0.,1.,0.),T=normalize(cross(up,vWn));vec2 n=(wn_.xy*2.-1.)*1.05+wb_.xy;vec3 w=normalize(vWn*sqrt(max(.05,1.-dot(n,n)))+T*n.x+cross(vWn,T)*n.y);normal=normalize((viewMatrix*vec4(w,0.)).xyz);}`});return m}
+      al*=1.-.25*smoothstep(.34,.02,h+run*.12-.05);al*=vec3(1.035,.99,.945);diffuseColor.rgb=al;}`,
+    rough:'roughnessFactor=mix(.55,1.,wn_.b);',
+    // a front with its back to the sun is lit by the bright street before it. The more open the street the more of it there is: at the foot of a close there is hardly any.
+    // No wall gets more than an open street's share: the Castle on its rock keeps its dark weight
+    spec:'reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.42,.39,.36)*min(op,.7)*smoothstep(-.1,.7,dot(normalize(vWn),BACK))*(1.-abs(normalize(vWn).y));',normal:`{vec3 up=abs(vWn.y)>.9?vec3(0.,0.,-1.):vec3(0.,1.,0.),T=normalize(cross(up,vWn));vec2 n=(wn_.xy*2.-1.)*1.05+wb_.xy;vec3 w=normalize(vWn*sqrt(max(.05,1.-dot(n,n)))+T*n.x+cross(vWn,T)*n.y);normal=normalize((viewMatrix*vec4(w,0.)).xyz);}`});return m}
 export const wallsReady=()=>ready;
