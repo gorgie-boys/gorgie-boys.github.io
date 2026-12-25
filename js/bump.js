@@ -54,8 +54,12 @@ function fallen(ox,oz,dt){if(!(dt>0)||W.room||PL.fy===undefined)return;const y=f
   if(PL.jy>0)PL.fv=PL.jv;else{if(PL.fv<-5){jolt(.35);S.fall(0)}PL.fv=0}}
 // what stops you takes your speed as well: nobody walks on the spot against a wall
 export function halted(ox,oz,dt){fallen(ox,oz,dt);if(!(dt>0)||PL.dash>0)return;const ax=(PL.x-ox)/dt,az=(PL.z-oz)/dt;if(ax*ax+az*az<PL.vx*PL.vx+PL.vz*PL.vz){PL.vx=ax;PL.vz=az}}
-// at the water's edge you keep the part of the step that runs along the bank
-export function bank(q,ox,oz){const X=!W.wet(q.x,oz),Z=!W.wet(ox,q.z);if(X&&(!Z||Math.abs(q.x-ox)>=Math.abs(q.z-oz)))q.z=oz;else if(Z)q.x=ox;else{q.x=ox;q.z=oz}go(q,ox,oz,.36);if(W.wet(q.x,q.z)){q.x=ox;q.z=oz}}
+// at the water's edge you keep the part of the step that runs along the bank: which way the water lies is asked in a ring round you
+export function bank(q,ox,oz){let nx=0,nz=0;for(let i=0;i<16;i++){const a=i*.3927,x=Math.cos(a),z=Math.sin(a);for(const r of[.7,1.4])if(W.wet(ox+x*r,oz+z*r)){nx+=x;nz+=z}}
+  const l=Math.hypot(nx,nz);let tx=q.x-ox,tz=q.z-oz,mx=0,mz=0;const r=Math.hypot(PL.vx,PL.vz)/(Math.hypot(tx,tz)||1);if(l>.1){nx/=l;nz/=l;const k=Math.max(0,tx*nx+tz*nz);tx-=nx*k;tz-=nz*k}
+  const L=Math.hypot(tx,tz),dry=(x,z)=>!W.wet(ox+x,oz+z),X=Math.sign(tx)*L,Z=Math.sign(tz)*L,f=Math.abs(tx)>=Math.abs(tz);
+  if(dry(tx,tz)){mx=tx;mz=tz}else if(f&&dry(X,0))mx=X;else if(dry(0,Z)&&Z)mz=Z;else if(dry(X,0))mx=X;
+  /* the speed you keep is the speed along the bank, not along the side of a square of the map */PL.vx=tx*r*.9999;PL.vz=tz*r*.9999;q.x=ox+mx;q.z=oz+mz;go(q,ox,oz,.36);if(W.wet(q.x,q.z)){q.x=ox;q.z=oz}}
 // the driver: stops dead, and once he has stopped, says his piece. cv: how fast he met you
 export function driver(c,cv){c.stop=Math.max(c.stop||0,cv<2.4?1.6:3.6+R()*1.4);const b=c.box,w=c.who||(c.who={x:0,z:0,stay:1,tall:1});w.x=b.x+b.ux*(b.l+.5);w.z=b.z+b.uz*(b.l+.5);w.tall=c.b?1.25:.82;
   say(w,cv<2.4?'slow':BUMP.last&&BUMP.last.t===X.t&&BUMP.last.bike?'bike':c.b?'bus':c.cab?'cab':'car')}
