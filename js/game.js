@@ -3,7 +3,7 @@ import {loadVoices} from './voice.js';
 import {tickPlaces} from './ambient.js';
 import * as THREE from 'three';
 import {PL,X,keys,mouse,fans,folk,cl,R} from './state.js';
-import {W,H,cell,footY,rng,rayWall} from './world.js';
+import {W,H,cell,footY,rng,rayWall,go as walk} from './world.js';
 import {inCastle} from './castle.js';
 import {onHill,inPark} from './hill.js';
 import {bakeCrowd} from './stadium.js';
@@ -39,8 +39,9 @@ let G,scene,cam,tch=null,gone=0,warned=0,place='',st=0,sat=0,room='',lead='';con
 // a clear bit of pavement near a spot
 const touching=(c,x,z)=>{const dx=x-c.x,dz=z-c.z;if(Math.abs(dx)+Math.abs(dz)>9)return false;return Math.abs(dx*c.ux+dz*c.uz)<c.l+.5&&Math.abs(-dx*c.uz+dz*c.ux)<c.w+.5};
 function open(x,z){for(let r=0;r<160;r+=1.5)for(let a=0;a<6.28;a+=Math.min(1,2/(r+.1))){const X1=cl(x+Math.cos(a)*r,CORE[0]+12,CORE[1]-12),Z1=cl(z+Math.sin(a)*r,CORE[2]+12,CORE[3]-12);if(cell(X1,Z1)!==0||W.cars.some(c=>!c.dyn&&touching(c,X1,Z1)))continue;let ok=true;for(let b=0;b<6.28;b+=.8)if(cell(X1+Math.cos(b)*1.2,Z1+Math.sin(b)*1.2)===2)ok=false;if(ok&&(r>60||streetAt(X1,Z1)))return[X1,Z1]}return[x,z]}
-// look where there is most to see: down the street, not at the nearest wall
-function face(x,z){let b=[-1,0];for(let i=0;i<24;i++){const a=i*Math.PI/12;let s=0;for(const q of[-.22,0,.22]){let r=1;while(r<60&&cell(x-Math.sin(a+q)*r,z-Math.cos(a+q)*r)!==2)r+=1.5;s+=r}if(s>b[0])b=[s,a]}return b[1]}
+// look where there is most to see: down the street, not at the nearest wall; and only where the first ten paces can be walked (a railing is no building, and stops you all the same, and so does the river)
+function face(x,z){let b=[-1,0],w=[-1,0];for(let i=0;i<24;i++){const a=i*Math.PI/12,ux=-Math.sin(a),uz=-Math.cos(a);let s=0;for(const q of[-.22,0,.22]){let r=1;while(r<60&&cell(x-Math.sin(a+q)*r,z-Math.cos(a+q)*r)!==2)r+=1.5;s+=r}
+  const p=walk({x:x+ux*10,z:z+uz*10},x,z,.36);let d=(p.x-x)*ux+(p.z-z)*uz;for(let r=1;r<=10;r++)if(W.wet&&W.wet(x+ux*r,z+uz*r)){d=Math.min(d,r-1);break}if(d>w[0])w=[d,a];if(d>8.5&&s>b[0])b=[s,a]}return b[0]<0?w[1]:b[1]}
 // where you come round after a doing: in Gorgie, the door of the pub
 function home(){if(TILE.k==='0_0')return[-93.1,148,.345];const s=TILE.k==='arthurs-seat'?[-300,215]:TILE.k==='easter-road'?[-115,-10]:TILE.k==='castle'?[190,-22]:TILE.k==='murrayfield'?[259,17]:W.route&&W.route.length?W.route[W.route.length>>1]:[30,0],[x,z]=open(...s);return[x,z,face(x,z)]}
 function arrive(){const a=TILE.at||(!X.test&&SV.at&&SV.at.k===TILE.k?SV.at:null);let x,z,yaw;if(a){[x,z]=[cl(a.x,CORE[0]+6,CORE[1]-6),cl(a.z,CORE[2]+6,CORE[3]-6)];yaw=a.yaw||0;if(a.stop)[x,z,yaw]=TR.spot(x,z,open);if(cell(x,z)===2||!a.bike&&cell(x,z)!==0)[x,z]=open(x,z);PL.tp=a.tp||0;PL.hp=a.hp||100;PL.heat=a.heat||0}else[x,z,yaw]=home();PL.x=x;PL.z=z;PL.yaw=yaw;BK.x=x+1.4;BK.z=z+.6;BK.yaw=yaw;if(cell(BK.x,BK.z)===2){BK.x=x;BK.z=z}if(a&&a.bike){BK.x=x;BK.z=z;BK.on=true}}
