@@ -14,7 +14,7 @@ Job: more variety in the jobs: thirteen kinds of side job and street event, each
 | escort | Scarf Rab, in the street | walk the scarf seller to the ground | feet | won 2 of 2 |
 | banner | The Banner Man, in the street | tie a banner along a bridge, wall or railing | eye | won 2 of 2 with the last mends; 2 of 4 before them, when the test player did not hit back |
 | supper | The Chippy, in the street | a hot fish supper to a door before it is cold | hot | won 3 of 3 |
-| pie | Pie Davie, in the street | a pie and a full cup to a man in a queue | hot | won 4 of 5; the loss was the test player stuck in the road |
+| pie | Pie Davie, in the street | a pie and a full cup to a man in a queue | hot | won 3 of 4; the loss was the test player stuck in the road |
 | paper | The Paper Wifie, in the street | papers thrown to doors from the bike | wheels | won 3 of 3 once the test rider saw parked cars (41, 44 and 46 s to spare); lost twice before that |
 | mate | Wee Gav, an event | he is cornered: get there, see them off | feet | won 1 of 1 |
 | tagger | Isla rings, an event | two lads at a wall: see them off, paint the heart | feet | won 2 of 3 |
@@ -56,7 +56,9 @@ The save: one new field, `best.side`. Nothing renamed or removed.
 - Full game, 0_0 and 4_-5, this branch with release 3, one run of nine and a half minutes: tail (three times), pie, sweep (twice), banner (twice), supper, paper (twice), clues. All won, no page errors, nothing left behind after any of them, the player walks on afterwards.
 - As a player gets it (no switches), 4_-5: twelve kinds, three people in the street, no page errors; a picture took 17.6 to 21.9 ms with the jobs and 18.2 to 21.4 ms with `?noside`.
 - stencil, escort, mate, tagger and photo were played in the full game before the last mends, not after them.
-@@RUN2@@
+- Afterwards one more minute in the full game, 0_0: the openings of tagger and mate with Gav's new face are right and both jobs begin; no page errors.
+NOT seen: the banner's second shot at a bridge with a tree over it (the test found no such place again; where no tree is near, the shot is the old one).
+
 NOT run on this state: the phone, Safari, Continue from an old save, a story job from start to end, meeting a giver by chance or a call that comes by itself (each job was started by the test's own helper).
 
 ## Open
