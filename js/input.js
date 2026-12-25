@@ -19,7 +19,7 @@ export function stalled(){for(const k in keys)if(!/^(Shift|Alt)/.test(k))keys[k]
 function press(k){if(X.intro){if(X.intro.on)X.intro.t=0;return}if(k==='KeyA'||k==='KeyD')struggle(k);if(X.skip){X.skip();return}
   if(talking()){if(k==='KeyG'||k==='Enter'||k==='Space')next();else if(k==='KeyX')no();else if(k==='KeyM'&&!X.talk)setTimeout(C.map,0);else if(k==='KeyP'||k==='Escape')C.pause();return}
   if(k==='KeyP'||k==='Escape'){C.pause();return}if(k==='KeyM'){setTimeout(C.map,0);return}if(PL.down>0)return;
-  const f={KeyV:C.view,KeyB:C.bike,KeyG:C.use,KeyQ:C.swap,KeyE:C.shove,KeyR:C.shake,Space:C.dodge}[k];if(f)f();if(k==='ShiftLeft'&&SV.set.run==='tap')X.runT=X.runT?0:1}
+  const f={KeyV:C.view,KeyB:C.bike,KeyG:C.use,KeyQ:C.swap,KeyE:C.shove,KeyR:C.shake,Space:C.dodge}[k];if(f)f();if(k==='ShiftLeft'&&SV.set.run==='tap')X.runT=X.runT?0:1;if(k==='KeyC'&&SV.set.block==='tap')X.blockT=X.blockT?0:1}
 export function initInput(c){C=c;cv=c.canvas;
   addEventListener('keydown',e=>{pad=false;if(M.on){if(menuKey(e.code)||/^(Tab|Space|Arrow)/.test(e.code))e.preventDefault();return}if(/^(Tab|Space|Arrow|Slash|Quote)/.test(e.code)&&X.on)e.preventDefault();if(MAP.on)return;if(e.repeat){if(X.on)if(e.metaKey)e.preventDefault();else if(canon(e.code))keys[canon(e.code)]=true;return}if((e.ctrlKey||e.metaKey)&&e.code!=='ControlLeft')return;const k=canon(e.code);if(!k)return;keys[k]=true;if(X.on)press(k)});
   addEventListener('keyup',e=>{const k=canon(e.code);if(k)keys[k]=false;keys[e.code]=false;/* a Mac says nothing about keys let go while Cmd is down: forget them all, the one still held says so itself */if(e.key==='Meta')for(const q in keys)if(!/^(Shift|Alt)/.test(q))keys[q]=false});
