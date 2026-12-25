@@ -114,7 +114,7 @@ export function tick(dt,fr){if((gT-=dt)<0){gT=2.5;if(!X.job&&!X.stage){gather();
   if(keys.KeyX&&!X.talk&&!J.fixed){J.lv=(J.lv||0)+fr;X.ring=[J.lv,'#f3ead9','Leaving the job'];if(J.lv>=1){leaveJob();return}}else if(J.lv){J.lv=0;X.ring=null}
   if(X.talk||PL.down>0||X.falling||X.shot&&!J.film)return;
   // a job has just begun and what it wants is out of your sight: your eyes go round to it (not on the bike, and not once you walk or look about for yourself)
-  if(J.see>0){J.see-=fr;const t=J.t[0];if(t){const q=turn(Math.atan2(PL.x-t.x,PL.z-t.z),PL.yaw);if(BK.on||keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||X.stick||(J.sy===undefined?Math.abs(q)<.5:Math.abs(turn(PL.yaw,J.sy))>.003||Math.abs(q)<.03))J.see=0;else{PL.yaw+=q*Math.min(1,fr*3.2);J.sy=PL.yaw}}}
+  if(J.see>0){J.see-=fr;const t=J.t[0];if(t){const q=turn(Math.atan2(PL.x-t.x,PL.z-t.z),PL.yaw);if(BK.on||keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||X.stick&&(X.stick.x||X.stick.y)||(J.sy===undefined?Math.abs(q)<.5:Math.abs(turn(PL.yaw,J.sy))>.003||Math.abs(q)<.03))J.see=0;else{PL.yaw+=q*Math.min(1,fr*3.2);J.sy=PL.yaw}}}
   J.q=SV.quid;if(J.time<900&&!J.hold){J.time-=dt;if(J.time<=10&&Math.ceil(J.time)!==J.tk){J.tk=Math.ceil(J.time);S.tick()}if(J.time<=0){lose(J.late||'Out of time.');return}}
   TYPES[J.g.t].tick&&TYPES[J.g.t].tick(J,dt)}
 /* ---------- the title: the same shutter, painted and not painted ---------- */
