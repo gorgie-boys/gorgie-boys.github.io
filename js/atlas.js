@@ -251,8 +251,9 @@ function paint(){dirty=0;const c=cx,u=dpr,kk=v.k*u,x0=v.x-cw/2/kk,z0=v.z-ch/2/kk
     if(sel||q){c.lineCap=c.lineJoin='round';path();c.strokeStyle='#fff';c.lineWidth=7*u;c.stroke();path();c.strokeStyle=sel?INK:MAROON;c.lineWidth=3.4*u;c.stroke();c.lineCap='butt'}
     if(sel){const[a,b]=S(sel.x+ox,sel.z+oz);c.beginPath();c.arc(a,b,9*u,0,7);c.fillStyle='#fff';c.fill();c.strokeStyle=INK;c.lineWidth=3*u;c.stroke();put.push([a-12*u,b-12*u,a+12*u,b+12*u])}}
   put.push([mx-11*u,my-11*u,mx+11*u,my+11*u]);for(const t of tg){const[a,b]=S(t.x+ox,t.z+oz);put.push([a-9*u,b-9*u,a+9*u,b+9*u])}
-  {let up=1;for(const t of tg){if(!t.label)continue;const[a,b]=S(t.x+ox,t.z+oz);if(a<0||a>cw||b<0||b>ch)continue;const by=Math.hypot(a-mx,b-my)<70*u;if(by&&v.k<.2)continue;if(by&&b<=my+6*u)up=0;strip(c,t.label+(t.title&&!t.done&&v.k>=.45?': '+t.title:''),a,b+(by&&b>my+6*u?22:-22)*u,t.done?'#fff':MAROON,t.done?'#000':'#fff',put,12,1)}
-    strip(c,'You',mx,my+(up?-26:24)*u,'#fff',MAROON,put,13,1)}
+  // your own name first, then whoever has something for you, each where there is room: names on top of each other cannot be read
+  {const up=!tg.some(t=>{const[a,b]=S(t.x+ox,t.z+oz);return Math.hypot(a-mx,b-my)<70*u&&b<=my+6*u}),you=f=>strip(c,'You',mx,my+(up?-26:24)*u,'#fff',MAROON,put,13,f,1);you(0)||you(1);
+    for(const t of[...tg].sort((a,b)=>!!a.done-!!b.done)){if(!t.label)continue;const[a,b]=S(t.x+ox,t.z+oz);if(a<0||a>cw||b<0||b>ch)continue;const by=Math.hypot(a-mx,b-my)<70*u;if(by&&v.k<.2)continue;strip(c,t.label+(t.title&&!t.done&&v.k>=.45?': '+t.title:''),a,b+(by&&b>my+6*u?22:-22)*u,t.done?'#fff':MAROON,t.done?'#000':'#fff',put,12,0,1)}}
   for(const l of D.lab)if(l.ic==='heart'){const[a,b]=S(l.x,l.z);if(a<-60*u||a>cw+60*u||b<-20*u||b>ch+20*u)continue;name(c,l,a,b,put,1)}
   // the pubs: close to, they go on first and the names find room round them; from far off, only where there is room left
   const near=v.k>=.6,low=sore(),pints=()=>{for(const p of thin()){const x=(p.x-x0)*kk,y=(p.z-z0)*kk;if(p===low||x<-9*u||x>cw+9*u||y<-9*u||y>ch+9*u)continue;const b=[x-6*u,y-8*u,x+6*u,y+8*u];if(!near&&hits(put,b))continue;put.push(b);icon(c,'pint',x,y,u,beer(p))}};
