@@ -1,12 +1,17 @@
 # Speed of the twelve districts
 
 Taken from the scan of main at commit 25c80a3 (25 December, 01:28 to 01:33 Eastern), 960 by 600, full build, on a Mac's own graphics chip.
-Main has changed since (f1a1590, 34 mends in 25 modules, among them js/world.js, js/tram.js and js/traffic.js), and this team has not timed it again. The lead compared old and new main on Princes Street and found the new one not slower.
+Main has changed much since (now bf194bb, release 4), and the twelve districts have not been timed again. These are the numbers of the old main.
 
 **What a number is.** Milliseconds to DRAW one picture: the better of two readings of eight pictures each, the game standing still. It leaves out moving the people and traffic (the game step), so a real frame costs more.
 60 pictures a second allows 16.7 ms for both together. Each number is one visit, on a Mac that was doing other work: differences of 2 to 4 ms between two views may be chance. No phone was timed.
 
 **A larger picture on a busy Mac is far slower.** The lead's readings on Princes Street later the same night, at 1280 by 800 with many other jobs running: 23 to 35 ms to draw and mostly 4 to 8 ms for the game step, old main and new alike. So the figures below rank the views; they do not prove 60 pictures a second.
+
+**Readings since then** (other runs, other picture sizes: compare only inside one line).
+
+- York Place, 1280 by 800, three readings each, from mac/look: main 16.0, 16.3, 15.9 ms; with its five looks 14.8, 16.0, 16.5. A version of those five went online with release 3.
+- Round 2 of this branch, old shaders against new in the same run, middle of three, with the uncommitted paving in: Baird Drive 13.3 and 13.3; Albion Road 20.2 and 21.0; Gorgie Road 16.7 and 18.9; Leith Walk at London Road 13.9 and 17.6 ms. Readings of one setting differ by up to 6 ms. The three committed shader changes were never timed without the paving, and the river's extra triangles are in neither figure.
 
 ## The four timed views of each district
 
