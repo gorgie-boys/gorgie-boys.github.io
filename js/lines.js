@@ -362,7 +362,6 @@ thief_say_0 F04.7
 thief_end_0 F04.1
 thief_end_2 F04.10
 rugby_say_0 F04.6
-rugby_end_0 F04.3
 tram_say_0 F04.7 F04.3
 tram_end_0 F04.2
 randolph_say_0 F04.9
@@ -384,7 +383,6 @@ tour_stop_square_0 M03.12
 tour_end_0 M03.15
 sanctuary_say_0 M03.1
 sanctuary_end_0 M03.9
-every_end_0 M03.7
 last_1 M03.8
 o_leith M03.18
 s_honours_1 M03.14

@@ -196,7 +196,7 @@ Three hearts around the rugby stadium without anyone calling the police. You wai
 
 *After it:*
 
-> **Wee Isla:** *Oh my God.* They thought it was sponsorship.
+> **Wee Isla:** They thought it was sponsorship.
 
 ### 9. Wrong tram
 
@@ -360,7 +360,7 @@ Three of your hearts are attacked at once. You decide which one to run to, and y
 
 *After it:*
 
-> **Auld Tam:** *Very good, very good, very good.* A’ three still maroon. That’s you earned yer tea.
+> **Auld Tam:** A’ three still maroon. That’s you earned yer tea.
 >
 > **Auld Tam:** Leith Walk Eck wants a word. He’s bringing the drum.
 
