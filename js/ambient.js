@@ -1,17 +1,21 @@
 // Real recordings, each where it belongs: pipes on the Royal Mile and by the Waverley Steps, talk spilling out of the pubs, open air in the parks
 // and on the hill, once in a long while a train by the railway. Nothing is fetched until you come near it.
 import * as S from './sound.js';
-import {W,H} from './world.js';
+import {W,footY} from './world.js';
 import {T as TILE} from './tile.js';
 import {PL,X,R} from './state.js';
 import {pan} from './crew.js';
 // where the pipers stand, in city metres, just out of sight up a close and down the steps
 const PIPES=[[2559.7,-1219.5],[2744,-1518]];
-let pubs,rail,at='',train=100+R()*80;
+let pubs,rail,at='',train=100+R()*80,gu=R()*99;
 function survey(){at=TILE.k;pubs=W.shopf.filter(s=>s.sr===7&&!s.closed).map(s=>{const p=s.P((s.a+s.z)/2,0,.4);return{x:p[0],z:p[2]}});rail=[];for(const r of W.map.rails||[]){if(r.k==='tram')continue;for(let i=0;i<r.l.length;i+=2)rail.push({x:r.l[i],z:r.l[i+1]})}}
 const near=(l,m)=>{let b=null,d=m;for(const p of l){const q=Math.hypot(p.x-PL.x,p.z-PL.z);if(q<d){d=q;b=p}}return b&&[b,d]};
-export function tickPlaces(dt){if(!S.ready()||navigator.connection&&navigator.connection.saveData)return;if(at!==TILE.k)survey();
-  const inn=!!W.room;S.place('kirk',inn?.55:0,0,.2,18.2);
+// close: between the walls of a close
+export function tickPlaces(dt,close=false){if(!S.ready())return;const inn=!!W.room;S.narrow(close&&!inn);
+  // the wind on the hill: from a stir at the foot to a real blow at 250 metres, in gusts that never come round the same. The Castle has a little of it
+  gu+=dt;S.breeze(inn?0:(X.hill?.05+.13*Math.min(1,Math.max(0,(footY(PL.x,PL.z)-45)/205)):X.inCastle?.045:0)*(1+.3*Math.sin(gu*.41)+.25*Math.sin(gu*1.13+2)));
+  if(navigator.connection&&navigator.connection.saveData)return;if(at!==TILE.k)survey();
+  S.place('kirk',inn?.55:0,0,.2,18.2);
   // grass nearly all round you, not just a strip with a tree on it: the quiet of a park, folk and the town a long way off
   let g=0;if(!inn)for(let i=0;i<8;i++){const a=i*.785,d=i%2?16:7;if(W.turf(PL.x+Math.cos(a)*d,PL.z+Math.sin(a)*d))g++}S.place('meadows',inn?0:X.hill?.24:g>5?.05*(g-3):0,0,.3,18.5);
   const p=!inn&&near(pubs,30);S.place('pub',p?.42*(1-p[1]/30)**1.6:0,p?pan(p[0])*.8:0,.3,18.3);
