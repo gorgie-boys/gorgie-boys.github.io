@@ -30,9 +30,11 @@ export class Bike{constructor(csm=true){this.g=new THREE.Group();this.g.userData
 // second and stop you at about 0.6 g (more than that and a bike goes over its front wheel); the back wheel locks. The bars cannot turn tighter than a bike can
 // (RMIN), the tyres cannot hold more than GRIP sideways, so the circle grows with the square of the speed, and the lean is the lean that speed and bend ask for.
 const C0=.08,C2=.004,TOP=8.46,FAST=12.1,BRK=6.2,GRIP=6.8,RMIN=1.7;
-export function ride(dt,keys,look,st){const b=BK,up=keys.KeyW||keys.ArrowUp,br=keys.KeyS||keys.ArrowDown,sp=keys.ShiftLeft&&st>2&&up,max=(sp?FAST:TOP)*(b.k||1),slope=b.pitch,air=b.jy>0,v0=b.v,y0=b.yaw;
+export function ride(dt,keys,look,st){const b=BK,up=(keys.KeyW||keys.ArrowUp)&&!b.off,br=keys.KeyS||keys.ArrowDown||b.off,sp=keys.ShiftLeft&&st>2&&up,max=(sp?FAST:TOP)*(b.k||1),slope=b.pitch,air=b.jy>0,v0=b.v,y0=b.yaw;
   let a=0;if(!air){if(up&&b.v>-.3)a=Math.min(sp?3.3:2.7,(C0+C2*max*max)*max*(1+2*(1-cl(b.v/max,0,1)))/Math.max(b.v,.8));a-=9.8*Math.sin(slope)+Math.sign(b.v)*(C0*(b.sett?1.5:1)+C2*b.v*b.v)}
-  b.bk=(b.bk||0)+((br&&!air?1:0)-(b.bk||0))*Math.min(1,dt*10);if(br&&!air)a-=b.v>.3?BRK*b.bk:(b.v>-1.4?2:0);b.v+=a*dt;if(!br&&b.v<0)b.v=Math.min(0,b.v+4*dt);if(!up&&!br&&Math.abs(b.v)<.15)b.v=0;b.v=cl(b.v,-1.6,17);b.skid=b.bk>.8&&b.v>4.5?1:0;b.brk=br?1:0;
+  // stopped with the brakes on they hold you for a third of a second before the bike is walked back
+  b.hs=!br?0:b.v>.3?0:(b.hs||0)+dt;
+  b.bk=(b.bk||0)+((br&&!air?1:0)-(b.bk||0))*Math.min(1,dt*10);if(br&&!air)a-=b.v>.3?BRK*b.bk:(b.hs>.35&&b.v>-1.4?2:0);b.v+=a*dt;if(br&&!air&&b.hs<=.35&&Math.abs(b.v)<=.3)b.v=0;if(!br&&b.v<0)b.v=Math.min(0,b.v+4*dt);if(!up&&!br&&Math.abs(b.v)<.15)b.v=0;b.v=cl(b.v,-1.6,17);b.skid=b.bk>.8&&b.v>4.5?1:0;b.brk=br?1:0;
   b.ac=(b.ac||0)+((b.v-v0)/Math.max(dt,.001)-(b.ac||0))*Math.min(1,dt*4);
   let d=(look-b.yaw+Math.PI*9)%(Math.PI*2)-Math.PI;const key=keys.ax??((keys.KeyA?1:0)-(keys.KeyD?1:0)),av=Math.abs(b.v),lim=Math.min(av/RMIN,GRIP*(1-.3*(b.bk||0))/Math.max(av,.1));
   const want=air?b.om||0:cl(key?key*lim:Math.abs(d)<.02?0:d*3.4,-lim,lim)*(b.v<-.1?-1:1);b.om=(b.om||0)+(want-(b.om||0))*Math.min(1,dt*9/(1+av*.12));b.yaw+=b.om*dt*(b.skid?1.35:1);
