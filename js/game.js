@@ -69,6 +69,9 @@ function applySet(){const q=SV.set;S.mix({all:q.vol,street:q.street,hits:q.hits,
 /* ---------- what G does, and the line at the bottom that says so ---------- */
 // in order of what matters: the first that fits is what you get
 const near=()=>HI.pick(near0());function near0(){if(W.room){const k=KK.nearDoor(PL);return k?['Back out to the Mile',()=>kirk(k)]:null}const j=JB.near();if(j)return j;{const b=PB.near();if(b)return b}if(X.job)return null;const k=KK.nearDoor(PL);if(k)return['Go in',()=>kirk(k)];if(A.onHeart())return['Spit for luck',A.spit];const t=JB.nearTale();if(t)return t;const s=FR.say();if(s)return[s,FR.use];return PLUG.ask()||TR.near()}
+// off the bike at speed: the brakes first, and you step off at a jog. B again and you jump off at once
+function getOff(){if(BK.on&&BK.v>3.5&&!BK.off&&!(PL.down>0)){BK.off=1;return}stepOff()}
+function stepOff(){const on=BK.on,v=Math.min(BK.v,6),y=BK.yaw;BK.off=0;A.hop();if(on&&!BK.on&&v>0){PL.vx=-Math.sin(y)*v*.9;PL.vz=-Math.cos(y)*v*.9}}
 function use(){if(BK.on){const j=JB.near();if(j&&j[2])j[1]();return}const n=near();if(n)n[1]()}
 function hint(){const n=!BK.on||X.job?near():null;if(n&&!(BK.on&&!n[2]))return HUD.touch()?'':`${key('use')}${n[0]}`;const j=JB.hint();if(j)return j;if(BK.on)return known('ride',2)||HUD.touch()&&JB.near()?'':HUD.touch()?'Push up to pedal. Right up to go harder.':`${key('fwd')}Pedal ${key('run')}Harder ${key('bike')}Get off`;
   if(X.sten&&!X.sten.off)return HUD.touch()?'Keep holding':`${key('heart')}Hold`;const f=fans.some(f=>f.state==='chase'&&f.tg===PL&&f.d<4&&f.team!=='police');if(f&&HUD.touch())return!known('block')?'Block as he swings, then punch':!known('step')?'Flick your left thumb to step aside':'';if(f)return!known('block')?`${usingPad()?'':'<kbd>C</kbd>'}${mb(1)}Guard as he swings ${mb(0)}Hit him`:!known('step')?`${key('step')}Step out of the way ${key('shove')}Shove`:'';
@@ -83,7 +86,7 @@ export async function init(g){G=g;X.G=g;scene=X.scene=g.scene;cam=X.cam=g.cam;X.
   const put9=[],here0=TILE.k==='0_0',bare=(s,u,y,w)=>{if(s.bays&&s.bays.some(b=>b[0]<u+w&&b[1]>u-w))return false;if(!s.ar||s.ar.length<2)return s.y1>y+.6;let sh=0;for(const a of s.ar){if(!(a[0]<u+w&&a[1]>u-w&&a[2]<y+.5&&a[3]>y-.5))continue;if(a[5]==='shutter'&&a[0]<=u-w+.05&&a[1]>=u+w-.05){sh=1;continue}if(/glass|paint|door|shutter|plank/.test(a[5]))return false}return true};
   if(all.length)for(let i=0,tr=0;i<16&&tr<2600;tr++){const s=all[Math.floor(rn()*all.length)],u=1.2+rn()*(s.L-2.4),x=s.ax+s.dx*u,z=s.az+s.dz*u,y=H(x+s.nx*.6,z+s.nz*.6)+1.55;if(!bare(s,u,y,words[k%6][1].length<4?.85:1.25)||here0&&Math.hypot(x+90.9,z-131.4)<9||put9.some(q=>Math.hypot(q[0]-x,q[1]-z)<14))continue;put9.push([x,z]);const[t,w]=words[k++%6];P.rivalTag({s,u,y},t,w);i++}
   Object.assign(A.hook,{fail:JB.fail,spat:JB.spat});Object.assign(CL.listen,{heart:JB.heart,done:JB.painted,first:JB.first,whole:JB.whole});onBuy(id=>{if(id==='supper'){PL.hp=100;HUD.toast('Salt and sauce. Barry.')}dressUp()});
-  initInput({canvas:g.r.domElement,touch:isTouch(),pause:()=>pause(),map:()=>openMap(),view(){if(W.room)return;PL.tp=PL.tp?0:1;PL.cd=undefined;setSeen()},bike:A.hop,use,swap(){if(BK.on||W.room||X.empty)return;PL.mode=PL.mode==='can'?'fists':'can';PL.auto=0;PL.lock=X.t+4;X.sten=null;S.pick()},shove:A.shove,shake:A.shake,dodge:A.dodge});
+  initInput({canvas:g.r.domElement,touch:isTouch(),pause:()=>pause(),map:()=>openMap(),view(){if(W.room)return;PL.tp=PL.tp?0:1;PL.cd=undefined;setSeen()},bike:getOff,use,swap(){if(BK.on||W.room||X.empty)return;PL.mode=PL.mode==='can'?'fists':'can';PL.auto=0;PL.lock=X.t+4;X.sten=null;S.pick()},shove:A.shove,shake:A.shake,dodge:A.dodge});
   CL.restore();JB.init({G,open,home,leave,begin,streetAt,kirk});applySet();bakeCrowd(G.r,scene);FR.initFringe(G,{bubble:HUD.bubble,toast:HUD.toast,PL,SV,save});
   tch=initTouch({PL,keys,mouse,SV,playing:()=>X.on&&!HUD.M.on&&!BM.M.on,pause:()=>pause(),BK,use:()=>{const n=near();return n&&BK.on&&!n[2]?null:n},press:use});if(tch){g.r.domElement.style.touchAction='none'}
   for(const n of strangers())soft.add(n);loadFolk(crowdNames(),G.r,FEW.first,locals());prime();BM.initMap({leave,G,PL,BK,win:X.win,streetAt,targets:()=>JB.targets(),traffic:roadTick,claims:()=>X.claims,job:()=>X.job&&X.job.g.title,moved:settle,arrived:n=>HUD.banner(n,'Out the cab',2.8),hud(v){HUD.show(v);if(v)begin()}});
@@ -112,7 +115,7 @@ export function tick(dt){pollPad(dt);if(tch)tch(dt);const fr=dt;PLUG.idle(dt);if
   if(X.slow>0){const s=Math.min(dt,X.slow);X.slow-=s;dt=s*(X.slowK||.15)+dt-s;if(X.slow<=1e-6)X.slow=X.slowK=0}X.t+=dt;if(W.room){mouse.l=0;PL.buf=0;KK.tickKirk(dt,cam)}
   if((st-=dt)<0){st=.25;place=W.room?'St Giles\u2019':BOWL[TILE.k]&&W.bowlAt?.(PL.x,PL.z)?BOWL[TILE.k]:streetAt(PL.x,PL.z)||'';X.inCastle=TILE.k!=='x'&&inCastle(PL.x,PL.z)>0;X.hill=onHill()&&inPark(PL.x,PL.z);if(X.on)ahead();air();BACK.watch()}
   if(X.on&&(sat-=dt)<0){sat=6;keep();save()}PLUG.run(dt);
-  if(X.on||PL.down>0){player(dt);if(!W.room){FR.tickFringe(dt);JB.tick(dt,fr);TR.tick(dt);CL.tickClaims(dt)}}
+  if(X.on||PL.down>0){if(BK.off&&(!BK.on||BK.v<=3.5)){if(BK.on)stepOff();else BK.off=0}player(dt);if(!W.room){FR.tickFringe(dt);JB.tick(dt,fr);TR.tick(dt);CL.tickClaims(dt)}}
   if(!W.room){tickTram(dt,PL,()=>S.gong(.6));tickCrew(dt);const b=roadTick(dt);if(b)S.passBy(b.d,b.v,b.b);JB.tickConfetti(dt)}P.tickPaint(dt,X.test?null:cam.position);X.shake=Math.max(0,X.shake-dt*1.8);
   camera(dt);arms(dt);PB.tick(dt);HUD.tick(fr);tune(dt);HI.tick()}
 const player=A.player;
