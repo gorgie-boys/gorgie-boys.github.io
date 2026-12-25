@@ -154,10 +154,12 @@ SD.kind('paper',{
   scene(c,plan){
     dressUp('paper');const v=wins('paper')%3,p=plan.doors[0],q=plan.doors[Math.min(plan.doors.length-1,3)],st=SETS.paper;
     const heap=st&&SD.at(st.x,st.z,{y:.3,r:1.75,h:.75,fov:34,dir:sideOn(st)}),
-      door=o=>SD.at(o.x,o.z,{y:1.1,r:6.5,h:.6,fov:40,dir:[o.nx,o.nz]});
-    if(v===1)return[c.L(0,'cu',{cut:heap&&[.5,'at',heap]}),c.L(1,'two',{cut:[.5,'at',door(p)]}),c.man('roll','[The wee man. A roll. He reads it for free.]'),c.L(2,'ots')];
+      door=o=>SD.at(o.x,o.z,{y:1.1,r:6.5,h:.6,fov:40,dir:[o.nx,o.nz]}),
+      // what you will be doing it on: fetched to your side, as it is when the round begins
+      bike=()=>{if(BK.on)return null;SD.lend();return SD.at(BK.x,BK.z,{y:.6,r:2.5,h:.4,fov:38})};
+    if(v===1)return[c.L(0,'cu',{cut:heap&&[.5,'at',heap]}),c.L(1,'two',{cut:[.5,'at',door(p)]}),c.man('roll','[The wee man. A roll. He reads it for free.]'),c.L(2,'ots',{cut:[.55,'at',bike]})];
     if(v===2)return[c.L(0,'low'),c.L(1,'ots',{cut:[.45,'at',door(q)]}),c.L(2,'cu',{cut:heap&&[.5,'at',heap,'[It said rain yesterday as well.]'],tail:.5})];
-    return[c.L(0,'ots',{cut:heap&&[.55,'at',heap,'[The Daily Haver. All of it true, she says.]'],tail:.6}),c.L(1,'cu',{cut:[.42,'at',door(p)]}),c.L(2,'two',{cut:[.6,'me']})]},
+    return[c.L(0,'ots',{cut:heap&&[.55,'at',heap,'[The Daily Haver. All of it true, she says.]'],tail:.6}),c.L(1,'cu',{cut:[.42,'at',door(p)]}),c.L(2,'two',{cut:[.5,'at',bike]})]},
   // the last word goes over the last paper, lying where it landed
   close(plan,J){const p=J&&J.rd&&J.rd.last||plan.doors[plan.doors.length-1],m=mat(p);return SD.at(m[0],m[1],{y:.12,r:2.3,h:1.05,fov:36,dir:[p.nx,p.nz]})},
   begin(J,plan){
@@ -176,14 +178,14 @@ SD.kind('paper',{
     J.hint=!BK.on?d>16?SD.K('bike','Get on the bike'):'':d<REACH?Math.abs(BK.v)>FAST?'Too fast to throw. Under 15 mph.':HUD.touch()?'':HUD.mouse(0)+'Throw it at the door':''},
   end(){hook.throw=null},
   words:{
-    offer0:['Ma paper laddie\u2019s in his bed. He\u2019s forty-one.','A paper, a door. A paper, a door. Lob them fae the bike.','And dinnae read it on the road. It\u2019s aw bad news.'],
-    offer1:['He\u2019s phoned in again. His dug ate his bike.','Slow doon at the doors. They\u2019re papers, no grenades.','Onything in a hedge comes aff yer wages.'],
+    offer0:['Ma paper laddie\u2019s in his bed. He\u2019s forty-one.','A paper, a door. A paper, a door. Lob them fae the bike.','And dinnae read it on the road. It\u2019s a\u2019 bad news.'],
+    offer1:['He\u2019s phoned in again. His dug ate his bike.','Slow doon at the doors. They\u2019re papers, no grenades.','Anything in a hedge comes aff yer wages.'],
     offer2:['He\u2019s retired. Forty-one, and he\u2019s retired.','New street the day. Same rain, though.','Mind and hit the mat. The mat, son. No the dug.'],
     win0:'Every door. I\u2019ve gied ye his bag. He\u2019s greetin\u2019.',
     win1:'Naebody\u2019s phoned tae complain. I dinnae like it.',
     fast:'Back already? Did ye pit them a\u2019 through the yin door?',
     hedge:'There\u2019s a hedge doon there kens mair than the cooncil.',
-    door:['Ta, pal.','That\u2019s yesterday\u2019s!','Mind ma geranium!','Is there a crossword?','Wrong hoose. I\u2019ll read it onyway.','Ye\u2019re no the usual yin.','Haw! That was ma shin.','Rain, is it? Get away.']},
+    door:['Ta, pal.','That\u2019s yesterday\u2019s!','Mind ma geranium!','Is there a crossword?','Wrong hoose. I\u2019ll read it onywey.','Ye\u2019re no the usual yin.','Hoi! That was ma shin.','Rain, is it? Get away.']},
   speak:{door:'sd_door'}});
 SD.person('sd_door',{n:'A voice ahint a door',g:'m',b:[]});
 
@@ -419,7 +421,7 @@ if(SD.LIVE!==false)ticks.push(stands);
 
 /* ---------- the time trial ---------- */
 SD.person('sd_courier',{n:'Skid',no:14,met:'Nae brakes. Nae regrets.',g:'m',
-  b:['Male_Adult_12','Male_Adult_07','Male_Adult_02','Male_Adult_13','Male_Adult_06'],s:1});
+  b:['Male_Adult_12','Male_Adult_06'],s:1});
 // (a rider who only holds W beats the first pace by about a quarter of the time, and the last one, falls and all, by a tenth)
 const paceNow=()=>6*Math.min(1.18,Math.pow(1.03,wins('sprint')));
 // he rides: where he should be by now, a body on a bike, out round whatever is coming
@@ -453,7 +455,7 @@ function chalked(plan,k){
   if(bent(k)>.04)for(let i=0;i<GATES-1;i++)if(bent(i)<bent(n)-.02)n=i;
   const g=plan.g[n],p=plan.P[Math.max(0,g-4)],h=head(plan.P,g,4);return SD.at(p[0],p[1],{y:.2,r:13,h:3.6,fov:44,dir:[-h[0],-h[1]]})}
 SD.kind('sprint',{
-  form:'stand',who:'sd_courier',title:'Roond the block',pay:8,food:'bridie',
+  form:'stand',who:'sd_courier',title:'Roon the block',pay:8,food:'bridie',
   spot(d,rnd){
     const m=d.main,l=[];if(!m)return null;const mid=(x,z)=>Math.abs(x-30)<330&&Math.abs(z)<235,by=(x,z)=>m.p.some(p=>gap(p[0],p[1],x,z)<13);
     for(const s of d.stops)if(mid(s.x,s.z)&&by(s.x,s.z)&&own(s.x,s.z))l.push([s.x,s.z]);
@@ -494,7 +496,7 @@ SD.kind('sprint',{
     const me=round2(q),lead=me-q.s;J.part=cl(.5+lead/160,.03,1);const n=q.g.length;
     J.line=`Gate ${Math.min(n,q.n+1)} of ${n}${q.split}`;J.hint=!BK.on?SD.K('bike','Get on the bike'):'';
     // the race is won out of the saddle, uphill most of all: said at the off, and whenever he is getting away
-    if(BK.on&&!keys.ShiftLeft&&PL.st>35&&(q.T-J.time<9||lead<-6))J.hint=HUD.touch()?'Push right up to go harder':SD.K('run','Go harder');
+    if(BK.on&&!keys.ShiftLeft&&PL.st>35&&(q.T-J.time<9||lead<-6))J.hint=HUD.touch()?'Push further to go harder':SD.K('run','Go harder');
     // a word as one of you goes by the other
     const up=lead>0;if(q.up!==undefined&&up!==q.up&&q.p&&you(q.r.x,q.r.z)<14&&!(q.hush>X.t)){q.hush=X.t+9;say(q.r,SD.L('sprint',up?'passed':'passing'))}q.up=up;
     const g=q.P[q.g[q.n]];if(you(g[0],g[1])>11)return;
@@ -511,13 +513,13 @@ SD.kind('sprint',{
     // not a man who vanishes while you are looking at him
     if(!q||!q.p||!q.go||!q.p.root.visible||you(q.r.x,q.r.z)>(PHN?45:70)){if(!q)park();getOff()}else if(n&&n.p)n.p.g.visible=false},
   words:{
-    offer0:['That your bike? Naw, it\u2019s nice. It\u2019s nice. Ma gran had yin.','Roond the block, a\u2019 five gates, back here. You and me.','Loser says it was the wind.'],
+    offer0:['That your bike? Naw, it\u2019s nice. It\u2019s nice. Ma gran had yin.','Roon the block, a\u2019 five gates, back here. You and me.','Loser says it was the wind.'],
     offer1:['Again? I\u2019ve pumped ma tyres since. Baith o\u2019 them.','Different road. I\u2019ve chalked it. Follow the arrows.','I\u2019ve had a banana. I\u2019m just sayin\u2019.'],
     offer2:['I\u2019ve been training. I went up a hill. Yince.','Same rules. There\u2019s nae rules.','On ma bell. No afore ma bell.'],
     go:['Bell!','Cheerio!','See ye there!'],
     passed:['Aw, come on!','It\u2019s the chain! It\u2019s the chain!','I\u2019m pacing masel!'],
     passing:['On yer right!','Is it stuck in first?','Dinnae get up!'],
-    win0:'Headwind. A\u2019 the way roond. Just on ma side.',
-    win1:'I let ye. Ask onybody. Dinnae ask them, though.',
+    win0:'Headwind. A\u2019 the way roon. Just on ma side.',
+    win1:'I let ye. Ask anybody. Dinnae ask them, though.',
     close:'Photo finish. I\u2019ve nae phone wi\u2019 me. So: a draw.'}});
 function say(f,l){if(l)SD.bark(Object.assign(f,{tall:1.1,stay:1}),l.t,2)}

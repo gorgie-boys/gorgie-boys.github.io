@@ -22,9 +22,9 @@ import * as JB from './jobs.js';
 import {ticks,always,dead} from './plug.js';
 
 /* ---------- what is switched on ---------- */
-export const ON=['quiet','feet','eye'];                        // packages in the game: filled by whoever joins them up, nobody else
+export const ON=['wheels','hot','quiet','feet','eye'];         // packages in the game: filled by whoever joins them up, nobody else
 const ALL=['wheels','hot','quiet','feet','eye'];               // packages there are
-const LATER=['clues','tail','sweep','tagger'];                 // kinds kept back: nobody has yet won them, or seen them right, in the full game
+const LATER=['sprint'];                                        // kinds kept back: nobody has yet proved that an ordinary player wins them in the full game
 const Q=new URLSearchParams(location.search);
 export const LIVE=!Q.has('noside');
 const want=LIVE?[...new Set([...ON,...(Q.get('packs')||'').split(',').flatMap(p=>p==='all'?ALL:ALL.includes(p)?[p]:[])])]:[];
@@ -47,7 +47,7 @@ const OLD=/^(Male_Adult_03|Business_Female_02|Female_Adult_12)$/,BODYT={},
   ANY={m:['Male_Adult_12','Male_Adult_07','Business_Male_07','Male_Adult_02','Male_Adult_09'],f:['Female_Adult_05','Female_Adult_01','Female_Adult_08','Female_Adult_14']}; // for one of ours with no list
 function body(key,now){
   const p=PEOPLE[key],own=WHO[key];if(!own)return false;if(own[1]){if(ready(own[1]))return true;need(own[1]);return false}if(!p)return false;
-  const taken=new Set(Object.entries(WHO).filter(([k])=>k!==key).map(([,w])=>w[1])),fem=p.g==='f'?1:0,mine=(p.b||ANY[p.g]||[]).filter(n=>isFem(n)===fem);
+  const taken=new Set([...Object.entries(WHO).filter(([k])=>k!==key).map(([,w])=>w[1]),...Object.entries(PEOPLE).filter(([k,q])=>k!==key&&q.b&&q.b[0]).map(([,q])=>q.b[0])]),fem=p.g==='f'?1:0,mine=(p.b||ANY[p.g]||[]).filter(n=>isFem(n)===fem);
   let n=mine.find(n=>ready(n)&&!taken.has(n));
   if(!n){const w=mine.find(n=>!taken.has(n)),t0=BODYT[key]===undefined?BODYT[key]=X.t:BODYT[key],l=locals().filter(n=>ready(n)&&isFem(n)===fem&&!OLD.test(n));
     if(w&&(!PHN||!l.length)){need(w);if(!now&&X.t-t0<40)return false}
@@ -61,13 +61,16 @@ export function say(who,id,lines,o){roomFor(o&&o.npc||(o&&o.far?null:JB.who(who)
 // nose to nose with somebody there is no room for a lens between the two of you, and the scene would be a face filling the picture:
 // you are put a step back (1.9 m from them) at the cut into the film, on open ground with nothing between you
 function roomFor(n){
-  if(!n||!n.p||n.hide||BK.on||W.room||PL.down>0)return;const d=hypot(PL.x-n.x,PL.z-n.z);if(d>1.6||Math.abs(footY(PL.x,PL.z)-footY(n.x,n.z))>1.2)return;
+  if(!n||!n.p||n.hide||BK.on||W.room||PL.down>0)return;const d=hypot(PL.x-n.x,PL.z-n.z);
+  // (somebody of a queue, or a lad, between you and the face of whoever has the word: then too, on a side with nobody on it)
+  const amid=(x,z)=>[...fans,...JB.npcs].some(f=>{if(f===n||f.hide||f.x===undefined||f.state==='down')return false;const vx=n.x-x,vz=n.z-z,t=((f.x-x)*vx+(f.z-z)*vz)/(vx*vx+vz*vz||1);return t>0&&t<1&&hypot(f.x-x-vx*t,f.z-z-vz*t)<.55});
+  if(d>1.6&&!(d<4&&amid(PL.x,PL.z))||Math.abs(footY(PL.x,PL.z)-footY(n.x,n.z))>1.2)return;
   const a0=d>.05?Math.atan2(PL.x-n.x,PL.z-n.z):n.yaw||0;
   for(const r of[1.9,2.2,1.7])for(const k of[0,.35,-.35,.7,-.7,1.1,-1.1,1.6,-1.6,2.2,-2.2]){
     const ux=Math.sin(a0+k),uz=Math.cos(a0+k),x=n.x+ux*r,z=n.z+uz*r;if(cell(x,z)===2||inside(x,z)||W.wet&&W.wet(x,z)||Math.abs(footY(x,z)-footY(n.x,n.z))>.5)continue;
     AO.x=n.x;AO.y=footY(n.x,n.z)+1.1;AO.z=n.z;AD.x=ux;AD.y=0;AD.z=uz;if(rayWall(AO,AD,r+.5))continue;
     PO.x=x;PO.z=z;pushOut(PO,.4);if(hypot(PO.x-x,PO.z-z)>.05||W.cars.some(c=>inBox(c,x,z,.4)))continue;
-    if([...fans,...JB.npcs].some(f=>f!==n&&!f.hide&&f.x!==undefined&&hypot(f.x-x,f.z-z)<.7))continue;
+    if([...fans,...JB.npcs].some(f=>f!==n&&!f.hide&&f.x!==undefined&&hypot(f.x-x,f.z-z)<.7)||amid(x,z))continue;
     Object.assign(PL,{x,z,fy:undefined,vx:0,vz:0,yaw:Math.atan2(x-n.x,z-n.z)});n.d=r;return}}
 export function bark(f,text,hold){HUD.bubble(f,text&&text.t||text,hold)}
 export function pressure(){return doors.wanted?doors.wanted():PL.heat||0}

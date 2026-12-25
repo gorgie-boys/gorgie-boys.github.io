@@ -25,13 +25,14 @@ const onWall=(w,o)=>SD.at(w.x,w.z,{y:w.y-H(w.x+w.s.nx*.6,w.z+w.s.nz*.6),dir:[w.s
 function walkOn(c,body,team,pts,sp=1.6,dress,wait=0){
   if(!ready(body)||!pts||pts.length<2)return null;
   const p=new Person(body,team,X.scene,true),w=pts.slice(1);p.g.scale.setScalar(.01);if(dress)dress(p);
-  const e={x:pts[0][0],z:pts[0][1],tall:1,yaw:Math.atan2(w[0][0]-pts[0][0],w[0][1]-pts[0][1]),
+  const G=X.G,cast=G.cast||(G.cast=[]); // main.js reads it: a picture is smoothed over time, and whoever moves has to be known or he is a smear
+  const e={x:pts[0][0],z:pts[0][1],p,sp,left:w,tall:1,yaw:Math.atan2(w[0][0]-pts[0][0],w[0][1]-pts[0][1]),
     tick(dt){
       const q=w[0];let v=0;wait-=dt;
       if(q&&wait<=0){const dx=q[0]-e.x,dz=q[1]-e.z,l=Math.hypot(dx,dz);if(l<.2)w.shift();else{const m=Math.min(l,sp*dt);e.x+=dx/l*m;e.z+=dz/l*m;e.yaw=Math.atan2(dx,dz)}v=sp}
       p.go(v,'idle');p.root.position.set(e.x,footY(e.x,e.z),e.z);p.root.rotation.y=e.yaw;p.update(dt,X.me);
-    },dispose(){p.dispose()}};
-  c.s.extras.push(e);e.tick(.001);return e;
+    },dispose(){const i=cast.indexOf(e);if(i>=0)cast.splice(i,1);p.dispose()}};
+  cast.push(e);c.s.extras.push(e);e.tick(.001);return e;
 }
 // the part of a way from so many metres along it
 function along(pts,m){
@@ -145,7 +146,7 @@ SD.kind('stencil',{
   begin(J,p){
     letGo();if(p.hers&&p.hers.p)keep(p.hers.p);
     X.nopolis=true;J.size=.6;J.n=0;J.eyes=0;J.most=0;J.part=0;J.sc=0;J.who=[];J.dull=0;J.bored=new WeakMap();J.barkT=0;J.last=null;PL.can=100;
-    J.time=Math.round(p.len/2.5+NEED*12+30);J.late='Too slow. She\u2019s away for her bus.';
+    J.time=Math.round(p.len/2.5+Math.max(0,p.len-350)*.25+NEED*12+30);J.late='Too slow. She\u2019s away for her bus.';
     J.ws=p.ws.map(w=>({...w,m:SD.mark(J,w.x+w.s.nx*.5,w.z+w.s.nz*.5,'Wall',{y:2,r:2.2,main:0})}));
     J.hint=()=>{
       if(PL.can<=2)return SD.K('shake','Shake the can');
@@ -179,7 +180,7 @@ SD.kind('stencil',{
     if(!w){HUD.nag('No that wall. She was very clear.');return true}
     p.team='hearts';keep(p);card(p);w.done=1;w.y=p.y;w.x=p.px;w.z=p.pz;J.last=w;
     const i=J.t.indexOf(w.m);if(i>=0)J.t.splice(i,1);
-    J.n++;PL.can=100;S.good();HUD.did('stencil');HUD.toast(`${J.n} of ${NEED}`);
+    J.n++;PL.can=100;S.good();HUD.did('stencil');J.line=`${J.n} of ${NEED}`;HUD.toast(J.line);
     if(J.n>=NEED)SD.done(J,{pay:8+(J.most<.35?4:J.most<.7?2:0),line:SD.L('stencil',J.most<.5?'win'+J.plan.v:'seenwin'),who:'sd_rhona',
       banner:J.most<.05?'Never seen':'Five wee hearts'});
     return true;
@@ -192,7 +193,7 @@ SD.kind('stencil',{
     offer1:['Same stencil, fresh walls. The last lot got a letter in the paper.',
       '\u201cA blight,\u201d it said. My mum\u2019s got it framed.',
       'Five mair. And naebody sees ye.'],
-    seen:['Is that a stencil?','I\u2019m no looking. I am, though.','That\u2019s awfy neat, son.','Haw. What are you daein?'],
+    seen:['Is that a stencil?','I\u2019m no looking. I am, though.','That\u2019s awfy neat, son.','Here. What are ye daein’?'],
     seenwin:'Five, and half the street watched. That\u2019s no a stencil run, that\u2019s a show.',
     win0:'Five, and no a soul saw ye. I did, but I\u2019m an artist.',
     win1:'Another letter in the paper. It\u2019s my mum. She\u2019s writing them hersel.'
@@ -265,7 +266,7 @@ SD.kind('sweep',{
     need('Police_Male_03');X.nopolis=false;J.time=999;J.on=0;J.saw=0;J.sw=0;J.own=0;J.c=0;J.far=0;J.x0=PL.x;J.z0=PL.z;J.part=1;J.all=0;J.run=0;
     // the can goes in your pocket: with it in your hand they would know you from the far end of the street
     J.put=PL.mode==='can';if(J.put){PL.mode='fists';PL.auto=0}
-    Object.assign(LAW,{st:'coming',t:0,eta:10,try:0,sir:0,w:null,k:1,x:PL.x,z:PL.z,street:J.plan.street,hit:0,twice:0,cool:0,
+    Object.assign(LAW,{st:'coming',t:0,eta:SV.side.n.sweep?10:15,try:0,sir:0,w:null,k:1,x:PL.x,z:PL.z,street:J.plan.street,hit:0,twice:0,cool:0,
       see:0,none:0,look:0,q:0,lost:0});
     J.hint=()=>LAW.st==='chase'?'Run. Round a corner, and round another.':LAW.st==='coming'?'They want whoever is standing here. Go round a corner.':'They only ken paint up close. A close, a pub, round a corner: anywhere they cannae see.';
   },
@@ -312,9 +313,9 @@ SD.kind('sweep',{
   },
   end(J){lawOff();if(J.put&&PL.mode==='fists')PL.mode='can'},
   words:{
-    cue0:['It\u2019s Deek. The polis are daein\u2019 your street. Lifting anybody wi\u2019 paint on their hands.',
+    cue0:['It\u2019s Deek. The polis are daein\u2019 yer street. Lifting anybody wi\u2019 paint on their hands.',
       'So that\u2019s you. Get oot o\u2019 sight and stay oot o\u2019 sight.'],
-    cue1:['Deek here. Twa polis coming round your corner. One\u2019s Brian. Brian\u2019s fine.',
+    cue1:['Deek here. Two polis coming roon yer corner. One\u2019s Brian. Brian\u2019s fine.',
       'The other one\u2019s new. Hide.'],
     round:['Try round there.','He\u2019ll no have gone far.','Check the closes.'],
     win0:'That\u2019s them away. They lifted a painter and decorator. He\u2019s raging.',
@@ -330,9 +331,17 @@ function same(p,m,f){
   if(!m||!m.mesh)return;const v=p.vv||(p.vv={i:0,r:R(),s:R(),t:R(),h:R(),q:R(),tall:.98+R()*.04});
   wear(m,RIVAL.painter,p.team,v);m.g.scale.set(.01,.01*v.tall,.01);if(f){f.vv=v;f.tall=v.tall}
 }
-// him going away from you, over your shoulder, from wherever he has got to: looked for at the cut. (With no room for that it is your own eyes: he is in it either way)
+// him going away: from a few steps behind him, so that he is in the picture for as long as it lasts, wherever he turns; looked for at the cut.
+// With no room for that, over your shoulder. (And with no room for that either it is your own eyes)
 function passing(e){
   if(!e)return null;
+  // where he will be when the line ends, and half way there
+  const to=m=>along([[e.x,e.z],...e.left],m)[0],a=to(e.sp*1.6),b=to(e.sp*3.4),l=gap(e.x,e.z,...b),off=(c,q,r)=>Math.abs(Math.atan2((q[0]-c[0])*(r[1]-c[1])-(q[1]-c[1])*(r[0]-c[0]),(q[0]-c[0])*(r[0]-c[0])+(q[1]-c[1])*(r[1]-c[1])));
+  if(l>3){
+    const ux=(b[0]-e.x)/l,uz=(b[1]-e.z)/l;
+    for(const k of[3.4,2.7,4.4])for(const s of[1.15,-1.15,.7,-.7]){
+      const c=[e.x-ux*k-uz*s,e.z-uz*k+ux*s];if(gap(...c,PL.x,PL.z)<1||off(c,a,b)>.4||off(c,a,[e.x,e.z])>.4||!seen(c,[e.x,e.z],a,b)||W.cars.some(q=>Math.hypot(q.x-c[0],q.z-c[1])<(q.tree?.8:q.l+.5)))continue;
+      return from(a,c,{y:1.2,h:.45,fov:44,push:.12})}}
   const q=[e.x+Math.sin(e.yaw)*2.2,e.z+Math.cos(e.yaw)*2.2];let dx=PL.x-q[0],dz=PL.z-q[1];const d=Math.hypot(dx,dz)||1;dx/=d;dz/=d;
   const cam=s=>[PL.x+dx*3-dz*1.5*s,PL.z+dz*3+dx*1.5*s],s=[1,-1].find(s=>seen(cam(s),[e.x,e.z],q))||1;
   return from(q,cam(s),{y:1.25,h:.75,fov:46,push:.04});
@@ -446,7 +455,7 @@ SD.kind('tail',{
     J.way=p.path.slice(i);const at=J.way[0],f=J.f=SD.gang(J,p.team,1,at,{state:'hold',exact:1,r:0,kind:'painter',shirt:true,...(p.body?{name:p.body}:{})})[0]||null;
     if(f){Object.assign(f,{x:at[0],z:at[1],stay:1,calm:1,state:'hold',look:Math.atan2(J.way[1][0]-at[0],J.way[1][1]-at[1])});f.yaw=f.look;f.act='phone';same(p,f.p,f)}
     J.m=SD.mark(J,at[0],at[1],'Him',{y:2.2,r:4,main:1});
-    J.hint=()=>J.st==='paint'?'Get in about him.':J.st==='look'||J.st==='slow'?'Stand still.':J.st==='back'?'Back off, or get round a corner.':
+    J.hint=()=>J.st==='paint'?'Run in and catch him.':J.st==='look'||J.st==='slow'?'Stand still.':J.st==='back'?'Back off, or get round a corner.':
       J.st==='wait'?'Walk after him, about twenty metres back. He\u2019s under the marker.':J.d>FAR?'Walk faster. He\u2019s getting away.':J.d<NEAR+3?'Drop back a bit.':
       HUD.known('tail',3)&&J.on>20?'':'Walk when he walks. Stand still when he looks round.';
   },
@@ -485,16 +494,16 @@ SD.kind('tail',{
   },
   end(){X.nopolis=false},
   words:{
-    offer0:['Got him. The boy that keeps going ower our hearts. He\u2019s walking past ye right now.',
+    offer0:['Got him. The boy that keeps going ower oor hearts. He\u2019s walking past ye right noo.',
       'Dinnae chase him. Follow him. I want tae see which wall he goes for.',
-      'Keep well back. If he looks round, you\u2019re a tree.'],
+      'Keep well back. If he looks roon, ye\u2019re a tree.'],
     offer1:['He\u2019s oot again. New trainers, same nonsense.',
       'No too close. Last time ye were breathing on the boy.',
       'When he stops at a wall, he\u2019s yours.'],
     mum:['Aye, Mum. I\u2019m at the library.','Naw, Mum. It\u2019s just a can o\u2019 juice.','I\u2019ll be hame for ma tea, Mum.'],
     back:['Is it this road? It\u2019s that road.','Wait. I\u2019ve left ma\u2026 naw. Got it.'],
     peer:['Whae\u2019s that?','Hello?','Is that somebody?'],
-    clocked:['Are you following me? You\u2019re following me!','Haw! I ken that face!'],
+    clocked:['Are you following me? You\u2019re following me!','Hoi! I ken that face!'],
     caught:['It\u2019s no what it looks like. It\u2019s water based.','I was just\u2026 fixing it.'],
     win0:'A tree. Ye were actually a tree. I\u2019ve got it on video.',
     win1:'He ran right oot his new trainers. Size six. I\u2019ve got the left one.'

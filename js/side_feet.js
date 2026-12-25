@@ -117,9 +117,9 @@ let gavOut=null;                                 // Gav stands still for his las
 SD.kind('mate',{
   form:'event',who:'sd_gav',title:'A mate in bother',pay:9,
   words:{
-    cue0:['Haw! Maroon! A wee hand here?','There\u2019s mair o\u2019 them than there is o\u2019 me. I\u2019ve counted twice.'],
+    cue0:['Hoi! Maroon! A wee hand here?','There\u2019s mair o\u2019 them than there is o\u2019 me. I\u2019ve counted twice.'],
     cue1:['Is that you? It\u2019s me! Behind the big yins!','I telt them the score. They didnae like the score.'],
-    here:['That\u2019s him. That\u2019s ma pal. He\u2019s awfy angry.','Here he\u2019s. Now ye\u2019re for it.','Tell them! Tell them whit I said!'],
+    here:['That\u2019s him. That\u2019s ma pal. He\u2019s awfy angry.','Here he\u2019s. Noo ye\u2019re for it.','Tell them! Tell them whit I said!'],
     wait:['Any time ye like, pal!','I\u2019m fine! I\u2019m no fine!','That was ma good jaiket!'],
     join:['Right! That\u2019s it started! I\u2019m in!','Good yin! Haud them there!'],
     jeer:['Naebody\u2019s comin\u2019, wee man.','Say that score again.','Where\u2019s yer pals noo?'],
@@ -161,7 +161,7 @@ SD.kind('mate',{
   end(J){J.m=null}});
 
 /* ---------- the scarf seller ---------- */
-SD.person('sd_scarf',{n:'Scarf Rab',no:19,met:'Three for a tenner. Nae returns.',g:'m',s:1,b:['Male_Adult_08','Male_Adult_02','Business_Male_07','Male_Adult_12']});
+SD.person('sd_scarf',{n:'Scarf Rab',no:19,met:'Three for a tenner. Nae returns.',g:'m',s:1,b:['Male_Adult_08','Male_Adult_02']});
 // his pole, with a bar across the top and the scarves over it. It goes with his hand, and he has it at his pitch as well as on the road
 const TEN=10,GRIP={r:{w:[31,30,13],e:[.7,-.7,-.3],d:[-.16,.08,.98],p:[-1,0,-.1],g:[.85]}},v0=new THREE.Vector3(),v1=new THREE.Vector3(),M4=new THREE.Matrix4(),E3=new THREE.Euler(),Q4=new THREE.Quaternion(),ONE=new THREE.Vector3(1,1,1),LONG=[];
 let RK=null;
@@ -210,11 +210,11 @@ SD.kind('escort',{
   form:'stand',who:'sd_scarf',title:'Three for a tenner',pay:10,way:1,
   words:{
     offer0:['Scarves. Three for a tenner. Walk wi\u2019 me, pal.','They come oot the side streets, and they dinnae pay.','Last week I got as far as the lights.'],
-    offer1:['Ten scarves and wan pair o\u2019 hauns. Ye see ma problem.','I\u2019ve been robbed that often they ken ma wife.','Ye dinnae have tae talk. Just look like ma big brother.'],
+    offer1:['Ten scarves and one pair o\u2019 hands. Ye see ma problem.','I\u2019ve been robbed that often they ask efter ma wife.','Ye dinnae have tae talk. Just look like ma big brother.'],
     wait:['Haud on! These are heavier than they look.','Wait for the merchandise!','I cannae sell tae the back o\u2019 yer heid.'],
-    walk:['Sixty per cent acrylic. The other forty, I never asked.','Naebody buys wan. They buy three, or they run.','I had eleven once. That was some day.','They go wi\u2019 everything. If everything\u2019s maroon.',
+    walk:['Sixty per cent acrylic. The other forty, I never asked.','Naebody buys one. They buy three, or they run.','I had eleven once. That was some day.','They go wi\u2019 everything. If everything\u2019s maroon.',
       'I dae a summer range. It\u2019s the same scarf.','See the pole? That\u2019s the dear bit.','Ma wife knits them. She says she doesnae.'],
-    grab:['Haw! That\u2019s retail!','Hauns aff! Ye can feel the quality fae there!','Three for a TENNER! No three for nothing!'],
+    grab:['Hoi! That\u2019s retail!','Hands aff! Ye can feel the quality fae there!','Three for a TENNER! No three for nothing!'],
     onward:['Right. As I was saying. Acrylic.','That\u2019s the maist custom I\u2019ve had a\u2019 week.','On we go. Naebody saw that.'],
     win0:'A\u2019 this way and hardly a thread missing. I\u2019d already claimed for them.',win1:'That\u2019s what\u2019s left, so they\u2019re a tenner each noo. That\u2019s economics.'},
   spot(d,rnd){
@@ -256,7 +256,7 @@ SD.kind('escort',{
     // the patter, on the quiet bits
     if(l.length||bad||d>12||J.here||J.bk>-1)J.hush=max(J.hush,3);else if((J.hush-=dt)<0){J.hush=9+Math.random()*4;SD.bark(n,SD.L('escort','walk',undefined,J.pt++).t)}
     n.wait=!!(d>14||bad);n.act=bad?'angry':'stand';
-    if(d>14&&!bad){J.line='Stay wi\u2019 Rab';if(J.bk<0){J.bk=7;SD.bark(n,one('escort','wait'))}}else J.line=(bad?'Get them aff him. ':'Walk him doon. ')+(J.left===1?'Wan scarf left':J.left+' scarves');
+    if(d>14&&!bad){J.line='Stay wi\u2019 Rab';if(J.bk<0){J.bk=7;SD.bark(n,one('escort','wait'))}}else J.line=(bad?'Get them aff him. ':'Walk him doon. ')+(J.left===1?'One scarf left':J.left+' scarves');
     if(d>60){if((J.gone+=dt)>8){SD.fail(J,'Ye left him. So did the scarves.');return}}else J.gone=0;
     // there: and nobody hanging on to him
     if(J.here&&d<14&&(past||!l.some(f=>gap(f,n)<10||f.d<10)))SD.done(J,{pay:4+J.left,line:SD.L('escort',J.left>7?'win0':'win1'),npc:n,best:J.left,banner:J.left===TEN?'A\u2019 ten':`${J.left} scarves left`})},
@@ -298,7 +298,7 @@ SD.kind('tagger',{
   words:{
     cue0:['Here, there\u2019s a crew at a wall roon the corner fae you.','They\u2019re only half way through. They\u2019re havin\u2019 tae think.'],
     cue1:['Somebody\u2019s sprayin\u2019 near you, and it\u2019s no you. I can hear ye breathin\u2019.','If they finish it I\u2019ve tae walk by it a\u2019 week.'],
-    seen:['Haw! We\u2019re no done!','Dae ye mind? This is wet.','Keep him aff it! I\u2019m on the hard bit!'],
+    seen:['Hoi! We\u2019re no done!','Dae ye mind? This is wet.','Keep him aff it! I\u2019m on the hard bit!'],
     win0:'Ye left the H showin\u2019. Leave it. It can stand for Hearts.',win1:'Best thing that ever happened tae that wall. And I ken that wall.'},
   plan(d,rnd){void rnd;
     for(let k=0;k<5;k++){const wide=k<3,w=wide?SD.wall(PL.x,PL.z,48,122,.9):SD.wall(PL.x,PL.z,48,130,0);if(!w||P.patches.some(q=>q.s===w.s&&Math.abs(q.u-w.u)<2.7))continue;const f=SD.front(w);if(!f||!SD.inIN(w.x,w.z)||clear(f[0],f[1],PL.x,PL.z)&&SD.dist(f[0],f[1])<70&&k<2)continue;

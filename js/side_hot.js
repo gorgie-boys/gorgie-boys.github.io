@@ -151,7 +151,7 @@ function fronts(d){
   FD={d,n:(W.doors||[]).length,l:l.length?l:d.doors()};return FD.l}
 // a chip shop by its own sign comes before any other hot food
 const chippy=s=>(W.shopf||[]).some(q=>{if(q.closed||q.kind!=='fast_food'||!/fish|chip|fry/i.test((q.rn||'')+' '+(q.n||'')))return false;const p=q.P((q.a+q.z)/2,0,1.6);return hypot(p[0]-s.x,p[2]-s.z)<3});
-SD.person('sd_chippy',{n:'The Chippy',no:15,met:'Salt and sauce. No questions.',g:'m'});
+SD.person('sd_chippy',{n:'The Chippy',no:15,met:'Salt and sauce. No questions.',g:'m',b:['Male_Adult_09']});
 SD.person('sd_punter',{n:'The Customer',g:'m',s:.98});SD.person('sd_chiplad',{n:'A hungry lad',g:'m'});
 // his own step, and yours in front of it
 const step=p=>{const x=p.wx===undefined?p.x:p.wx+p.nx*.62,z=p.wz===undefined?p.z:p.wz+p.nz*.62;return cell(x,z)===0?[x,z]:[p.x,p.z]};
@@ -191,7 +191,9 @@ SD.kind('supper',{
     if(PL.hurt>J.hu+.08&&!got)for(const f of l)if(f.d<3&&(!got||f.d<got.d))got=f;
     if(got&&!(J.bt>X.t)){const f=got;J.bt=X.t+2.2;J.w=max(min(J.w,.08),J.w-.15);J.bit=(J.bit||0)+1;f.p.punch(1);S.whoosh();f.state='flee';f.t=0;f.node=null;f.wu=f.tok=0;SD.bark(f,SD.L('supper','ta'),3);HUD.toast('A handful away. Keep going.',1)}
     J.hu=PL.hurt;J.part=cl(J.w,0,1);if(J.w<=0){SD.fail(J,J.bit>1?'They\u2019ve had the lot.':'Stone cold.');return}
-    J.line=`${J.w>HOT[0]?'Piping hot':J.w>HOT[1]?'Still hot':J.w>.2?'Lukewarm':'Nearly cold'}, ${Math.round(d)} m to go`;
+    // (as far as you still have to walk, like the caption in the film; near him, as the crow flies)
+    if((J.wm=(J.wm||0)-dt)<=0){J.wm=.4;const m=d<20?d:SD.reach([p.x,p.z],[PL.x,PL.z],600);J.foot=m<600?max(d,m):d}
+    J.line=`${J.w>HOT[0]?'Piping hot':J.w>HOT[1]?'Still hot':J.w>.2?'Lukewarm':'Nearly cold'}, ${Math.round(J.foot)} m to go`;
     J.hint=bike?SD.K('bike','The wind is cooling it. Get off and run.'):l.length&&near?'One handful each, that\u2019s all they\u2019re after. Step round them.':J.w>.93?'Run. It keeps better than it does on a bike.':'';
     if(d<13&&!J.hi&&J.man.p){J.hi=1;SD.bark(J.man,SD.L('supper','door'),3)}
     if(d<2.5&&speed()<6){const hot=J.w>HOT[1],n=J.man;if(n.p){n.act='stand';J.took=1}
@@ -200,16 +202,16 @@ SD.kind('supper',{
   close:(p,J)=>{const q=close('supper',()=>({dir:[p.nx,p.nz],r:1.25,h:.3,fov:30,note:J.w>HOT[1]?'[He does not offer you a chip.]':'[He is eating it anyway.]'}));return q()||SD.at(...step(p),{dir:[p.nx,p.nz]})},
   speak:{hot:'sd_punter',tepid:'sd_punter',door:'sd_punter',ask:'sd_chiplad',ta:'sd_chiplad'},
   words:{
-    offer0:['One fish supper. He likes it hot and he likes it yesterday.','No on the bike. The wind gets in at the batter and that\u2019s it deid.','An\u2019 if two lads ask for a chip: ye\u2019ve never seen a chip in yer life.'],
-    offer1:['Same again. Different door, same carry-on aboot the vinegar.','Keep it flat. Keep yer fingers oot it. Ye\u2019ll only start, an\u2019 then where are we.','He times me, by the way. He\u2019s got a wee book.'],
-    ask:['Is that a fish supper?','Gie\u2019s a chip, pal. Just the wan.','Here! Whit\u2019s in the paper?'],
+    offer0:['One fish supper. He likes it hot and he likes it yesterday.','No on the bike. The wind gets in at the batter and that\u2019s it deid.','And if two lads ask for a chip: ye\u2019ve never seen a chip in yer life.'],
+    offer1:['Same again. Different door, same carry-on aboot the vinegar.','Keep it flat. Keep yer fingers oot it. Ye\u2019ll only start, and then where are we.','He times me, mind. He\u2019s got a wee book.'],
+    ask:['Is that a fish supper?','Gie\u2019s a chip, pal. Just the one.','Here! Whit\u2019s in the paper?'],
     ta:['Cheers for the chip!','Needs vinegar, that.','Magic. Still warm.'],
     door:['Is that it? Is it hot?','I can smell it. Hurry up.'],
     hot:['That\u2019s roastin\u2019. It\u2019s took the roof aff ma mooth. Perfect.','Hot. Actually hot. I\u2019ve naebody tae complain tae noo.'],
-    tepid:['Lukewarm. It\u2019s aye lukewarm. I\u2019ll eat the paper an\u2019 aw.','I\u2019ve had warmer fish oot the Forth. Same time the morra?']}});
+    tepid:['Lukewarm. It\u2019s aye lukewarm. I\u2019ll eat the paper and a\u2019.','I\u2019ve had warmer fish oot the Forth. Same time the morn?']}});
 
 /* ---------- the pie and the hot cup ---------- */
-SD.person('sd_pie',{n:'Pie Davie',no:16,met:'Has yet to see a first half.',g:'m'});
+SD.person('sd_pie',{n:'Pie Davie',no:16,met:'Has yet to see a first half.',g:'m',b:['Male_Adult_07']});
 SD.person('sd_queue',{n:'Dougie in the Queue',g:'m',s:1.02});SD.person('sd_crowd',{n:'A lad in a hurry',g:'m'});SD.person('sd_passer',{n:'A passer-by',g:'m'});
 // nobody in maroon queues outside anybody else's ground: everywhere but home it is the queue for the bus
 const home=d=>d.k==='0_0'&&d.ground;
@@ -291,7 +293,7 @@ SD.kind('pie',{
     const was=J.left;J.left-=out*dt;if(Math.floor(was*12)!==Math.floor(J.left*12)&&out>0)S.splat();J.part=cl(J.left,0,1);
     if(J.left<=.03){SD.fail(J,'Empty cup. Soggy pie.');return}
     J.line=J.left>.85?'Cup full':J.left>.6?'Cup nearly full':J.left>.35?'Half full. Or half empty.':'Mostly wet pie';J.spill=out>.012?.7:max(0,(J.spill||0)-dt);
-    J.hint=BK.on?'One hand for the bars, none for the cup.':J.spill>0?'Slow down, it\u2019s coming over the side.':J.go===1&&J.ld.on?'They\u2019re no looking. Go round them, or stand still till they\u2019re by.':J.left>.97&&d>40?'Walk it. Mind the corners, mind the folk.':'';
+    J.hint=BK.on?'One hand for the bars, none for the cup.':J.spill>0?'Slow down, it\u2019s coming over the side.':J.go===1&&J.ld.on?'They\u2019re no looking. Go round, or stand still.':J.left>.97&&d>40?'Walk it. Mind the corners, mind the folk.':'';
     if(d<15&&!J.hi&&J.man.p){J.hi=1;SD.bark(J.man,SD.L('pie','spot'),3)}
     if(d<2.4&&v<6){const k=J.left>.9?'full':J.left>.5?'mid':'spilt';J.man.act='stand';SD.done(J,{pay:4+8*J.left,line:SD.L('pie',k),who:'sd_queue',npc:J.man,best:Math.round(J.left*100),banner:{full:'Safe hands',mid:'Most of a cup',spilt:'Half a cup'}[k]})}},
   end(J,ok){drop();X.empty=false;
@@ -300,11 +302,11 @@ SD.kind('pie',{
   close:(p,J)=>{const e=p.line.at(-1);return SD.at((p.x+e[0])/2,(p.z+e[1])/2,{y:1.2,r:5,h:.45,fov:40,...from(p),note:J.left>.6?'[The queue has moved up one.]':'[The queue is pretending not to know him.]'})},
   speak:{full:'sd_queue',mid:'sd_queue',crowd:'sd_crowd',spilt:'sd_queue',spot:'sd_queue',bump:'sd_passer'},
   words:{
-    offer0:['Ma pal\u2019s been in that queue since noon. He\u2019ll no leave it.','Wan pie. Wan hot cup. Carry it like it\u2019s somebody\u2019s wean.','Kick-off\u2019s when it\u2019s kick-off. He gets loud on an empty stomach.'],
-    offer1:['It\u2019s him again. Different queue, same face on him.','The pie can look efter itsel\u2019. It\u2019s the cup that hates ye.','Dinnae run. Dinnae birl. Dinnae meet anybody ye ken.'],
-    bump:['Watch where ye\u2019re going!','That\u2019s ma good jacket!','Hot! Hot! Hot!'],
+    offer0:['Ma pal\u2019s been in that queue since noon. He\u2019ll no leave it.','One pie. One hot cup. Carry it like it\u2019s somebody\u2019s bairn.','Kick-off\u2019s when it\u2019s kick-off. He gets loud on an empty stomach.'],
+    offer1:['It\u2019s him again. Different queue, same face on him.','The pie can look efter itsel. It\u2019s the cup that hates ye.','Dinnae run. Dinnae birl. Dinnae meet anybody ye ken.'],
+    bump:['Watch where ye\u2019re going!','That\u2019s ma good jaiket!','Hot! Hot! Hot!'],
     spot:['Here! That\u2019s mine! That\u2019s ma pie!','Dinnae stop tae wave, just walk!'],
     full:['No a drop spilt. Safest a cup\u2019s been roon here in years.','Full tae the brim. Did ye walk it? Who brought you up?'],
-    mid:['That\u2019ll dae. Ye had a wee sup yersel\u2019, though. I can tell.','Near enough a cup. I\u2019ve been handed worse ower a bar.'],
+    mid:['That\u2019ll dae. Ye had a wee sup yersel, though. I can tell.','Near enough a cup. I\u2019ve been handed worse ower a bar.'],
     crowd:['Mind yer backs! Naw: mind oors!','Wrong way, pal! The pub\u2019s this way!','Is that a pie? Where\u2019d ye get a pie?'],
     spilt:['Is that a drink or is it weather?','Half a cup. So I\u2019m meant tae be half happy, is it?']}});

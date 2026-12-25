@@ -182,8 +182,8 @@ SD.kind('photo',{
   words:{
     offer0:['There\u2019s a new tag up. It\u2019s a disgrace.','I\u2019ve chalked ye a mark across fae it. Stand on that.','One photie. Straight on, nae thumbs.'],
     offer1:['I\u2019m makin\u2019 an album. Things they cannae spell.','Stand on the chalk. The two lads\u2019ll no notice.','They\u2019ll notice. Get the photie first.'],
-    eyes:'Here. Is he takin\u2019 a photie?',oi:'Haw! Nae photies!',
-    win0:'Lovely. Ye can see the spellin\u2019 mistake an\u2019 everything.',win1:'That\u2019s page nine done. Page one\u2019s still ma favourite.',
+    eyes:'Here. Is he takin\u2019 a photie?',oi:'Hoi! Nae photies!',
+    win0:'Lovely. Ye can see the spellin\u2019 mistake and everything.',win1:'That\u2019s page nine done. Page one\u2019s still ma favourite.',
     thumb:'It\u2019s squint. So\u2019s the spellin\u2019. It\u2019s goin\u2019 in.'},
   speak:{eyes:'sd_lad',oi:'sd_lad'}
 });
@@ -328,7 +328,18 @@ const held=(J,x,z,secs,dt,label)=>{ // hold Use beside a knot. A blow and you ha
   const d=SD.dist(x,z),on=d<1.9&&!BK.on;J.busy=on&&keys.KeyG&&hypot(PL.vx,PL.vz)<1.2;J.hint=BK.on&&d<8?SD.K('bike','Get off the bike'):on&&!keys.KeyG?SD.K('use','Hold to tie it'):'';if(on&&keys.KeyG&&HUD.touch())SD.K('use','Hold to tie it');
   if(on&&keys.KeyG&&hypot(PL.vx,PL.vz)<1.2){J.k=(J.k||0)+dt;SD.ring(J.k/secs,label);if((J.rs=(J.rs||0)-dt)<0){J.rs=.42;S.tap()}if(J.k>=secs){J.k=0;SD.ring(0);J.hint='';return true}}
   else{J.k=max(0,(J.k||0)-dt*2);SD.ring(J.k/secs,'')}return false};
-SD.person('sd_banner',{n:'The Banner Man',no:21,met:'Fourteen metres of cloth. No pals.',g:'m'});
+SD.person('sd_banner',{n:'The Banner Man',no:21,met:'Fourteen metres of cloth. No pals.',g:'m',b:['Business_Male_07']});
+// The other end, with a tree over it: seen from whichever side has the least leaf in the picture. Null if the usual side is clear.
+// (world.js keeps the trunks among the things you walk into; a crown is about eighteen times as wide as its trunk)
+function bare(s,e){
+  const y0=footY(e[0],e[1]),T=W.cars.filter(c=>c.tree&&hypot(c.x-e[0],c.z-e[1])<30&&H(c.x,c.z)+c.l*50>y0+1);
+  // how much of the middle of a picture is leaf: taken of q, from r metres off on the side d
+  const leaf=(q,d,r)=>{const l=hypot(...d),ux=d[0]/l,uz=d[1]/l,cx=q[0]+ux*r,cz=q[1]+uz*r;let v=cell(cx,cz)===2?9:0;
+    for(const t of T){const ox=t.x-cx,oz=t.z-cz,a=-(ox*ux+oz*uz),o=ox*uz-oz*ux,R=min(5.5,t.l*18);if(hypot(ox,oz)<R){v+=2;continue}if(a<.5)continue;
+      const lo=max(-.4,(o-R)/a),hi=min(.4,(o+R)/a);if(hi>lo)v+=(hi-lo)/.8*min(1,9/a)}return v};
+  let b=null,bv=leaf(e,[s.n[0]-s.r[0]*.8,s.n[1]-s.r[1]*.8],4);if(bv<.4)return null;
+  for(const u of[.85,.65,.15,.4])for(const k of[-.8,.8,0,-1.6,1.6]){const q=by(s,s.L*u,0),d=[s.n[0]+s.r[0]*k,s.n[1]+s.r[1]*k],v=leaf(q,d,4);if(v<bv-.1){bv=v;b=[q,d]}}
+  return b&&SD.at(b[0][0],b[0][1],{y:.8,r:4,h:.5,fov:36,dir:b[1]})}
 SD.person('sd_lad',{n:'A lad',g:'m'});
 SD.kind('banner',{
   form:'stand',who:'sd_banner',title:'Ma maw\u2019s good sheet',pay:12,way:0,food:'roll',
@@ -336,7 +347,7 @@ SD.kind('banner',{
   // the wide shot is always taken from the street, never over the back of the wall
   scene(c,p,l){const A=c.A;if(!A||l.length<3)return null;const n=p.s.n,r=p.s.r,T=this.look(p),sd=(PL.x-A.x)*r[0]+(PL.z-A.z)*r[1]>0?-.7:.7;c.back(this.food);
     return[c.L(0,'est',{o:{bg:[A.x-(n[0]+r[0]*sd)*5,A.z-(n[1]+r[1]*sd)*5]},cut:[.5,'at',T[0],T[0].note]}),c.L(1,'cu',{cut:[.45,'at',T[1]]}),c.L(2,'cu',{cut:[.62,'me']})]},
-  look(p){const s=p.s,q=by(s,s.L/2,0),e=by(s,s.L*.85,0);return[SD.at(q[0],q[1],{y:.7,r:7.5,h:.9,fov:46,dir:s.n,note:p.bridge?'[One bridge. Bare.]':'[One wall. Bare.]'}),SD.at(e[0],e[1],{y:.8,r:4,h:.5,fov:36,dir:[s.n[0]-s.r[0]*.8,s.n[1]-s.r[1]*.8]})]},
+  look(p){const s=p.s,q=by(s,s.L/2,0),e=by(s,s.L*.85,0);return[SD.at(q[0],q[1],{y:.7,r:7.5,h:.9,fov:46,dir:s.n,note:p.bridge?'[One bridge. Bare.]':'[One wall. Bare.]'}),bare(s,e)||SD.at(e[0],e[1],{y:.8,r:4,h:.5,fov:36,dir:[s.n[0]-s.r[0]*.8,s.n[1]-s.r[1]*.8]})]},
   close(p){const s=p.s,q=by(s,s.L/2,s.off);return SD.at(q[0],q[1],{y:.62*s.h,r:s.L*.84+1.2,h:.75,fov:50,dir:s.n,push:.03})},
   begin(J,p){
     down();const s=p.s;Object.assign(J,{st:0,k:0,pull:0,lads:[],sheet:null,ups:[],busy:false,nr:0});J.roll=null;J.fl=null;LAST.push([s.mx,s.mz,TILE.k]);if(LAST.length>3)LAST.shift();arms(J);
@@ -368,9 +379,10 @@ SD.kind('banner',{
       if(D>s.L+2.5&&!J.w1){J.w1=1;HUD.toast('That\u2019s a\u2019 the cloth there is.',1)}if(D<s.L+1)J.w1=0;
       if(D>min(22,s.L+6)){SD.fail(J,'It ripped. That was the good sheet.');return}
       if(held(J,s.b[0],s.b[1],2,dt,'Tie it')){J.st=2;this.up(J);S.good();this.next(J)}}
-    else if(J.st===2&&J.at){J.k=0;SD.ring(0);J.hint='Nae use. They\u2019re haulin\u2019 on the first knot.'} // the cloth will not stay still while they pull it
+    else if(J.st===2&&J.at){J.k=0;SD.ring(0);J.hint='Get them aff the first knot. Then tie the next.'} // the cloth will not stay still while they pull it
     else if(J.st===2&&held(J,J.tie[0],J.tie[1],1.9,dt,'Tie it')){J.ups.push(J.u);this.up(J);if(J.ups.length<3){S.good();this.next(J);this.knot(J,dt);return}
       J.st=3;offArms();X.empty=false;J.sheet.settle();S.good(1);J.t.length=0;J.hint='';J.hold=true;this.reveal(J);return}
+    if(J.nr&&!BK.on)J.hint=HUD.touch()?'Fists up. The sheet can wait.':HUD.mouse(0)+'Fists up. The sheet can wait.';
     this.knot(J,dt)},
   up(J){const s=J.plan.s,q=by(s,s.L,s.off);J.sheet.hang(q[0],0,q[1],[0,...J.ups,1].sort((a,b)=>a-b),1);this.bundle(J,q,0)},
   // three more along the top, working back towards the first knot
@@ -388,7 +400,7 @@ SD.kind('banner',{
     J.at=at;J.pull=cl(J.pull+(at?dt/(at>1?9:13):-dt*.25),0,1);J.part=J.pull>0?J.pull:undefined;J.sheet.u.uA.value=.05+(at?.09:0);
     if(at&&!J.w2){J.w2=1;S.alert();SD.bark(J.lads.find(f=>f.state==='look')||J.lads[0],SD.L('banner','pull',null,0),2.2);HUD.toast('They\u2019re at the first knot.',1)}if(!at&&J.pull<=0)J.w2=0;
     if(J.w2&&!J.kt)J.kt=SD.mark(J,s.a[0],s.a[1],'The knot',{y:1.6,main:0});else if(!J.w2&&J.kt){J.t.splice(J.t.indexOf(J.kt),1);J.kt=null}
-    if(J.pull>=1)SD.fail(J,'They\u2019ve had it away. Sheet an\u2019 all.')},
+    if(J.pull>=1)SD.fail(J,'They\u2019ve had it away. Sheet and a\u2019.')},
   // along the length of it, low, from the first knot
   reveal(J){
     const s=J.plan.s,y=u=>H(...by(s,u,.8)),c=(u,o,h)=>{const q=by(s,u,o);return[q[0],y(cl(u,0,s.L))+h,q[1]]},free=q=>cell(q[0],q[2])!==2&&q[1]>H(q[0],q[2])+.3;
@@ -401,8 +413,8 @@ SD.kind('banner',{
       if(SD.J()!==J)return;J.st=4;const v=SV.side.n.banner||0,j=J.sheet;J.sheet=null;UP={sheet:j,k:TILE.k};SD.done(J,{pay:9+min(3,J.time/20),banner:'It\u2019s up',line:SD.L('banner','win'+v%2,null,0)})})},
   end(J,ok){SD.ring(0);offArms();X.empty=false;if(J.sheet){J.sheet.drop();J.sheet=null}if(!ok&&UP)down()},
   words:{
-    offer0:['It\u2019s a bedsheet. Ma maw\u2019s. She kens. She disnae ken.','One end here, other end there, then along the top.','Two lads\u2019ll come for it. They aye do.'],
-    offer1:['Fourteen metres o\u2019 banner an\u2019 nae pals. Gonnae help?','Tie that end, walk it along, tie the other yin.','Dinnae read the end of it. I ran oot o\u2019 room.'],
+    offer0:['It\u2019s a bedsheet. Ma maw\u2019s. She kens. She doesnae ken.','One end here, other end there, then along the top.','Two lads\u2019ll come for it. They aye do.'],
+    offer1:['Fourteen metres o\u2019 banner and nae pals. Gie\u2019s a hand?','Tie that end, walk it along, tie the other yin.','Dinnae read the end of it. I ran oot o\u2019 room.'],
     pull:'Get that doon!',
     win0:'Magic. Ye can hardly see where I ran oot o\u2019 room.',win1:'Ma maw\u2019s just phoned. She can see it fae the bus.'},
   speak:{pull:'sd_lad'}

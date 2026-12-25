@@ -582,7 +582,6 @@ s_maggie_1 M03.13
 s_holyrood_0 M03.1
 s_fans_1 M03.7
 s_scores_1 M03.1
-sd_clues_offer0_1 M03.5
 sd_clues_offer1_0 M03.18 | Clever clogs. Three clues, three places.
 sd_clues_found0_0 M03.7
 sd_clues_found0_1 M03.4 | Ye can read. Next yin.
@@ -595,7 +594,6 @@ sd_photo_win0_0 M03.7
 sd_photo_win1_0 M03.15
 sd_photo_thumb_0 M03.1
 sd_sweep_cue0_0 M20.27
-sd_sweep_cue0_1 M20.8 | Get oot o\u2019 sight and stay oot o\u2019 sight.
 sd_sweep_win1_0 M20.24
 sd_tagger_cue0_0 F04.7
 sd_tagger_cue1_0 F04.8
@@ -616,7 +614,6 @@ sd_sprint_win0_0 M12.6
 sd_sprint_win1_0 M12.9
 sd_escort_offer0_1 M08.10
 sd_escort_offer1_0 M08.6
-sd_escort_win0_0 M08.6
 sd_escort_win1_0 M08.14
 sd_banner_offer0_0 M07.2
 sd_banner_offer1_0 M07.6
