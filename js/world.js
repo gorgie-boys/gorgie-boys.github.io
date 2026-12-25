@@ -153,10 +153,10 @@ function materials(r){if(/^(-?[01]_-?[01]|murrayfield|easter-road)$/.test(TILE.k
       vec2 r=vec2(atan(h.x,h.z)/3.14159+.5,.5-atan(h.y,length(h.xz))/1.5708),m=exp2(lod)*(flat4?vec2(.001,.002):vec2(.0005,.001));r=clamp(r,m,1.-m);
       float c=shop&&ty<14.5?ty:8.;r=flat4?(vec2(1.,7.)+(r+vec2(step(.5,fract(sd*7.7)),step(.5,fract(sd*15.4))))*.5)/vec2(2.,8.):(r+vec2(mod(c,2.),floor(c*.5+.01)))/vec2(2.,8.);
       room=textureLod(rooms,vec2(r.x,1.-r.y),lod).rgb;if(flat4)room=mix(vec3(dot(room,vec3(.3,.6,.1))),room,.5);}
-     room*=kd==1||wide?.10+.22*step(.6,fract(sd*9.1)):shop?(ty<1.5||ty==3.||ty==5.||ty==8.||ty==11.?.18:ty==9.?.10:.15)*(.8+.4*k2):.022+.040*fract(sd*5.3);
+     room*=kd==1||wide?.10+.22*step(.6,fract(sd*9.1)):shop?(ty<1.5||ty==3.||ty==5.||ty==8.||ty==11.?.34:ty==9.?.14:.27)*(.8+.4*k2):.05+.10*fract(sd*5.3);
      if(shop){// what stands in the window, a step behind the glass, and a notice or two stuck to the inside of it
       if(ds<90.){if(ty==9.){if(k<.6&&p.y<sz.y-.12){vec2 c=p*1.5+sd*9.;c+=.7*sin(c.yx*1.9+vec2(0.,1.3));float n=sin(c.x*5.+2.6*sin(c.y*2.1))*.5+sin(c.y*6.3+2.2*sin(c.x*1.7))*.5+.35*sin(dot(c,vec2(19.,-13.))+3.*sin(c.y*7.));cu=.60+.20*clamp(n,-1.,1.)*clamp(.05/fw.x,0.,1.);cc=vec3(.60,.60,.57);}}
-       else if(ty<14.5&&sz.x>1.35){float w=q.x-sz.x*.5+(sz.x<4.2?(k-.5)*max(0.,4.-sz.x):2.);vec2 g=vec2(sz.x<4.2?clamp(w/4.+.5,0.,1.):fract(w/4.),(q.y-.015)/1.25);if(g.y>0.&&g.y<1.){float l=log2(max(1.,fw.y*256.));vec2 m=exp2(l)*vec2(.0005,.0016);g=clamp(g,m,1.-m);vec4 t=textureLod(goods,vec2((g.x+mod(ty,2.))*.5,1.-(1.-g.y+floor(ty*.5+.01))/8.),l);cu=t.a;cc=t.rgb/max(t.a,.02)*.95;}}
+       else if(ty<14.5&&sz.x>1.35){float w=q.x-sz.x*.5+(sz.x<4.2?(k-.5)*max(0.,4.-sz.x):2.);vec2 g=vec2(sz.x<4.2?clamp(w/4.+.5,0.,1.):fract(w/4.),(q.y-.015)/1.25);if(g.y>0.&&g.y<1.){float l=log2(max(1.,fw.y*256.));vec2 m=exp2(l)*vec2(.0005,.0016);g=clamp(g,m,1.-m);vec4 t=textureLod(goods,vec2((g.x+mod(ty,2.))*.5,1.-(1.-g.y+floor(ty*.5+.01))/8.),l);cu=t.a;cc=t.rgb/max(t.a,.02)*1.35;}}
        vec2 g=vec2(.74,.96),ip=floor(p/g),f=(p/g-ip-.5)*g;float c=HA(ip+sd*31.);vec2 s=vec2(.15,.19);if(c<(ty>14.5?.26:ty<1.5?.24:ty==9.?.20:ty==11.||ty==3.?.14:ty>9.5||ty==7.||sz.x<1.35?.03:.08)&&p.y>.2&&ip.x*g.x+g.x<sz.x&&ip.y*g.y+g.y<sz.y){f+=(vec2(HA(ip+sd*7.),HA(ip+sd*9.))-.5)*vec2(.36,.30);float on=BOX(f,s,fw),i=floor(HA(ip+sd*77.)*15.99),l=log2(max(1.,fw.y*420.));vec2 e=clamp(f/s*.5+.5,.03,.97);
         vec4 t=textureLod(goods,vec2(.5+(e.x+mod(i,8.))/16.,1.-(7.+(1.-e.y+floor(i/8.))*.5)/8.),l);cu=mix(cu,1.,on);cc=mix(cc,t.rgb*.95,on);}}}
      else if(kd!=1){float fo=.80+.20*sin(q.x*39.+sd*50.+.6*sin(q.y*1.3))*clamp(.05/fw.x,0.,1.);
@@ -173,12 +173,12 @@ function materials(r){if(/^(-?[01]_-?[01]|murrayfield|easter-road)$/.test(TILE.k
      float sh=shop||kd==1?0.:.5*smoothstep(.09,0.,sz.y*.5-.024-p.y)*step(p.y,sz.y*.5-.024)+.45*smoothstep(.16,0.,sz.y-.05-p.y);`,
     vpars:'varying vec2 vMapUvM,vKs;',vbegin:'vMapUvM=uv;vKs=vec2(floor(color.b),floor(fract(color.b)*256.));',fpars:`varying vec2 vMapUvM,vKs;uniform sampler2D rooms,goods;float HA(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*4375.5);}
       float BAR(float d,float w,float f){return clamp((min(d+w,.5*f)-max(d-w,-.5*f))/f,0.,1.);}float BOX(vec2 f,vec2 s,vec2 w){vec2 q=clamp((s-abs(f))/w+.5,0.,1.);return q.x*q.y;}`,
-    rough:'roughnessFactor=mix(.045,.55,fr);',emissive:'totalEmissiveRadiance+=room*(1.-fr)*(shop?vec3(1.,.93,.82):vec3(1.,.97,.93));',
+    rough:'roughnessFactor=mix(.045,.55,fr);',emissive:'totalEmissiveRadiance+=room*(1.-fr)*vec3(1.,.93,.82);',
     // each pane leans its own way by a degree or so, which is why no two in a real street show the same bit of sky
     spec:`{// the opening is a hand deep: what its head and its sides keep from the sun and from the sky, near or far
       float oc_=1.;if(!shop&&!wide&&kd!=1){vec3 sn_=vec3(${SUN.toArray().map(v=>v.toFixed(4)).join(',')});vec2 e_=p+.12*vec2(dot(sn_,tg),sn_.y)/max(dot(sn_,normalize(vWn)),.07),fq=max(fw,vec2(.004));float lit_=clamp((sz.y-e_.y)/fq.y+.5,0.,1.)*clamp((sz.x-e_.x)/fq.x+.5,0.,1.)*clamp(e_.x/fq.x+.5,0.,1.);
        oc_=(1.-.55*smoothstep(.36,0.,sz.y-p.y))*(1.-.35*smoothstep(.17,0.,min(p.x,sz.x-p.x)));reflectedLight.directDiffuse*=lit_;reflectedLight.directSpecular*=lit_;reflectedLight.indirectDiffuse*=oc_*mix(.60,.88,fr);}
-      vec3 Vw=-vd,Nw=normalize(vWn),h3=vec3(HA(pid+sd*17.),HA(pid+sd*29.+3.),0.)-.5,Ng=normalize(Nw+tg*(h3.x*.055+(shop?.0012:.005)*sin(vWp.y*(shop?1.3:4.1)+sd*40.))+vec3(0.,h3.y*.045+(shop?.0010:.005)*sin(dot(vWp,tg)*(shop?1.1:3.3)+sd*20.),0.));float nv=max(dot(Ng,Vw),0.),F=mix(shop?.16:.09,1.,pow(1.-nv,4.));
+      vec3 Vw=-vd,Nw=normalize(vWn),h3=vec3(HA(pid+sd*17.),HA(pid+sd*29.+3.),0.)-.5,Ng=normalize(Nw+tg*(h3.x*.055+(shop?.0012:.005)*sin(vWp.y*(shop?1.3:4.1)+sd*40.))+vec3(0.,h3.y*.045+(shop?.0010:.005)*sin(dot(vWp,tg)*(shop?1.1:3.3)+sd*20.),0.));float nv=max(dot(Ng,Vw),0.),F=mix(shop?.115:.09,1.,pow(1.-nv,4.));
       vec3 rf=reflect(-Vw,Ng);rf-=Nw*min(0.,dot(rf,Nw)-.02);reflectedLight.indirectSpecular=mix(across(normalize(rf),Nw,mix(13.,48.,smoothstep(.45,.95,openG())),vWp.y-gH(vWp.xz),sd)*F*(1.-sh)*oc_,reflectedLight.indirectSpecular,fr);reflectedLight.indirectDiffuse*=1.-.5*sh;reflectedLight.directSpecular*=1.-fr*.8;}`});
 }
 W.shrubs=[];W.rail=[];W.bar=[];W.dish=[];W.shopf=[];W.doors=[];const SC={wall:1,plank:1.5,ashlar:2.1,stone:1,rubble:1,brick:1,harl:1,metal:2.4,smooth:3,trim:1,dress:1,shutter:2,dark:3};
