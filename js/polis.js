@@ -115,15 +115,6 @@ export const pace=f=>X.t<P.gun&&f.d>2.5&&PL.run<.5&&Math.hypot(PL.x-P.gx,PL.z-P.
 export const grab=()=>X.t>P.free;
 // a hand on your arm (act.js, every frame of it): you are going nowhere fast until you have pulled free
 export function gripped(dt){if(PL.nabBy!=='police')return;if(!P.grip){P.grip=1;P.tug=0;nag(touch()?'They\u2019ve got you. Tap Struggle to pull free.':`They\u2019ve got you. Tap ${keyName('left')} and ${keyName('right')} to pull free.`,1,3)}P.gt=X.t;const k=Math.exp(-dt*9);PL.vx*=k;PL.vz*=k}
-// how that looks (crew.js, once the body has made this picture's movement): within reach the officer's near hand goes out and closes on your upper arm, and he
-// leans to it. Which hand is settled when it goes out, so that he does not change hands as you look about. The other arm is left to the movement he is in
-const ARM={w:[0,0,0],e:[.55,-.8,-.25],d:[-.2,.02,1],p:[-1,-.1,0],g:[.45]},L1={l:ARM},R1={r:ARM},hv=new THREE.Vector3(),pv0=new THREE.Vector3();
-export function hands(f,dt){const p=f.p,on=f.state==='chase'&&f.tok&&f.tg===PL&&f.d<1.75&&!(PL.down>0)&&!(p.stag>.3)&&(f.team!=='police'||grab());let k=f.hk||0;if(!on&&k<.02){f.hk=0;return}
-  const d=f.d||1,ux=(PL.x-f.x)/d,uz=(PL.z-f.z)/d,sn=Math.sin(PL.yaw),cs=Math.cos(PL.yaw);if(k<.02)f.hs=(uz*sn-ux*cs)*(ux*sn+uz*cs)<0?-1:1;
-  k=f.hk=k+((on?1:0)-k)*Math.min(1,dt*8);if(!p.mesh.visible)return;p.rot('Spine',.17*k,0);p.rot('Neck',-.12*k,0);
-  // the wrist a hand's length short of your arm; ik stops it at the end of his reach
-  const R=p.root,s=f.hs,sc=p.g.scale.x,y=(PL.fy===undefined?footY(PL.x,PL.z):PL.fy)+(PL.jy||0)+1.27;R.updateMatrixWorld(true);R.worldToLocal(p.B.Pelvis.getWorldPosition(pv0));
-  R.worldToLocal(hv.set(PL.x-ux*.1+uz*s*.22,y,PL.z-uz*.1-ux*s*.22)).sub(pv0);ARM.w[0]=hv.x/(s*(p.fem?.88:1)*sc);ARM.w[1]=hv.y/((p.fem?.95:1)*sc);ARM.w[2]=hv.z/sc;p.hold(s>0?L1:R1,k)}
 // six good tugs and you are out of it, with a couple of seconds before they can take hold again
 export function tug(){if(PL.nabBy!=='police'||!P.grip||++P.tug<6)return;P.grip=0;P.tug=0;P.free=X.t+2;PL.nab=0;PL.arrest=Math.min(PL.arrest,.3);for(const f of P.cops)if(f.d<3&&f.state!=='down'){f.p.stag=Math.max(f.p.stag,.7);f.cd=2;f.tok=0;const d=f.d||1;f.kx+=(f.x-PL.x)/d*3;f.kz+=(f.z-PL.z)/d*3}toast('Pulled free. Leg it.',1)}
 export const grabWord=()=>touch()?'Tap Struggle':`Tap ${keyName('left')} and ${keyName('right')}`;
