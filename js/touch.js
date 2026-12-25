@@ -1,6 +1,6 @@
 // Playing on a phone or tablet: the left thumb walks, the right thumb looks, buttons for the rest.
 import {X} from './state.js';
-import {talking,next,no} from './hud.js';
+import {talking,next,no,toast} from './hud.js';
 import {turnBy,zoom} from './input.js';
 import {struggle} from './act.js';
 const root=document.documentElement;
@@ -24,8 +24,8 @@ export function initTouch(c){const{PL,keys,mouse,SV,playing,pause,BK}=c;if(!isTo
   const look=(dx,dy,k=1)=>{const f=1+Math.min(.9,Math.hypot(dx,dy)*.03);k*=.0056*f*SV.set.sens*zoom()*((mouse.l||X.sten)&&PL.mode==='can'?.62:1);turnBy(-dx*k,-dy*k)};
   // right and bottom are in points on a phone 390 high; ui.css stretches them to the screen
   const btn=(id,icon,t,r,b,s,dn,up)=>{const e=document.createElement('b');e.dataset.k=id;e.innerHTML=(icon?`<svg viewBox="0 0 24 24">${I[icon]}</svg>`:'')+`<span>${t}</span>`;for(const[k,v]of[['--r',r],['--b',b],['--s',s]])if(v!==undefined)e.style.setProperty(k,v);let lx,ly,id9=null;
-    const off=v=>{if(v.pointerId!==id9)return;id9=null;v.preventDefault();e.classList.remove('on');up&&up()};
-    e.addEventListener('pointerdown',v=>{v.preventDefault();v.stopPropagation();if(id9!==null)return;id9=v.pointerId;lx=v.clientX;ly=v.clientY;e.classList.add('on');on9=true;buzz(8);dn();try{e.setPointerCapture(v.pointerId)}catch{}});
+    const off=v=>{if(v.pointerId!==id9)return;v.preventDefault();e.free()};/* let go of, whoever says so: a phone does not always tell a button that the finger has left it, and a button still waiting for that would be dead for good */e.free=()=>{if(id9===null)return;id9=null;e.classList.remove('on');up&&up()};
+    e.addEventListener('pointerdown',v=>{v.preventDefault();v.stopPropagation();e.free();id9=v.pointerId;lx=v.clientX;ly=v.clientY;e.classList.add('on');on9=true;buzz(8);dn();try{e.setPointerCapture(v.pointerId)}catch{}});
     // the thumb on a button can still look round
     e.addEventListener('pointermove',v=>{if(v.pointerId!==id9)return;look(v.clientX-lx,v.clientY-ly);lx=v.clientX;ly=v.clientY});e.addEventListener('pointerup',off);e.addEventListener('pointercancel',off);el.append(e);return B[id]=e};
   btn('fire','spray','Spray',20,22,94,()=>{if(PL.nab>0){struggle(alt?'KeyA':'KeyD');alt=!alt;return}mouse.l=1;PL.buf=.22},()=>mouse.l=0);btn('heart','heart','Heart',124,16,66,()=>key('KeyF',1),()=>key('KeyF',0));btn('block','block','Block',124,16,66,()=>mouse.r=1,()=>mouse.r=0);
@@ -44,11 +44,16 @@ export function initTouch(c){const{PL,keys,mouse,SV,playing,pause,BK}=c;if(!isTo
   const up=e=>{if(mv&&e.pointerId===mv.id){// a flick is a quick step out of the way
       if(e.timeStamp-mv.t<210&&Math.hypot(mv.dx||0,mv.dy||0)>30&&PL.mode==='fists'){key('Space',1);setTimeout(()=>{key('Space',0);if(!mv)stop()},70);ring.className='';mv=null}else stop()}if(lk&&e.pointerId===lk.id)lk=null;LD.full&&LD.full(1)};
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  // no finger on the glass: nothing is held, whatever was or was not said about it
+  let n9=0;for(const t of['touchstart','touchend','touchcancel'])addEventListener(t,e=>{n9=e.touches.length;if(!n9)setTimeout(()=>{if(n9)return;for(const k in B)B[k].free();if(mv)stop();lk=null},40)},{passive:true,capture:true});
+  // a page that has got itself zoomed in (two quick taps will do it) is put back the moment you play; where the phone will not have that, two fingers may
+  const vp=document.querySelector('meta[name=viewport]'),VP=vp?vp.content:'',vv=window.visualViewport,big=()=>!!vv&&vv.scale>1.02;let zt=0,zn=0;
+  const unzoom=()=>{if(!vp||!big()||!playing()){root.classList.remove('zoomed');zn=0;return}clearTimeout(zt);vp.content='width=device-width,viewport-fit=cover';requestAnimationFrame(()=>{vp.content=VP+',minimum-scale=1'});zt=setTimeout(()=>{vp.content=VP;if(!big()||!playing()){root.classList.remove('zoomed');zn=0;return}if(!root.classList.contains('zoomed')){root.classList.add('zoomed');toast('The page has zoomed in. Pinch it back with two fingers.')}if(++zn<3)unzoom()},450)};if(vv)vv.addEventListener('resize',()=>{clearTimeout(zt);zt=setTimeout(unzoom,120)});
   // the screen stays lit while you play, and the street waits while the phone is upright
   let held=null;const awake=()=>{const w=navigator.wakeLock;if(!w)return;if(document.hidden||!playing()){if(held){held.release().catch(()=>0);held=null}}else if(!held)w.request('screen').then(l=>{held=l;l.addEventListener('release',()=>{if(held===l)held=null});if(!playing())awake()}).catch(()=>0)};document.addEventListener('visibilitychange',awake);
   const turn=()=>{const p=playing()&&innerHeight>innerWidth*1.05;if(p!==root.classList.contains('upright')){root.classList.toggle('upright',p);if(window.G)G.hold=p?1:0;if(p){stop();lk=null}}};const note=document.createElement('div');note.id='turn';note.innerHTML='<p style="position:absolute;left:6vw;right:6vw;top:9vh;margin:0;font:700 5vw/1.2 var(--f)">Nothing happening? Open Control Centre and switch off the rotation lock.</p><b>Turn your phone round.</b>';document.body.append(note);addEventListener('resize',turn);
-  const show=(k,v)=>{if(B[k].v!==v){B[k].v=v;B[k].style.display=v?'':'none';/* the button says it: the hint, which lies under it, goes */if(k==='use')root.classList.toggle('usebtn',v)}},word=(k,t)=>{const s=B[k].lastChild;if(s.textContent!==t)s.textContent=t},pic=(k,i)=>{if(B[k].i!==i){B[k].i=i;B[k].firstChild.innerHTML=I[i]}};let was=null,hp=100;
-  return()=>{const p=playing();if(p!==was){was=p;el.style.display=p?'block':'none';awake();if(!p){stop();lk=null;for(const k in B)B[k].classList.remove('on')}turn()}if(!p)return;
+  const show=(k,v)=>{if(B[k].v!==v){B[k].v=v;B[k].style.display=v?'':'none';if(!v)B[k].free();/* the button says it: the hint, which lies under it, goes */if(k==='use')root.classList.toggle('usebtn',v)}},word=(k,t)=>{const s=B[k].lastChild;if(s.textContent!==t)s.textContent=t},pic=(k,i)=>{if(B[k].i!==i){B[k].i=i;B[k].firstChild.innerHTML=I[i]}};let was=null,hp=100;
+  return()=>{const p=playing();if(p!==was){was=p;el.style.display=p?'block':'none';awake();if(!p){stop();lk=null;for(const k in B)B[k].free()}turn();unzoom()}if(!p)return;
     const T=!!talking(),f=PL.mode==='fists',b=BK.on,cut=T||!!X.shot||!!X.intro||PL.down>0,free=!cut&&!b&&PL.mode!=='none',can=free&&!f;el.classList.toggle('cut',cut);
     const bk=!cut&&b,thr=bk&&X.job&&X.job.g.t==='scarves',nab=PL.nab>0;show('fire',free||bk);const lay9=!!(X.job&&X.job.g.t==='finale'&&X.job.st===1);show('heart',can||lay9);B.heart.style.visibility=lay9?'visible':'';show('block',free&&f);show('shove',free&&f);show('shake',can&&PL.can<55);show('swap',free&&!X.empty);show('bike',!cut&&(b||!f));
     const u=cut?null:c.use(),again=!cut&&!!X.again;const hg=!cut&&X.holdG&&X.t-X.holdG[0]<.2?X.holdG[1]:'';show('use',!!u||again||!!hg);if(hg)word('use',hg);else if(u)word('use',u[0]);else if(again)word('use','Try again');show('drop',again);if(again)B.drop.style.setProperty('--r',204+B.use.offsetWidth/Math.min(1.4,innerHeight/390)+8);

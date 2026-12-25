@@ -15,6 +15,9 @@ button{font-family:var(--f);border-radius:0}
 #menu .top{position:absolute;left:0;right:0;top:0;bottom:38%;overflow:hidden}
 #menu .band{position:absolute;left:0;right:0;bottom:0;height:38%;background:var(--o);color:#fff}
 #menu.pause{background:none}
+#menu button,#big button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+/* two quick taps are two taps, never a bigger page */
+html{touch-action:manipulation}.zoomed #tc{touch-action:pinch-zoom}
 /* the crew */
 .crew{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,1fr)}
 .crew figure{position:relative;margin:0;overflow:hidden;isolation:isolate;background:#fff;opacity:0;animation:pop .03s calc(.12s + var(--i)*.17s) linear forwards}
@@ -105,7 +108,7 @@ button{font-family:var(--f);border-radius:0}
 #talk{position:absolute;left:50%;bottom:calc(70*var(--u));width:min(92vw,calc(900*var(--u)));transform:translateX(-50%);display:none;text-align:center}#talk>b{display:block;width:max-content;margin:0 auto calc(5*var(--u));background:var(--o);color:#fff;font-size:calc(18*var(--u));line-height:1;padding:calc(6*var(--u)) calc(10*var(--u)) calc(7*var(--u))}#talk p{margin:0;font-size:calc(28*var(--u));line-height:1.42;letter-spacing:-.02em;text-wrap:balance}#talk p span{background:var(--k);padding:calc(3*var(--u)) calc(12*var(--u)) calc(5*var(--u));-webkit-box-decoration-break:clone;box-decoration-break:clone}#talk .go{display:flex;justify-content:center;gap:calc(8*var(--u));margin-top:calc(14*var(--u));font-size:calc(18*var(--u))}#talk .go span{background:var(--k);padding-right:calc(14*var(--u))}
 /* in a film the words stand just above the lower black bar, and what you may press stands inside it, whatever the size of the letters. On a phone the finger finds it from a little above, too */
 #ui.cine #talk,#ui.near #talk{bottom:calc(9vh + 11*var(--u))}#ui.cine #talk .go,#ui.near #talk .go{position:absolute;left:0;right:0;top:calc(100% + 11*var(--u));height:9vh;margin:0;align-items:center}#ui.cine #talk .go span,#ui.near #talk .go span{background:none;position:relative}
-.touch #ui.cine #talk .go,.touch #ui.near #talk .go{padding-bottom:calc(env(safe-area-inset-bottom)*.3);font-size:calc(20*var(--u))}.touch #ui.cine #talk .go span::before,.touch #ui.near #talk .go span::before{content:"";position:absolute;inset:-12px 0 -8px}
+.touch #ui.cine #talk .go,.touch #ui.near #talk .go{padding-bottom:calc(env(safe-area-inset-bottom)*.3);font-size:calc(20*var(--u))}.touch #ui.cine #talk .go span,.touch #ui.near #talk .go span{background:#fff;color:#000;padding:calc(6*var(--u)) calc(26*var(--u)) calc(8*var(--u))}.touch #ui.cine #talk .go span+span,.touch #ui.near #talk .go span+span{background:#333;color:#fff}.touch #ui.cine #talk .go span::before,.touch #ui.near #talk .go span::before{content:"";position:absolute;inset:-12px 0 -8px}
 /* the first time you meet somebody the picture stops */
 #meet{position:absolute;left:0;bottom:19%;display:none}#meet.on{display:block;animation:cut .16s steps(3)}#meet div{width:max-content;background:var(--o);color:#fff;font-size:calc(118*var(--u));line-height:.86;letter-spacing:-.06em;padding:calc(14*var(--u)) calc(34*var(--u)) calc(26*var(--u)) calc(24*var(--u))}#meet div i{font-style:normal;font-weight:400;margin-right:calc(28*var(--u))}#meet p{width:max-content;max-width:80vw;margin:0;background:var(--k);font-size:calc(28*var(--u));letter-spacing:-.02em;padding:calc(9*var(--u)) calc(22*var(--u)) calc(11*var(--u)) calc(28*var(--u))}
 /* a card in the way of everything */
@@ -114,7 +117,7 @@ button{font-family:var(--f);border-radius:0}
 .tk #hint,.tk #bars,.tk #tl{visibility:hidden}.near #hud>*{visibility:hidden!important}.near #lb1,.near #lb2{height:9vh}
 /* while somebody speaks, or a film runs, a banner hangs at the top of the picture: the words have the foot of it to themselves */
 .cine #ban:not(.hi),.near #ban:not(.hi),#hud.tk~#ban:not(.hi){top:calc(9vh + 28*var(--u));bottom:auto}
-.pro{position:fixed;inset:0;background:#000;color:#fff;z-index:20;cursor:pointer}.pro p{position:absolute;left:calc(44*var(--u));right:calc(44*var(--u));bottom:calc(110*var(--u));margin:0;max-width:17em;font:700 calc(74*var(--u))/.98 var(--f);letter-spacing:-.05em;animation:cut .16s steps(3)}
+.pro{position:fixed;inset:0;background:#000;color:#fff;z-index:20;cursor:pointer}.pro p{position:absolute;left:calc(44*var(--u));right:calc(44*var(--u));bottom:calc(90*var(--u));padding-bottom:calc(20*var(--u));margin:0;max-width:17em;font:700 calc(74*var(--u))/.98 var(--f);letter-spacing:-.05em;animation:cut .16s steps(3)}
 
 /* ---------- the whole city from above ---------- */
 .mapup #tos,.mapup #ban,.mapup #mks,.mapup #bubs,.mapup #hud,.mapup #talk{visibility:hidden}
@@ -198,8 +201,12 @@ button{font-family:var(--f);border-radius:0}
 #big .go button{position:static;display:block;width:100%;border:0;margin:0;background:#000;color:#fff;font:inherit;text-align:left;padding:calc(11*var(--u)) calc(14*var(--u)) calc(12*var(--u));cursor:pointer;box-shadow:none}#big .go button:hover{background:var(--o);color:#fff}
 @media(max-aspect-ratio:1/1){#menu.stops nav{width:92vw;left:calc(28*var(--u))}#menu.ride .ln{font-size:calc(15*var(--u))}}
 /* the title on a phone held sideways, before the thumbs are there and after: words that can be read, and clear of the notch */
-@media(max-height:520px) and (min-aspect-ratio:1/1){#menu.title{--in:env(safe-area-inset-left)}#menu.title h1{top:calc(20*var(--u));left:calc(32*var(--u) + var(--in));font-size:min(calc(162*var(--u)),9.8vw)}#menu.title .ded{left:calc(38*var(--u) + var(--in));bottom:calc(128*var(--u));font-size:max(calc(37*var(--u)),14px)}
-#menu.title .ld{left:calc(38*var(--u) + var(--in));bottom:calc(74*var(--u));font-size:calc(27*var(--u))}#menu.title footer{left:calc(38*var(--u) + var(--in));font-size:calc(20*var(--u))}#menu.title footer button{font-size:calc(20*var(--u));padding:calc(12*var(--u)) 0}.touch #menu.title footer button{padding:16px 12px}
+@media(min-aspect-ratio:16/10) and (max-height:520px){.crew img{object-position:50% 0}}
+@media(min-aspect-ratio:1/1){.up{display:none}}
+/* on a phone's home screen: should the system keep a strip for itself, it is the colour of the page and not white */
+@media(display-mode:standalone),(display-mode:fullscreen){html,body{background:#0a0a0a}html:has(#menu.title),html:has(#menu.title) body{background:#7d1130}}
+@media(max-height:520px) and (min-aspect-ratio:1/1){#menu.title{--in:env(safe-area-inset-left)}#menu.title h1{top:calc(20*var(--u));left:calc(32*var(--u) + var(--in));font-size:min(calc(200*var(--u)),10.8vw)}#menu.title .ded{left:calc(38*var(--u) + var(--in));bottom:calc(128*var(--u));font-size:max(calc(37*var(--u)),14px)}
+#menu.title .ld{left:calc(38*var(--u) + var(--in));bottom:calc(74*var(--u));font-size:calc(27*var(--u))}#menu.title footer{left:calc(38*var(--u) + var(--in));font-size:calc(20*var(--u))}#menu.title footer button{font-size:calc(20*var(--u));padding:calc(12*var(--u)) 0}.touch #menu.title footer button,#menu.door.title footer button{padding:16px 12px}
 #menu.door .ld{left:calc(66.667% + 4*var(--u));right:calc(24*var(--u));bottom:auto;top:calc(168*var(--u));max-width:none;font-size:calc(30*var(--u));line-height:1.25}}
 /* the pause sheet: the line of numbers ends before the menu begins, on two lines if it is long; on a phone held sideways smaller and lower */
 @media(min-aspect-ratio:1/1){#menu.pause .ld{max-width:62vw}.touch #menu.pause .ld{max-width:62vw;font-size:calc(26*var(--u));line-height:1.12;bottom:calc(36*var(--u))}}

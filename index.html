@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8">
 <title>Gorgie Boys</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="description" content="Derby day in Edinburgh. One can of maroon. A free game in your browser.">
-<meta name="theme-color" content="#7d1130">
+<meta name="theme-color" content="#7d1130"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Gorgie Boys"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta property="og:type" content="website"><meta property="og:title" content="Gorgie Boys"><meta property="og:description" content="Derby day in Edinburgh. One can of maroon. A free game in your browser."><meta property="og:url" content="https://gorgie-boys.github.io/"><meta property="og:image" content="https://gorgie-boys.github.io/ui/card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="ui/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="ui/icon-180.png"><link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="font/heros-bold.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="ui.css" onerror="this.n=(this.n|0)+1;if(this.n<5)setTimeout(()=>this.href='ui.css?'+this.n,500*this.n)">
@@ -11,7 +11,7 @@
 <body>
 <div id="menu" class="title busy">
 <div class="top"><div class="crew"><figure style="--i:0;--n:0"><img src="ui/crew/you1.webp" alt=""><img src="ui/crew/you3.webp" alt=""><figcaption><b>1</b>You</figcaption></figure><figure style="--i:1;--n:3"><img src="ui/crew/shug1.webp" alt=""><img src="ui/crew/shug3.webp" alt=""><figcaption><b>2</b>Shug</figcaption></figure><figure style="--i:2;--n:1"><img src="ui/crew/isla1.webp" alt=""><img src="ui/crew/isla2.webp" alt=""><figcaption><b>3</b>Isla</figcaption></figure><figure style="--i:3;--n:4"><img src="ui/crew/tam1.webp" alt=""><img src="ui/crew/tam3.webp" alt=""><figcaption><b>4</b>Tam</figcaption></figure><figure style="--i:4;--n:2"><img src="ui/crew/deek1.webp" alt=""><img src="ui/crew/deek2.webp" alt=""><figcaption><b>5</b>Deek</figcaption></figure><figure style="--i:5;--n:5"><img src="ui/crew/jean1.webp" alt=""><img src="ui/crew/jean2.webp" alt=""><figcaption><b>6</b>Jean</figcaption></figure></div><div class="page"></div></div>
-<div class="band"><h1>Gorgie Boys</h1><p class="ded">Dedicated to, and inspired by, my Faether and my cat Jambo.</p><p class="ld"></p><div class="say"><span style="--i:0">Choose maroon.</span><span style="--i:1">Choose a can.</span><span style="--i:2">Choose a wall with nothing on it.</span><span style="--i:3">Choose salt and sauce.</span><span style="--i:4">Choose a scarf your gran knitted.</span><span style="--i:5">Choose a pie at half-time.</span><span style="--i:6">Choose running.</span><span style="--i:7">Choose the long way hame.</span><span style="--i:8">Choose fifty hearts.</span><span style="--i:9">Choose Gorgie.</span></div><nav></nav><div class="bar"><i></i></div><div class="ln"></div><footer>Unofficial fan game. No club crests, no real shops.<button data-go="credits">Credits</button></footer></div>
+<div class="band"><h1>Gorgie Boys</h1><p class="ld"></p><div class="say"><span style="--i:0">Choose maroon.</span><span style="--i:1">Choose a can.</span><span style="--i:2">Choose a wall with nothing on it.</span><span style="--i:3">Choose salt and sauce.</span><span style="--i:4">Choose a scarf your gran knitted.</span><span style="--i:5">Choose a pie at half-time.</span><span style="--i:6">Choose running.</span><span style="--i:7">Choose the long way hame.</span><span style="--i:8">Choose fifty hearts.</span><span style="--i:9">Choose Gorgie.</span></div><nav></nav><div class="bar"><i></i></div><div class="ln"></div><footer>Unofficial fan game. No club crests, no real shops.<button data-go="credits">Credits</button></footer></div>
 </div>
 <div id="ui"></div>
 <script>
@@ -49,7 +49,7 @@ addEventListener('error',e=>{const t=e.target;if(!t)return;
   if(t===window){if(!LD.up&&!bad){const p=top;bad=setTimeout(()=>{bad=0;if(!LD.up&&top===p)LD.fail('Haar.','Edinburgh is in there somewhere, but it would not start.')},10000)}return}
   if(t.tagName==='SCRIPT')LD.fail('No signal','Some of the game did not arrive. Check your connection.');if(t.tagName==='IMG'&&t.isConnected&&(t.n=(t.n|0)+1)<4)setTimeout(()=>{t.src=t.src.split('?')[0]+'?'+t.n},700*t.n)},true);
 if(at&&at.play&&at.n){LD.start();LD.next(at.n,at.say,at.line)}
-else if(LD.phone&&!Q.has('test')){m.className='title door';q('#menu .ld').innerHTML=(innerHeight>innerWidth?'Best held sideways. ':'')+'About 20 MB the first time.'+(apple&&navigator.standalone===false&&!/iPad|Macintosh/.test(ua)?'<br>For the whole screen: Share, then Add to Home Screen.':'');const n=q('#menu nav');n.innerHTML='<button class="on">Start</button>';n.firstChild.onclick=()=>{LD.full();LD.start()}}
+else if(LD.phone&&!Q.has('test')){m.className='title door';q('#menu .ld').innerHTML='<span class="up">Best held sideways. </span>'+'About 20 MB the first time.'+(apple&&navigator.standalone===false&&!/iPad|Macintosh/.test(ua)?'<br>For the whole screen: Share, then Add to Home Screen.':'');const n=q('#menu nav');n.innerHTML='<button class="on">Start</button>';n.firstChild.onclick=()=>{LD.full();LD.start()}}
 else LD.start()})();
 </script>
 </body></html>

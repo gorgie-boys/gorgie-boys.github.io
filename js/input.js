@@ -29,7 +29,7 @@ export function initInput(c){C=c;cv=c.canvas;
   for(const t of['pointerup','touchend'])addEventListener(t,()=>{if(X.on)S.start()},{passive:true,capture:true});
   // one stroke of a trackpad sends a hundred of these and is one step; the clicks of a wheel count one by one
   let wt=0;addEventListener('wheel',e=>{if(!live())return;e.preventDefault();const y=e.deltaY*(e.deltaMode?40:1),w=Math.abs(e.wheelDeltaY),t=e.timeStamp;if(e.ctrlKey||Math.abs(y)<3.9)return;if(t-wt>180||w&&w%120===0&&Math.abs(w-Math.abs(y)*3)>3)cap(y>0?1:-1);wt=t},{passive:false});
-  for(const t of['gesturestart','gesturechange'])addEventListener(t,e=>{if(live()||MAP.on||!(window.visualViewport&&visualViewport.scale>1.01))e.preventDefault()},{passive:false});
+  for(const t of['gesturestart','gesturechange'])addEventListener(t,e=>{if(MAP.on||!(window.visualViewport&&visualViewport.scale>1.01))e.preventDefault()},{passive:false});
   addEventListener('mousemove',e=>{if(!live()||!(document.pointerLockElement||X.drag&&e.buttons&2))return;if(Math.abs(e.movementX)>400||Math.abs(e.movementY)>400)return;/* browsers sometimes report one wild jump */const k=((mouse.l||X.sten)&&PL.mode==='can'?.0019:.0036)*SV.set.sens*zoom();turnBy(-e.movementX*k,-e.movementY*k)});
   document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement){X.drag=false;want=0}else if(X.on&&!X.test&&!M.on&&!MAP.on&&!X.leaving&&!want)C.pause()});
   addEventListener('blur',()=>{clearKeys();if(X.on&&!X.test&&!M.on&&!MAP.on&&!X.leaving&&document.hidden)C.pause()});document.addEventListener('visibilitychange',()=>{if(document.hidden)clearKeys();if(document.hidden&&X.on&&!X.test&&!M.on&&!MAP.on)C.pause();S.hidden&&S.hidden(document.hidden)});
