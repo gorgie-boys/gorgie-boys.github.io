@@ -38,8 +38,8 @@ const ACROSS=()=>`float pane_(float x,float w,float f){return clamp((min(x+.5*f,
 vec3 across(vec3 r,vec3 n,float D,float h,float q){float k=D/max(dot(r,n),.05),y=h+r.y*k,s=dot(vWp.xz+r.xz*k,vec2(-n.z,n.x)),lit=smoothstep(0.,.22,dot(-n,vec3(${SUN.toArray().map(v=>v.toFixed(4)).join(',')})));
   // houses eleven metres wide, each its own shade and with its own window spacing; every edge is as soft as a pixel is wide there
   float id=floor(s/11.3),b=fract(sin(id*12.9)*437.5),b2=fract(b*17.3),u=s-id*11.3,pw=2.26+1.51*step(.55,b2),fx=clamp(fwidth(s),.03,9.),fy=clamp(fwidth(y),.03,9.);
-  float wx=pane_(mod(u,pw)-pw*.5,.56,fx),Y=(y-4.3)/3.35,wy=pane_((fract(Y)-.52)*3.35,.95,fy)*step(0.,Y),top=12.2+3.35*step(.6,b)+.4,m=wx*wy;m=mix(m,.27,smoothstep(1.,3.,max(fx/pw*2.,fy*.5)));
-  vec3 wl=mix(vec3(.082,.084,.092),vec3(.60,.49,.355),lit)*(.66+.52*b),c=wl*mix(1.,.24,m);
+  float wx=pane_(mod(u,pw)-pw*.5,.56,fx),Y=(y-4.3)/3.35,wy=pane_((fract(Y)-.52)*3.35,.95,fy)*step(0.,Y),top=12.2+3.35*step(.6,b)+.4,m=wx*wy,dm=smoothstep(1.,3.,max(fx/pw*2.,fy*.5)),rim=pane_(mod(u,pw)-pw*.5,.70,fx)*pane_((fract(Y)-.52)*3.35,1.10,fy)*step(0.,Y)*(1.-dm),bar=pane_((fract(Y)-.52)*3.35,.035,fy)*(1.-dm);m=mix(m,.27,dm);
+  vec3 wl=mix(vec3(.082,.084,.092),vec3(.58,.51,.41),lit)*(.66+.52*b),c=mix(wl*(1.+.22*rim),mix(mix(vec3(.020,.021,.024),vec3(.115,.122,.134),lit)*(.66+.52*b),wl*.9,bar),m); // dressed stone round dark panes, and the bar across the middle of the sash
   c*=1.-.45*pane_(y-4.05,.13,fy)*(1.-lit*.4);c*=1.-.35*pane_(u-.25,.10,fx);c*=1.-.5*pane_(y-top+.5,.2,fy);
   // the shops along the bottom: dark glass under a band of paint
   float sh=1.-smoothstep(3.75-fy*.5,3.75+fy*.5,y);vec3 fa=mix(vec3(.05,.055,.07),vec3(.17,.05,.04),step(.6,b2))*(.5+lit);fa=mix(vec3(.030,.032,.036)*(1.+lit),fa,pane_(y-3.3,.33,fy));fa=mix(fa,wl*.8,1.-pane_(mod(u,5.65)-2.82,2.35,fx));c=mix(c,fa,sh*step(b,.8));
