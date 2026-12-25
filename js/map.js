@@ -9,7 +9,7 @@ import * as HUD from './hud.js';
 import {dots} from './polis.js';
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),ease=t=>t*t*(3-2*t);
 let C,G,cam,el,box,tip,labs=[],T={x:0,z:0,d:520,y:0},goal={...T},fly=null,save=null,rib=null,drag=null,mouse=null,after=null,note=0,mode='',sel=null;
-export const M={on:false,moved:1};
+export const M={on:false,moved:1,v:()=>({T,goal,fly,sel,mode}),choose:(x,z,L,e)=>choose(x,z,L,e),bound:()=>bound(),unpick:()=>unpick()};
 export function initMap(ctx){C=ctx;G=C.G;cam=G.cam;el=document.createElement('div');el.id='big';el.innerHTML='<div class="lbs"></div><div class="tip"></div><div class="go"><b></b><button></button><button>Mark it</button></div><div class="top"><h2></h2><p></p></div><button>Back to the street</button><div class="cr">Map data © OpenStreetMap contributors</div>';document.querySelector('#ui').append(el);box=el.querySelector('.lbs');el.querySelector('h2').textContent=TILE.name;tip=el.querySelector('.tip');
   const names={};for(const r of W.map.roads){if(!r.n||/service|footway/.test(r.c))continue;for(let i=0;i<r.l.length-2;i+=2){const x=(r.l[i]+r.l[i+2])/2,z=(r.l[i+1]+r.l[i+3])/2,l=Math.hypot(r.l[i+2]-r.l[i],r.l[i+3]-r.l[i+1]);if(x<-400||x>460||z<-310||z>310)continue;const k=C.streetAt(x,z)||r.n,o=names[k]||(names[k]={l:0,s:[]});o.l+=l;o.s.push([x,z,l])}}
   for(const n in names){const o=names[n];if(o.l<55)continue;let a=0;const m=o.s.reduce((p,q)=>[p[0]+q[0]*q[2],p[1]+q[1]*q[2]],[0,0]).map(v=>v/o.l),b=o.s.reduce((p,q)=>Math.hypot(q[0]-m[0],q[1]-m[1])<Math.hypot(p[0]-m[0],p[1]-m[1])?q:p);add(n.replace(' Road West',' Road (west)').replace(' Road East',' Road (east)'),b[0],b[1],1,'',Math.min(o.l,900)/10,n)}
