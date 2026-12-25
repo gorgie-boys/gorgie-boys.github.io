@@ -140,7 +140,7 @@ const SCENES={
   tour_stop_gate:c=>{const k=W.knights,q=k&&k[1]&&{at:[(k[0].x+k[1].x)/2,k[0].y+1,(k[0].z+k[1].z)/2],r:10,h:-1.7,fov:40,push:.04};return[c.L(0,'ots',{cut:q&&[.3,'at',q]})]},
   tour_stop_port:c=>[c.L(0,'cu',{cut:[.6,'me']})],
   tour_stop_gun:c=>{const q=gunAt();return[c.L(0,'cu',{cut:q?[.45,'at',q,'[You looked at it.]']:[.5,'me',{},'[You looked at it.]'],tail:.5})]},
-  tour_stop_meg:c=>[c.L(0,'at',{o:{at:P3(cas(-137.2,19.9),.9),r:5,h:.7,fov:38},cut:[.5,'sky',{dir:[0,-1]},'[The Botanics. Two miles that way.]'],tail:.8})],
+  tour_stop_meg:c=>[c.L(0,'at',{o:{at:P3(cas(-137.2,19.9),.9),r:5,h:.7,fov:38},cut:[.5,'sky',{dir:[0,-1]},'[The Botanics. A good mile that way.]'],tail:.8})],
   tour_stop_square:c=>[c.L(0,'ots',{cut:[.6,'me']}),c.Q('two',.9)],
   tour_end:c=>{const q=gunAt();return[c.L(0,'two',{cut:q?[.45,'at',q]:[.55,'me']}),c.L(1,'cu')]},
   // Deek and the secret again: this time nothing drowns him out, he has just lost it
@@ -190,7 +190,7 @@ const SCENES={
   ride:c=>{const t=(W.stopAt||[]).some(q=>q.k==='t'&&Math.hypot(q.x-PL.x,q.z-PL.z)<40);return[c.C('a','est',t?'[The tram. Years late. Smooth, though.]':'[The bus. On time. Tell nobody.]',{o:{me:1,bg:down(1)}})]},
   // the memorial: plain words and a still camera. No jokes here, and nobody eating at the back. Wide, nearer, and then as you see it from where you stand
   memorial:c=>{const k=clockAt();if(!k)return[];const q={at:[k[0],H(k[0],k[1])+4.3,k[1]],r:9,h:-2.6,fov:40,push:.03,sway:.35};
-    return[c.C('a','est','[The Hearts war memorial. Haymarket, 1922.]',{o:{bg:[k[0],k[1]],me:1,fov:46,sway:.35},d:2.6}),c.C('b','at','[In 1914 the players joined McCrae\u2019s Battalion together.]',{o:{...q,r:5.5,h:-1.4,fov:34},d:3.2}),c.C('c','eye','[Seven of them did not come home.]',{o:{at:[k[0],H(k[0],k[1])+3.4,k[1]],fov:27,sway:.35},d:2.8})]}};
+    return[c.C('a','est','[The Hearts war memorial. Haymarket, 1922.]',{o:{bg:[k[0],k[1]],me:1,fov:46,sway:.35},d:2.6}),c.C('b','at','[In 1914 the players joined McCrae\u2019s Battalion together.]',{o:{...q,r:5.5,h:-1.4,fov:34},d:3.2}),c.C('c','eye','[Seven Hearts players did not come home.]',{o:{at:[k[0],H(k[0],k[1])+3.4,k[1]],fov:27,sway:.35},d:2.8})]}};
 // what is staged: the offer and the last word of every job, Tam's stops on the way round the castle, and Gran
 const STAGED=/^[a-z]+_(say|end)$|^tour_stop_|^gran_mid$/;
 // how long words that have no voice stay up: long enough to read

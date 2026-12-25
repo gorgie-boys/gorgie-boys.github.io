@@ -68,7 +68,7 @@ export function driver(c,cv){c.stop=Math.max(c.stop||0,cv<2.4?1.6:3.6+R()*1.4);c
   say(w,cv<2.4?'slow':BUMP.last&&BUMP.last.t===X.t&&BUMP.last.bike?'bike':c.b?'bus':c.cab?'cab':'car')}
 export function say(w,k){const l=SAID[k]||SAID.car;let t=l[Math.floor(R()*l.length)];if(t===lastSaid)t=l[(l.indexOf(t)+1)%l.length];lastSaid=t;w.stay=1;talk={w,t,in:k==='slow'?.3:1}}
 // tram rails, laid flush in the road, each .7175 either side of the middle of its track
-let RM=null,RG=null,F0x=0,F0z=0,F0t=-9,rat=0,ratOff=0,tick=0;
+let kerbT=-9,RM=null,RG=null,F0x=0,F0z=0,F0t=-9,rat=0,ratOff=0,tick=0;
 function railGrid(){RM=W.map;RG=new Map();for(const r of W.map&&W.map.rails||[]){if(r.k!=='tram')continue;const l=r.l;for(let i=0;i+3<l.length;i+=2){const ax=l[i],az=l[i+1],bx=l[i+2],bz=l[i+3],L=Math.hypot(bx-ax,bz-az);if(L<.01)continue;const n=Math.ceil(L/4);let last=null;
   for(let j=0;j<=n;j++){const k=Math.floor((ax+(bx-ax)*j/n)/8)*4096+Math.floor((az+(bz-az)*j/n)/8);if(k===last)continue;last=k;let a=RG.get(k);if(!a)RG.set(k,a=[]);a.push(ax,az,(bx-ax)/L,(bz-az)/L,L)}}}}
 // the front wheel. A rail crossed at less than about twenty degrees, faster than a walk, has it. It rattles first
@@ -83,7 +83,7 @@ const rise=(x,z,dx,dz)=>footY(x,z)-footY(x-dx*.3,z-dz*.3),edge=(x,z,dx,dz)=>{for
 function hazards(dt){if(BK.jy>.04){F0t=-9;return}const sy=Math.sin(BK.yaw),cy=Math.cos(BK.yaw),fx=-sy,fz=-cy,x=BK.x+fx*.5,z=BK.z+fz*.5,v=BK.v,tr=Math.hypot(x-F0x,z-F0z);let done=0;
   if(X.t-F0t<.2&&tr<1.5&&tr>.001){if(v>5.4){const n=Math.ceil(tr/.1);for(let i=1;i<=n;i++){const px=F0x+(x-F0x)*i/n,pz=F0z+(z-F0z)*i/n,up=rise(px,pz,fx,fz);
       if(up>.075&&up<.3){// square-on: a metre to either side the kerb comes at very nearly the same moment
-        const a=edge(px-cy,pz+sy,fx,fz),b=edge(px+cy,pz-sy,fx,fz);if(a<9&&b<9&&Math.abs(a-b)<.95){nag(KERB,1,6);spill(v*.8,fx,fz,'kerb');done=1;break}}}}
+        const a=edge(px-cy,pz+sy,fx,fz),b=edge(px+cy,pz-sy,fx,fz);if(a<9&&b<9&&Math.abs(a-b)<.95){nag(KERB,1,6);done=1;/* over the bars only at a sprint; at an ordinary pace it is a hard bump, and most of your speed */if(v>9.6)spill(v*.8,fx,fz,'kerb');else if(X.t-kerbT>.7){kerbT=X.t;BK.v*=.55;BK.wob=1;jolt(.34);S.step()}break}}}}
     if(!done&&v>2.2)rails(dt,x,z,fx,fz,v)}
   F0x=x;F0z=z;F0t=X.t}
 // every frame, first thing. True while you are lying in the road and have no say in where you go

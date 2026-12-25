@@ -134,7 +134,7 @@ One heart, twice your height, in one go. This is where you learn the wide cap an
 >
 > **Deek:** Big enough tae see fae Fife.
 >
-> **Deek:** *As long as it comes out in the end.* One go, mind. And use the fat cap.
+> **Deek:** *As long as it comes out in the end.* One go, mind. Folk can spot a join.
 
 *After it:*
 
@@ -166,7 +166,7 @@ No fighting and no paint. The can goes in your pocket and the traffic goes quiet
 
 You paint the biggest heart so far while the street fills up behind you. Hibs fans arrive in two waves. When it is done the whole street sings.
 
-> **The Kitman:** *Right then.* You’re the one wi’ the can.
+> **The Kitman:** *Right then.* You’re the yin wi’ the can.
 >
 > **The Kitman:** *Plain and simple, no bells, no whistles.* Biggest heart in the toon, on that wall, afore the teams come oot.
 >
@@ -406,7 +406,7 @@ A race to the top with Jean, who is older than you and faster than you.
 
 *After it:*
 
-> **Hill Runner Jean:** *So what have we got?* No bad. Ye’re an awfy colour, mind.
+> **Hill Runner Jean:** *So what have we got?* Still in one piece. Awfy colour, mind.
 >
 > **Hill Runner Jean:** Some laddies found seventeen wee coffins up here in 1836. Naebody kens why.
 >
@@ -436,13 +436,13 @@ The Big Man has a rug, a flask and a spade. He charges, and there is a long drop
 
 Back to where it started. *Hearts to paint: Tynecastle 1.*
 
-### 20. A cold wash
+### 20. A cauld wash
 
 *Isla’s close, Gorgie*
 
 Isla’s Gran sews the five pieces back together, a hundred and twelve years after they were cut.
 
-> **Wee Isla:** *There we go.* That’s the five. She’s been at it since six this morning.
+> **Wee Isla:** *There we go.* That’s the five. Gran’s had the needle threaded since six.
 
 *During it:*
 
@@ -452,7 +452,7 @@ Isla’s Gran sews the five pieces back together, a hundred and twelve years aft
 
 *After it:*
 
-> **Isla’s Gran:** *Wheesht!* Cold wash. And dinnae tumble it.
+> **Isla’s Gran:** *Wheesht!* Cauld wash. And dinnae tumble it.
 
 ### 21. The biggest yin
 
@@ -578,7 +578,7 @@ And these are written. They are only read, when nobody near you has anything of 
 
 **Hibs fans:** Hibees! Come on then! / Away back tae Gorgie! / That’s shan, that. / Get that jambo! / Hey! That was mine! / Seven–nil! Mind that?
 
-**Celtic fans:** Hail hail! Get him! / Cheerio, cheerio, cheerio! / You’re on your own, pal. / C’mon the Hoops! / Eighty-seventh minute, by the way!
+**Celtic fans:** Haw, you! Get him! / Cheerio, cheerio, cheerio! / You’re on your own, pal. / C’mon the Hoops! / Eighty-seventh minute, by the way!
 
 **Running away:** Ma good trainers! / I’m telling ma maw! / It’s only a shutter! / No the coupon! / Ma pie’s getting cauld!
 
