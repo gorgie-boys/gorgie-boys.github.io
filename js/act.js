@@ -85,17 +85,18 @@ function begin(E,d){if(X.job&&X.job.floor)return;const o=X.sten;if(o&&o.off&&X.t
   if(PL.can<=2){flashRing();S.dry();nag(empty9());return}
   const h=PL.wall&&PL.wall.t<3.2?PL.wall:null;if(!h){flashRing();S.tap();nag(rayWall(E,d,12)?'Too far. Get within arm\u2019s reach.':'Walls only, pal.');return}
   const no=refuse(h.s);if(no){flashRing();S.tap();nag(no,1,6);return}
+  if(hook.begin&&hook.begin(h,E,d))return;
   const p=P.patchAt(h),j=X.job&&X.job.size,own=p&&p.team==='hearts'&&!j;if(own&&p.heart()>.6){flashRing();S.tap();nag('This wall\u2019s already yours.');return}
   const z=j?j+.1:p&&p.team&&p.team!=='hearts'?cl((p.tag||1.5)*1.1,1.5,2.2):1.5;let ft=null,size=z;const x=h.s.ax+h.s.dx*h.u,zz=h.s.az+h.s.dz*h.u;for(const k of j?[z]:[z,1.3,1.05]){ft=P.fit(h,k,H(x,zz));if(ft){size=k;break}}
   if(!ft){flashRing();X.nofit=X.t+.6;S.tap();nag('No room here. Try a flatter bit.');return}
   X.sten={h:ft,t:0,size,g:.2,c:at(ft),at:at(ft),T:1.55+.9*size,p:null}}
 function can(dt){const E=PL.eye||X.cam.position,d=aimDir();PL.wall=rayWall(E,d,3.4);X.rattle=Math.max(0,(X.rattle||0)-dt);if(X.rattle>0){PL.can=Math.min(100,PL.can+dt*75);PL.press=1}let now=false;
   if(PL.mode==='can'||X.sten){
-    if(keys.KeyF){if(!PL.fw){PL.fw=1;if(PL.mode!=='can'){PL.mode='can';PL.auto=0}begin(E,d)}}else{PL.fw=0;const s=X.sten;/* let go just before the end and the last of it goes on by itself */if(s&&!s.off&&!(s.t>.84)){s.off=X.t;if(s.t>.02)nag(touch()?'Keep Heart held till it\u2019s done.':`Keep ${keyName('heart')} held till it\u2019s done.`)}}
+    if(keys.KeyF){if(!PL.fw){PL.fw=1;if(PL.mode!=='can'){PL.mode='can';PL.auto=0}begin(E,d)}}else{PL.fw=0;const s=X.sten;/* let go just before the end and the last of it goes on by itself */if(s&&!s.off&&!(s.t>.84)){s.off=X.t;if(s.t>.02)nag(touch()?`Keep ${s.job?s.job.kind.name:'Heart'} held till it\u2019s done.`:`Keep ${keyName('heart')} held till it\u2019s done.`)}}
     const s=X.sten;if(s&&s.off&&X.t-s.off>10)X.sten=null;
     if(s&&!s.off&&(PL.stun>0||Math.hypot(s.c.x-PL.x,s.c.z-PL.z)>3.8||PL.hurt>.9))s.off=X.t;
-    if(s&&!s.off){now=true;look(s,dt);if(s.g>0)s.g-=dt;else{const o=s.t;s.t+=dt/s.T;const q=P.heartStep(s.size),team='hearts';for(let t=s.k??o;t<Math.min(1,s.t);t+=q){s.p=P.heartStroke(s.h,t,s.size,team,.62);s.k=t+q}const[x,y]=P.heartAt(Math.min(.999,s.t),s.size);s.at=at(s.h,x*s.size/2,(y+.06)*s.size/2);PL.can-=dt*27/s.T*[1,.8,.62,.48][up('can')];if(PL.can<=0){PL.can=0;s.off=X.t;now=false;S.dry();nag(empty9())}
-        if(s.t>=1){const p=s.p;X.sten=null;PL.fw=1;now=false;did('heart');if(p)finish(p,true)}}}
+    if(s&&!s.off){now=true;look(s,dt);if(s.g>0)s.g-=dt;else{const o=s.t;s.t+=dt/s.T;if(s.run)s.run(s,o);else{const q=P.heartStep(s.size),team='hearts';for(let t=s.k??o;t<Math.min(1,s.t);t+=q){s.p=P.heartStroke(s.h,t,s.size,team,.62);s.k=t+q}const[x,y]=P.heartAt(Math.min(.999,s.t),s.size);s.at=at(s.h,x*s.size/2,(y+.06)*s.size/2)}PL.can-=dt*(s.cost??27)/s.T*[1,.8,.62,.48][up('can')];if(PL.can<=0){PL.can=0;s.off=X.t;now=false;S.dry();nag(empty9())}
+        if(s.t>=1){const p=s.p;X.sten=null;PL.fw=1;now=false;if(s.done)s.done(s);else{did('heart');if(p)finish(p,true)}}}}
     else if(mouse.l&&PL.mode==='can'&&X.rattle<=0){if(PL.can<=0){if(!PL.dry){PL.dry=1;S.dry();nag(empty9())}}
       else{const no=PL.wall&&refuse(PL.wall.s);if(no){if(!PL.no){PL.no=1;flashRing();S.tap();nag(no,1,6)}}else{PL.dry=0;PL.press=Math.max(.75,(PL.press??1)-dt*.02);let pr=PL.press;if(PL.can<16&&R()<.35)pr*=R()*.5;const da=PL.lastRay&&PL.was?PL.lastRay:d,C=P.CAPS[PL.cap],t0=PL.wall?PL.wall.t:2,m=cl(Math.ceil(da.angleTo(d)*t0/((C.a+C.b*t0)*.45)),1,26);for(let i=1;i<=m;i++){const e=da.clone().lerp(d,i/m).normalize(),h=P.sprayRay(E,e,'hearts',dt/m,PL.cap,pr);if(h){PL.lastP=h.p;(PL.sg||(PL.sg=new Set())).add(h.p.s)}}
         faces(d);now=true;if(PL.wall)PL.air=0;else if((PL.air=(PL.air||0)+dt)>.5){PL.air=-3;nag(rayWall(E,d,12)?'Too far. Get within arm\u2019s reach.':'Walls only, pal.')}PL.can=Math.max(0,PL.can-dt*[3.5,6,11][PL.cap]*[1,.8,.62,.48][up('can')]);if(!X.job||X.job.g.t==='quietly')PL.heat=Math.min(100,PL.heat+dt*1.1)}}}
