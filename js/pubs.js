@@ -137,7 +137,7 @@ function go(p){if(busy())return;const t=X.t,b=been(),hurt=sore(p);
   const skint=SV.quid<p.cost,first=b[p.id]!==2;p.t=t;b[p.id]=2;
   // tap water buys you nothing with the polis: lying low is for paying customers
   if(skint){film(p,say(SKINT,'skint'),1);keep();return}
-  low();SV.quid-=p.cost;SV.pints=(SV.pints||0)+1;drunk.push(t);S.coin();const three=drunk.length>=3;if(three)off=t+600;film(p,three?say(LAST,'last'):line(p,first),0,three);keep()}
+  low();SV.quid-=p.cost;drunk.push(t);S.coin();const three=drunk.length>=3;if(three)off=t+600;film(p,three?say(LAST,'last'):line(p,first),0,three);keep()}
 /* ---------- the bar: one mesh, and a glass ---------- */
 // colours are light, not paint: the game's own painted-wood material does the rest
 const WOOD=[.060,.024,.015],WOOD2=[.115,.050,.027],BRASS=[.27,.17,.045],BRASS2=[.50,.34,.09],GLASSC=[.46,.52,.50],CREAM=[.62,.55,.40];
@@ -259,7 +259,7 @@ function outside(p){let ex=PL.x,ez=PL.z;for(const k of[1.75,1.4,2.2,1.1,.8]){con
   Object.assign(PL,{x:ex,z:ez,fy:undefined,yaw:Math.atan2(-dx,-dz),pitch:0,vx:0,vz:0,regen:0});setSeen()}
 function end(){const c=cut,G=X.G;if(!c)return;cut=null;X.skip=null;shot(null);HUD.cine(false);if(dom)dom.classList.remove('on');grp.visible=false;if(c.b)c.b.root.visible=false;if(c.r)c.r.root.visible=false;G.scene.environmentIntensity=c.env;G.csm.lights[0].color.copy(c.col);G.csm.lights[0].intensity=c.int;
   const u=G.fin&&G.fin.mf&&G.fin.mf.uniforms;if(u){u.lens.value=c.lens;u.exposure.value=c.exp}S.street(lead());X.hold=c.hold;PL.mode=c.mode;PL.safe=.6;for(const f of c.wait)if(f.state==='hold')f.state='chase';outside(c.p);
-  if(c.water){PL.hp=Math.min(100,PL.hp+15);PL.st=Math.min(100,PL.st+30)}else{PL.hp=100;PL.st=100}if(c.three){tip=60;HUD.toast('Three in ten minutes. The pavement\u2019s moving.',1)}keep();save()}
+  if(c.water){PL.hp=Math.min(100,PL.hp+15);PL.st=Math.min(100,PL.st+30)}else{PL.hp=100;PL.st=100;/* counted when the glass is empty: scenes.js has a moment of its own for the first one, and it would talk over the film */SV.pints=(SV.pints||0)+1}if(c.three){tip=60;HUD.toast('Three in ten minutes. The pavement\u2019s moving.',1)}keep();save()}
 /* ---------- no in here, son ---------- */
 function away(p){const t=X.t;if(p.t!==undefined&&t-p.t<60||t-lastOut<240||fans.some(f=>f.team==='hibs'&&f.state==='chase')){HUD.toast(say(NO,'no'));S.tick();return}p.t=t;if(been()[p.id]!==2)been()[p.id]=1;
   // two of them fill the doorway, and one does the talking
