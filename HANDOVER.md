@@ -1,4 +1,4 @@
-NOT READY: the merged branch has not been played yet by its shipper: no game browser came in the time (list under "TO BE PLAYED"). No mend failed its check.
+NOT READY: not played since main was merged in: no game browser came free in 25 minutes (list under "TO BE PLAYED"). No mend failed its check.
 
 # HANDOVER: mac/play, how you move (round 1)
 
