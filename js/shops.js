@@ -49,7 +49,7 @@ const WORD={restaurant:'Restaurant|Bistro|Dining Rooms|Grill',cafe:'Cafe|Tearoom
 const ANY='Gallery|Homewares|Curios|Cards & Gifts|Interiors|Stationers'.split('|');let wth=0;
 const word=kind=>{const l=kind==='vacant'?['To Let']:WORD[kind]?WORD[kind].split('|'):SMALL[kind]||(DEF[kind]?DEF[kind].split('|'):ANY);return l[wth++%l.length]};
 // A district has more shops than the sheet has boards. The well-known streets choose first, then whatever is nearest the middle; the rest say what they sell.
-let own=null;export function rank(map,kind){const at=new Map();for(const l of Object.values(map.shops||{}))for(const s of l||[]){if(!s[3]||s.length<6)continue;const n=s[3].replace(/’/g,"'"),d=Math.hypot(s[4]-30,s[5])-(kind(s[4],s[5])?1000:0)-(/^(pub|bar)$/.test(s[2])?3000:0);if(!(at.get(n)<=d))at.set(n,d)}own=at.size>300?new Set([...at].sort((a,b)=>a[1]-b[1]).slice(0,250).map(q=>q[0])):null}
+let own=null;export function rank(map,kind){const at=new Map();for(const l of Object.values(map.shops||{}))for(const s of l||[]){if(!s[3]||s.length<6)continue;const n=s[3].replace(/’/g,"'"),d=Math.hypot(s[4]-30,s[5])-(kind(s[4],s[5])?1000:0)-(/^(pub|bar)$/.test(s[2])?3000:0);if(!(at.get(n)<=d))at.set(n,d)}own=at.size>450?new Set([...at].sort((a,b)=>a[1]-b[1]).slice(0,250).map(q=>q[0])):null}
 const hs=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
 /* ---------- names ----------
    Every shop keeps its real trade and its real place; only its name is made up, always the same for the same shop.
@@ -129,6 +129,7 @@ export function sort(sty,kind,R){kind=sty.k||(kind||'').split(';')[0];const t=st
   if(rm!==undefined)return rm;for(const[i,r]of WORDS)if(r.test(t))return i;return[15,10,6,13,14][Math.floor(R()*5)]}
 let nth=0;const GAR=/^(car_repair|car_parts|car|tyres|motorcycle)$/,said={},bigs={};
 // the hand-written board for this shop, if there is one: its name must end where the listed one does, and what is said of Gorgie is only said in Gorgie
+const NAMES={restaurant:23,cafe:16,clothes:11,fast_food:7,gift:7,hairdresser:5,beauty:4,convenience:5,jewelry:3};
 const LIST=Object.keys(S),hand=(real,kind)=>{const k=/funeral/i.test(kind+real)?'':LIST.find(k=>real.startsWith(k)&&!/^[a-z\u00e0-\u00ff]/i.test(real.slice(k.length)));if(!k||/^(pharmacy|chemist)$/.test(kind)&&!/^(Boots|Superdrug|omnicare|Avante)/.test(k))return null;
   if(/^(0_0|1_0|1_-1)$/.test(TILE&&TILE.k))return S[k];const d=S[k];if(/Gorgie/.test(d[0])&&!/Gorgie/.test(real))return null;return/^The Gorgie /.test(d[1])?[d[0],d[1].slice(11).replace(/^./,c=>c.toUpperCase()),...d.slice(2)]:d};
 // on Princes Street a shop with no board of its own takes one of the big names of its own trade
@@ -136,10 +137,11 @@ const big=kind=>{const l=FP.filter(e=>SORT[e[7]]===SORT[kind]);return l.length&&
 export function shopStyle(real,R,kind,area){real=real&&real.replace(/’/g,"'").trim();kind=kind&&kind.split(';')[0];if(kind==='vacant')real='';const pub=/^(pub|bar)$/.test(kind),k=real?hand(real,kind):null,l=area==='old'||area==='bow'?FO:area==='new'?FN:area==='princes'?FP:F;
   let d=k,h=!!k,left=CAP-n;
   if(!d&&area==='princes'&&!pub&&kind&&kind!=='vacant'){d=big(kind);h=!!d}
-  if(!d&&(real||kind)){d=plainStyle(real,kind,area);
-    // when the sheet is filling up, a name already painted in this district for the same trade goes over another door, and only failing that a plain word
+  if(!d&&(real||kind)){
+    // the middle of town has more shops than the sheet has boards: there each trade has a set number of names, and a shop's own name picks which, so it is the same from whichever district you see it
+    const few=own&&real&&!pub;d=plainStyle(few?'q'+(Math.imul(hs(real),2654435761)>>>12)%(NAMES[kind]||2)*7919+kind.length:real,kind,area);
     if(real&&pub&&left<66&&!done.has(d[0]+'|'))d=plainStyle('',kind,area);
-    if(real&&!pub&&!done.has(d[0]+'|'+d[1])){const o=said[kind]||=[],m=said['room '+SORT[kind]]||=[],q=o.length>2||left>130?o:m;if(left<310||own&&!own.has(real)&&o.length>4)d=q.length>2?q[(q.i=(q.i??-1)+1)%q.length]:plainStyle('',kind||'any',area);else{o.push(d);m.push(d)}}}
+    if(real&&!pub){const m=said['room '+SORT[kind]]||=[];if(!m.some(q=>q[0]===d[0]))m.push(d)}}
   // the last sixty places belong to the closes and the landmarks
   if(d&&!pub&&left<62&&!done.has(d[0]+'|'+d[1])){const m=said['room '+SORT[kind]];if(m&&m.length){d=m[hs(d[0])%m.length];h=false}}
   if(!d){d=l[(nth++*7+Math.floor(R()*2))%l.length];h=true}
@@ -162,5 +164,5 @@ export function shopSign(d,w,h,R){const sm=w<1,nm=d.n+'|'+(d.s||''),key=nm+(sm?'
   for(let j=0;j<46;j++){c.fillStyle=`rgba(24,18,12,${R()*(sm?.05:.13)})`;c.fillRect(X+R()*(CW-4),Y+R()*30,1+R()*2.5,14+R()*70)}
   const ro=Math.floor(i/COLS),W=1024*COLS,uv=[X/W+.0006,1-(ro+1)/ROWS+.0004,(X+CW)/W-.0006,1-ro/ROWS-.0004];done.set(key,uv);return uv}
 // is there still a place for a sign over the pavement? The last two hundred are kept for the boards themselves
-export const spare=d=>done.has(d.n+'|'+(d.s||'')+'|hang')||n<CAP-210;
+export const spare=d=>done.has(d.n+'|'+(d.s||'')+'|hang')||n<CAP-280;
 export const boards=()=>n;
