@@ -14,6 +14,7 @@ import {WHO} from './lines.js';
 import {Fan,strangers,locals,clear} from './crew.js';
 import {Person,ready,isFem,ik,fist} from './people.js';
 import {mergeGeometries} from '../vendor/jsm/utils/BufferGeometryUtils.js';
+import {GROUND} from './stadium.js';
 import {always} from './plug.js';
 import * as S from './sound.js';
 import * as HUD from './hud.js';
@@ -139,6 +140,15 @@ const mix=(l,r)=>{const a=l.slice();for(let i=a.length-1;i>0;i--){const j=Math.f
 const speed=()=>BK.on?abs(BK.v||0):hypot(PL.vx,PL.vz);
 
 /* ---------- the fish supper ---------- */
+// The front doors of the district, as the builder of the walls wrote them down. (The walls call a door paint, so side.js finds none in the real streets.)
+let FD=null;
+function fronts(d){
+  if(FD&&FD.d===d&&FD.n===(W.doors||[]).length)return FD.l;const l=[];
+  for(const q of W.doors||[]){if(!SD.inIN(q.x,q.z)||l.some(g=>hypot(g.wx-q.x,g.wz-q.z)<3))continue;const s=SD.safe(q.x+q.nx*1.3,q.z+q.nz*1.3,1);if(!s||q.y>footY(...s)+.9)continue;
+    let n;l.push({x:s[0],z:s[1],nx:q.nx,nz:q.nz,wx:q.x,wz:q.z,get street(){return n===undefined?n=SD.streetOf(s[0],s[1]):n}})}
+  FD={d,n:(W.doors||[]).length,l:l.length?l:d.doors()};return FD.l}
+// a chip shop by its own sign comes before any other hot food
+const chippy=s=>(W.shopf||[]).some(q=>{if(q.closed||q.kind!=='fast_food'||!/fish|chip|fry/i.test((q.rn||'')+' '+(q.n||'')))return false;const p=q.P((q.a+q.z)/2,0,1.6);return hypot(p[0]-s.x,p[2]-s.z)<3});
 SD.person('sd_chippy',{n:'The Chippy',no:15,met:'Salt and sauce. No questions.',g:'m'});
 SD.person('sd_punter',{n:'The Customer',g:'m',s:.98});SD.person('sd_chiplad',{n:'A hungry lad',g:'m'});
 // his own step, and yours in front of it
@@ -148,10 +158,10 @@ const step=p=>{const x=p.wx===undefined?p.x:p.wx+p.nx*.62,z=p.wz===undefined?p.z
 const HOT=[.52,.36];
 SD.kind('supper',{
   form:'stand',who:'sd_chippy',title:'Salt and sauce',pay:10,food:'chips',
-  spot(d,r){for(const s of mix(d.shops.filter(s=>s.kind==='fast_food'),r))if(d.doors().some(q=>{const g=hypot(q.x-s.x,q.z-s.z);return g>95&&g<270&&q.street!==s.street}))return s;return null},
+  spot(d,r){const l=mix(d.shops.filter(s=>s.kind==='fast_food'),r),c=l.filter(chippy);for(const s of[...c,...l.filter(s=>!c.includes(s))].slice(0,6))if(this.plan(d,r,s))return s;return null},
   // a front door on another street, a proper walk away
   plan(d,r,s){const a=[s.x,s.z],own=s.street||SD.streetOf(s.x,s.z);let n=0;
-    for(const q of mix(d.doors().filter(q=>{const g=hypot(q.x-s.x,q.z-s.z);return g>95&&g<270&&q.street&&q.street!==own}),r)){if(++n>16)break;
+    for(const q of mix(fronts(d).filter(q=>{const g=hypot(q.x-s.x,q.z-s.z);return g>95&&g<270&&q.street&&q.street!==own}),r)){if(++n>16)break;
       const len=SD.reach(a,[q.x,q.z],325);if(len>=150&&len<=320)return{x:q.x,z:q.z,nx:q.nx,nz:q.nz,wx:q.wx,wz:q.wz,street:q.street,len,sx:s.x,sz:s.z,bx:s.nx||0,bz:s.nz||0}}
     return null},
   look:p=>SD.at(...step(p),{y:1.35,r:5.5,h:.35,fov:36,dir:[p.nx,p.nz]}),
@@ -161,7 +171,7 @@ SD.kind('supper',{
       c.L(1,'ots',{cut:[.34,'at',close('supper')]}),
       c.C('d','at',m,{o:q,d:2.6,do:s=>{const[x,z]=step(p);stander(s,face('sd_punter','sd_chippy',s),null,x,z,Math.atan2(p.nx,p.nz),'wait')}}),
       c.L(2,'two',{cut:[.55,'cu']})]},
-  begin(J,p){J.p=p;J.w=1;J.full=max(60,p.len*.62);J.part=1;J.hu=PL.hurt;J.d0=SD.dist(p.x,p.z);SD.mark(J,p.x,p.z,p.street,{main:1});
+  begin(J,p){J.p=p;J.w=1;J.full=p.len*.75+20;J.part=1;J.hu=PL.hurt;J.d0=SD.dist(p.x,p.z);SD.mark(J,p.x,p.z,p.street,{main:1});
     const[x,z]=step(p),n=J.man=SD.npc(J,'sd_punter',x,z,Math.atan2(p.nx,p.nz));n.act='wait';
     // two lads who have not had their tea, round a corner about half way
     const q=ahead([p.sx,p.sz],[p.x,p.z],.42,.72);J.lads=q?SD.gang(J,null,2,q,{exact:1,state:'hold',kind:'scarfer'}):[];for(const f of J.lads){f.look=Math.atan2(p.sx-q[0],p.sz-q[1]);f.act='lookabout'}
@@ -177,7 +187,7 @@ SD.kind('supper',{
     let got=null;if(l.length)J.ran=(J.ran||0)+dt;for(const f of l)if(f.state==='chase'){const k=min(.9,dt*6),v=f.d>4.2?3.1:2.7;if(f.d<9&&f.d>1.25&&!(f.wu>0)&&!(f.open>0))f.sp=((J.ran>9?3.5:4.4)-v*k)/(1-k);if(f.d<4.5&&!(f.p.stag>.25)){f.tok=1;f.cd=max(f.cd,.2)}}
     for(const f of l){f.hand=f.d<1.35&&!(f.p.stag>.3)&&!(PL.safe>0)&&!PL.block&&PL.down<=0?(f.hand||0)+dt:0;if(f.hand>.3&&!got)got=f}
     if(PL.hurt>J.hu+.08&&!got)for(const f of l)if(f.d<3&&(!got||f.d<got.d))got=f;
-    if(got&&!(J.bt>X.t)){const f=got;J.bt=X.t+2.2;J.w-=.15;J.bit=(J.bit||0)+1;f.p.punch(1);S.whoosh();f.state='flee';f.t=0;f.node=null;f.wu=f.tok=0;SD.bark(f,SD.L('supper','ta'),3);HUD.toast('A handful away. Keep going.',1)}
+    if(got&&!(J.bt>X.t)){const f=got;J.bt=X.t+2.2;J.w=max(min(J.w,.08),J.w-.15);J.bit=(J.bit||0)+1;f.p.punch(1);S.whoosh();f.state='flee';f.t=0;f.node=null;f.wu=f.tok=0;SD.bark(f,SD.L('supper','ta'),3);HUD.toast('A handful away. Keep going.',1)}
     J.hu=PL.hurt;J.part=cl(J.w,0,1);if(J.w<=0){SD.fail(J,J.bit>1?'They\u2019ve had the lot.':'Stone cold.');return}
     J.line=`${J.w>HOT[0]?'Piping hot':J.w>HOT[1]?'Still hot':J.w>.2?'Lukewarm':'Nearly cold'}, ${Math.round(d)} m to go`;
     J.hint=bike?SD.K('bike','The wind is cooling it. Get off and run.'):l.length&&near?'One handful each, that\u2019s all they\u2019re after. Step round them.':J.w>.93?'Run. It keeps better than it does on a bike.':'';
@@ -209,6 +219,13 @@ function line(x,z,tx,tz){let b=[],bd=0;
   for(const s of[1,-1]){const l=[];for(let i=1;i<=3;i++){const u=x+tx*s*i*.92,v=z+tz*s*i*.92;if(cell(u,v)!==0||!SD.safe(u,v,0))break;l.push([u,v])}
     if(!bd||l.length>b.length){b=l;bd=s}}
   return{l:b,yaw:Math.atan2(tx*bd,tz*bd)}}
+// At the ground: on the pavement by the turnstiles of the main stand, so that the gates are behind the queue. GATES: from where to where they are,
+// in metres along the front from the players' door, as stadium.js draws them
+const GATES=[[9,27],[-31.5,-16.5],[-46.5,-40.5]];
+function gates(r){const s=GROUND.F.find(s=>s.main);if(!s)return[];const l=[];
+  for(const[a,z]of GATES)for(let x=a+2;x<z-1;x+=3){const u=s.c-x;let v=s.v1+6;while(v>s.v0&&cell(...s.P(u,v))!==2)v-=.5;if(v<=s.v0)continue;
+    for(let o=1.8;o<6.5;o+=.7){const q=SD.safe(...s.P(u,v+o),.4),c=q&&[q[0]+s.V[0]*5,q[1]+s.V[1]*5];if(!q||cell(...c)===2||!clear(q[0],q[1],...c))continue;l.push({q,V:s.V});break}}
+  return mix(l,r)}
 // a crowd of your own, half way there, going the other way four abreast. They walk at you and they do not look; stand still and they part
 const ABR=[[-.45,0],[.5,.2],[-1.3,-.6],[1.35,-.8]];
 function gather(J,p){J.cr=[];const q=ahead([p.sx,p.sz],[p.x,p.z],.4,.68);if(!q)return;const no=new Set([...(p.who||[]),WHO.sd_queue[1]]),l=mix(loaded('sd_pie'),Math.random),b=[...l.filter(n=>!no.has(n)),...l],yaw=Math.atan2(p.sx-q[0],p.sz-q[1]);
@@ -226,27 +243,33 @@ function march(J,p,dt,v){const l=J.cr;if(!l.length||J.go>1)return;
     if(v<.5&&a>-1&&a<4.5&&abs(o-lat)<1.15)o=lat+(o<lat?-1.2:1.2);
     const tx=L.x+L.hx*(1.6+ABR[i][1])-L.hz*o,tz=L.z+L.hz*(1.6+ABR[i][1])+L.hx*o,n=hypot(tx-f.x,tz-f.z);f.to=[tx,tz];f.then='to';f.pace=cl(n*1.1,.4,2.6);f.state='to'});
   if(past&&L.lock||L.t>70||L.lock&&cell(L.x+L.hx,L.z+L.hz)===2){J.go=2;for(const f of l)if(/to|hold/.test(f.state)){f.state='wander';f.node=null}}}
+const from=p=>p.gx===undefined?{}:{r:6.2,y:1.55,h:.2,fov:44,dir:[p.gx-Math.sin(p.yaw)*.45,p.gz-Math.cos(p.yaw)*.45]};
 SD.kind('pie',{
   form:'stand',who:'sd_pie',title:'Mind the cup',pay:10,food:'pie',
-  spot(d,r){let n=0,b=null;for(const s of mix(d.shops.filter(s=>SHOPS.test(s.kind)&&(home(d)&&hypot(d.ground.x-s.x,d.ground.z-s.z)<290||d.stops.some(q=>{const g=hypot(q.x-s.x,q.z-s.z);return g>80&&g<215}))),r)){if(++n>8)break;const p=this.plan(d,r,s);if(p&&(!home(d)||p.at==='the ground'))return s;if(p&&!b)b=s}return b},
+  spot(d,r){let n=0,b=null;
+    // at home the shops that lie a walk from the gates come first
+    if(home(d)){const g=gates(r)[0];if(g)for(const s of mix(d.shops.filter(s=>{const l=hypot(g.q[0]-s.x,g.q[1]-s.z);return SHOPS.test(s.kind)&&l>65&&l<225}),r).slice(0,6)){const p=this.plan(d,r,s);if(p&&p.gate)return s}}
+    for(const s of mix(d.shops.filter(s=>SHOPS.test(s.kind)&&(home(d)&&hypot(d.ground.x-s.x,d.ground.z-s.z)<290||d.stops.some(q=>{const g=hypot(q.x-s.x,q.z-s.z);return g>80&&g<215}))),r)){if(++n>8)break;const p=this.plan(d,r,s);if(p&&(!home(d)||p.at==='the ground'))return s;if(p&&!b)b=s}return b},
   plan(d,r,s){const a=[s.x,s.z],g=home(d),l=[];
-    const add=(q,lo,hi,tx,tz,at)=>{const len=SD.reach(a,q,hi);if(len<lo||len>hi)return 0;const w=line(q[0],q[1],tx,tz);if(!w.l.length)return 0;
-      l.push({x:q[0],z:q[1],line:w.l,yaw:w.yaw,len,at,street:SD.streetOf(q[0],q[1]),sx:s.x,sz:s.z,bx:s.nx||0,bz:s.nz||0,ox:-tz,oz:tx});return 1};
-    // outside the ground: out from the middle of it until there is pavement, on the side you can walk to
-    if(g)for(const i of mix([...Array(20).keys()],r)){if(l.length>2)break;const ux=cos(i*PI/10),uz=sin(i*PI/10);
-      for(let k=40;k<150;k+=4){const q=SD.safe(g.x+ux*k,g.z+uz*k,1.6);if(!q||within(g.c,q[0]-ux*3,q[1]-uz*3)||W.bowlAt&&W.bowlAt(...q))continue;add(q,100,235,-uz,ux,'the ground');break}}
+    const add=(q,lo,hi,tx,tz,at,V,gate)=>{const len=SD.reach(a,q,hi);if(len<lo||len>hi)return 0;const w=line(q[0],q[1],tx,tz);if(!w.l.length)return 0;
+      l.push({x:q[0],z:q[1],line:w.l,yaw:w.yaw,len,at,street:SD.streetOf(q[0],q[1]),sx:s.x,sz:s.z,bx:s.nx||0,bz:s.nz||0,...(V?{gx:V[0],gz:V[1],gate:gate?1:0}:{})});return 1};
+    // outside the ground: by the gates if you can walk to them from here
+    if(g)for(const{q,V}of gates(r)){if(l.length>2)break;add(q,100,250,-V[1],V[0],'the ground',V,1)}
+    // else out from the middle of it until there is pavement, on the side you can walk to, with the ground behind them
+    if(g&&!l.length)for(const i of mix([...Array(20).keys()],r)){if(l.length>2)break;const ux=cos(i*PI/10),uz=sin(i*PI/10);
+      for(let k=40;k<150;k+=4){const q=SD.safe(g.x+ux*k,g.z+uz*k,1.6);if(!q||within(g.c,q[0]-ux*3,q[1]-uz*3)||W.bowlAt&&W.bowlAt(...q))continue;add(q,100,235,-uz,ux,'the ground',[ux,uz]);break}}
     if(!l.length)for(const q of mix(d.stops.filter(q=>{const h=hypot(q.x-s.x,q.z-s.z);return h>80&&h<215}),r).slice(0,8)){const v=W.dirAt?W.dirAt(q.x,q.z):[1,0],n=hypot(...v)||1;if(add([q.x,q.z],110,235,v[0]/n,v[1]/n,'the stop')&&l.at(-1).line.length>1)break}
     // the one with room for the longest queue
     return l.sort((a,b)=>b.line.length-a.line.length)[0]||null},
-  // the camera stands off the end of the line, on the open side of it
-  look:p=>SD.at(p.x,p.z,{y:1.25,r:5.5,h:.4,fov:40}),
-  scene(c,p){const A=c.A,o=SD.at((p.x+p.line.at(-1)[0])/2,(p.z+p.line.at(-1)[1])/2,{y:1.3,r:5.6,h:.35,fov:40,push:.08});
+  // the camera stands off the end of the line, on the open side of it; at the ground, across from the gates
+  look:p=>SD.at(p.x,p.z,{y:1.25,r:5.5,h:.4,fov:40,...from(p)}),
+  scene(c,p){const A=c.A,o=SD.at((p.x+p.line.at(-1)[0])/2,(p.z+p.line.at(-1)[1])/2,{y:1.3,r:5.6,h:.35,fov:40,push:.08,...from(p)});
     c.back('pie');return[c.L(0,'est',{o:wide(A,p),do:s=>gift(s,'pie'),cut:[.52,'cu']}),
       c.C('q','at',p.at==='the ground'?'[The queue at the ground. It has not moved.]':'[The queue for the match bus. It has not moved.]',{o,d:2.5,do:s=>{stander(s,face('sd_queue','sd_pie',s),'hearts',p.x,p.z,p.yaw,'lookabout');
         queue(p,s).forEach((n,i)=>stander(s,n,'hearts',p.line[i][0],p.line[i][1],p.yaw,WAIT[i]))}}),
       c.L(1,'ots',{cut:[.36,'at',close('pie')]}),
       c.L(2,'two',{cut:[.5,'cu']})]},
-  begin(J,p){J.p=p;J.left=1;J.part=1;J.time=Math.round(p.len/2.7+28);J.late='That\u2019s the whistle.';J.sx=J.sz=J.ux=J.uz=0;J.vx=J.vz=0;J.om=0;J.q=[];SD.mark(J,p.x,p.z,'Dougie',{main:1});
+  begin(J,p){J.p=p;J.left=1;J.part=1;J.time=Math.round(p.len/2.2+40);J.late='That\u2019s the whistle.';J.sx=J.sz=J.ux=J.uz=0;J.vx=J.vz=0;J.om=0;J.q=[];SD.mark(J,p.x,p.z,'Dougie',{main:1});
     const n=J.man=SD.npc(J,'sd_queue',p.x,p.z,p.yaw);n.act='lookabout';gather(J,p);X.empty=true;carry('pie',()=>[.35+.65*J.left,J.left,J.sx,J.sz])},
   tick(J,dt){const p=J.p,d=SD.dist(p.x,p.z),v=speed();
     // the rest of the queue is there by the time you can see it
@@ -255,12 +278,13 @@ SD.kind('pie',{
     // over the side: from going faster than a walk, and from going round a corner like you mean it
     const wx=BK.on?-sin(BK.yaw)*BK.v:PL.vx,wz=BK.on?-cos(BK.yaw)*BK.v:PL.vz,a=v>.7?Math.atan2(wx,wz):undefined;
     J.om+=(min(9,a===undefined||J.a===undefined?0:abs(turn(a,J.a))/max(dt,.004))-J.om)*(1-Math.exp(-dt*10));J.a=a;
-    let out=.019*max(0,v-3.05)+.011*max(0,v*J.om-5.5);
+    // at a walk a corner hardly costs a drop, and a full cup goes over sooner than a half full one
+    const out=(.019*max(0,v-3.05)+.011*max(0,v*J.om-5.5)*cl((v-2.6)/.9,.12,1))*cl(J.left*1.4,.25,1);
     // the drink leans against what you do, swings back, and settles
     const ax=(wx-J.vx)/max(dt,.004),az=(wz-J.vz)/max(dt,.004),sy=sin(PL.yaw),cy=cos(PL.yaw);J.vx=wx;J.vz=wz;const fx=cl(ax*cy-az*sy,-14,14),fz=cl(-ax*sy-az*cy,-14,14),bob=v>1?sin(PL.bob*2)*v*.55:0;
     for(let t=dt;t>1e-5;t-=.01){const h=min(t,.01);J.ux+=(-95*J.sx-5*J.ux+fx*2.4)*h;J.uz+=(-95*J.sz-5*J.uz+(fz+bob)*2.4)*h;J.sx+=J.ux*h;J.sz+=J.uz*h}
     // somebody walks into it, or you into them
-    if(v>1.1&&!(J.kn>X.t))for(const f of J.go===1?[...J.cr,...folk]:folk)if(abs(f.x-PL.x)<.84&&abs(f.z-PL.z)<.84&&hypot(f.x-PL.x,f.z-PL.z)<.84){J.kn=X.t+1.2;J.left-=.12;J.ux+=3;J.uz-=2;S.splat();SD.bark(f,SD.L('pie','bump'),2.4);break}
+    if(v>1.1&&!(J.kn>X.t))for(const f of J.go===1?[...J.cr,...folk]:folk)if(abs(f.x-PL.x)<.84&&abs(f.z-PL.z)<.84&&hypot(f.x-PL.x,f.z-PL.z)<.84){J.kn=X.t+1.2;J.left-=.08;J.ux+=3;J.uz-=2;S.splat();SD.bark(f,SD.L('pie','bump'),2.4);break}
     if(PL.flat>0&&!J.fl){J.fl=1;J.left-=.4;S.splat()}else if(!(PL.flat>0))J.fl=0;
     const was=J.left;J.left-=out*dt;if(Math.floor(was*12)!==Math.floor(J.left*12)&&out>0)S.splat();J.part=cl(J.left,0,1);
     if(J.left<=.03){SD.fail(J,'Empty cup. Soggy pie.');return}
@@ -271,7 +295,7 @@ SD.kind('pie',{
   end(J,ok){drop();X.empty=false;
     // they stay in their queue when you have been and gone, and go when you are out of the way
     if(ok){for(const f of J.q||[]){f.jobbed=0;f.stay=0}for(const f of J.cr||[]){f.jobbed=0;f.stay=0;f.act=f.look=undefined;if(f.state==='to'||f.state==='hold')f.state='wander'}const n=J.man&&J.man.p;if(n){give(n,'pie',null,()=>[.35+.65*J.left,J.left]);made('pie','').visible=true}}},
-  close:(p,J)=>{const e=p.line.at(-1);return SD.at((p.x+e[0])/2,(p.z+e[1])/2,{y:1.2,r:5,h:.45,fov:40,note:J.left>.6?'[The queue has moved up one.]':'[The queue is pretending not to know him.]'})},
+  close:(p,J)=>{const e=p.line.at(-1);return SD.at((p.x+e[0])/2,(p.z+e[1])/2,{y:1.2,r:5,h:.45,fov:40,...from(p),note:J.left>.6?'[The queue has moved up one.]':'[The queue is pretending not to know him.]'})},
   speak:{full:'sd_queue',mid:'sd_queue',crowd:'sd_crowd',spilt:'sd_queue',spot:'sd_queue',bump:'sd_passer'},
   words:{
     offer0:['Ma pal\u2019s been in that queue since noon. He\u2019ll no leave it.','Wan pie. Wan hot cup. Carry it like it\u2019s somebody\u2019s wean.','Kick-off\u2019s when it\u2019s kick-off. He gets loud on an empty stomach.'],
