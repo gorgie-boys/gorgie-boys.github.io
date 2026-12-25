@@ -13,6 +13,7 @@ import {ticks, always} from './plug.js';
 import {toast, nag, flashRing, M, talking, touch, did, known, KEYS, keyName} from './hud.js';
 import {BK} from './bike.js';
 import * as S from './sound.js';
+import {SU} from './sun.js';
 import {write, pace, rng} from './strokefont.js';
 
 const OFF = new URLSearchParams(location.search).has('oneheart');
@@ -45,9 +46,9 @@ export const chosen = () => { const k = byId(SV.wear && SV.wear.kind); return k 
 /* ---------- a work: planned once, the same for the same seed ---------- */
 const count = {};
 let next = null;
-function makePlan(k, v, seed, team, c) {
+function makePlan(k, v, seed, team, c, big = 1) {
   const own = team ? P.COL[team] : c ? (c === 'white' ? P.COL.white : c === 'gold' ? P.COL.gold : MAROON) : P.COL.hearts;
-  const p = k.plan({v, seed, rnd: rng(seed), team: team || 'hearts', lite: LITE, cols: {own, ink: COLS.ink, white: COLS.white, gold: COLS.gold, chalk: COLS.chalk}});
+  const p = k.plan({v, seed, rnd: rng(seed), team: team || 'hearts', big, lite: LITE, cols: {own, ink: COLS.ink, white: COLS.white, gold: COLS.gold, chalk: COLS.chalk}});
   // as big as its dabs really reach, whatever it says of itself: paint past the last sheet would be cut off in a straight line
   let ex = p.w / 2, ey = p.h / 2;
   for (const s of p.stages) for (const d of s.dabs) { ex = Math.max(ex, Math.abs(d[0]) + d[2]); ey = Math.max(ey, Math.abs(d[1]) + d[2]); }
@@ -78,12 +79,27 @@ let why = '';
 const up = [];
 const mine = (s, u, y, w, hh) => up.some(q => q.s === s && Math.abs(q.u - u) < (q.w + w) / 2 - .08 && Math.abs(q.y - y) < (q.h + hh) / 2 - .06)
   || P.patches.some(p => p.team === 'hearts' && p.s === s && p.box && Math.abs(p.box.u - u) < (p.box.size + w) / 2 && Math.abs(p.box.y - y) < (p.box.size + hh) / 2);
+// Rain pipes stand off the wall and are in no list it carries, so this works out where facade.js has put them: one near the start of a front, one every
+// eleven metres or so on a pier between two windows, and at the ends of a row of shops. A word goes beside a pipe where there is wall for it, not behind it
+const pipes = new WeakMap();
+function pipesOn(s) {
+  let l = pipes.get(s); if (l) return l;
+  l = []; pipes.set(s, l);
+  if (!(s.b >= 0) || s.L <= 5) return l;
+  const ar = s.ar || [], n = Math.max(1, Math.round(s.L / 11));
+  if (ar.some(a => /sign|shutter/.test(a[5]))) { l.push(.11); if (s.L > 16) l.push(s.L - .11); return l; }
+  l.push(Math.min(.42, s.L * .1));
+  const c = [...new Set(ar.filter(a => a[5] === 'glass').map(a => Math.round((a[0] + a[1]) * 5) / 10))].sort((a, b) => a - b); let gap = 9;
+  for (let i = 1; i < c.length; i++) if (c[i] - c[i - 1] > 1.6) gap = Math.min(gap, c[i] - c[i - 1]);
+  if (gap < 9) { const pitch = s.L / Math.max(1, Math.round(s.L / gap)); for (let i = 1; i < n; i++) { const u = Math.round(s.L * i / n / pitch) * pitch; if (u > 1.5 && u < s.L - 1.5) l.push(u); } }
+  return l;
+}
 function room(h, w, hh, where, g) {
   why = '';
   const s = h.s, W2 = w / 2 + .04, H2 = hh / 2 + .04, lowest = g + H2 + .2;
   const c = Math.max(lowest, Math.min(h.y, Math.max(lowest, g + 2.45 - H2)));
   const ys = where === 'high' ? [g + 2.85 + H2 - .4, g + 2.6 + H2 - .4, g + 3.1 + H2 - .4] : [c, c - .25, c + .25, c + .5];
-  const us = where === 'blank' || w > 2.4 ? [0, .4, -.4, .8, -.8, 1.2, -1.2, 1.6, -1.6, 2, -2] : [0, .3, -.3, .6, -.6, .9, -.9];
+  const us = where === 'blank' || w > 2.4 ? [0, .4, -.4, .8, -.8, 1.2, -1.2, 1.6, -1.6, 2, -2] : [0, .3, -.3, .6, -.6, .9, -.9, 1.2, -1.2];
   const ni = Math.max(5, Math.ceil(w / .28) + 1), nj = Math.max(4, Math.ceil(hh / .28) + 1);
   let best = null;
   for (const du of us) for (const y of ys) {
@@ -98,7 +114,8 @@ function room(h, w, hh, where, g) {
     if (bad || hi - lo > .17) continue;
     if (mine(s, u, y, w, hh)) { why = 'mine'; continue; }
     if (where === 'blank' && (gl || mats.size > 1 || hi - lo > .03)) continue;
-    const cost = Math.abs(du) * .8 + Math.abs(y - ys[0]) + (hi - lo > .03 ? 1.1 : 0) + gl / (ni * nj) * 1.4 + (mats.size > 1 ? .5 : 0);
+    const inWay = pipesOn(s).some(q => Math.abs(q - u) < w / 2 + .05);
+    const cost = (inWay ? 1.8 : 0) + Math.abs(du) * .8 + Math.abs(y - ys[0]) + (hi - lo > .03 ? 1.1 : 0) + gl / (ni * nj) * 1.4 + (mats.size > 1 ? .5 : 0);
     if (!best || cost < best.cost) best = {cost, u, y, hi};
   }
   return best && {s, u: best.u, y: best.y, off: best.hi};
@@ -236,10 +253,11 @@ function begin(h) {
   return true;
 }
 // the dabs for the progress made since the last frame; the paint never falls behind the hand, the hand waits for it
-// heat, for a kind: 4 is a tag, which nobody minds more than another; at 14 whoever is already watching you makes up their mind half as fast again
+// heat, for a kind: at 8 whoever is watching makes up their mind as fast as they do over a heart (polis.js: .3 or .6 every .3 s, and 1.2 is enough).
+// A tag (4) takes them half as long again, a piece (10) or a throw-up (12) a third less from across the street
 function run(s, was) {
-  const more = (of(s.job.kind.heat, s.job.st) - 4) * .05 * (s.t - was) * s.T;
-  if (more > 0) for (const f of folk) if (f.pw > 0) f.pw += more;
+  const ht = of(s.job.kind.heat, s.job.st) - 8, more = ht * (ht > 0 ? .28 : .09) * (s.t - was) * s.T;
+  if (more) for (const f of folk) if (f.pw > 0) f.pw = Math.max(.01, f.pw + more);
   const J = s.job, D = J.plan.stages[J.st].dabs, n = D.length;
   let i1 = s.t >= 1 ? n : Math.min(n, Math.floor(s.t * n));
   if (i1 - J.i > CAP) { i1 = J.i + CAP; s.t = Math.min(s.t, i1 / n); }
@@ -247,6 +265,7 @@ function run(s, was) {
   lay(J, J.st, J.i, i1);
   const q = D[i1 - 1]; s.at = at(J.h, q[0], q[1]); s.p = J.sheets[0]; J.i = i1;
 }
+let weather = 0;
 function done(s) {
   const J = s.job, k = J.kind, st = J.plan.stages[J.st], last = J.st >= J.plan.stages.length - 1;
   for (const p of J.sheets) p.kind = k.id;
@@ -258,8 +277,10 @@ function done(s) {
     G.push(J.rec);
     // no more than 14 in one part of town and 60 in all: the oldest weather away
     const here = G.filter(g => g.k === TILE.k);
-    if (here.length > 14) G.splice(G.indexOf(here[0]), 1);
-    while (G.length > 60) G.shift();
+    let old = 0;
+    if (here.length > 14) { G.splice(G.indexOf(here[0]), 1); old = 1; }
+    while (G.length > 60) { G.shift(); old = 1; }
+    if (old && !weather) { weather = 1; nag('That\u2019s a lot of paint. Your oldest here will fade.'); }
   }
   if (last) up.push({s: sg, u: J.h.u, y: J.h.y, w: J.plan.w, h: J.plan.h});
   if (last) { delete J.rec.st; const i = open.indexOf(J); if (i >= 0) open.splice(i, 1); } else J.rec.st = J.st;
@@ -277,7 +298,7 @@ let gritty = null;
 function grit(c) {
   if (gritty) return gritty;
   const t = document.createElement('canvas'), n = t.width = t.height = 256, x = t.getContext('2d'), I = x.createImageData(n, n), R = rng(7);
-  for (let i = 0; i < n * n; i++) { const v = R(), u = R(); I.data[i * 4 + 3] = v < .20 ? 225 : v < .50 ? 130 * u : 25 * u; }
+  for (let i = 0; i < n * n; i++) { const v = R(), u = R(); I.data[i * 4 + 3] = v < .15 ? 200 : v < .45 ? 110 * u : 20 * u; }
   x.putImageData(I, 0, 0); return gritty = c.createPattern(t, 'repeat');
 }
 function drawGuide(nx) {
@@ -294,13 +315,13 @@ function drawGuide(nx) {
     c.beginPath(); s.forEach(([x, y], i) => { const X0 = (x / pl.w + .5) * w, Y0 = (.5 - y / pl.h) * h; i ? c.lineTo(X0, Y0) : c.moveTo(X0, Y0); });
     // a letter that stands in front of the last one hides that part of it, as it will in paint
     if (ring) { c.closePath(); c.globalCompositeOperation = 'destination-out'; c.fill(); c.globalCompositeOperation = 'source-over'; }
-    for (const [wide, ink] of [[.036, 'rgba(24,18,20,.42)'], [.021, 'rgba(255,253,244,1)']]) { c.lineWidth = Math.max(1.5, wide * q); c.strokeStyle = ink; c.stroke(); }
+    for (const [wide, ink] of [[.052, 'rgba(20,15,17,.34)'], [.038, 'rgba(20,15,17,.72)'], [.022, 'rgba(255,253,244,1)']]) { c.lineWidth = Math.max(1.5, wide * q); c.strokeStyle = ink; c.stroke(); }
   }
   // chalk catches on the high points of the stone and skips the rest
   c.globalCompositeOperation = 'destination-out'; c.fillStyle = grit(c); c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'source-over';
   if (!guide) {
     const t = new THREE.CanvasTexture(gcv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-    guide = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshLambertMaterial({map: t, emissive: 0x6a6862, emissiveMap: t, transparent: true, opacity: .72, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4}));
+    guide = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshLambertMaterial({map: t, emissive: 0x7c7a74, emissiveMap: t, transparent: true, opacity: .86, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4}));
     guide.matrixAutoUpdate = false; guide.frustumCulled = false; guide.renderOrder = 4; guide.visible = false; X.scene.add(guide);
   } else { if (resize) guide.material.map.dispose(); guide.material.map.needsUpdate = true; }
   gFor = nx;
@@ -422,19 +443,44 @@ function makeRoom() {
   P.patches.splice(P.patches.indexOf(b), 1); b.m.removeFromParent(); b.m.geometry.dispose(); b.m.material.dispose(); b.ta.dispose(); b.tb.dispose();
   return P.patches.length < FULL;
 }
-// dry at once, sending only the part of the sheet that has paint on it. until: when this frame's time is up. True when it is done
+// While a work is being put back its sheets are held as they are on the screen: nobody sees half a word being written
+const still = () => {}, hold = p => { if (!Object.hasOwn(p, 'tick')) p.tick = still; }, free = p => { if (p.tick === still) delete p.tick; };
+// dry at once. until: when this frame's time is up. True when it is done
 function dry(p, until = Infinity) {
   for (p.dn = p.dn || 0; p.dr.length && p.dn < 500; p.dn++) { if (performance.now() > until) return false; p.flow(.05); }
-  p.dn = 0; p.dr = []; p.wetT = 0;
-  if (p.wet) { p.wet.fill(0); if (p.bb[2] >= p.bb[0]) p.wide(p.d, ...p.bb); p.tick(0); }
-  p.m.visible = true;
+  p.dn = 0; p.dr = []; p.wetT = 0; if (p.wet) p.wet.fill(0);
   return true;
 }
-function tickBack(dt) {
+// what has been written goes to the screen: only the part of the sheet that has paint on it
+function send(p) { free(p); if (p.wet) { if (p.bb[2] >= p.bb[0]) p.wide(p.d, ...p.bb); p.tick(0); } }
+// Hearts are put back first, by claims.js, and nothing can be put up over a heart: so one that lies on a work was painted over it, and goes on again
+// over it, dab for dab as paint.js has them (redraw, wholeHeart)
+function heartsOver(j) {
+  const o = [];
+  for (const h of Array.isArray(SV.hearts) ? SV.hearts : []) {
+    if ((h.k || '0_0') !== TILE.k || h.boss || !Number.isFinite(h.x)) continue;
+    const w = wallOf(h), z = h.sz || 1.5;
+    if (!w || w.s !== j.h.s || Math.abs(w.u - j.h.u) > (j.plan.w + z) / 2 || Math.abs(h.y - j.h.y) > (j.plan.h + z) / 2) continue;
+    if (h.d && h.d.p) {
+      const p = h.d.p, g = Math.max(3, h.d.r * 120), q = [[p[0], p[1]]], S9 = Math.max(.02, h.d.r / 1.25);
+      for (let i = 2; i < p.length; i += 2) { const x = p[i - 2], y = p[i - 1], X9 = p[i] - x, Y9 = p[i + 1] - y, l = Math.hypot(X9, Y9), n = l < 50 ? Math.max(1, Math.ceil(l / g - 1e-6)) : 1; for (let k = 1; k <= n; k++) q.push([x + X9 * k / n, y + Y9 * k / n]); }
+      const a = Math.min(1.6, Math.max(.5, h.d.a * p.length / 2 / q.length));
+      for (const [x, y] of q) o.push([w.u + x / 100, h.y + y / 100, S9, a]);
+    } else for (let t = 0, d = P.heartStep(z) * 2; t < 1; t += d) { const [x, y, r] = P.heartAt(t, z); o.push([w.u + x * z / 2, h.y + (y + .06) * z / 2, r * .46, .52 * 1.24 * (t < .42 ? .62 : .9)]); }
+  }
+  return o;
+}
+function layHeart(j, [u, y, sg, a]) {
+  for (const p of j.sheets) {
+    if (Math.abs(u - p.u) > HALF + sg * 2.9 || Math.abs(y - p.y) > HALF + sg * 2.9) continue;
+    const sk = p.sk; p.sk = SPARE; ours = true; try { p.jet(u, y, sg, a, P.COL.hearts); } finally { p.sk = sk; ours = false; }
+  }
+}
+function tickBack(dt, ms = Math.min(4, dt * 240)) {
   if (tile !== TILE.k) { tile = TILE.k; todo = graf().filter(g => g.k === tile); open.length = up.length = theirs.length = 0; rj = null; rT = 1; next = null; }
   if (!todo.length && !theirs.length && !rj) return;
-  if (PL.on || PL.was || X.sten) { for (const j of rj ? [rj, ...theirs] : theirs) for (const p of j.sheets) p.m.visible = true; return; }    // never while you are painting
-  const until = performance.now() + Math.min(4, dt * 240);     // four thousandths of a second a frame at 60 a second, two at 120
+  if (PL.on || PL.was || X.sten) { for (const j of rj ? [rj, ...theirs] : theirs) for (const p of j.sheets) { free(p); p.m.visible = true; } return; }    // never while you are painting
+  const until = performance.now() + ms;     // four thousandths of a second a frame at 60 a second, two at 120
   if (!rj) {
     if ((rT -= dt) > 0) return; rT = .5;
     let g = null, bd = 6400;
@@ -459,10 +505,17 @@ function tickBack(dt) {
     if (!l.length) rj = null;
     return;
   }
+  for (const p of rj.sheets) hold(p);
   while (performance.now() < until) {
     if (rj.st >= rj.upto) {
-      rj.left ||= rj.sheets.slice();
-      if (rj.left.length) { const p = rj.left[0]; if (!dry(p, until)) return; p.kind = rj.kind.id; rj.left.shift(); return; }
+      if (!rj.team && !rj.left) {
+        const o = rj.over ||= heartsOver(rj);
+        while (o.length > (rj.oi | 0)) { if (performance.now() > until) return; layHeart(rj, o[rj.oi = rj.oi | 0]); rj.oi++; }
+      }
+      // sheets nobody can see yet are sent one a frame; those on the wall already wait for them, and all of it is there at once
+      rj.left ||= rj.sheets.slice().sort((a, b) => a.m.visible - b.m.visible);
+      if (rj.left.length) { const p = rj.left[0]; if (!dry(p, until)) return; p.kind = rj.kind.id; if (!p.m.visible) send(p); rj.left.shift(); return; }
+      for (const p of rj.sheets) { if (p.tick === still) send(p); p.m.visible = true; }
       if (rj.team) { for (const p of rj.sheets) sign(p, rj); rj = null; rT = .1; return; }
       if (rj.st < rj.plan.stages.length) open.push(rj); else up.push({s: rj.h.s, u: rj.h.u, y: rj.h.y, w: rj.plan.w, h: rj.plan.h});
       rj = null; rT = .1; return;
@@ -491,28 +544,80 @@ export function rival(h, team, id, v = 0, seed = 1) {
   return best;
 }
 
+/* ---------- theirs, the ones the district came with ---------- */
+// paint.js writes those in a typeface. Each is done again on its own sheet, by hand: same place, same team, same word, still the same mark to a job, to
+// the map and to whoever paints over it. The old one stays on the screen until the new one is whole
+const marks = [], seen9 = new WeakSet();
+let mk = null, mT = 0, pool = null;             // pool: the last one's working arrays, used again for the next (14 MB: new ones each time would be felt)
+// one the player covered on another day: turf.js puts the heart back on it
+const covered = p => { const l = SV.best && SV.best.tg && SV.best.tg[TILE.k]; if (l) for (let i = 0; i < l.length; i += 2) if (Math.abs(l[i] - p.px) < 3 && Math.abs(l[i + 1] - p.pz) < 3) return true; return false; };
+const theirsStill = p => P.patches.includes(p) && p.team !== 'hearts' && p.last !== 'hearts';
+function tickMarks(dt) {
+  if (!mk) {
+    if ((mT -= dt) <= 0) {
+      mT = .25;
+      for (const p of P.patches) if (!seen9.has(p)) { seen9.add(p); if (p.tag && !p.kind && WORDS[p.team] && p.team !== 'hearts' && !covered(p)) marks.push(p); }
+    }
+    if (!marks.length || !byId('tag')) { if (!marks.length) pool = null; return; }
+    let b = 0, bd = 1e9; marks.forEach((p, i) => { const d = (p.px - PL.x) ** 2 + (p.pz - PL.z) ** 2; if (d < bd) { bd = d; b = i; } });
+    const [p] = marks.splice(b, 1);
+    if (!theirsStill(p)) return;
+    // the word it had, as far as its length tells
+    const id = 1 + Math.floor(Math.abs(p.px * 31 + p.pz * 17)), v = p.team === 'hibs' ? p.tag > 2 ? 0 : p.tag > 1.5 ? 1 : 2 : id % 2;
+    mk = {p, plan: makePlan(byId('tag'), v, id, p.team, null, 1.34), i: 0, bb: p.bb.slice(), on: 0};
+    return;
+  }
+  const {p, plan} = mk, until = performance.now() + (X.on ? Math.min(4, dt * 240) : 9), D = plan.stages[0].dabs, c = P.COL[p.team];
+  if (!mk.on) {
+    if (!theirsStill(p) || p.dr.length) { mk = null; return; }
+    // a clean sheet; what is on the screen stays there
+    hold(p); p.sleep(); p.used = 0;
+    if (pool) { [p.cov, p.film, p.wet, p.col] = pool; pool = null; p.cov.fill(0); p.film.fill(0); p.wet.fill(0); } else p.wake();
+    p.first(c); p.bb = [N, N, -1, -1]; p.clean(); mk.on = 1; return;
+  }
+  if (!P.patches.includes(p)) { mk = null; return; }
+  const sk = p.sk; p.sk = SPARE; ours = true;
+  try { while (mk.i < D.length && performance.now() < until) { const d = D[mk.i++]; if (d[3] > 0) p.dot(p.u + d[0], p.y + d[1], d[2], c, d[3]); } } finally { p.sk = sk; ours = false; }
+  if (mk.i < D.length || !dry(p, until)) return;
+  if (mk.bb[2] >= mk.bb[0]) p.wide(p.d, ...mk.bb);
+  if (LITE) p.kind = 'tag';                        // a phone has no sheets to spare for doing it a third time as a throw-up (g_piece.js)
+  const a = [p.cov, p.film, p.wet, p.col]; send(p); if (!p.cov && a[0]) pool = a; mk = null;
+}
+
 /* ---------- the tag: a name written fast, underlined, with a flick ---------- */
 const WORDS = {hearts: ['JAMBOS', 'GORGIE', 'GBOYS'], hibs: ['HIBEES', 'LEITH', 'HFC'], celtic: ['HOOPS', 'BHOYS']};
 // corners cut once, as a quick hand cuts them
 const loose = s => { if (s.length < 3) return s; const o = [s[0]]; for (let i = 0; i < s.length - 1; i++) { const [a, b] = s[i], [c, d] = s[i + 1]; if (i) o.push([a + (c - a) * .22, b + (d - b) * .22]); if (i < s.length - 2) o.push([a + (c - a) * .78, b + (d - b) * .78]); } o.push(s[s.length - 1]); return o; };
-const ROOM = {JA: .06, AM: .17, MB: .15, BO: .07, OS: .05, OR: .07, RG: .06};       // letters that lean into each other, in heights
+const ROOM = {GB: .17, JA: .06, AM: .17, MB: .19, BO: .07, OS: .05, OR: .07, RG: .06};       // letters that lean into each other, in heights
+// whose hand it is: how far it leans, how broad its letters are, how heavy the line. Ours is one hand; theirs are three people
+const OURS = {slant: .22, wide: 1, r: 1}, THEIRS = [{slant: -.1, wide: 1.1, r: 1.06}, {slant: .4, wide: .88, r: .92}, {slant: .1, wide: .98, r: 1}];
+// how it ends: 0 a line under it with a flick, 1 an arrow under it, 2 no line but three dots after it, 3 two quick lines, there and back
+function flourish(e, x, hh, turn) {
+  const b = -hh / 2 - .085, L = l => l.map(turn);
+  if (e === 1) return [L([[-.02, b], [x * .5, b + .008], [x + .1, b + .02]]), L([[x + .01, b + .085], [x + .115, b + .02], [x + .02, b - .05]])];
+  if (e === 2) return [0, 1, 2].map(i => L([[x + .05 + i * .1, .035 - hh / 2 + i * .012]]));
+  if (e === 3) return [L([[-.03, b + .01], [x * .5, b + .006], [x + .05, b + .02]]), L([[x * .97, b - .05], [x * .6, b - .066], [x * .3, b - .07]])];
+  return [L([[-.03, b], [x * .55, b + .01], [x * .96, b + .017], [x + .03, b + .04], [x + .07, b + .085], [x + .09, b + .145]])];
+}
 function tagPlan(o) {
-  const list = WORDS[o.team] || WORDS.hearts, word = list[o.v % list.length], R = o.rnd;
-  const hh = .33 + R() * .04, slant = .22 + R() * .1; let L = [], x = 0;
+  const list = WORDS[o.team] || WORDS.hearts, word = list[o.v % list.length], R = o.rnd, us = o.team === 'hearts' || !WORDS[o.team], big = o.big || 1;
+  const hand = us ? OURS : THEIRS[Math.floor(R() * 3) % 3], end = us ? (o.v + (R() < .35 ? 3 : 0)) % 4 : Math.floor(R() * 4) % 4;
+  const hh = .33 + R() * .04, slant = hand.slant + (R() - .5) * .08; let L = [], x = 0;
   for (let n = 0; n < word.length; n++) {
     const ch = word[n];
-    const k = (x ? .88 : 1.12) + R() * .16, g = write(ch, {h: hh * k, slant}), body = g.w - slant * hh * k, dy = (R() - .5) * .03 + (hh * k - hh) / 2;
-    for (const s of g.strokes) L.push(loose(s.map(([a, b]) => [x + body / 2 + a, b + dy])));
-    x += body + hh * (R() * .05 - .02 + (ROOM[ch + word[n + 1]] || .03));
+    const k = (x ? .88 : 1.12) + R() * .16, g = write(ch, {h: hh * k, slant}), body = (g.w - Math.abs(slant) * hh * k) * hand.wide, dy = (R() - .5) * .03 + (hh * k - hh) / 2;
+    for (const s of g.strokes) L.push(loose(s.map(([a, b]) => [x + body / 2 + a * hand.wide, b + dy])));
+    x += body + hh * (R() * .05 - .02 + (ROOM[ch + word[n + 1]] || .09) + (hand.wide < .95 ? .05 : 0));
   }
   // middle it, tip it up a little to the right, and keep it inside a metre and a third
-  const tilt = .03 + R() * .05, f = Math.min(1, 1.36 / x), cs = Math.cos(tilt) * f, sn = Math.sin(tilt) * f, turn = ([a, b]) => { a -= x / 2; return [a * cs - b * sn, a * sn + b * cs + .05]; };
+  const tilt = .03 + R() * .05, f = Math.min(1, 1.36 / x) * big, cs = Math.cos(tilt) * f, sn = Math.sin(tilt) * f, up = end === 2 ? -.01 : .05, mid = x / 2 + (end === 2 ? .12 : 0);
+  const turn = ([a, b]) => { a -= mid; return [a * cs - b * sn, a * sn + b * cs + up * big]; };
   L = L.map(s => s.map(turn));
-  const under = [turn([-.03, -hh / 2 - .085]), turn([x * .55, -hh / 2 - .075]), turn([x * .96, -hh / 2 - .068]), turn([x + .03, -hh / 2 - .045]), turn([x + .07, -hh / 2]), turn([x + .09, -hh / 2 + .06])].map(([a, b]) => [a, b - .05]);
-  const dabs = [], r = (.036 + R() * .008) * (LITE ? .78 : .92);
+  const last = flourish(end, x, hh, turn), dabs = [], r = (.036 + R() * .008) * (LITE ? .78 : .92) * hand.r * (1 + (big - 1) * .8);
   pace(L, {r, flow: .8, ci: 0, speed: 1.6, ends: .5, wob: .006, rnd: R, dwell: 1}, dabs);
-  pace([under], {r: r * 1.12, flow: .92, ci: 0, speed: 1.9, ends: .55, wob: .008, taper: .72, rnd: R, dwell: 1}, dabs);
-  return {w: 1.5, h: .62, cols: [o.cols.own], stages: [{name: 'Tag', dabs}], guide: [...L, under]};
+  if (end === 2) pace(last, {r: r * .95, flow: .8, ci: 0, rnd: R, dwell: 2}, dabs);
+  else pace(last, {r: r * 1.08, flow: .9, ci: 0, speed: 1.9, ends: .55, wob: .008, taper: end === 1 ? .95 : .72, rnd: R, dwell: 1}, dabs);
+  return {w: 1.5, h: .62, cols: [o.cols.own], stages: [{name: 'Tag', dabs}], guide: [...L, ...(end === 2 ? last.map(([[a, b]]) => [[a - .012, b], [a + .012, b]]) : last)]};
 }
 
 /* ---------- the wall under the paint ---------- */
@@ -525,11 +630,14 @@ const EVEN = new THREE.DataTexture(new Uint8Array([128]), 1, 1, THREE.RedFormat)
 const SWAP = [
   ['uniform sampler2D film,wn;', 'uniform sampler2D film,wn,wd;float wD=1.;'],
   ['pN=texture2D(wn,vU1).xyz*2.-1.;', `{const float e=${(1 / WN).toFixed(6)};wD=texture2D(wd,vMapUv).r*1.9922;
-    vec2 dg=vec2(texture2D(wd,vMapUv+vec2(e,0.)).r-texture2D(wd,vMapUv-vec2(e,0.)).r,texture2D(wd,vMapUv+vec2(0.,e)).r-texture2D(wd,vMapUv-vec2(0.,e)).r);
-    pN=hug>.5?texture2D(wn,vU1).xyz*2.-1.:normalize(vec3(-dg*1.5,1.));wD=mix(1.,wD,min(1.,vCav*10.)*(hug>.5?.35:1.));}`],
+    vec4 q4=vec4(texture2D(wd,vMapUv+vec2(e,0.)).r,texture2D(wd,vMapUv-vec2(e,0.)).r,texture2D(wd,vMapUv+vec2(0.,e)).r,texture2D(wd,vMapUv-vec2(0.,e)).r);
+    vec2 dg=vec2(q4.x-q4.y,q4.z-q4.w)*smoothstep(.62,.92,min(wD,min(min(q4.x,q4.y),min(q4.z,q4.w))*1.9922));
+    pN=hug>.5?texture2D(wn,vU1).xyz*2.-1.:normalize(vec3(-dg*.8,1.));wD=mix(1.,wD,min(1.,vCav*10.)*(hug>.5?.35:1.));}`],
   ['(1.-pN.z)*1.9+', '(hug>.5?(1.-pN.z)*1.9:max(0.,1.-wD)*1.5/max(vCav,.1))+'],
   // a joint is darker through the paint too, and the grain never quite goes: spray is thin
   ['diffuseColor.rgb*=mix(1.,.80,pW)*', 'diffuseColor.rgb*=mix(1.,clamp(wD,.3,1.16),.92*exp(-pF*.16))*mix(1.,.80,pW)*'],
+  // the coat's own edge: a thin skin of paint, not icing
+  ['tdir*(w.x-g.x*1.15)+vec3(0.,1.,0.)*(w.y-g.y*1.15)', 'tdir*(w.x-g.x*.7)+vec3(0.,1.,0.)*(w.y-g.y*.7)'],
   ['mix(vCav*.75*exp(-pF*.5),1.,hug)', 'mix(min(1.,vCav*10.)*exp(-pF*.2)*(1.-.65*pW),1.,hug)'],
   // wet, but not a mirror: a shine narrower than a point of the screen is a white spark that comes and goes
   [',.07,smoothstep(.05,.7,pW)', ',.24,smoothstep(.05,.7,pW)'],
@@ -566,12 +674,15 @@ function ready9() {
   try { gl9.setRenderTarget(seenRT); gl9.compileAsync(q, X.cam, X.scene).then(go, go); } catch (e) { go(); } finally { gl9.setRenderTarget(rt); }
 }
 const CC = new THREE.Color();
+// where the sun's shadow maps would lie if they covered nothing (sun.js): with these in place nobody's shadow on the wall gets into the picture
+const BARE = Array(4).fill(new THREE.Matrix4().set(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1));
 function lookAt(p) {
   const r = gl9, s = p.s, sc = X.scene, sm = r.shadowMap, c = wallCam, D = .3;
   c.position.set(p.px + s.nx * D, p.y, p.pz + s.nz * D); c.lookAt(p.px, p.y, p.pz); c.updateMatrixWorld(true);
   const w = p.wdT || (p.wdT = rt9(WN, {format: THREE.RedFormat, anisotropy: 4}));
   const was = [sc.background, sm.autoUpdate, sm.needsUpdate, r.getRenderTarget(), r.getClearAlpha(), r.autoClear, sc.matrixWorldAutoUpdate], hid = [];
   r.getClearColor(CC);
+  const maps = SU.shM.value; SU.shM.value = BARE;
   for (const o of [guide, ...P.patches.map(q => q.m)]) if (o && o.visible) { o.visible = false; hid.push(o); }
   sc.background = null; sm.autoUpdate = sm.needsUpdate = false; sc.matrixWorldAutoUpdate = false; r.autoClear = true;
   try {
@@ -581,6 +692,7 @@ function lookAt(p) {
   } finally {
     [sc.background, sm.autoUpdate, sm.needsUpdate] = was; r.setRenderTarget(was[3]); r.setClearColor(CC, was[4]); r.autoClear = was[5]; sc.matrixWorldAutoUpdate = was[6];
     for (const o of hid) o.visible = true;
+    SU.shM.value = maps;
   }
 }
 function tickWall() {
@@ -608,6 +720,8 @@ if (!OFF) {
   ticks.push(function designs(dt) { tickGuide(dt); tickBack(dt); });
   ticks.push(function wallUnderPaint() { tickWall(); });
   always.push(function designCard(dt) { tickCard(dt); });
+  always.push(function theirMarks(dt) { tickMarks(dt); });
+  always.push(function backAtTitle(dt) { if (all && !X.on && M.on && M.kind === 'title' && X.scene) tickBack(dt, 9); });
   addEventListener('keydown', e => { if (e.code === keyOf() && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) cycle(); });
   Promise.all(['g_letters', 'g_stencil', 'g_piece'].map(m => import(`./${m}.js`).catch(() => 0))).then(() => { all = 1; });
   if (new URLSearchParams(location.search).has('test')) window.DES = {KINDS, chosen, room, upcoming, open, up, rival, graf, cycle, state: () => ({todo: todo.length, theirs: theirs.length, rj: !!rj, tile})};
