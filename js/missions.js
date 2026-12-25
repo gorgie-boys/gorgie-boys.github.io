@@ -1,7 +1,7 @@
 // The jobs themselves: what you have to do, what gets in the way, and how you know it is done.
 import * as THREE from 'three';
 import {PL,X,keys,fans,folk,cl,R,pick,turn} from './state.js';
-import {W,H,cell,footY,near,pushOut,rayWall} from './world.js';
+import {W,H,cell,footY,near,pushOut,rayWall,inside} from './world.js';
 import {T as TILE} from './tile.js';
 import {GROUND} from './stadium.js';
 import {top as hillTop} from './hill.js';
@@ -43,8 +43,22 @@ const front=h=>[h.x+h.s.nx*1.5,h.z+h.s.nz*1.5];
 // a corner you can't see round, near a point
 const corner=(x,z,min,max)=>{const c=X.nodes.filter(k=>{const d=Math.hypot(k.x-x,k.z-z);return d>min&&d<max}),h=c.filter(k=>!clear(k.x,k.z,PL.x,PL.z)&&gap(k,PL)>14);const k=h.length?pick(h):c.length?c.reduce((a,b)=>gap(a,PL)>gap(b,PL)?a:b):{x:x+min,z};return[k.x,k.z]};
 // somewhere in front of you, in plain sight
-const inView=d=>{for(let i=0;i<30;i++){const a=PL.yaw+Math.PI+(i%2?1:-1)*(i>>1)*.22,x=PL.x+Math.sin(a)*d,z=PL.z+Math.cos(a)*d;if(cell(x,z)!==2&&clear(x,z,PL.x,PL.z)){const q=openAt(x,z,4);if(clear(q[0],q[1],PL.x,PL.z))return q}}return openAt(PL.x-Math.sin(PL.yaw)*d,PL.z-Math.cos(PL.yaw)*d)};
+const inView=d=>{const F=X.flow;F.to(PL.x,PL.z);for(let i=0;i<30;i++){const a=PL.yaw+Math.PI+(i%2?1:-1)*(i>>1)*.22,x=PL.x+Math.sin(a)*d,z=PL.z+Math.cos(a)*d;if(cell(x,z)!==2&&clear(x,z,PL.x,PL.z)){const q=openAt(x,z,4),j=F.id(q[0],q[1]);/* in plain sight, and no long way round from there to you */if(clear(q[0],q[1],PL.x,PL.z)&&j>=0&&F.d[j]<d&&walk(F,...q))return q}}return joined(F,PL)||openAt(PL.x-Math.sin(PL.yaw)*d,PL.z-Math.cos(PL.yaw)*d)};
 const mine=f=>{f.jobbed=1;f.stay=f.stay||1;return f},foes=()=>fans.filter(f=>f.jobbed&&f.team!=='hearts'&&!/down|flee|sit/.test(f.state));
+// can he really get there on foot? The way round (Flow) knows houses and parked cars, but not railings and garden walls, and those stop him all the same:
+// so his walk is gone through here half a metre at a time, with the rule that stops him. How many metres it is, or 0 if he would stick
+function walk(F,x,z){const v={},q={x,z};let b=1e9,st=0;for(let m=.5;m<130;m+=.5){const i=F.id(q.x,q.z),k=i<0?65535:F.d[i];if(k<=3)return m;if(k<b){b=k;st=0}else if(++st>14)return 0;
+    if(k>=65535||!F.dir(q.x,q.z,v))return 0;q.x+=v.x*.5;q.z+=v.z*.5;pushOut(q,.34);if(inside(q.x,q.z))return 0}return 0}
+// where a rival comes from: a corner some 36 metres of street from T, where the way F leads, that he can walk from (by the way G as well, if there is one),
+// and where you cannot see him turn up. any: in plain sight if there is nowhere else; not: places that have been tried
+function joined(F,T,G,any,not){const fx=-Math.sin(PL.yaw),fz=-Math.cos(PL.yaw),l=[];for(const n of X.nodes){const i=F.id(n.x,n.z),p=gap(n,PL);if(i<0||F.d[i]>75||p<14||gap(n,T)<14||not&&not.some(q=>Math.hypot(n.x-q[0],n.z-q[1])<9))continue;
+    const seen=clear(n.x,n.z,PL.x,PL.z)&&((n.x-PL.x)*fx+(n.z-PL.z)*fz)/p>.15;if(!seen||any)l.push([Math.abs(F.d[i]*1.6-36)+R()*12+(seen?900:0),n])}
+  l.sort((a,b)=>a[0]-b[0]);for(const[,n]of l.slice(0,30)){const q=openAt(n.x,n.z,8);if(walk(F,...q)&&(!G||walk(G,...q)))return q}return null}
+// nobody a job is waiting on stays away. A rival who has not got near in twenty seconds is brought round to such a corner (not while you are looking at him,
+// unless he has stood stuck in plain sight a good while longer); one who cannot be got there in three goes gives it up, so that the job goes on without him
+function muster(l,dt,w){for(const f of l){const sp=w&&f.state==='spray',T=sp?w:PL,F=sp&&f.fl||X.flow,m=f.tg;/* (ten metres off behind a railing is not here) */if(gap(f,T)<4.5||f.d<4.5||m&&m!==PL&&m.x!==undefined&&gap(f,m)<4.5){f.far=0;continue}if((f.far=(f.far||0)+dt)<20)continue;
+    const p=f.d||.01,seen=f.los&&p<60&&(-(f.x-PL.x)*Math.sin(PL.yaw)-(f.z-PL.z)*Math.cos(PL.yaw))/p>.15;if(seen&&(f.far<32||f.v>.8))continue;if((f.n9=(f.n9||0)+1)>3){f.far=0;f.run();continue}
+    if(F===X.flow)F.to(PL.x,PL.z);const q=joined(F,T,null,f.far>=32,f.q9);if(!q){f.far=12;continue}(f.q9=f.q9||[]).push(q);/* and he keeps to that way, instead of coming straight at you over a railing */f.pin=X.t+30;f.x=q[0];f.z=q[1];f.jx=undefined;f.jn=0;f.node=null;f.far=0;if(f.state==='to')f.state='chase';if(sp)f.t=0}}
 function gang(team,n,at,o={}){const l=spawn(team,n,{at,r:1.7,...o});for(const f of l){mine(f);f.state=o.state||'chase';f.lost=-1e6;f.cd=1+R()}return l}
 // one of your own, standing with you
 function mate(k,slot){const n=who(k),b=WHO[k];let at=n&&n.d<60?[n.x,n.z]:openAt(PL.x+Math.sin(PL.yaw)*4+slot,PL.z+Math.cos(PL.yaw)*4+slot);if(n)n.hide=true;return mine(new Fan('hearts',at[0],at[1],'mates',{name:b[1],scale:b[2],slot,state:'mate',shirt:true}))}
@@ -89,7 +103,7 @@ shutter:{h:null,p:null,
   painted(J,p){if(J.st)return;const h=this.h;if(h&&Math.hypot(p.px-h.x,p.pz-h.z)>3)return;J.st=1;J.w=3.1;J.t=[];J.line=''},
   tick(J,dt){const h=this.h;if(J.st===0){const d=far(h.x,h.z);/* not till the paint can reach it: told to paint from further off, you hold the key and nothing comes */J.line=d<2.6||d<4&&PL.wall?'Paint a heart over it':'Walk to the shutter';J.hint=d<4&&PL.wall&&!X.sten?K('heart','Hold'):'';/* a heart that is on it already (you are having another go) counts, also when it went on beside the tag: the can will not paint there twice */if(!X.sten&&P.patches.some(p=>p.team==='hearts'&&(p===this.p||Math.hypot(p.px-h.x,p.pz-h.z)<=3)))this.painted(J,{px:h.x,pz:h.z});return}
     if(J.st===1){if((J.w-=dt)>0)return;J.st=2;talk('shug','shutter_mid',J.g.mid,{end(){const a=inView(15),f=J.f=mine(new Fan('hibs',a[0],a[1],'first',{state:'to',shirt:true}));f.to=[PL.x-Math.sin(PL.yaw)*2,PL.z-Math.cos(PL.yaw)*2];f.pace=3.2;f.then='chase';f.hp=f.max=46;f.cd=.7;speak(f,'hibs',TALK.hibs.indexOf(ONCE.mine[1]));J.line='Stand up for yourself';/* the first fight of all: how to hit, said at once and plainly, till a punch has landed */J.hint=()=>J.st!==2||SV.done.shutter?'':!HUD.known('punch',1)?HUD.mouse(0)+'Hit him before he hits you':J.sw&&!HUD.known('block',1)?HUD.mouse(1)+'Hands up when he swings':'';/* Shug holds the jackets: back against the wall, out of the way */const s9=who('shug');if(s9){let w=null;for(const s of near(s9.x,s9.z)){const u=(s9.x-s.ax)*s.dx+(s9.z-s.az)*s.dz,o=(s9.x-s.ax)*s.nx+(s9.z-s.az)*s.nz;if(!s.fr||u<0||u>s.L||o<0||o>3)continue;if(!w||o<w.o)w={s,u,o}}/* on the pavement side of the shop front, never in at the door */const G9=q=>gap({x:q[0],z:q[1]},h),t=w&&[1.7,-1.7,1.1,-1.1].map(k=>[w.s.ax+w.s.dx*(w.u+k)+w.s.nx*.85,w.s.az+w.s.dz*(w.u+k)+w.s.nz*.85]).filter(q=>cell(...q)===0).sort((a,b)=>G9(b)-G9(a))[0];if(t)s9.walk([t],1.9,()=>{s9.home=Math.atan2(w.s.nx,w.s.nz)})}}});return}
-    const f=J.f;if(!f)return;if(J.st===2){if(f.wu>0)J.sw=1;if(f.state==='to'&&f.d<4.4)f.state='chase';if(f.state==='chase'){J.t=[mark(f.x,f.z,'Him',2.2)];if(f.hp<f.max*.6)f.run()}if(f.state==='flee'||f.state==='down'||!fans.includes(f)){J.st=3;J.t=[];J.w=14;J.line='He dropped a fiver. Pick it up';const q=openAt(f.x-Math.sin(f.yaw)*.4,f.z-Math.cos(f.yaw)*.4,4);J.note=fiver(...q);J.n=q;if(f.state==='flee')speak(f,'flee',0)}return}
+    const f=J.f;if(!f)return;if(J.st===2){/* he is on his way from the moment he is made and you are shown where from; a walk that has stuck turns into a chase, which knows its way round things */if(f.state==='to'&&(f.d<4.4||f.t>1.2&&f.v<.6||f.t>8))f.state='chase';if(f.state==='to'||f.state==='chase'){J.t=[mark(f.x,f.z,'Him',2.2)];muster([f],dt);if(f.wu>0)J.sw=1}if(f.state==='chase'&&f.hp<f.max*.6)f.run();if(f.state==='flee'||f.state==='down'||!fans.includes(f)){J.st=3;J.t=[];J.w=14;J.line='He dropped a fiver. Pick it up';const q=openAt(f.x-Math.sin(f.yaw)*.4,f.z-Math.cos(f.yaw)*.4,4);J.note=fiver(...q);J.n=q;if(f.state==='flee')speak(f,'flee',0)}return}
     if(J.st===3){J.t=[mark(J.n[0],J.n[1],'A fiver',.5,{r:.6})];/* leave it lying and Shug hands it over */const near9=far(...J.n)<1.9||BK.on&&far(...J.n)<2.6,lost9=(J.w-=dt)<0;if(near9||lost9){bin(J.note);SV.quid+=5;S.coin();HUD.toast(near9?'+\u00a35  Finders keepers.':'+\u00a35  Shug picked it up for you.');J.st=4;win()}}},
   back:()=>OPEN.me},
 /* six cold necks, one bike */
@@ -104,8 +118,11 @@ thief:{begin(J){lend();const c=X.nodes.filter(n=>{const d=gap(n,PL);return d>30&
   back:()=>{const n=who('isla');return n?openAt(n.x+1.4,n.z+1):null}},
 /* Tam's wall: three lots of them, and two pals beside you */
 guard:{begin(J){const g=who('tam')||PL,h=J.h=facade(g.x,g.z,3,60)||facade(g.x,g.z,1,160);J.p=P.wholeHeart({s:h.s,u:h.u,y:h.y},1.4);J.p.settle();J.wave=0;J.gap=5;J.dmg=0;mate('shug',0);mate('deek',1)},
-  tick(J,dt){const h=J.h,l=foes();J.t=[mark(h.x,h.z,'Tam\u2019s wall',2.7),...l.filter(f=>f.state==='spray').map(f=>mark(f.x,f.z,'',2.2))];J.part=1-J.dmg/9;let sp=0;for(const f of l)if(f.state==='spray'&&f.jt>0){sp=1;J.dmg+=dt;f.jt=J.dmg>=9?9:Math.min(f.jt,4.4)}if(J.dmg>=9){lose('They got Tam\u2019s wall.');return}
-    J.line=J.wave&&l.length?sp?'They\u2019re at the wall':`Lot ${J.wave} of 3`:J.wave===3?'':J.wave?'More coming':'Here they come';if(l.length)return;if(J.wave===3){win();return}if((J.gap-=dt)>0)return;J.wave++;J.gap=4;const at=corner(h.x,h.z,24,62),n=1+J.wave,fl=new Flow();fl.to(h.x+h.s.nx*1.2,h.z+h.s.nz*1.2,90);gang('hibs',n,at).forEach((f,i)=>{if(!i){f.state='spray';f.job=J.p;f.fl=fl}});S.alert(1);HUD.toast(['','First lot.','Second lot. Bigger lads.','Last lot.'][J.wave],1)},
+  tick(J,dt){const h=J.h,l=foes();J.t=[mark(h.x,h.z,'Tam\u2019s wall',2.7),.../* the one at the wall, and any of them still on the way: you can see where they are coming from */l.filter(f=>f.state==='spray'||f.d>12).map(f=>mark(f.x,f.z,'',2.2))];J.part=1-J.dmg/9;let sp=0;for(const f of l)if(f.state==='spray'&&f.jt>0){sp=1;J.dmg+=dt;f.jt=J.dmg>=9?9:Math.min(f.jt,4.4)}if(J.dmg>=9){lose('They got Tam\u2019s wall.');return}
+    J.line=J.wave&&l.length?sp?'They\u2019re at the wall':`Lot ${J.wave} of 3`:J.wave===3?'':J.wave?'More coming':'Here they come';muster(l,dt,h);
+    // two at a time: the rest of a lot is some seconds behind the first pair. From a corner they can walk from, to the wall and to you
+    const from=()=>{X.flow.to(PL.x,PL.z);return joined(J.fl,h,X.flow)||joined(J.fl,h)||joined(J.fl,h,null,1)||corner(h.x,h.z,24,62)};if(J.more>0&&(J.mt-=dt)<0){const n=Math.min(2,J.more);J.more-=n;J.mt=7;gang('hibs',n,from(),{r:.8});return}
+    if(l.length||J.more>0)return;if(J.wave===3){win();return}if((J.gap-=dt)>0)return;J.wave++;J.gap=4;J.more=J.wave-1;J.mt=7;const fl=J.fl=new Flow();fl.to(h.x+h.s.nx*1.2,h.z+h.s.nz*1.2,90);gang('hibs',2,from(),{r:.8}).forEach((f,i)=>{if(!i){f.state='spray';f.job=J.p;f.fl=fl}});S.alert(1);HUD.toast(['','First lot.','Second lot. Bigger lads.','Last lot.'][J.wave],1)},
   back:()=>{const n=who('tam');return n?openAt(n.x+1.5,n.z+1):null}},
 /* one big heart in one go */
 big:{begin(J){const g=who('deek')||PL,h=J.h=facade(g.x,g.z,3,90,1.2)||facade(g.x,g.z,2,130,.6);J.size=J.g.size;J.time=80;J.gap=9;PL.can=100},
