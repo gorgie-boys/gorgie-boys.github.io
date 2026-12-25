@@ -151,6 +151,12 @@ let way=null,wayT=0,wayI=0,pick1=null;
 function along(){const T=JB.targets();let b=null;for(const q of T)if(q.main&&(!b||q.pin))b=q;if(!b&&!X.job){const j=JB.nextJob&&JB.nextJob();if(j&&j.k===TILE.k)b=JB.who(j.who)}if(!b||!NET.ok||W.room){way=null;return}const ox=TILE.o[0],oz=TILE.o[1],x=PL.x+ox,z=PL.z+oz,tx=b.x+ox,tz=b.z+oz;if(Math.hypot(tx-x,tz-z)<24){way=null;return}
   if(way&&Math.hypot(way.x-tx,way.z-tz)<9){const p=way.p;let d=1e9;for(let i=0;i<p.length-2;i+=2){const dx=p[i+2]-p[i],dz=p[i+3]-p[i+1],q=dx*dx+dz*dz||1,t=cl(((x-p[i])*dx+(z-p[i+1])*dz)/q,0,1),e=Math.hypot(p[i]+dx*t-x,p[i+1]+dz*t-z);if(e<d){d=e;wayI=i;way.ax=p[i]+dx*t;way.az=p[i+1]+dz*t}}if(d<34)return}
   way=route(x,z,tx,tz);if(way){wayI=0;way.ax=way.p[0];way.az=way.p[1]}}
+/* ---------- how many streets ---------- */
+// A place can be several districts on the ground. In the one you stand in, the map gives the count in the corner of the game (this district's own), then the whole place
+const mine1=h=>{if(!h||h.ks.length<2||h.st===2||!X.win||!h.ks.includes(TILE.k))return null;return[Math.min(X.win,Object.keys(X.claims).length),X.win]};
+const tally=h=>{const q=mine1(h);return q&&q[0]<q[1]?q[0]+'/'+q[1]:h.n+'/'+h.m};
+const says=h=>{const q=mine1(h);if(!q||h.st===4)return GR.says(h);const all=`${h.n?h.n+' of ':''}${h.m} in the whole of it`;return h.st===3?`${h.name}: Hibs ground. ${q[0]} of ${q[1]} streets here, ${all}`:`${h.name}: ${q[0]} of ${q[1]} streets here, ${all}`};
+const told=()=>{const h=GR.of(TILE.k),t=GR.line();return h?t.replace(GR.says(h),says(h)):t};
 /* ---------- the big map ---------- */
 let el=null,cvs,cx,tipE,aw,keyE,boxes=[],h2,hint,hintT=0,name0='',on=0,was=0,mine=0,tOn=0,dirty=1,dpr=1,cw=0,ch=0,kmin=.1,KLIVE=1.3,KBACK=.8,KMAX=3,calm=0,anc=null,det=null,spare=null,djob=0,rev0=-1,selWas=null,lastF='';
 const v={x:2300,z:-1500,k:.2},g={x:2300,z:-1500,k:.2};
@@ -174,10 +180,10 @@ function zoom(f,px,py,smooth){const k0=g.k,wx=g.x+(px-innerWidth/2)/k0,wz=g.z+(p
   // far enough in, over the streets that are loaded, and it is the street itself
   if(f>1&&g.k>=KLIVE&&core(g.x-TILE.o[0],g.z-TILE.o[1]))toLive()}
 const core=(x,z)=>x>-425&&x<485&&z>-335&&z<335;
-function hover(e){const X0=v.x+(e.clientX-innerWidth/2)/v.k,Z0=v.z+(e.clientY-innerHeight/2)/v.k,h=placeAt(X0,Z0),t=h?GR.says(h):'';if(tipE.t!==t){tipE.t=t;tipE.textContent=t}tipE.style.display=t&&!MAP.v().sel?'block':'none';if(t){tipE.style.left=Math.min(e.clientX,innerWidth-tipE.offsetWidth-24)+'px';tipE.style.top=e.clientY+'px'}}
+function hover(e){const X0=v.x+(e.clientX-innerWidth/2)/v.k,Z0=v.z+(e.clientY-innerHeight/2)/v.k,h=placeAt(X0,Z0),t=h?says(h):'';if(tipE.t!==t){tipE.t=t;tipE.textContent=t}tipE.style.display=t&&!MAP.v().sel?'block':'none';if(t){tipE.style.left=Math.min(e.clientX,innerWidth-tipE.offsetWidth-24)+'px';tipE.style.top=e.clientY+'px'}}
 function pickAt(e){const ox=TILE.o[0],oz=TILE.o[1],x=v.x+(e.clientX-innerWidth/2)/v.k-ox,z=v.z+(e.clientY-innerHeight/2)/v.k-oz;let L=null;for(const t of JB.targets())if(t.label&&Math.hypot(t.x-x,t.z-z)*v.k<16){L={t:t.label,k:t.pin?'pin':'job',x:t.x,z:t.z};break}
   tipE.style.display='none';MAP.choose(L?L.x:x,L?L.z:z,L,e);dirty=1}
-function enter(s){on=1;tOn=0;hintT=0;calm=0;anc=null;dirty=1;name0=h2.textContent;if(s.mode!=='cab')h2.textContent='Edinburgh';aw.textContent=GR.line();const r=them();keyE.querySelector('.hb').style.background=HUD.rival();keyE.querySelector('.ce').style.background=`repeating-linear-gradient(#fff 0 25%,${r} 25% 50%)`}
+function enter(s){on=1;tOn=0;hintT=0;calm=0;anc=null;dirty=1;name0=h2.textContent;if(s.mode!=='cab')h2.textContent='Edinburgh';aw.textContent=told();const r=them();keyE.querySelector('.hb').style.background=HUD.rival();keyE.querySelector('.ce').style.background=`repeating-linear-gradient(#fff 0 25%,${r} 25% 50%)`}
 function leave(){on=0;el.classList.remove('at');tipE.style.display='none';if(mine&&X.G){X.G.still=0;mine=0}if(h2.textContent==='Edinburgh')h2.textContent=name0;if(/in for the streets\.$/.test(hint.textContent))hint.textContent=HUD.touch()?'Pick a spot. Pinch to see the whole city.':'Pick a spot. Drag to move, scroll to see the whole city.'}
 // opened: the town, with you in it
 function begin(s){mkBase();size();const px=PL.x+TILE.o[0],pz=PL.z+TILE.o[1],k=s.mode==='cab'?kmin*1.2:Math.max(kmin,innerWidth/5600);let dx=2450-px,dz=-1500-pz;const d=Math.hypot(dx,dz),m=Math.min(d*.5,innerWidth/k*.24);if(d>1){dx*=m/d;dz*=m/d}g.k=k;g.x=px+dx;g.z=pz+dz;fit(g);v.x=g.x;v.z=g.z;v.k=g.k;enter(s)}
@@ -228,7 +234,7 @@ function paint(){dirty=0;const c=cx,u=dpr,kk=v.k*u,x0=v.x-cw/2/kk,z0=v.z-ch/2/kk
   // whose ground: the count on every place that is held, and the one to take next
   {const H=GR.hoods(),nx=GR.next(),riv=them();let hx=0,hz=0,hn=0;
     for(const h of H){const[a,b]=S(h.x,h.z);if(h.st===3){hx+=h.x;hz+=h.z;hn++}if(a<-80*u||a>cw+80*u||b<-20*u||b>ch+20*u)continue;
-      if(h===nx)strip(c,`Next: ${h.name}  ${h.n}/${h.m}`,a,b,INK,'#fff',put,13,0,1);else if(h.st===2)strip(c,h.name,a,b,MAROON,'#fff',put,13,0,1);else if(h.st===1)strip(c,`${h.name}  ${h.n}/${h.m}`,a,b,'#fff',MAROON,put);else if(h.st===3&&v.k>=.2)strip(c,h.n?`${h.name}  ${h.n}/${h.m}`:h.name,a,b,riv,'#fff',put);
+      if(h===nx)strip(c,`Next: ${h.name}  ${tally(h)}`,a,b,INK,'#fff',put,13,0,1);else if(h.st===2)strip(c,h.name,a,b,MAROON,'#fff',put,13,0,1);else if(h.st===1)strip(c,`${h.name}  ${h.n}/${h.m}`,a,b,'#fff',MAROON,put);else if(h.st===3&&v.k>=.2)strip(c,h.n?`${h.name}  ${h.n}/${h.m}`:h.name,a,b,riv,'#fff',put);
       else if(h.st===4){const y=b-30*u;c.save();c.beginPath();c.arc(a,y,9*u,0,7);c.clip();c.fillStyle='#fff';c.fillRect(a-10*u,y-10*u,20*u,20*u);c.fillStyle=riv;for(let i=-9;i<9;i+=6)c.fillRect(a-10*u,y+i*u,20*u,3*u);c.restore();c.lineWidth=1.6*u;c.strokeStyle=INK;c.beginPath();c.arc(a,y,9*u,0,7);c.stroke();put.push([a-10*u,y-10*u,a+10*u,y+10*u]);if(v.k>=.2)strip(c,'Celtic',a,y-20*u,'#fff',riv,put,11)}}
     if(hn&&v.k<.2){const[a,b]=S(hx/hn,hz/hn);strip(c,'Hibs ground',a,b,riv,'#fff',put,13)}}
   // the names
@@ -246,7 +252,7 @@ function sharpen(){const kk=v.k*dpr,x0=v.x-cw/2/kk,z0=v.z-ch/2/kk,n=spare||cv(cw
 function shut(){for(let i=Q.length-1;i>=0;i--)if(Q[i].own)Q.splice(i,1);djob=0;for(const c of[det&&det.cv,spare,cvs])if(c)c.width=c.height=0;det=spare=null}
 always.push(function atlas(dt){
   if(!el&&!dom())return;if(!hook)little();
-  if(GR.rev!==rev0){rev0=GR.rev;wdirty=1;dirty=1;if(on&&!selWas)aw.textContent=GR.line();if(mm)mini(mm.bs,mm.bx,mm.bz,mm.BM,mm.BP)}
+  if(GR.rev!==rev0){rev0=GR.rev;wdirty=1;dirty=1;if(on&&!selWas)aw.textContent=told();if(mm)mini(mm.bs,mm.bx,mm.bz,mm.BM,mm.BP)}
   if(!MAP.on){if(was){was=0;if(on)leave();shut()}if(Q.length)if(HUD.M.on&&!LITE)work(6);else if(!LITE||Q[0].bg)work(1.2);if((wayT-=dt)<0){wayT=1;along()}return}
   if(!MAP.v||!D.ok)return;const s=MAP.v();
   if(!was){was=1;GR.refresh();begin(s)}
@@ -256,7 +262,7 @@ always.push(function atlas(dt){
   if((tOn+=dt)>.45&&!s.fly&&X.G&&!X.G.still){X.G.still=1;mine=1}
   if((hintT-=dt)<0){hintT=.3;panels();if(/the whole city\.$/.test(hint.textContent))hint.textContent=HUD.touch()?'Pick a spot. Pinch in for the streets.':'Pick a spot. Drag to move, scroll in for the streets.'}
   if(v.k!==g.k){const r=Math.log(g.k/v.k);if(Math.abs(r)<.004){v.k=g.k;v.x=g.x;v.z=g.z}else{v.k*=Math.exp(r*Math.min(1,dt*14));if(anc){v.x=anc[2]-(anc[0]-innerWidth/2)/v.k;v.z=anc[3]-(anc[1]-innerHeight/2)/v.k;fit(v)}else{v.x=g.x;v.z=g.z}}dirty=1;calm=0}
-  if(s.sel!==selWas){selWas=s.sel;dirty=1;const q=s.sel;if(q){pick1=route(PL.x+TILE.o[0],PL.z+TILE.o[1],q.x+TILE.o[0],q.z+TILE.o[1]);const d=pick1?pick1.L:Math.hypot(q.x-PL.x,q.z-PL.z),h=placeAt(q.x+TILE.o[0],q.z+TILE.o[1]);aw.textContent=`${d<950?Math.round(d/10)*10+' m':(d/1000).toFixed(1)+' km'}${pick1?' by the streets':''}.${h?' '+GR.says(h)+'.':''}`}else aw.textContent=GR.line()}
+  if(s.sel!==selWas){selWas=s.sel;dirty=1;const q=s.sel;if(q){pick1=route(PL.x+TILE.o[0],PL.z+TILE.o[1],q.x+TILE.o[0],q.z+TILE.o[1]);const d=pick1?pick1.L:Math.hypot(q.x-PL.x,q.z-PL.z),h=placeAt(q.x+TILE.o[0],q.z+TILE.o[1]);aw.textContent=`${d<950?Math.round(d/10)*10+' m':(d/1000).toFixed(1)+' km'}${pick1?' by the streets':''}.${h?' '+says(h)+'.':''}`}else aw.textContent=told()}
   calm+=dt;const kk=v.k*dpr;
   if(!djob&&(calm>.12||!baseOK&&!det)&&D.blk&&(kk>baseK*1.12||!baseOK)&&(!det||Math.abs(det.k/kk-1)>.01||Math.abs(det.x0-(v.x-cw/2/kk))*kk>1.5||Math.abs(det.z0-(v.z-ch/2/kk))*kk>1.5))sharpen();
   // the paper only covers the street view once there is a drawn map on it
