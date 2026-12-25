@@ -175,7 +175,7 @@ const core=(x,z)=>x>-425&&x<485&&z>-335&&z<335;
 function hover(e){const X0=v.x+(e.clientX-innerWidth/2)/v.k,Z0=v.z+(e.clientY-innerHeight/2)/v.k,h=placeAt(X0,Z0),t=h?GR.says(h):'';if(tipE.t!==t){tipE.t=t;tipE.textContent=t}tipE.style.display=t&&!MAP.v().sel?'block':'none';if(t){tipE.style.left=Math.min(e.clientX,innerWidth-tipE.offsetWidth-24)+'px';tipE.style.top=e.clientY+'px'}}
 function pickAt(e){const ox=TILE.o[0],oz=TILE.o[1],x=v.x+(e.clientX-innerWidth/2)/v.k-ox,z=v.z+(e.clientY-innerHeight/2)/v.k-oz;let L=null;for(const t of JB.targets())if(t.label&&Math.hypot(t.x-x,t.z-z)*v.k<16){L={t:t.label,k:t.pin?'pin':'job',x:t.x,z:t.z};break}
   tipE.style.display='none';MAP.choose(L?L.x:x,L?L.z:z,L,e);dirty=1}
-function enter(s){on=1;tOn=0;hintT=0;calm=0;anc=null;dirty=1;el.classList.add('at');name0=h2.textContent;if(s.mode!=='cab')h2.textContent='Edinburgh';aw.textContent=GR.line();const r=them();keyE.querySelector('.hb').style.background=HUD.rival();keyE.querySelector('.ce').style.background=`repeating-linear-gradient(#fff 0 25%,${r} 25% 50%)`}
+function enter(s){on=1;tOn=0;hintT=0;calm=0;anc=null;dirty=1;name0=h2.textContent;if(s.mode!=='cab')h2.textContent='Edinburgh';aw.textContent=GR.line();const r=them();keyE.querySelector('.hb').style.background=HUD.rival();keyE.querySelector('.ce').style.background=`repeating-linear-gradient(#fff 0 25%,${r} 25% 50%)`}
 function leave(){on=0;el.classList.remove('at');tipE.style.display='none';if(mine&&X.G){X.G.still=0;mine=0}if(h2.textContent==='Edinburgh')h2.textContent=name0;if(/in for the streets\.$/.test(hint.textContent))hint.textContent=HUD.touch()?'Pick a spot. Pinch to see the whole city.':'Pick a spot. Drag to move, scroll to see the whole city.'}
 // opened: the town, with you in it
 function begin(s){mkBase();size();const px=PL.x+TILE.o[0],pz=PL.z+TILE.o[1],k=s.mode==='cab'?kmin*1.2:Math.max(kmin,innerWidth/5600);let dx=2450-px,dz=-1500-pz;const d=Math.hypot(dx,dz),m=Math.min(d*.5,innerWidth/k*.24);if(d>1){dx*=m/d;dz*=m/d}g.k=k;g.x=px+dx;g.z=pz+dz;fit(g);v.x=g.x;v.z=g.z;v.k=g.k;enter(s)}
@@ -239,7 +239,7 @@ function paint(){dirty=0;const c=cx,u=dpr,kk=v.k*u,x0=v.x-cw/2/kk,z0=v.z-ch/2/kk
   {const a=-Math.sin(PL.yaw),b=-Math.cos(PL.yaw);c.beginPath();c.moveTo(mx+a*15*u,my+b*15*u);c.lineTo(mx+a*8*u-b*4.5*u,my+b*8*u+a*4.5*u);c.lineTo(mx+a*8*u+b*4.5*u,my+b*8*u-a*4.5*u);c.closePath();c.fillStyle=MAROON;c.fill()}}
 // the view has stopped moving: draw what is in it at full sharpness, a piece a picture, then swap it in
 function sharpen(){const kk=v.k*dpr,x0=v.x-cw/2/kk,z0=v.z-ch/2/kk,n=spare||cv(cw,ch);spare=null;const c=n.getContext('2d',{alpha:false});c.setTransform(kk,0,0,kk,-x0*kk,-z0*kk);const d={cv:n,x0,z0,k:kk};djob=1;
-  Q.push({own:1,s:plan(c,x0,z0,x0+cw/kk,z0+ch/kk,kk,0),i:0,then(){spare=det&&det.cv.width===cw?det.cv:null;det=d;djob=0;dirty=1}})}
+  Q[baseOK?'push':'unshift']({own:1,s:plan(c,x0,z0,x0+cw/kk,z0+ch/kk,kk,0),i:0,then(){spare=det&&det.cv.width===cw?det.cv:null;det=d;djob=0;dirty=1}})}
 // the big pictures are let go when the map is shut: a Retina screen's worth is 60 MB
 function shut(){for(let i=Q.length-1;i>=0;i--)if(Q[i].own)Q.splice(i,1);djob=0;for(const c of[det&&det.cv,spare,cvs])if(c)c.width=c.height=0;det=spare=null}
 always.push(function atlas(dt){
@@ -248,7 +248,7 @@ always.push(function atlas(dt){
   if(!MAP.on){if(was){was=0;if(on)leave();shut()}if(Q.length)if(HUD.M.on&&!LITE)work(6);else if(Q[0].bg)work(1.2);if((wayT-=dt)<0){wayT=1;along()}return}
   if(!MAP.v||!D.ok)return;const s=MAP.v();
   if(!was){was=1;GR.refresh();begin(s)}
-  if(s.fly&&!s.fly.up){if(on)leave();return}
+  if(s.fly&&!s.fly.up){if(on)leave();return}if(!base)mkBase();
   // the street view, pulled back as far as it goes: the paper takes over
   if(!on){if(s.goal.d>1150){g.k=v.k=KBACK;g.x=v.x=s.T.x+TILE.o[0];g.z=v.z=s.T.z+TILE.o[1];fit(g);v.x=g.x;v.z=g.z;s.goal.d=820;enter(s)}return}
   if((tOn+=dt)>.45&&!s.fly&&X.G&&!X.G.still){X.G.still=1;mine=1}
@@ -256,8 +256,9 @@ always.push(function atlas(dt){
   if(v.k!==g.k){const r=Math.log(g.k/v.k);if(Math.abs(r)<.004){v.k=g.k;v.x=g.x;v.z=g.z}else{v.k*=Math.exp(r*Math.min(1,dt*14));if(anc){v.x=anc[2]-(anc[0]-innerWidth/2)/v.k;v.z=anc[3]-(anc[1]-innerHeight/2)/v.k;fit(v)}else{v.x=g.x;v.z=g.z}}dirty=1;calm=0}
   if(s.sel!==selWas){selWas=s.sel;dirty=1;const q=s.sel;if(q){pick1=route(PL.x+TILE.o[0],PL.z+TILE.o[1],q.x+TILE.o[0],q.z+TILE.o[1]);const d=pick1?pick1.L:Math.hypot(q.x-PL.x,q.z-PL.z),h=placeAt(q.x+TILE.o[0],q.z+TILE.o[1]);aw.textContent=`${d<950?Math.round(d/10)*10+' m':(d/1000).toFixed(1)+' km'}${pick1?' by the streets':''}.${h?' '+GR.says(h)+'.':''}`}else aw.textContent=GR.line()}
   calm+=dt;const kk=v.k*dpr;
-  if(!djob&&calm>.12&&D.blk&&kk>baseK*1.12&&(!det||Math.abs(det.k/kk-1)>.01||Math.abs(det.x0-(v.x-cw/2/kk))*kk>1.5||Math.abs(det.z0-(v.z-ch/2/kk))*kk>1.5))sharpen();
-  if(Q.length)work(baseOK?12:40);if(dirty)paint()});
+  if(!djob&&(calm>.12||!baseOK&&!det)&&D.blk&&(kk>baseK*1.12||!baseOK)&&(!det||Math.abs(det.k/kk-1)>.01||Math.abs(det.x0-(v.x-cw/2/kk))*kk>1.5||Math.abs(det.z0-(v.z-ch/2/kk))*kk>1.5))sharpen();
+  // the paper only covers the street view once there is a drawn map on it
+  if(Q.length)work(baseOK?12:40);if(dirty&&(baseOK||det)){paint();el.classList.add('at')}});
 /* ---------- the little map: the same sheet, with this district's own houses and streets on it ---------- */
 let mm=null;
 function mini(bs,bx,bz,BM,BP){const c=bs.getContext('2d'),r=BM/2,ox=TILE.o[0],oz=TILE.o[1],x0=bx-r,z0=bz-r,x1=bx+r,z1=bz+r,h=GR.of(TILE.k),st=h?h.st:0;mm={bs,bx,bz,BM,BP,rs:[]};
