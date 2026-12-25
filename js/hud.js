@@ -42,7 +42,7 @@ export function banner(a,b,t=2.6,hi=0){const e=el.ban;e.firstChild.textContent=a
 export function toast(t,w){if(T||bt>.4&&!bh&&!w){if(!wait.some(q=>q[0]===t)&&wait.length<3)wait.push([t,w]);return}for(const d of el.tos.children)if(d.t===t){d.life=2.6;return}const d=mk('div',w?'w':'',el.tos);d.textContent=d.t=t;d.life=2.6;while(el.tos.children.length>2)el.tos.firstChild.remove()}
 // the same line at most once every few seconds
 const said={};export function nag(t,w=1,every=4){if(said[t]>t0)return;said[t]=t0+every;toast(t,w)}
-const bubs=[];export function bubble(f,t,hold=0){for(let i=bubs.length-1;i>=0;i--)if(bubs[i].f===f){bubs[i].e.remove();bubs.splice(i,1)}const e=mk('div','bub',el.bubs);e.textContent=t;bubs.push({f,e,t:hold||Math.max(2,1.1+t.length*.055)});while(bubs.length>4){bubs[0].e.remove();bubs.shift()}}
+const bubs=[];export function bubble(f,t,hold=0){for(let i=bubs.length-1;i>=0;i--)if(bubs[i].f===f){bubs[i].e.remove();bubs.splice(i,1)}const e=mk('div',C.folk&&C.folk.includes(f)?'bub folk':'bub',el.bubs);e.textContent=t;bubs.push({f,e,t:hold||Math.max(2,1.1+t.length*.055)});while(bubs.length>4){bubs[0].e.remove();bubs.shift()}}
 export function clearBubbles(){for(const b of bubs)b.e.remove();bubs.length=0}
 /* ---------- talking ---------- */
 let T=null;export const talking=()=>T;
@@ -99,8 +99,11 @@ export function tick(dt){t0+=dt;
   if(bt>0){bt-=dt;if(bt<=0)el.ban.className=''}if((bt<=0||bh)&&!T&&wait.length){const w=wait.shift();toast(...w)}if(mt>0&&(mt-=dt)<=0)unmeet();
   for(const d of[...el.tos.children])if((d.life-=dt)<0)d.remove();
   if(T){T.t+=dt;if(T.t>T.len&&!(T.yes&&T.i===T.lines.length-1)){if(T.i<T.lines.length-1){T.i++;line()}else shut(T.end)}}
-  const cw=innerWidth,ch=innerHeight;let vis=0;
-  for(const b of[...bubs]){b.t-=dt;const live=b.f.stay||C.fans.includes(b.f)||C.folk.includes(b.f);if(b.t<=0||!live){b.e.remove();bubs.splice(bubs.indexOf(b),1);continue}const v=proj(b.f.x,footY(b.f.x,b.f.z)+2.12*(b.f.tall||1),b.f.z,pv),d=b.f.d??Math.hypot(b.f.x-PL.x,b.f.z-PL.z);if((b.l=(b.l||0)-dt)<=0){b.l=.18;b.s=C.sight(b.f)}const ok=v.z<1&&d<22&&Math.abs(v.x)<1.1&&b.s&&vis++<2;b.e.style.display=ok?'':'none';if(ok)b.e.style.transform=`translate(${cl((v.x*.5+.5)*cw,90*u,cw-90*u)}px,${Math.max(110*u,(.5-v.y*.5)*ch)}px) translate(-50%,-100%)`}
+  const cw=innerWidth,ch=innerHeight,put=[];let vis=0;
+  for(const b of[...bubs]){b.t-=dt;const live=b.f.stay||C.fans.includes(b.f)||C.folk.includes(b.f);if(b.t<=0||!live){b.e.remove();bubs.splice(bubs.indexOf(b),1);continue}const v=proj(b.f.x,footY(b.f.x,b.f.z)+2.12*(b.f.tall||1),b.f.z,pv),d=b.f.d??Math.hypot(b.f.x-PL.x,b.f.z-PL.z);if((b.l=(b.l||0)-dt)<=0){b.l=.18;b.s=C.sight(b.f)}const ok=v.z<1&&d<22&&Math.abs(v.x)<1&&b.s&&vis++<2;b.e.style.display=ok?'':'none';if(ok){// measured once; never over the name of the street, never over one another
+      if(!b.w){b.w=b.e.offsetWidth;b.h=b.e.offsetHeight;const r=el.place.parentElement.getBoundingClientRect();b.rx=r.right+10*u;b.ry=r.bottom}const h=b.w/2,m=Math.min(cw/2,h+8*u),x=cl((v.x*.5+.5)*cw,m,cw-m);let y=Math.max(110*u,(.5-v.y*.5)*ch);
+      if(x-h<b.rx&&y-b.h<b.ry)y=b.ry+b.h+4*u;for(const q of put)if(Math.abs(q.x-x)<q.h+h+6*u&&y-b.h<q.y+8*u&&y>q.y-q.t-8*u){y=q.y-q.t-10*u;if(y-b.h<b.ry)y=q.y+b.h+10*u}
+      put.push({x,y,h,t:b.h});b.e.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`}}
   if(!C.playing())return;
   /* markers */
   {const L=C.targets();if(G.marks)L.push(...G.marks);if(G.alert){const p=G.alert.p;L.push({x:p.px,z:p.pz,y:2.4,main:1,alert:1,label:`${G.alert.k.replace(/ (West|East)$/,'')}, ${Math.max(0,Math.ceil(G.alert.t))} s`})}const box=el.mks;while(box.children.length<L.length)mk('div','mk',box,'<b></b><i></i>');while(box.children.length>L.length)box.lastChild.remove();const put=[];
