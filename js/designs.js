@@ -124,7 +124,7 @@ function layout(s, u, y, w, hh, one) {
   const n = Math.max(1, Math.ceil((w - .06) / 2.3)), m = Math.max(1, Math.ceil((hh - .06) / 2.3));       // 2.3 apart, a hand of overlap
   for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) take(u + (i - (n - 1) / 2) * 2.3, y + (j - (m - 1) / 2) * 2.3);
   // a sheet that was already on this wall sits where it sits: fill in whatever it leaves bare
-  const W2 = w / 2 + .1, H2 = hh / 2 + .1, a = Math.max(2, Math.ceil(W2 * 2 / .5) + 1), b = Math.max(2, Math.ceil(H2 * 2 / .5) + 1);
+  const W2 = w / 2 + .1, H2 = hh / 2 + .1, a = Math.max(2, Math.ceil(W2 * 2 / .15) + 1), b = Math.max(2, Math.ceil(H2 * 2 / .3) + 1);
   for (let j = 0; j < b; j++) for (let i = 0; i < a; i++) { const q = u - W2 + W2 * 2 * i / (a - 1), r = y - H2 + H2 * 2 * j / (b - 1); if (!has(q, r)) take(q, m < 2 ? y : r); if (!has(q, r)) take(q, r); }
   const l = sheets.filter(p => P.patches.includes(p)); l.more = !!one && !!fresh; if (!l.more && l.length > 1) { trim(l, u, y, w, hh); join(l); } return l;
 }
