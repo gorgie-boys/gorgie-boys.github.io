@@ -5,6 +5,7 @@ import {PL,X,fans,folk,cl,R,pick,turn} from './state.js';
 import {W,grid,cell,footY,pushOut,near,inside,outOf} from './world.js';
 import {T as TILE} from './tile.js';
 import {Person,ready} from './people.js';
+import * as RV from './rivals.js';
 import {TALK,WHO} from './lines.js';
 import {SV} from './save.js';
 import {BK} from './bike.js';
@@ -13,9 +14,10 @@ import {Walker,faces,folkTick,beginFolk,day,ground} from './folk.js';
 import {matchTick} from './match.js';
 import {clear,pan,speak} from './say.js';
 export {clear,pan,speak};
-import {bubble,toast} from './hud.js';
+import {bubble,toast,talking} from './hud.js';
 import * as S from './sound.js';
 import * as P from './paint.js';
+import * as PO from './polis.js';
 const V=()=>new THREE.Vector3(),head=V();
 let scene,cam,roads=[],flow;
 // what the rest of the game does when somebody lands one on you, squares up, or goes down
@@ -40,24 +42,24 @@ export const rival=f=>!!RIV[f.team],fighting=f=>f.state==='chase'&&f.state!=='do
 export class Fan{
   constructor(team,x,z,crew,o={}){this.team=team;this.x=x;this.z=z;this.yaw=R()*6;this.crew=crew;this.law=!!LAW[team];
     this.hp=o.hp||(this.law?140:team==='hearts'?95:55+R()*25);this.max=this.hp;this.state=o.state||'wander';this.t=0;this.cd=.8+R()*.8;this.sp=0;this.ph=R()*6;this.wu=0;this.open=0;this.cv=0;this.q=0;this.qt=-9;this.v=0;this.d=gap(this,PL);
-    let n=o.name;if(!n){if(this.law)n=team==='police'?'Police_Male_03':'Male_Adult_01';else{const l=CR.filter(k=>ready(k)&&(o.boss||!(X.big&&k===WHO.big[1])));n=pick(l.length?l:CR)}}if(!ready(n))n=CR.find(ready)||'Male_Adult_10';
+    const rk=RV.cast(team,o,crew);let n=o.name||rk&&rk.body;if(!n){if(this.law)n=team==='police'?'Police_Male_03':'Male_Adult_01';else{const l=CR.filter(k=>ready(k)&&(o.boss||!(X.big&&k===WHO.big[1])));n=pick(l.length?l:CR)}}if(!ready(n))n=CR.find(ready)||'Male_Adult_10';
     this.p=new Person(n,team,scene,o.shirt!==undefined?o.shirt:R()<.72);const k=o.scale;if(k)this.p.g.scale.setScalar(.01*k);this.tall=this.p.g.scale.x*100;
-    this.boss=o.boss;this.big=!!o.boss;this.nx=2.5;this.mv=null;this.seen=0;this.brave=.25+R()*.3;this.a=V();this.kx=this.kz=0;this.side=R()<.5?1:-1;this.stay=o.stay;this.slot=o.slot||0;fans.push(this)}
-  say(i){speak(this,this.boss||this.team,i)}
+    this.boss=o.boss;this.big=!!o.boss;this.nx=2.5;this.mv=null;this.seen=0;this.brave=.25+R()*.3;this.a=V();this.kx=this.kz=0;this.side=R()<.5?1:-1;this.stay=o.stay;this.slot=o.slot||0;fans.push(this);if(rk)RV.enlist(this,rk,o)}
+  say(i){if(i===undefined&&RV.say(this))return;speak(this,this.boss||this.team,i)}
   go(dx,dz,sp,dt){const n=Math.hypot(dx,dz)||1;this.sp+=(sp-this.sp)*Math.min(1,dt*6);this.x+=dx/n*this.sp*dt;this.z+=dz/n*this.sp*dt;if(sp>.2)this.face(Math.atan2(dx,dz),dt)}
   go2(tx,tz,sp,dt){const l=Math.hypot(tx,tz)||1;this.x+=tx/l*sp*dt;this.z+=tz/l*sp*dt}
   face(a,dt){this.yaw+=turn(a,this.yaw)*Math.min(1,dt*9)}
   // he covers up when he sees the same quick punch coming a third time; a shove opens him again
-  hit(dmg,dx,dz,push,from=PL,kind='punch'){if(this.state==='down'||this.state==='sit')return'none';const me=from===PL;
+  hit(dmg,dx,dz,push,from=PL,kind='punch'){if(this.state==='down'||this.state==='sit')return'none';const me=from===PL;if(this.kd){const r=RV.struck(this,dmg,dx,dz,from,kind);if(r)return r;if(this.kd.firm)push*=.3}
     if(me&&kind==='punch'&&!(this.open>0)&&!this.law){this.q=X.t-this.qt<1.4?this.q+1:1;this.qt=X.t;if(this.cv>0||this.q>=3&&R()<.45){this.cv=.55;this.q=0;S.block();this.kx+=dx*1.2;this.kz+=dz*1.2;return'cover'}}
     if(this.big){push*=.35;/* step out of his way first: he only really feels it when he is reeling */if(this.mv!=='daze')dmg*=.62}if(me)dmg*=1+(SV.up.fists||0)*.14;if(this.open>0)dmg*=1.35;this.hp-=dmg;this.p.stag=Math.min(1,this.big?.18+dmg/60:.5+dmg/30);this.p.p.side=(R()-.5)*.7;this.kx+=dx*push;this.kz+=dz*push;this.cd=Math.max(this.cd,.55+R()*.4);
-    if(!this.mv||this.mv==='daze')this.wu=0;S.hit(pan(this),me?1:.45);this.hurtAt=X.t;if(this.state!=='chase'&&this.state!=='flee')this.alert();if(this.law&&me)PL.heat=Math.max(PL.heat,60);
+    if(!this.mv||this.mv==='daze')this.wu=0;S.hit(pan(this),me?1:.45);this.hurtAt=X.t;if(this.state!=='chase'&&this.state!=='flee')this.alert();if(this.law&&me)PO.struck(this,kind);
     if(this.hp<=0){if(this.boss||this.stay==='alive'){this.hp=0;this.state='sit';this.mv=null;this.t=0;this.wu=0;on.ko(this,from);return'ko'}
-      this.state='down';this.t=0;this.wu=0;this.mv=null;this.p.fallT=1;this.p.fs=dx*Math.sin(this.yaw)+dz*Math.cos(this.yaw)>.3?1:-1;this.p.fr=pick([0,0,0,1,-1])*(.9+R()*.35);this.p.fq=R()<.5?1:-1;setTimeout(()=>S.fall(pan(this)),620);S.shout(pan(this),.15,.8,this.d);on.ko(this,from);
+      this.state='down';this.t=0;this.wu=0;this.mv=null;this.p.fallT=1;this.p.fs=dx*Math.sin(this.yaw)+dz*Math.cos(this.yaw)>.3?1:-1;this.p.fr=pick([0,0,0,1,-1])*(.9+R()*.35);this.p.fq=R()<.5?1:-1;setTimeout(()=>S.fall(pan(this)),620);S.shout(pan(this),.15,.8,this.d);on.ko(this,from);if(this.kd)RV.fell(this,from);
       const m2=fans.filter(f=>f.crew===this.crew&&f!==this&&f.state!=='down');for(const m of m2)if(rival(m)&&!m.boss&&(R()<.3||m2.length<2&&R()<.6)&&m.hp<m.max*.8)m.run();return'ko'}
     if(rival(this)&&!this.boss&&!this.hard&&this.hp<this.max*this.brave&&R()<.35)this.run();return'hit'}
   run(){if(this.state==='down'||this.state==='sit')return;this.state='flee';this.t=0;this.node=null;this.wu=0;this.tok=0;if(R()<.6)speak(this,'flee')}
-  alert(){if(this.state==='flee'||this.state==='down'||this.state==='sit'||this.team==='hearts'&&this.state==='chase')return;if(this.state!=='chase'){this.state='chase';this.t=0;this.lost=0;if(R()<.7)this.say();for(const f of fans)if(f.crew===this.crew&&f!==this&&(f.state==='wander'||f.state==='spray'||f.state==='spray2'||f.state==='watch')&&gap(f,this)<30){f.state='chase';f.lost=0;f.t=-R()*.6}}}
+  alert(){if(this.kd&&RV.shy(this))return;if(this.state==='flee'||this.state==='down'||this.state==='sit'||this.team==='hearts'&&this.state==='chase')return;if(this.state!=='chase'){this.state='chase';this.t=0;this.lost=0;if(R()<.7)this.say();for(const f of fans)if(f.crew===this.crew&&f!==this&&(f.state==='wander'||f.state==='spray'||f.state==='spray2'||f.state==='watch')&&gap(f,this)<30){f.state='chase';f.lost=0;f.t=-R()*.6}}}
   // who is he after? you, unless one of your pals is in his face
   foe(){if(this.law||this.pin>X.t)return PL;let b=null,bd=1e9;
     if(this.team==='hearts'){for(const f of fans)if(rival(f)&&f.state!=='down'&&f.state!=='flee'&&f.state!=='sit'&&(f.state==='chase'||f.state==='spray')){const d=gap(f,this)+(f.d>14?20:0);if(d<bd&&(d<6||clear(this.x,this.z,f.x,f.z))){bd=d;b=f}}return bd<14?b:null}
@@ -73,35 +75,37 @@ export class Fan{
   chase(dt,o){const T=this.tg=(this.ft=(this.ft||0)-dt)<0||!this.tg||this.tg.state==='down'?(this.ft=.35,this.foe()):this.tg;if(!T){this.state=this.team==='hearts'?'mate':'wander';this.wu=0;return}
     const dx=T.x-this.x,dz=T.z-this.z,d=Math.hypot(dx,dz)||.01,me=T===PL,los=me?this.los:true;
     if(me&&PL.down>0){this.face(Math.atan2(dx,dz),dt);o.anim='taunt';this.wu=0;return}
-    if(me){if(los)this.lost=0;else this.lost=(this.lost||0)+dt;if((this.lost>(this.law?12:7)||d>(this.law?110:85))&&!this.stay){this.state='wander';this.node=null;this.lost=0;return}}
-    if(this.big){const a=this.heavy(dt,T,dx,dz,d,los);if(a){o.anim=a;o.guard=a==='angry'?1:0;return}}
-    const fast=this.team==='police'?4.75:this.team==='steward'?4.45:this.team==='hearts'?5:4.35;
+    if(me){if(los)this.lost=0;else this.lost=(this.lost||0)+dt;if((this.lost>(this.law?12:7)||d>(this.law?110:85))&&!this.stay&&this.team!=='police'){this.state='wander';this.node=null;this.lost=0;return}}
+    const K=this.kd;if(K&&RV.fight(this,dt,T,dx,dz,d,los,o))return;if(this.big){const a=this.heavy(dt,T,dx,dz,d,los);if(a){o.anim=a;o.guard=a==='angry'?1:0;return}}
+    const fast=this.team==='police'?PO.pace(this):this.team==='steward'?4.45:this.team==='hearts'?5:this.kd?this.kd.sp:4.35;
     if(this.wu>0){const b=this.wu;this.wu-=dt;o.guard=1;this.face(Math.atan2(dx,dz),dt);if(d>1)this.go2(dx,dz,.68,dt);if(this.p.stag>.3||d>3.4){this.wu=0;this.tok=0;this.cd=.5+R()*.4;return}
-      if(b>.28&&this.wu<=.28){this.p.punch(R()<.5?1:-1);S.whoosh()}if(this.wu<=0){this.wu=0;this.tok=0;this.cd=(this.big?1.4-(this.rage||0)*.35:1.05)+R()*1.1;if(d<1.7)this.land(T,dx/d,dz/d,(this.big?14:8)+R()*5)}return}
+      if(b>.28&&this.wu<=.28){this.p.punch(R()<.5?1:-1);S.whoosh()}if(this.wu<=0){this.wu=0;this.tok=0;this.cd=(this.big?1.4-(this.rage||0)*.35:1.05)+R()*1.1;if(K)this.cd*=K.rec;if(d<(K?K.reach:1.7))this.land(T,dx/d,dz/d,K?RV.hit(this):(this.big?14:8)+R()*5,K&&K.heavy)}return}
     if(d>4.2){const v=this.a;if((me?los&&d<14:d<6||clear(this.x,this.z,T.x,T.z))||!flow.dir(this.x,this.z,v)){v.x=dx;v.z=dz}this.go(v.x,v.z,this.law||d>9||!me?fast:3.1,dt);this.jam(dt);return}
     if(this.p.stag>.25){this.sp*=.85;return}
     o.guard=1;this.face(Math.atan2(dx,dz),dt);const n=fans.filter(f=>f!==this&&f.tok&&f.tg===T).length;if(!this.tok&&n<(this.law?4:2)&&this.cd<.35)this.tok=1;
-    if(this.tok){if(d>1.25)this.go(dx,dz,2.7,dt);else{this.sp*=.7;if(this.law){PL.nab=.2;PL.nabBy=this.team}else if(this.cd<=0){const m=me?fans.filter(f=>f.state==='chase'&&f.tg===PL&&f.d<6).length:0;this.wu=m>=3?.6:.45;if(me)on.wind(this)}}}
-    else{const a=this.ph+X.t*.25*this.side,tx=T.x-Math.sin(a)*2.9-this.x,tz=T.z-Math.cos(a)*2.9-this.z,l=Math.hypot(tx,tz);if(l>.35)this.go2(tx,tz,1.5,dt);else this.sp*=.8}}
+    if(this.tok){if(d>(K?K.reach-.45:1.25))this.go(dx,dz,this.team==='police'?fast:2.7,dt);else{this.sp*=.7;if(this.law){if(this.team!=='police'||PO.grab()){PL.nab=.2;PL.nabBy=this.team}}else if(this.cd<=0&&!(me&&talking())){const m=me?fans.filter(f=>f.state==='chase'&&f.tg===PL&&f.d<6).length:0;this.wu=(m>=3?.6:.45)*(K?K.wind:1);if(me)on.wind(this)}}}
+    else{const a=this.ph+X.t*(K&&K.orb||.25)*this.side,tx=T.x-Math.sin(a)*2.9-this.x,tz=T.z-Math.cos(a)*2.9-this.z,l=Math.hypot(tx,tz);if(l>.35)this.go2(tx,tz,K&&K.orb?3.2:1.5,dt);else this.sp*=.8}}
   update(dt){this.t+=dt;this.cd-=dt;this.open=Math.max(0,this.open-dt);this.cv=Math.max(0,this.cv-dt);const dx=PL.x-this.x,dz=PL.z-this.z,d=this.d=Math.hypot(dx,dz)||.01,ox=this.x,oz=this.z,o={anim:'idle',guard:0};let spr=null,ts=1,anim;
     if((this.lt=(this.lt||0)-dt)<0){this.lt=.2+R()*.1;this.los=d<52&&clear(this.x,this.z,PL.x,PL.z)}const los=this.los,st=this.state;
     if(st==='wander'){this.path(dt,1.35);const f=(Math.sin(this.yaw)*dx+Math.cos(this.yaw)*dz)/d;
-      if(los&&X.on&&PL.down<=0&&(d<8||d<24&&f>.2||!this.law&&d<34&&PL.on)){this.seen+=dt*(d<12?3:1);if(this.team==='police'&&PL.on)PL.heat=Math.min(100,PL.heat+dt*(d<16?20:11));
-        if(this.team==='police'&&PL.heat<=30&&this.seen>.9&&d<20&&!(this.wt>X.t)){this.state='watch';this.t=0;this.wt=X.t+25}
-        if(this.seen>.7&&(this.law?PL.heat>30||this.team==='steward'&&X.trespass:this.team!=='hearts'))this.alert()}else this.seen=Math.max(0,this.seen-dt)}
-    else if(st==='watch'){this.sp*=.8;this.face(Math.atan2(dx,dz),dt);if(PL.on&&los)PL.heat=Math.min(100,PL.heat+dt*22);if(PL.heat>30)this.alert();else if(this.t>6)this.state='wander'}
+      if(los&&X.on&&PL.down<=0&&(d<8||d<24&&f>.2||!this.law&&d<34&&PL.on)){this.seen+=dt*(d<12?3:1);
+        if(this.seen>.7&&(this.law?this.team==='steward'&&X.trespass:this.team!=='hearts'))this.alert()}else this.seen=Math.max(0,this.seen-dt)}
+    // the polis on a call (polis.js tells them which): to the spot round the buildings, a look about, and away again out of your sight
+    else if(st==='scene'){const q=this.to||[this.x,this.z],tx=q[0]-this.x,tz=q[1]-this.z,l=Math.hypot(tx,tz),v=this.a;if(l<(this.arr||3)||this.t>60){this.state='look';this.t=0}else{if(l<7||!this.fl||!this.fl.dir(this.x,this.z,v)){v.x=tx;v.z=tz}this.go(v.x,v.z,this.pace||3.3,dt);if(this.v<.4&&this.t>2){this.stk=(this.stk||0)+dt;/* up against something: a step to one side, then the other, before giving it up */if(this.stk>1.1){this.stk=0;this.side*=-1;const n=Math.hypot(v.x,v.z)||1;this.kx-=v.z/n*4.5*this.side;this.kz+=v.x/n*4.5*this.side;if((this.nst=(this.nst||0)+1)>7){this.nst=0;this.state='look';this.t=0}}}else this.stk=0}}
+    else if(st==='look'){this.sp*=.7;if(this.look!==undefined)this.face(this.look+Math.sin(this.t*.8+this.slot*2)*1.1,dt*.3);o.anim=this.act||'lookabout'}
+    else if(st==='off'){if(!this.node||gap(this.node,this)<4)this.pick(-1);this.path(dt,1.7)/* polis.js takes them away once you cannot be looking at them */}
     else if(st==='chase')this.chase(dt,o);
     // your own: they walk wi' you, and get stuck in when it starts
     else if(st==='mate'){if((this.ft=(this.ft||0)-dt)<0){this.ft=.3;const f=this.foe();if(f){this.tg=f;this.state='chase';this.t=0;if(R()<.4)this.say()}}
       const a=PL.yaw+(this.slot%2?-1:1)*(.7+.35*(this.slot>>1)),tx=PL.x+Math.sin(a)*2.3-this.x,tz=PL.z+Math.cos(a)*2.3-this.z,l=Math.hypot(tx,tz),v=this.a;if(d>9&&!(los&&d<14)&&flow.dir(this.x,this.z,v))this.go(v.x,v.z,5.6,dt);else if(l>1.1)this.go(tx,tz,cl(l*1.5,1.2,5.6),dt);else{this.sp*=.8;this.face(PL.yaw+Math.PI,dt*.4)}}
-    else if(st==='flee'){if(!this.node||gap(this.node,this)<4)this.pick(-1);this.path(dt,this.thief?(this.tired?4.2:5.15):4.7);if(this.t>9&&d>45&&!this.thief)this.gone=1}
+    else if(st==='flee'){if(!this.node||gap(this.node,this)<4)this.pick(-1);this.path(dt,this.thief?(this.tired?4.2:5.15):this.kd?Math.min(4.7,this.kd.sp+.4):4.7);if(this.t>9&&d>45&&!this.thief)this.gone=1}
     else if(st==='down'){this.tok=0;if(this.t>(this.team==='police'?7:this.team==='hearts'?5:9)&&this.p.fallT){this.p.fallT=0;this.hp=this.max*.5}else if(!this.p.fallT&&this.p.fall<.05){this.state=this.law?'chase':this.team==='hearts'?'mate':'flee';this.t=0}}
     else if(st==='sit'){this.sp=0;this.p.sit=1}
     // stands where he is put, looking at you or where he is told
     else if(st==='hold'){this.sp*=.7;if(this.look!==undefined)this.face(this.look,dt*.5);else if(d<14)this.face(Math.atan2(dx,dz),dt*.4);if(this.act)o.anim=this.act;if(this.trig&&d<this.trig)this.alert()}
     else if(st==='to'){const tx=this.to[0]-this.x,tz=this.to[1]-this.z,l=Math.hypot(tx,tz);if(l<.5){this.state=this.then||'hold';this.t=0}else this.go(tx,tz,this.pace||1.5,dt)}
     else if(st==='spray2'){const p=this.pal;if(!p||p.state!=='spray'){this.state='wander';this.node=null}else{const tx=p.x+1.2-this.x,tz=p.z+.6-this.z,l=Math.hypot(tx,tz);if(l>1.4)this.go(tx,tz,cl(l*1.3,1.2,3.4),dt);else{this.sp*=.8;if(d<20)this.face(Math.atan2(dx,dz),dt)}}if(los&&d<6)this.alert()}
-    else if(st==='spray'){const p=this.job,tx=p.px+p.s.nx*1.05-this.x,tz=p.pz+p.s.nz*1.05-this.z,l=Math.hypot(tx,tz);if(p.team!=='hearts')this.state='wander';else if(l>.7&&this.t<40){const v=this.a;if(l<5||!this.fl||!this.fl.dir(this.x,this.z,v)){v.x=tx;v.z=tz}this.go(v.x,v.z,l>8?3.4:1.8,dt);this.jt=0}else{this.sp=0;this.face(Math.atan2(-p.s.nx,-p.s.nz),dt);this.jt+=dt;const u=p.u+Math.sin(this.jt*5)*.7,y=p.y+Math.sin(this.jt*2.1)*.55;spr=V().set(p.s.ax+p.s.dx*u,y,p.s.az+p.s.dz*u);p.dot(u,y,.09,P.COL[this.team],dt*12);if(this.jt>5){P.scrub(p,this.team);on.scrubbed(p,this);this.state='wander';this.say()}}
+    else if(st==='spray'){const p=this.job,tx=p.px+p.s.nx*1.05-this.x,tz=p.pz+p.s.nz*1.05-this.z,l=Math.hypot(tx,tz);if(p.team!=='hearts')this.state='wander';else if(l>.7&&this.t<40){const v=this.a;if(l<5||!this.fl||!this.fl.dir(this.x,this.z,v)){v.x=tx;v.z=tz}this.go(v.x,v.z,l>8?3.4:1.8,dt);this.jt=0}else{this.sp=0;this.face(Math.atan2(-p.s.nx,-p.s.nz),dt);this.jt+=dt;const u=p.u+Math.sin(this.jt*5)*.7,y=p.y+Math.sin(this.jt*2.1)*.55;spr=V().set(p.s.ax+p.s.dx*u,y,p.s.az+p.s.dz*u);p.dot(u,y,.09,P.COL[this.team],dt*12);if(this.jt>5){if(this.kd)RV.took(this,p);P.scrub(p,this.team);on.scrubbed(p,this);this.state='wander';this.say()}}
       if(los&&d<6)this.alert()}
     if(this.state!=='chase'){this.tok=0;this.wu=0;this.mv=null}
     this.x+=this.kx*dt;this.z+=this.kz*dt;this.kx*=Math.exp(-dt*7);this.kz*=Math.exp(-dt*7);
@@ -127,8 +131,8 @@ export class Fan{
   remove(){this.p.dispose();const i=fans.indexOf(this);if(i>=0)fans.splice(i,1)}}
 let crew=0;
 // a few of them turn up round a corner (or just along the street, or exactly where they are told)
-export function spawn(team,n,o={}){let k;if(o.at)k={x:o.at[0],z:o.at[1]};else{const c=X.nodes.filter(k=>{const d=gap(k,PL);return o.near?d>8&&d<22:d>(o.min||42)&&d<(o.max||80)&&!(d<60&&clear(k.x,k.z,PL.x,PL.z))});if(!c.length)return[];k=pick(c)}crew++;const l=[];
-  for(let i=0;i<n;i++){const s=o.r===undefined?1.5:o.r,[x,z]=openAt(k.x+(R()*2-1)*s,k.z+(R()*2-1)*s),f=new Fan(team,x,z,crew,{...o,slot:i});if(!o.at)f.node=k;f.side=i%2?1:-1;if(o.yaw!==undefined)f.yaw=o.yaw;l.push(f)}return l}
+export function spawn(team,n,o={}){let k;if(o.at)k={x:o.at[0],z:o.at[1]};else{const c=X.nodes.filter(k=>{const d=gap(k,PL);return o.near?d>8&&d<22:d>(o.min||42)&&d<(o.max||80)&&!(d<60&&clear(k.x,k.z,PL.x,PL.z))});if(!c.length)return[];k=pick(c)}crew++;const l=[],ks=RV.mix(team,n,o);
+  for(let i=0;i<n;i++){const s=o.r===undefined?1.5:o.r,[x,z]=openAt(k.x+(R()*2-1)*s,k.z+(R()*2-1)*s),f=new Fan(team,x,z,crew,{...o,slot:i,kind:ks[i]});if(!o.at)f.node=k;f.side=i%2?1:-1;if(o.yaw!==undefined)f.yaw=o.yaw;l.push(f)}return l}
 export const mates=()=>fans.filter(f=>f.team==='hearts');
 /* ---------- everyone else, just getting their messages in ---------- */
 // everybody this place needs, soonest first
@@ -141,13 +145,12 @@ let gt=60,pt=0,ff=0;
 export const later=s=>{gt=Math.max(gt,s)};
 const locals=()=>/^(easter-road|[34]_-[3-6]|5_-[2-6])$/.test(TILE.k)?'hibs':/^(arthurs-seat|4_-1|5_-1)$/.test(TILE.k)?'celtic':R()<.7?'hibs':'celtic';
 export function tickCrew(dt){const n=fans.length;if((ff-=dt)<0&&(n||X.flowAll)){ff=.45;flow.to(PL.x,PL.z)}
-  for(const f of[...fans]){f.update(dt);if(f.gone||f.d>170&&!f.stay)f.remove()}folkTick(dt);matchTick(dt);
+  for(const f of[...fans]){f.update(dt);if(f.gone||f.d>170&&!f.stay)f.remove()}folkTick(dt);matchTick(dt);RV.tick(dt);
   // nobody bothers you until there is a heart to be annoyed about
-  const riv=fans.filter(rival);if(X.on&&SV.hearts.length&&!X.job&&!X.quiet&&PL.down<=0&&!X.talk&&(gt-=dt)<0){gt=45+R()*45;const few=SV.hearts.length<3,m=few?2:5;if(riv.length<m){const l=spawn(locals(),Math.min(m-riv.length,few?1+(R()<.5?1:0):2+(R()<.5?1:0)));if(!l.length)gt=6}}
-  // the polis: only when they have really got a reason, and only if they can get here
-  pt-=dt;const pol=fans.filter(f=>f.team==='police');if(PL.heat>55&&pol.length<2&&pt<0&&X.on&&!X.nopolis&&!X.quiet){pt=8;const l=spawn('police',2);if(l.length){for(const f of l){f.state='chase';f.lost=0}S.siren(1,.13);toast('The polis. Leg it.',1)}}
-  if(PL.heat<8)for(const f of pol)if(f.state!=='wander'&&f.state!=='down'&&!f.stay){f.state='wander';f.node=null}if(pol.length&&PL.heat<8)for(const f of pol)if(f.d>60&&!f.stay)f.gone=1;
-  const hot=fans.some(f=>f.law&&f.state==='chase'&&f.los);PL.heat=cl(PL.heat-dt*(PL.on?0:hot?.4:pol.length?4.5:1.6),0,X.boss?50:100);if(pol.some(f=>f.state==='chase'))X.chased=1;else if(X.chased){X.chased=0;if(PL.down<=0&&PL.heat<40)toast('Lost them.')}}
+  const riv=fans.filter(rival);if(X.on&&SV.hearts.length&&!X.job&&!X.quiet&&PL.down<=0&&!X.talk&&(gt-=dt)<0){gt=45+R()*45;const few=SV.hearts.length<3,m=few?2:PHN?3:5;if(riv.length<m){const l=spawn(locals(),Math.min(m-riv.length,few||PHN?1+(R()<.5?1:0):2+(R()<.5?1:0)));if(!l.length)gt=6}}
+  // the polis: only when somebody has really seen you and really phoned, and only if they can get here (polis.js)
+  PO.tick(dt,POL)}
+const POL={spawn,openAt,streetAt,Flow};
 // clear the street of trouble
 export function scatter(all){for(const f of[...fans])if(all||!f.stay)f.remove()}
 /* ---------- the road ---------- */

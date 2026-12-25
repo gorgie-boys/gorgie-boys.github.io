@@ -8,6 +8,7 @@ import * as S from './sound.js';
 import {SV,save} from './save.js';
 import {BK} from './bike.js';
 import {TALK} from './lines.js';
+import {told} from './say.js';
 export const FARE=2,CAB=4;
 let C=null,at=null,st=0,talk=0,said=0;
 export const init=c=>{C=c};
@@ -51,4 +52,4 @@ export const pin=()=>SV.pin?{x:SV.pin[0]-TILE.o[0],z:SV.pin[1]-TILE.o[1],y:2.2,l
 /* ---------- every frame ---------- */
 export function tick(dt){if((st-=dt)<0){st=.2;look();const p=pin();if(p&&Math.hypot(p.x-PL.x,p.z-PL.z)<7){mark();S.pick()}
     // the guide on the open-top bus never stops talking, and cabbies have views
-    if(X.t>talk&&!X.talk)for(const v of C.traffic()||[]){if(!v.tour&&!(v.cab&&v.hail>0))continue;const d=Math.hypot(v.box.x-PL.x,v.box.z-PL.z);if(d>(v.tour?24:7))continue;const l=v.tour?TALK.tour:TALK.cab,i=v.tour?said++%l.length:v.hail>12?0:1+Math.floor(R()*(l.length-1));v.box.stay=1;v.box.tall=v.tour?1.95:.9;v.box.d=d;HUD.bubble(v.box,l[i],v.tour?5:3.4);S.say(`t_${v.tour?'tour':'cab'}_${i}`,0,.8);talk=X.t+(v.tour?9:4);break}}}
+    if(X.t>talk&&!X.talk)for(const v of C.traffic()||[]){if(!v.tour&&!(v.cab&&v.hail>0))continue;const d=Math.hypot(v.box.x-PL.x,v.box.z-PL.z);if(d>(v.tour?24:7))continue;const l=v.tour?TALK.tour:TALK.cab,i=v.tour?said++%l.length:v.hail>12?0:1+Math.floor(R()*(l.length-1));v.box.stay=1;v.box.tall=v.tour?1.95:.9;v.box.d=d;told(v.box,`t_${v.tour?'tour':'cab'}_${i}`,l[i],v.tour?5:3.4);talk=X.t+(v.tour?9:4);break}}}

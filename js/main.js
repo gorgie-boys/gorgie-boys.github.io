@@ -25,20 +25,28 @@ const mk=G.mk={},tm=(k,p)=>{const t=performance.now();return p.then(v=>{mk[k]=[M
 const PX=LITE?900000:2600000,ratio=()=>Math.min(devicePixelRatio,1.5,Math.sqrt(PX/(innerWidth*innerHeight)));
 const full=()=>innerWidth*innerHeight*ratio()**2,least=px=>Math.min(1,Math.sqrt(px/full()));
 G.size=()=>{const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight),q=ratio();if(r.getPixelRatio()!==q||G.scrW!==w||G.scrH!==h){r.setPixelRatio(q);r.setSize(w,h,false);G.scrW=w;G.scrH=h}cam.aspect=w/h;cam.updateProjectionMatrix();fin.size(gl.drawingBufferWidth,gl.drawingBufferHeight,G.scale);if(G.still)G.draw()};
-const times=new Float32Array(31);let nt=0,cool=1,from=0,was=0,ban=0,hold=0,up=0,rest=10,wait=20;
+const times=new Float32Array(31);let late=0,nt=0,cool=1,from=0,was=0,ban=0,hold=0,up=0,rest=10,wait=20,less=0;
 const setScale=(s,c)=>{G.scale=Math.min(1,s);G.size();nt=0;cool=c};
 const adapt=dt=>{if(document.hidden||G.still)return;if(G.quality==='sharp'){if(G.scale<1)setScale(1,1);return}
   if(G.quality==='fast'){const s=least(LITE?300000:560000);if(Math.abs(G.scale-s)>.01)setScale(s,1);return}
-  const d=Math.min(dt,.3);times[nt++%31]=d*1000;cool-=d;ban-=d;hold-=d;up-=d;if(cool>0||nt<(from?21:11)||(nt<31?nt%5>0&&nt!==21:nt%8))return;
+  const d=Math.min(dt,.3);times[nt++%31]=d*1000;cool-=d;ban-=d;hold-=d;up-=d;
+  // late: beats missed lately, forgotten within three seconds. The average below lets three in thirty pass, and right there it would come to rest: four stumbles
+  // a second, for good. So a step up has to be clean for six seconds, or it is taken back and tried again later and later
+  late=d*1000>(LITE&&!G.sixty?47:23)?late+1:late*.992;if(up>0&&late>2.2){up=late=0;hold=rest=Math.min(160,rest*2);return setScale(G.scale/1.06,.3)}
+  if(cool>0||nt<(from?21:11)||(nt<31?nt%5>0&&nt!==21:nt%8))return;
   // the average of the last 31 frames, no single one counted for more than 40 ms: three missed beats in half a second and it goes down a little
-  const k=Math.min(nt,31),aim=LITE&&!G.sixty?33.4:16.7;let ms=0;for(let i=0;i<k;i++)ms+=Math.min(times[i],aim*2.4)/k;
+  const k=Math.min(nt,31),aim=LITE&&!G.sixty?33.4:16.7;let ms=0,all=0;for(let i=0;i<k;i++){ms+=Math.min(times[i],aim*2.4)/k;all+=Math.min(times[i],aim*9)/k}
   // the last step down bought nothing: put it back, look again in 20 seconds, then a minute, then three
-  if(from){const q=(G.scale/from)**2,back=from;from=0;if(ms>was*(1-.25*(1-q))){ban=wait;wait*=3;return setScale(back,.6)}}
+  if(from){const q=(G.scale/from)**2,back=from;from=0;if(all>was*(1-.25*(1-q))){ban=wait;wait*=3;less=all;return setScale(back,.6)}}
+  // or had the street only grown heavier while it was tried? Then the larger picture is clearly slower again now, and it may go down at once
+  if(less&&nt>30){if(all>less*1.04)ban=0;less=0}
+  // and once it has run smoothly, the next slow spell is a new one: twenty seconds again, not three minutes or nine
+  if(ms<aim*1.03)wait=20;
   const floor=least(LITE?G.sixty?400000:260000:ms>25?400000:560000);
   // a phone that cannot keep up 60 a second settles for an even 30
   if(G.sixty&&ms>aim*1.22&&G.scale<=floor*1.03){G.sixty=0;nt=0;cool=1.5;return}
-  if(ms>aim*1.10&&ban<=0){if(G.scale>floor*1.02){if(up>0)rest=Math.min(160,rest*2);hold=rest;was=ms;from=G.scale;return setScale(Math.max(floor,G.scale*(ms>aim*1.8?.78:ms>aim*1.3?.86:.92)),.3)}if(ms>30&&!fin.lite&&!LITE){fin.light(true);nt=0;cool=1}}
-  if(ms<aim*1.03&&hold<=0&&G.scale<.99){up=6;setScale(G.scale*1.06,1)}};
+  if(ms>aim*1.10&&ban<=0){if(G.scale>floor*1.02){if(up>0)rest=Math.min(160,rest*2);hold=rest;was=all;from=G.scale;return setScale(Math.max(floor,G.scale*(ms>aim*1.8?.78:ms>aim*1.3?.86:.92)),.3)}if(ms>30&&!fin.lite&&!LITE){fin.light(true);nt=0;cool=1}}
+  if(late<.25&&hold<=0&&G.scale<.99){up=6;setScale(G.scale*1.06,1)}};
 /* ---------- one picture ---------- */
 let fr=0,was9=false;const lp=new THREE.Vector3(1e5,0,0),lk=new THREE.Vector3();
 G.draw=()=>{const sun=G.csm,wide=G.map&&G.map.M.wide;U.time.value=performance.now()%1e6/1e3;cam.updateMatrixWorld();if(!W.room){const far=lp.distanceTo(cam.position)>9;if(!wide||far||fr%30===0)lod(cam.position,wide,far||wide!==was9);lp.copy(cam.position);was9=wide;W.mow(cam.position,cam)}
@@ -87,7 +95,7 @@ try{
   await warm();G.kept=settle(scene,sun,cam,()=>!W.room&&!(G.map&&G.map.M.wide));G.draw();{const px=new Uint8Array(4);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)}await guess();G.first=performance.now()-t;G.loadMs=performance.now();
   /* ---------- the clock ---------- */
   let last=performance.now(),bad=0,seen=last,gone=last;const loop=t=>{requestAnimationFrame(loop);const gap=t-last;
-    if(gap<8.5&&G.quality!=='sharp')return;                                                      // 120 pictures a second and more: every second one will do
+    if(gap<9.5&&G.quality!=='sharp')return;                                                      // 120 pictures a second and more: every second one will do
     const wide=G.map&&G.map.M.on;if(test||G.on()||wide)seen=t;if(t-seen>4000&&gap<48)return;      // nobody is playing: idle along quietly
     if(LITE&&!G.sixty&&gap<30)return;
     if(t-seen<4000)adapt(gap/1000);const dt=Math.min(.05,Math.max(0,gap/1000));last=t;if(!G.hold||G.live)try{tick(dt)}catch(e){if(bad++<5)console.error(e)}if((!G.hold||test)&&!G.still)G.draw()};requestAnimationFrame(loop);

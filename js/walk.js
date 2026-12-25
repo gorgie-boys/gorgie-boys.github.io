@@ -72,3 +72,11 @@ const own=(s,x,z)=>{if(s.den>6.4||s.open||x<s.x0-12||x>s.x1+12||z<s.z0-12||z>s.z
 export function side(x,z){let q=0;for(const s of strips){if(x<s.x0-14||x>s.x1+14||z<s.z0-14||z>s.z1+14)continue;for(let i=0;i<s.n;i+=2)if(Math.hypot(s.x[i]-x,s.z[i]-z)<15){if(s.den>6.4)return false;q=1;break}}return!!q}
 export function crowdFor(x,z,rad){let n=0;for(const s of strips){if(x<s.x0-rad||x>s.x1+rad||z<s.z0-rad||z>s.z1+rad)continue;let l=0;for(let i=0;i<s.n;i+=3)if(Math.hypot(s.x[i]-x,s.z[i]-z)<rad)l+=STEP*3;n+=Math.min(l,s.L)*own(s,x,z)/100}return n}
 export function anySpot(x,z,rad){const c=[];let t=0;for(const s of strips){if(x<s.x0-rad||x>s.x1+rad||z<s.z0-rad||z>s.z1+rad||s.L<7)continue;const w=s.L*own(s,x,z);t+=w;c.push([s,w])}if(!c.length)return null;let r=R()*t;for(const[s,w]of c)if((r-=w)<0)return{s,u:.5+R()*(s.n-2)};return null}
+// somewhere on a pavement close to a point you choose (ahead of the player, say): any of the pavements that pass there, and the busier it is the likelier.
+// (x,z: where the player is, for what counts as busy round here)
+let topT=-1,top=1;
+export function spotNear(x,z,ax,az,rad=13){if(!(clock.t<topT)){topT=clock.t+1.2;top=1;for(const s of strips){if(x<s.x0-82||x>s.x1+82||z<s.z0-82||z>s.z1+82||s.L<7)continue;top=Math.max(top,own(s,x,z))}}
+  let b=null,bu=0,k=0;for(const s of strips){if(ax<s.x0-rad||ax>s.x1+rad||az<s.z0-rad||az>s.z1+rad||s.L<7)continue;let i0=-1,d0=rad*rad;for(let i=0;i<s.n;i++){const ex=s.x[i]-ax,ez=s.z[i]-az,d=ex*ex+ez*ez;if(d<d0){d0=d;i0=i}}if(i0>=0&&R()*++k<1){b=s;bu=i0}}
+  return b&&R()*top<own(b,x,z)?{s:b,u:cl(bu+R()-.5,.5,b.n-1.5)}:null}
+// are you on the pavement of a quiet street: one with so few people that it is given a little life of its own when you walk down it?
+export const calm=(x,z)=>{const o=locate(x,z,12);return!!o&&!o.s.open&&o.s.den<=6.4};

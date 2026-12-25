@@ -9,11 +9,17 @@ function on(d,x,z){if(x<d.b[0]||x>d.b[1]||z<d.b[2]||z>d.b[3])return null;const s
 export const deckAt=(x,z)=>{for(const d of D){const a=on(d,x,z);if(a)return a}return null};
 // the ground as it is under the bridges
 export const low=(x,z)=>D.length&&deckAt(x,z)?base(x,z):H(x,z);
+// a street does not drop by a step. Where one piece of a deck lies more than 1 in 8 below the one before it, the survey caught what is underneath: the pit is filled with a straight line
+// to where the deck comes back up to that height (within 40 m), looked for from either end. A real slope, however long, is left as it is
+function pits(s){for(const st of[1,-1])for(let i=st>0?0:s.length-1;s[i+st];i+=st){const a=s[i],d=[Math.hypot(s[i+st][0]-a[0],s[i+st][1]-a[1])];if(a[6]-s[i+st][6]<.12*d[0])continue;let j=i+st;while(s[j+st]&&s[j][6]<a[6]&&d.at(-1)<40){d.push(d.at(-1)+Math.hypot(s[j+st][0]-s[j][0],s[j+st][1]-s[j][1]));j+=st}
+  if(s[j][6]<a[6])continue;for(let k=i+st,m=0;k!==j;k+=st,m++)s[k][6]=a[6]+(s[j][6]-a[6])*d[m]/d.at(-1);i=j-st}}
 // the heights of a district with its bridges; the plan (0 pavement, 1 road, 2 solid) is put right on them at the same time
-export function decked(h0,map,ra){base=h0;D=[];T=[];LOW=null;for(const f of map.st&&map.st.dk||[]){const s=[],b=[1e9,-1e9,1e9,-1e9];for(let i=0;i<f.length;i+=9){const a=f.slice(i,i+9);s.push(a);for(const o of[a[4],-a[5]]){const x=a[0]+a[2]*o,z=a[1]+a[3]*o;b[0]=Math.min(b[0],x);b[1]=Math.max(b[1],x);b[2]=Math.min(b[2],z);b[3]=Math.max(b[3],z)}}D.push({s,b})}
+export function decked(h0,map,ra){base=h0;D=[];T=[];LOW=null;W.onDeck=null;for(const f of map.st&&map.st.dk||[]){const s=[],b=[1e9,-1e9,1e9,-1e9];for(let i=0;i<f.length;i+=9){const a=f.slice(i,i+9);s.push(a);for(const o of[a[4],-a[5]]){const x=a[0]+a[2]*o,z=a[1]+a[3]*o;b[0]=Math.min(b[0],x);b[1]=Math.max(b[1],x);b[2]=Math.min(b[2],z);b[3]=Math.max(b[3],z)}}pits(s);D.push({s,b})}
   // the height of a corner of the ground, given the middle of the piece it belongs to: along the edge of a deck that decides which level is meant
   W.gy=(x,z,mx,mz)=>H(x,z);W.flat=null;if(!D.length)return h0;
   const g=map.b;for(const d of D)for(let j=Math.max(0,Math.floor(d.b[2]-g[2]));j<=Math.min(ra.h-1,Math.floor(d.b[3]-g[2]));j++)for(let i=Math.max(0,Math.floor(d.b[0]-g[0]));i<=Math.min(ra.w-1,Math.floor(d.b[1]-g[0]));i++){const a=on(d,g[0]+i+.5,g[2]+j+.5),o=j*ra.w+i;if(!a||ra.d[o]!==2)continue;const p=d.s[a[2]],q=d.s[a[2]+1];if(a[1]<p[4]-.6&&a[1]>.6-p[5]){ra.d[o]=a[1]<p[7]&&a[1]>-p[8]?1:0;ra.wet[o]=0}}
+  // and whoever stands on a deck is in the street, not inside the house the map has underneath (inside() in world.js asks here): 60 cm in from the edge, as above, with the width the deck has at that very spot
+  W.onDeck=(x,z)=>{for(const d of D){const a=on(d,x,z);if(a){const p=d.s[a[2]],q=d.s[a[2]+1],f=a[3];if(a[1]<p[4]+(q[4]-p[4])*f-.6&&a[1]>.6-p[5]-(q[5]-p[5])*f)return true}}return false};
   const h=(x,z)=>{for(const d of D){const a=on(d,x,z);if(a)return a[0]}return h0(x,z)};
   const along=(d,x,z)=>{let r=null;const s=d.s;for(let i=0;i<s.length-1;i++){const a=s[i],b=s[i+1],p=-(x-a[0])*a[3]+(z-a[1])*a[2],q=(x-b[0])*b[3]-(z-b[1])*b[2];if(p<-1e-6||q<-1e-6||p+q<1e-6)continue;const f=p/(p+q),g=1-f,o=Math.abs((x-a[0]*g-b[0]*f)*(a[2]*g+b[2]*f)+(z-a[1]*g-b[1]*f)*(a[3]*g+b[3]*f));if(o<26&&(!r||o<r[1]))r=[a[6]*g+b[6]*f,o]}return r};
   W.gy=(x,z,mx,mz)=>{for(const d of D){if(x<d.b[0]-9||x>d.b[1]+9||z<d.b[2]-9||z>d.b[3]+9)continue;if(on(d,mx,mz)){const v=along(d,x,z);return v?v[0]:H(x,z)}const v=on(d,x,z);if(v)return along(d,mx,mz)?h0(x,z):v[0]}return H(x,z)};
@@ -23,7 +29,9 @@ export function decked(h0,map,ra){base=h0;D=[];T=[];LOW=null;for(const f of map.
 const STONE=[.86,.80,.70],CONC=[.62,.63,.62];
 export function bridges(map){const st=map.st;if(!st||!D.length)return;const seen=new Set();
   // a wall below the deck is no wall to somebody up on it
-  for(const a of W.segs.values())for(const s of a){if(seen.has(s))continue;seen.add(s);let y=null;for(let u=0;u<=s.L&&y===null;u+=1.5){const q=deckAt(s.ax+s.dx*u,s.az+s.dz*u);if(q&&Math.abs(q[1])<3)y=q[0]}if(y!==null){s.hy=1;s.y1=Math.min(s.y1??1e9,y-1)}}
+  for(const a of W.segs.values())for(const s of a){if(seen.has(s))continue;seen.add(s);let y=null,lo=0;const und=u=>{const q=deckAt(s.ax+s.dx*u,s.az+s.dz*u);if(q&&s.y1<q[0]-1)lo=1;return q};for(let u=0;u<=s.L&&y===null;u+=1.5){const q=und(u);if(q&&Math.abs(q[1])<3)y=q[0]}if(y!==null){s.hy=1;s.y1=Math.min(s.y1??1e9,y-1)}
+    // nor is the wall of a house that ends a metre or more under the deck, wherever it runs below it: it stops those down there and nobody up here
+    else if(s.b>=0&&(lo||(und(s.L),lo)))s.hy=1}
   for(const t of st.tn||[]){const A=t.a,B=t.b,dx=B[0]-A[0],dz=B[1]-A[1],L=Math.hypot(dx,dz),u=[dx/L,dz/L],n=[-u[1],u[0]],[rw,wl,wr]=t.w,cl=Math.min(A[3]-A[2],B[3]-B[2])-(t.k?.95:1.1),half=(wl+wr)/2,mid=(wl-wr)/2,rise=t.k?0:Math.min(half,Math.max(1.2,cl-2.4)),spr=t.k?Math.min(cl,6):Math.min(cl-rise,7);
     // offsets run to the left of the way through (n); each end is cut along its own face
     const cut=(P,f,o)=>{const k=f[0]*n[0]+f[1]*n[1],s=o/(Math.abs(k)<.3?.3*Math.sign(k||1):k);return[P[0]+f[0]*s,P[1]+f[1]*s]},h=o=>{const q=(o-mid)/half;return spr+rise*Math.sqrt(Math.max(0,1-q*q))};

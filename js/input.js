@@ -19,15 +19,19 @@ function press(k){if(X.intro){if(X.intro.on)X.intro.t=0;return}if(k==='KeyA'||k=
   if(k==='KeyP'||k==='Escape'){C.pause();return}if(k==='KeyM'){setTimeout(C.map,0);return}if(PL.down>0)return;
   const f={KeyV:C.view,KeyB:C.bike,KeyG:C.use,KeyQ:C.swap,KeyE:C.shove,KeyR:C.shake,Space:C.dodge}[k];if(f)f();if(k==='ShiftLeft'&&SV.set.run==='tap')X.runT=X.runT?0:1}
 export function initInput(c){C=c;cv=c.canvas;
-  addEventListener('keydown',e=>{pad=false;if(M.on){if(menuKey(e.code)||/^(Tab|Space|Arrow)/.test(e.code))e.preventDefault();return}if(/^(Tab|Space|Arrow|Slash|Quote)/.test(e.code)&&X.on)e.preventDefault();if(e.repeat||MAP.on)return;if((e.ctrlKey||e.metaKey)&&e.code!=='ControlLeft')return;const k=canon(e.code);if(!k)return;keys[k]=true;if(X.on)press(k)});
-  addEventListener('keyup',e=>{const k=canon(e.code);if(k)keys[k]=false;keys[e.code]=false});
-  addEventListener('mousedown',e=>{pad=false;if(!live())return;S.start();if(X.intro){if(X.intro.on)X.intro.t=0;return}if(X.skip){X.skip();return}if(talking()){if(e.button===0)next();if(!document.pointerLockElement)grab();return}if(!document.pointerLockElement&&!X.test&&!C.touch){const d=X.drag;grab();if(!d&&e.button===0)return}if(e.button===0){mouse.l=1;PL.buf=.22}if(e.button===2){mouse.r=1;if(SV.set.block==='tap')X.blockT=X.blockT?0:1}});
-  addEventListener('mouseup',e=>{if(e.button===0)mouse.l=0;if(e.button===2)mouse.r=0});addEventListener('contextmenu',e=>e.preventDefault());
-  addEventListener('wheel',e=>{if(live())cap(e.deltaY>0?1:-1)},{passive:true});
+  addEventListener('keydown',e=>{pad=false;if(M.on){if(menuKey(e.code)||/^(Tab|Space|Arrow)/.test(e.code))e.preventDefault();return}if(/^(Tab|Space|Arrow|Slash|Quote)/.test(e.code)&&X.on)e.preventDefault();if(MAP.on)return;if(e.repeat){if(X.on)if(e.metaKey)e.preventDefault();else if(canon(e.code))keys[canon(e.code)]=true;return}if((e.ctrlKey||e.metaKey)&&e.code!=='ControlLeft')return;const k=canon(e.code);if(!k)return;keys[k]=true;if(X.on)press(k)});
+  addEventListener('keyup',e=>{const k=canon(e.code);if(k)keys[k]=false;keys[e.code]=false;/* a Mac says nothing about keys let go while Cmd is down: forget them all, the one still held says so itself */if(e.key==='Meta')for(const q in keys)if(!/^(Shift|Alt)/.test(q))keys[q]=false});
+  addEventListener('mousedown',e=>{pad=false;if(!live())return;S.start();if(X.intro){if(X.intro.on)X.intro.t=0;return}if(X.skip){X.skip();return}if(talking()){if(e.button===0)next();if(!document.pointerLockElement)grab();return}if(!document.pointerLockElement&&!X.test&&!C.touch){const d=X.drag;grab();if(!d&&e.button===0)return}const b=e.button===0&&e.ctrlKey&&/Mac/.test(navigator.platform)?2:e.button;if(b===0){mouse.l=1;PL.buf=.22}if(b===2){mouse.r=1;if(SV.set.block==='tap')X.blockT=X.blockT?0:1}});
+  addEventListener('mouseup',e=>{if(e.button===0){mouse.l=0;if(!(e.buttons&2))mouse.r=0}if(e.button===2)mouse.r=0});addEventListener('contextmenu',e=>e.preventDefault());
+  // Safari lets the sound begin only within five seconds of a lifted finger, and every district is a new page
+  for(const t of['pointerup','touchend'])addEventListener(t,()=>{if(X.on)S.start()},{passive:true,capture:true});
+  // one stroke of a trackpad sends a hundred of these and is one step; the clicks of a wheel count one by one
+  let wt=0;addEventListener('wheel',e=>{if(!live())return;e.preventDefault();const y=e.deltaY*(e.deltaMode?40:1),w=Math.abs(e.wheelDeltaY),t=e.timeStamp;if(e.ctrlKey||Math.abs(y)<3.9)return;if(t-wt>180||w&&w%120===0&&Math.abs(w-Math.abs(y)*3)>3)cap(y>0?1:-1);wt=t},{passive:false});
+  for(const t of['gesturestart','gesturechange'])addEventListener(t,e=>{if(live()||MAP.on)e.preventDefault()},{passive:false});
   addEventListener('mousemove',e=>{if(!live()||!(document.pointerLockElement||X.drag&&e.buttons&2))return;if(Math.abs(e.movementX)>400||Math.abs(e.movementY)>400)return;/* browsers sometimes report one wild jump */const k=((mouse.l||X.sten)&&PL.mode==='can'?.0019:.0036)*SV.set.sens*zoom();turnBy(-e.movementX*k,-e.movementY*k)});
   document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement){X.drag=false;want=0}else if(X.on&&!X.test&&!M.on&&!MAP.on&&!X.leaving&&!want)C.pause()});
   addEventListener('blur',()=>{clearKeys();if(X.on&&!X.test&&!M.on&&!MAP.on&&!X.leaving&&document.hidden)C.pause()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&X.on&&!X.test&&!M.on&&!MAP.on)C.pause();S.hidden&&S.hidden(document.hidden)});
-  addEventListener('gamepadconnected',()=>{pad=true})}
+  addEventListener('gamepadconnected',()=>{pad=true});addEventListener('touchend',()=>{if(X.on)S.start()},{passive:true})}
 // a longer lens makes the same turn look bigger: this keeps the picture moving at one speed under your hand
 export const zoom=()=>cl(Math.tan((X.cam?.fov||64)*.008727)/.8391,.4,1.3);
 export function turnBy(y,p){if(X.shot||X.talk&&!PL.tp)return;PL.yaw+=y;PL.pitch=cl(PL.pitch+(SV.set.inv?-p:p),-1.35,1.35)}
@@ -39,5 +43,5 @@ export function pollPad(dt){const g=navigator.getGamepads&&[...navigator.getGame
   if(MAP.on){MAP.pad&&MAP.pad(ax,b,was);was=b;return}
   X.stick={x:bend(ax[0]),y:bend(ax[1])};const slow=(b[7]||X.sten)&&PL.mode==='can'?.5:1;turnBy(-bend(ax[2])*2.9*dt*SV.set.sens*slow,-bend(ax[3])*2.1*dt*SV.set.sens*slow);
   if(X.on){B.forEach((k,i)=>{if(k===null||k===undefined)return;if(typeof k==='number'){if(hit(i))cap(k);return}if(b[i]!==!!was[i]){keys[k]=b[i];if(b[i])press(k)}});if(b[7]!==!!was[7]){mouse.l=b[7]?1:0;if(b[7])PL.buf=.22}if(b[6]!==!!was[6]){mouse.r=b[6]?1:0;if(b[6]&&SV.set.block==='tap')X.blockT=X.blockT?0:1}
-    if(b[10]&&!was[10])keys.ShiftLeft=!keys.ShiftLeft;if(X.stick.y>-.2)keys.ShiftLeft=false;hb=b[1]?hb+dt:0;keys.KeyX=hb>.45;if(PL.nab>0&&Math.abs(ax[0])>.6)struggle(ax[0]<0?'KeyA':'KeyD');if(PL.hurt>.95&&g.vibrationActuator&&!(X.rum>X.t)){X.rum=X.t+.3;g.vibrationActuator.playEffect('dual-rumble',{duration:120,strongMagnitude:.7,weakMagnitude:.4}).catch(()=>{})}}
+    if(b[10]&&!was[10])keys.ShiftLeft=!keys.ShiftLeft;if(X.stick.y>-.2)keys.ShiftLeft=false;hb=b[1]?hb+dt:0;if(hb>.45&&!keys.KeyX&&talking())no();keys.KeyX=hb>.45;if(PL.nab>0&&Math.abs(ax[0])>.6)struggle(ax[0]<0?'KeyA':'KeyD');if(PL.hurt>.95&&g.vibrationActuator&&!(X.rum>X.t)){X.rum=X.t+.3;g.vibrationActuator.playEffect('dual-rumble',{duration:120,strongMagnitude:.7,weakMagnitude:.4}).catch(()=>{})}}
   was=b}

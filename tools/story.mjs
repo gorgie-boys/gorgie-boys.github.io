@@ -1,7 +1,10 @@
 // Writes STORY.md from js/lines.js, so the script you read is the script the game speaks.   node tools/story.mjs
 import {readFileSync,writeFileSync} from 'fs';import {fileURLToPath} from 'url';import {dirname,join} from 'path';
 const R=join(dirname(fileURLToPath(import.meta.url)),'..'),M=await import('data:text/javascript;base64,'+Buffer.from(readFileSync(join(R,'js/lines.js'))).toString('base64'));
-const {WHO,ACTS,OPEN,PLACES,JOBS,LAST,TALK,ONCE,TALES}=M,N=k=>(WHO[k]||[{hibs:'Hibs fan',celtic:'Celtic fan'}[k]||k])[0];
+const {WHO,ACTS,OPEN,PLACES,JOBS,LAST,TALK,ONCE,TALES,CLIPS,OPENS}=M,N=k=>(WHO[k]||[{hibs:'Hibs fan',celtic:'Celtic fan'}[k]||k])[0];
+// what people were really recorded saying: [the words, the moments they fit], and which of that opens which written line. In the script the words that are heard stand in italics
+const SAID={},ALL=[];{let w='';for(const l of CLIPS.split('\n')){const[n,k,...a]=l.split(' ');if(!k)w=n;else{SAID[w+'.'+n]=a.join(' ');ALL.push([a.join(' '),k.split('@')[0]])}}}
+const OP=Object.fromEntries(OPENS.split('\n').map(l=>{const[a,b]=l.split(' |'),[k,i]=a.split(' ');return[k,[SAID[i],b]]})),o=(id,t)=>{const p=OP[id]||OP[id+'_0'];return p?[p[0]&&`*${p[0]}*`,p[1]===undefined?t:p[1].trim()].filter(Boolean).join(' '):t};
 // what happens in each scene: [where, what you do]
 const DO={
 shutter:['Gorgie Road, outside Kebabs Express','The kebab shop is shut. HIBEES is sprayed across the shutter. Shug is beside it with a pie. You paint your first heart over the top. The game teaches you to spray here, and nothing attacks you until it is done.'],
@@ -42,7 +45,7 @@ const LINK={
 'The seventeen coffins':['https://www.nms.ac.uk/arthursseatcoffins','Found on Arthur’s Seat in 1836 by boys hunting rabbits. Eight survive, in the National Museum.'],
 'The new main stand':['https://www.scottishconstructionnow.com/articles/stadium-delays-force-hearts-to-play-at-murrayfield','Hearts had to play at Murrayfield in 2017 while it was finished late. The seats were part of the problem.']};
 const q=(k,t)=>`> **${k}:** ${t}`,gap='\n>\n',L=[];let n=0;
-L.push('# Fifty Hearts','','*The story script for Gorgie Boys. The spoken lines come straight from the game’s own list, so this file and the game always match.*','',
+L.push('# Fifty Hearts','','*The story script for Gorgie Boys. The lines come straight from the game’s own list, so this file and the game always match. What is in italics is heard as well as read: real people, really recorded (see the credits). Everything else is only read.*','',
 '## The idea','','On 16 May 2026 Hearts had been top of the league for 250 days. They needed a draw on the last day to be champions for the first time since 1960. Three minutes from the end they still had it. Then they lost.','',
 'All spring there had been a painted heart on every shutter from Gorgie to Haymarket. By the summer folk could not look at them, and they scrubbed them off. Now it is autumn, it is derby week, and somebody has written HIBEES on Shug’s cousin’s kebab shop.','',
 'You are going to put them back. **Fifty hearts, one for every five days at the top.**','',
@@ -55,14 +58,16 @@ L.push('# Fifty Hearts','','*The story script for Gorgie Boys. The spoken lines 
 '## Before the title','',OPEN.map(t=>'*'+t+'*').join('  \n'),'');
 const sum=['You learn to paint, ride and fight, and win Gorgie back street by street.','The map opens. The New Town, the Royal Mile, Murrayfield and the castle.','Over the old border into Hibs country.','Holyrood, the Parliament and the hill.','Back to where it started.'];
 ACTS.forEach((a,i)=>{const pl=Object.values(PLACES).filter(p=>p[2]===i+1).map(p=>`${p[0]} ${p[1]}`).join(', ');L.push(`## Act ${i+1}. ${a}`,'',sum[i]+` *Hearts to paint: ${pl}.*`,'');
- for(const j of JOBS.filter(j=>j.act===i+1)){const[w,d]=DO[j.id];n++;L.push(`### ${n}. ${j.title}`,'',`*${w}*`,'',d,'');const b=j.say.map(t=>q(N(j.who),t));for(const[k,t]of j.stop||[])b.push(q(N(j.who),t));
-  if(b.length)L.push(b.join(gap),'');const m=(j.mid||[]).map(t=>q(j.t==='gran'?N('gran'):j.id==='randolph'&&t.startsWith('Haw')?'A steward':j.id==='hame'?'Hill Runner Jean':N(j.who),t));if(j.text)m.push(`> *Text from ${j.text[0]}:* ${j.text[1]}`);
-  if(m.length)L.push('*During it:*','',m.join(gap),'');L.push('*After it:*','',j.end.map(t=>q(j.t==='gran'?N('gran'):j.id==='hame'?N('tam'):N(j.who),t)).join(gap),'')}});
-L.push('### The last two lines','','Everyone sits down in the stand. Shug gets his phone out.','',LAST.map(([w,t])=>q(N(w),t)).join(gap),'',
+ for(const j of JOBS.filter(j=>j.act===i+1)){const[w,d]=DO[j.id];n++;L.push(`### ${n}. ${j.title}`,'',`*${w}*`,'',d,'');const b=j.say.map((t,i)=>q(N(j.who),o(`${j.id}_say_${i}`,t)));for(const[k,t]of j.stop||[])b.push(q(N(j.who),o(`${j.id}_stop_${k}`,t)));
+  if(b.length)L.push(b.join(gap),'');const m=(j.mid||[]).map((t,i)=>q(j.t==='gran'?N('gran'):j.id==='randolph'&&t.startsWith('Hey')?'A steward':j.id==='hame'?'Hill Runner Jean':N(j.who),o(`${j.id}_mid_${i}`,t)));if(j.text)m.push(`> *Text from ${j.text[0]}:* ${j.text[1]}`);
+  if(m.length)L.push('*During it:*','',m.join(gap),'');L.push('*After it:*','',j.end.map((t,i)=>q(j.t==='gran'?N('gran'):N(j.who),o(`${j.id}_end_${i}`,t))).join(gap),'')}});
+L.push('### The last two lines','','Everyone sits down in the stand. Shug gets his phone out.','',LAST.map(([w,t],i)=>q(N(w),o('last_'+i,t))).join(gap),'',
 '## Things you can do at any time','','- **Spit on the Heart of Midlothian.** Walk up to it outside St Giles’ and press G. It brings you luck, and passers-by have opinions.','- **Walk round the castle.** It is open from the gate to Crown Square. After “One o’clock” you are barred from the front, until you go up the back.','- **Get a cab.** Black cabs drive the main streets. Stick your hand out, tell the driver where, and he takes you there and complains.','- **Listen to the tour bus.** Open-top buses go round the centre, and you can hear the guide.','- **Defend your hearts.** Rivals come and paint over them. If you are quick you can stop it.','- **Hear Tam’s tales.** Twenty-four true stories, each told on the spot where it happened.','',
 'There is no painting on the castle, on churches or on war memorials. Try it and Tam has a word:','',['castle','kirk','stone'].map(k=>q('Auld Tam',ONCE[k][1])).join(gap),'',
-'## Tam’s tales','','| Where | What he says |','|---|---|',...TALES.map(([,t,,l])=>`| **${t}** | ${l.join(' ')} |`),'',
-'## Voices in the street','');
-for(const[k,h]of[['folk','Passers-by, while you paint'],['spit','When you spit on the Heart'],['tour','The guide on the open-top bus'],['cab','Cab drivers'],['steward','Castle stewards'],['hibs','Hibs fans'],['celtic','Celtic fans'],['flee','Running away'],['police','Police']])L.push(`**${h}:** ${TALK[k].join(' / ')}`,'');
+'## Tam’s tales','','| Where | What he says |','|---|---|',...TALES.map(([k,t,,l])=>`| **${t}** | ${l.map((t,i)=>o(`s_${k}_${i}`,t)).join(' ')} |`),'',
+'## Voices in the street','','What anybody in the street says out loud was really said by somebody, somewhere in Scotland, and recorded. Nobody repeats anything for ten minutes. These are the sentences, by the moment they fit:','');
+for(const[k,h]of[['f','While you paint'],['c','Two people talking as you pass'],['o','To you, or to nobody'],['a','Answering somebody'],['h','Fans, about the football'],['r','Rivals'],['m','Your own lot, in a fight'],['x','Running away'],['k','Nearly hit by your bike'],['s','Walked into'],['p','When you spit on the Heart'],['d','After you have taken a kicking'],['g','Caught a scarf'],['q','The scarf stall'],['t','Stewards and police']])L.push(`**${h}:** ${[...new Set(ALL.filter(q=>q[1].includes(k)&&q[0]).map(q=>q[0]))].join(' / ')||'nothing that fits was ever recorded, so they are only read'}`,'');
+L.push('And these are written. They are only read, when nobody near you has anything of his own left to say:','');
+for(const[k,h]of[['folk','Passers-by, while you paint'],['spit','When you spit on the Heart'],['tour','The guide on the open-top bus'],['cab','Cab drivers'],['steward','Castle stewards'],['hibs','Hibs fans'],['celtic','Celtic fans'],['flee','Running away'],['police','Police']])L.push(`**${h}:** ${TALK[k].map((t,i)=>o(`t_${k}_${i}`,t)).join(' / ')}`,'');
 L.push('## What is true, and where it comes from','',...Object.entries(LINK).map(([k,[u,t]])=>`- **[${k}](${u}).** ${t}`),'');
 writeFileSync(join(R,'STORY.md'),L.join('\n'));console.log('scenes',n,'characters',L.join('\n').length,'missing',JOBS.filter(j=>!DO[j.id]).map(j=>j.id));
