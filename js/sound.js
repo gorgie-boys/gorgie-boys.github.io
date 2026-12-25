@@ -60,7 +60,15 @@ export function swell(g=1,t=2.5){if(!A)return;const l=LP.crowdL;if(!l)return;con
 export const hush=(t=1.2)=>{const l=LP.crowdL;if(!l)return;const n=now();l.v.gain.setTargetAtTime(0,n,.05);l.v.gain.setTargetAtTime(cw*CW*l.k,n+t,.5)};
 // the street itself is a bed, not a performance: it stays well under whatever happens on it. Indoors there is none of it, and no car either
 export const street=v=>{on.street=v*.34;if(!A)return;lv('streetL',on.street,.4);if(!v)passBy(99,0)};
-export function cheer(g=.6){if(!A)return;play('crowd',g*.9,.96+R()*.08,0,0,6,'world',.25)}
+// where a crowd really goes up: [recording, from, seconds, what makes it as loud as the others]. The second recording comes with the first cheer; the rest of both is murmur
+const UPS=[['crowd',0,4.6,1],['crowd',.95,3.6,1.05],['roar',1.05,3.4,1.15],['roar',4.35,3.1,1.1],['roar',7.6,3.3,1.1],['roar',11,2.1,1.5]];let up=0;
+export function cheer(g=.6,pan=0){if(!A)return;bring('roar');const m=B.roar?UPS.length:2;up=(up+1+Math.floor(R()*(m-1)))%m;const[n,o,d,k]=UPS[up];play(n,g*1.05*k,.93+R()*.13,pan,o,d,'world',.25)}
+// a dozen pairs of hands, every one at its own pace, thinning out after two seconds. Worked out once, at the first of it, in a thousandth of a second
+const hands=()=>{const r=24000,n=Math.floor(r*3.3),b=A.createBuffer(1,n,r),d=b.getChannelData(0);let m=1e-9;
+  for(let p=0;p<12;p++){const f=850+R()*1150,q=Math.exp(-Math.PI*f*.45/r),c=2*q*Math.cos(6.2832*f/r),g=.5+R()*.5,gap=.21+R()*.075,end=1.9+R()*1.1;
+    for(let t=R()*.4;t<end;t+=gap*(.95+R()*.1)){const o=Math.floor(t*r),a=g*(.8+R()*.4);let y=0,z=0;for(let i=0;i<900&&o+i<n;i++){const x=(R()*2-1)*Math.exp(-i/130)*a,w=x+c*y-q*q*z;z=y;y=w;d[o+i]+=w*.4+x*.6}}}
+  for(let i=0;i<n;i++)m=Math.max(m,Math.abs(d[i]));return{b,k:.8/m}};
+export function applause(g=.5,pan=0){if(!live())return;if(!B.hands)B.hands=hands();play('hands',g,.94+R()*.12,pan,0,0,'world',.2)}
 function burst(f,type,g,t,q=1,pan=0,dly=0,grp='hits',wet=0){if(!live())return;const s=A.createBufferSource();s.buffer=nb;const b=A.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;const v=A.createGain(),n=now()+dly;v.gain.setValueAtTime(0,now());v.gain.setValueAtTime(g,n);v.gain.exponentialRampToValueAtTime(.0005,n+t);const p=A.createStereoPanner();p.pan.value=pan;s.connect(b).connect(v).connect(p).connect(G[grp]);if(wet)send(p,wet);s.start(n,R());s.stop(n+t)}
 function tone(f0,f1,g,t,type='sine',pan=0,dly=0,grp='hits',wet=0,att=0){if(!live())return;const o=A.createOscillator(),v=A.createGain(),n=now()+dly,p=A.createStereoPanner();o.type=type;p.pan.value=pan;o.frequency.setValueAtTime(f0,n);o.frequency.exponentialRampToValueAtTime(f1,n+t);v.gain.setValueAtTime(att?.0001:g,n);if(att)v.gain.linearRampToValueAtTime(g,n+att);v.gain.exponentialRampToValueAtTime(.0005,n+t);o.connect(v).connect(p).connect(G[grp]);if(wet)send(p,wet);o.start(n);o.stop(n+t)}
 /* feet: what you hear depends on what you tread on */
