@@ -88,7 +88,7 @@ export const splat=()=>{burst(1500,'bandpass',.20,.045,1.4,0,0,'hits',.1);burst(
 export const tick=()=>burst(1700,'bandpass',.08,.025,1.4,0,0,'ui');
 export const pick=()=>{tone(300,240,.10,.05,'triangle',0,0,'ui');burst(1800,'bandpass',.05,.03,1,0,0,'ui')};
 /* the drum and the claps you hear behind every goal: one two, one two three, one two three four, and a shout */
-const drum=(g,t)=>{tone(86,44,.95*g,.34,'sine',0,t,'music',.35);tone(170,70,.35*g,.10,'triangle',0,t,'music');burst(260,'lowpass',.4*g,.10,1,0,t,'music',.2)};
+const drum=(g,t)=>{tone(86,44,.95*g,.34,'sine',0,t,'music',.35);tone(170,70,.35*g,.10,'triangle',0,t,'music');tone(172,88,.35*g,.14,'sine',0,t,'music');tone(410,240,.16*g,.06,'triangle',0,t,'music');burst(260,'lowpass',.4*g,.10,1,0,t,'music',.2)};
 export const beat=()=>{if(!A)return;drum(1,.02);drum(1,.42);drum(1.15,.82)};
 // a scene opens: one beat, a breath, and a softer one
 export const sting=(k=1)=>{if(!A)return;drum(.5*k,.02);drum(.28*k,1.45)};
@@ -96,9 +96,11 @@ export const sting=(k=1)=>{if(!A)return;drum(.5*k,.02);drum(.28*k,1.45)};
 export const alert=(mob=0,p=0)=>{if(!A)return;drum(.5,.02);drum(.6,.30);if(mob)play('mob',.26*mob,.94+R()*.1,p,0,0,'world',.5)};
 const clap=(g,t)=>{for(let i=0;i<5;i++)burst(1100+R()*900,'bandpass',.20*g,.05+R()*.05,1.4,(R()-.5)*1.4,t+Math.max(0,(R()-.4)*.035),'music',.25)};
 const roar=(g,t,d=.55)=>{if(!live()||!B.crowd)return;const s=A.createBufferSource(),v=A.createGain(),b=A.createBiquadFilter();s.buffer=B.crowd.b;b.type='bandpass';b.frequency.value=900;b.Q.value=.5;const n=now()+t;v.gain.setValueAtTime(0,n);v.gain.linearRampToValueAtTime(g*B.crowd.k,n+.06);v.gain.linearRampToValueAtTime(0,n+d);s.connect(b).connect(v).connect(G.music);send(v,.5);s.start(n,.15+R()*1.6,d+.1)};
-const BEAT=[0,1,-1,2,3,4,-1,5,6,7,8,-1,9,-1,-1,-1];// sixteen quavers at 120 a minute
+// bars of sixteen quavers at 120 a minute. x: drum and hands, o: the drum alone and softer, c: hands alone, R: a shout, .: nothing. The first is the terrace one; the last is the fill
+const BEAT=['xx.xxx.xxxx.R...','x..ox.x.x..ox.c.','x.cxx.c.x.cxx.R.','xo..xo.cxoo.x.c.','x.xxx.xxoxoxxxR.'];let bar=0,nb4=0;
 let mt=0,mi=0,ml=[0,0,0],mw=[0,0,0];export function music(a=0,b=0,c=0){mw=[a,b,c]}
-export function tickMusic(dt){if(!A||A.state!=='running')return;for(let i=0;i<3;i++)ml[i]+=(mw[i]-ml[i])*Math.min(1,dt*(mw[i]>ml[i]?2.5:.6));const t=now();if(ml[0]<.03&&ml[1]<.03){mt=0;return}if(!mt||mt<t){mt=Math.max(mt||0,t+.05);if(mt<t)mt=t+.05}while(mt<t+.25){const q=BEAT[mi%16];if(q>=0&&q<9){if(ml[0]>.03)drum(.55*ml[0],mt-t);if(ml[1]>.03)clap(ml[1],mt-t)}else if(q===9&&ml[1]>.3)roar(.35*ml[1],mt-t);mi++;mt+=.25}}
+export function tickMusic(dt){if(!A||A.state!=='running')return;for(let i=0;i<3;i++)ml[i]+=(mw[i]-ml[i])*Math.min(1,dt*(mw[i]>ml[i]?2.5:.6));const t=now();if(ml[0]<.03&&ml[1]<.03){mt=mi=0;return}if(!mt||mt<t){mt=Math.max(mt||0,t+.05);if(mt<t)mt=t+.05}while(mt<t+.25){if(mi%16===0)bar=++nb4%4===0?4:(bar+1+Math.floor(R()*3))%4;const q=BEAT[bar][mi%16],h=(q==='o'?.6:1)*(.85+R()*.3);
+  if((q==='x'||q==='o')&&ml[0]>.03)drum(.55*ml[0]*h,mt-t);if((q==='x'||q==='c')&&ml[1]>.03)clap(ml[1]*h,mt-t);if(q==='R'&&ml[1]>.3)roar(.35*ml[1],mt-t);mi++;mt+=.25}}
 // a flourish when a heart goes up, and a longer one for a street
 export function good(big){if(!A)return;const n=big?[0,.25,.5,.625,.75,1]:[0,.18,.36];n.forEach((t,i)=>{drum(i===n.length-1?.8:.5,t);clap(i===n.length-1?1:.55,t)});roar(big?.55:.3,n.at(-1)+.02,big?1.5:.8);const f=big?[110,139,165]:[110,165];f.forEach((q,i)=>tone(q,q,.09,big?.9:.5,'triangle',0,n.at(-1)+i*.05,'music',.4,.02))}
 export const bad=()=>{drum(.6,0);drum(.5,.22);tone(98,58,.16,.6,'triangle',0,.22,'music',.3,.02)};
