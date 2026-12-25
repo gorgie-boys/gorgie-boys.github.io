@@ -1,55 +1,71 @@
-NOT READY: nothing to merge. All five changes of round 1 were taken out again, because nobody has seen them in the game; the game files here are the same as main's (f1a1590).
+READY: all five looks are in, mended, and already online: the lead took them into release 3 (main 720f942). Nothing is left to merge but this note and four pictures.
 
-# HANDOVER: mac/qa, the look of the city (round 1, 25 December)
+# HANDOVER: mac/look, five looks brought back, judged by two art directors, mended (25 December)
 
-## Fixes so far
+The branch holds main 720f942 (release 3). Every game file is the same as main's: the five looks went online with that release.
 
-None. The owner will notice no difference from main.
+## What the owner will notice
 
-Round 1 found 155 defects in pictures of twelve districts and sorted them into 26 classes by cause: `handover/qa/DEFECTS.md`.
-Five changes were made. An independent verifier waited 25 minutes for a game browser, got none, and passed none of the five.
-Verdict on each: NOT PROVEN. That is not "proved wrong": each was seen on a plain test page only.
+- **Stone.** Streets wear one stone. Buccleuch Place is a single grey-buff terrace: the two blood-red houses and the cream one are gone. George Street and York Place are no longer near black. Red and blonde still stand side by side in Gorgie and Dalry. Brick is brown-red, not orange.
+- **Shaded fronts** are stone with courses to be read, not charcoal. The Castle keeps its dark weight.
+- **Windows by day** are dark glass; no flat looks as if its lamp were on at noon. Shelter posters look printed; the bus times still glow.
+- **Water.** The Water of Leith and the lochs are dark with peat; Newhaven harbour is a grey-teal. No navy mirror full of clouds.
+- **The tram** has windows: the street mirrored in them, heads behind them, a dark saloon, navy seats.
 
-| change | commit | taken out by | file | seen on the test page | doubt |
+## The five, and what each judge said
+
+Judge 1 compared every pair with photographs of the real places. The text of judge 2 reached me cut off after his third verdict: what he said of the water and the tram I have not read.
+
+| look | judge 1 | judge 2 | what was mended after it | now |
+|---|---|---|---|---|
+| stone-palette 4ec3ca3 | pass | pass | brick colours of round 2 (as in 28889f7 on mac/qa); the survey's one rendered house in Buccleuch Place is drawn as stone (js/world.js) | stays |
+| wall-shade 8ad375b | fail: bleaches the Castle | pass, with a trim | `*op` is now `*min(op,.7)`: judge 2's line. Judge 1's weaker line was photographed beside it | stays |
+| day-windows e46a859 | pass | pass | what is left of the rooms' colour is halved again (.5 to .25), as both proposed | stays |
+| river-water a4a08ff | fail: green, reads as a meadow | not received | written anew as two waters: peat brown, and grey-teal for docks, harbours and the shore (`dock` in js/world.js lists the districts) | stays |
+| tram-glass 1a9b846 | pass | not received | saloon darker (.8 to .45), seats navy, nobody in the doorways | stays |
+
+Taken out: nothing.
+
+## Seen after the mends (full quality, 1280 by 800: Murrayfield, castle, Newhaven, York Place, Buccleuch Place, Lochend, Gorgie, Leith Walk; and the phone build at Murrayfield; no page errors)
+
+Mean brightness of a piece of wall, 0 to 255:
+
+| place | main before | round 1 | wall light off | judge 1's line | judge 2's line (taken) |
 |---|---|---|---|---|---|
-| stone-palette: stone that belongs to its street | 4ec3ca3 | d58408a | js/stone.js | Replayed on the real tenements of nine more districts: fronts with heavy soot 6 to 16 per cent, now 0; neighbours of like stone up in all nine | Brick is still salmon-orange in sun: the commit's "no longer orange" is not true. Quartermile and Sciennes match a little less well at their border (11 to 3 per cent) |
-| wall-shade: grey, not charcoal, on fronts facing away from the sun | 8ad375b | b7267aa | js/stone.js | Shaded rows 19 to 35 per cent brighter | The added light grows with open sky: the Castle, spires and park fronts get nearly twice as much and were not looked at. No matching picture proves that sunlit fronts stay as they were |
-| day-windows: no lit rooms by day, posters like print | e46a859 | 2187519 | js/world.js, js/kit.js | Yellow glow gone from shaded windows; poster reads as print | A whole shaded street may look dead (Drummond Place) |
-| river-water: dark green-brown, no mirrored clouds | a4a08ff | 94c2e1e | js/world.js | Clouds and navy blue gone | The likeliest to be wrong. With the sun behind you it reads as mossy ground. The open sea uses the same material |
-| tram-glass: seats, passengers and the street through the windows | 1a9b846 | 97d2215 | js/tram.js | Plainly better than the black stripe | Passengers near the eye are plain ovals. Cost 0.27 to 0.83 ms a picture on the computer: the limit of 0.5 is not settled |
+| Castle wall from the Esplanade (his photograph: about 106) | 102 | 128 | 98 | 106 | 105 |
+| York Place, shaded terrace | 61 | 85 | 63 | 72 | 75 |
 
-To bring one back: `git revert <the commit in "taken out by">`. Tried on top of main f1a1590: each of the five comes back by itself without a conflict, and so do all five together in the order of the table.
+The Castle's last figure should by the sums be about 110: the picture's own exposure was perhaps still settling.
+Judge 1 asked for about 113 at the Castle and 77 in York Place; the line taken comes nearest to that.
 
-## Checked for this push
+Water near the eye, red green blue: river at Baird Drive 73,69,56 (his aim 75,62,48), harbour 63,76,77 (aim 65,78,72).
+Afterwards the sunlight on river and loch was halved once more (.5 to .25), because Lochend looked a little like wet mud towards the sun.
 
-- The branch holds the latest main (f1a1590, put online at 06:22). `git diff origin/main` shows only this file and `handover/qa/`.
-- NOT run for this push: the load check of the game, a player in 0_0, the phone build. The one game browser was taken and eight other runs stood ahead in the queue; the wait was ended after 6 minutes. No file the game uses differs from main, so such a run would test main, not this branch.
-- No before and after pictures are here: no change is left to show, and no picture of any of the five in the game exists.
+Speed, York Place, 30 pictures, ms each: main 16.0 16.3 15.9; round 1 of the five 14.8 16.0 16.5 (same run). The mends add no texture and no geometry. The tram square on: 12.0 against main's 12.1.
 
-## TO BE PLAYED (before any of the five comes back)
+## Not seen in the game by this team
 
-Bring one back, open the address, stand at the place, compare with the scan picture of main. x, z and yaw are the game's own.
+- **1_-1 (Dalry) did not load** in the run after the mends: 154 seconds, no page error, then the run's time was up. It had loaded in 33 seconds in the run before. At that minute the Mac ran out of memory and other programs were killed, so I take it for that, but it is not proved: a second run waited 42 minutes for the browser and got none.
+- The halved sunlight on river and loch (last step, plain page only: near water 52,46,36, a little darker and less brown than photographed here).
+- `gb.py check` was not run on this clone. The lead's release check of the joined tree, made after my last change to a game file, passed loading (Gorgie, castle, -3_-1), the first fight and the phone, with no errors. Its speed step has no comparison: release 3 as a whole was not timed against release 2.
 
-1. stone-palette. `?test&d=3_-1`, Buccleuch Place (90.9, 209.1, yaw -2.26): one even grey-buff terrace, no red, no cream. `?test&d=0_0`, Gorgie Road (38.6, 81.9, 2.09), and `?test&d=1_-1`, Dalry Road: blonde and red still side by side.
-2. wall-shade. `?test&d=3_-3`, York Place: the shaded terrace on the right lighter, stone still readable. `?test&d=3_-2`, Cowgate: still a dim, closed street. `?test&d=castle`: Castle walls and spires not washed out. George Street (`?test&d=2_-2`): the sunlit side unchanged.
-3. day-windows. `?test&d=3_-3`, Leith Walk at London Road (334.6, -160.7, 2.43): no yellow panes on shaded walls. Drummond Place (-332.2, -254.7, .91): must not look dead. `?test&d=2_-2`, Princes Street (-4.1, 2.5, -1.12): the poster reads as print and the bus times still glow.
-4. river-water. `?test&d=murrayfield` (-284.4, 236.9, -.44) and (-154.1, -258.6, 2.51); `?test&d=easter-road`, Lochend Loch (235.4, 85.2, -2.72): dark green-brown, no clouds, not moss, also with the sun behind you. Then the sea: `?test&d=8_-2` Portobello and `?test&d=3_-7` Newhaven, against main.
-5. tram-glass. `?test&d=3_-3`, York Place: a tram standing and passing: people and mirrored fronts in the windows, a maroon band, no shimmer. Drawing time against main in the same run: less than 0.5 ms more.
-6. After each: no page errors in 0_0, on the phone build too (`?test&lite&touch`), and the phone's drawing time against main.
+## TO BE PLAYED
 
-The team's scripts for all this are written but have never run: `verify1_run.py` (all five), `seen_in_game.py` (1, 2), `fix_world_run1.py` (3, 4), `tram_ab.py` (5).
+1. `?test&d=1_-1`: does it load. Dalry Road (62.1, 14.9, -.28): red and blonde side by side.
+2. `?test&d=easter-road`, Lochend (235.4, 85.2, -2.72): a dull grey-brown mirror, not mud.
+3. `?test&d=castle`, the Esplanade (60, 24, 1.82), and `?test&d=3_-3`, York Place (10.7, 21, -1.44), with the final wall light.
+The team's script for all this: `work/look5/go4.py plan4.py`, eight minutes at most.
 
-## Still open, worst first (sum of harm, from DEFECTS.md)
+## Open
 
-1. Stone wrong for the place: near-black, orange, red brick (58)
-2. Pavements and roads one smeared tone, no slab joints or kerb (32)
-3. Grass, banks and yards one even lawn; the docks and a cemetery drawn as parks (30)
-4. Stone blotchy, no courses to be read (26)
-5. Landmarks wrong or missing: the Tron Kirk has no spire, a cottage stands at Haymarket, no Queen Victoria at the Foot of the Walk (24)
-6. Main streets nearly empty (23). Main's traffic was changed at 00:32 and the pictures were taken seconds after loading: look again before working on it
-7. Flat windows (18); rivers a blue mirror with a white strip at the bank (18); new flats drawn as old tenements (18); road markings missing or stray (18)
-8. The other sixteen classes: DEFECTS.md
+- A white strip shows along some banks (Murrayfield, Lochend), and under the railway bridge at Murrayfield the river climbs the bank. Both are old faults of the ground, not of the colour; beside dark water the strip shows more than it did. mac/qa's round 3 and the river team are on it.
+- Loch and river mirror only the sky, not the trees and houses on the bank.
+- Passengers in the tram are still plain ovals if you press your nose to the glass.
+- Leith Walk at London Road stays blue-black in the shade (58,63,68; main 58,62,67). The real street is a warmer grey-brown.
+- A few first-floor panes in York Place and Buccleuch Place are still a little ochre.
+- mac/qa has its own try at the river and at the shop windows in the same lines of js/world.js: whoever merges it must choose one water.
+- Not seen: the tram's glass from a phone, and any of this in Safari's engine by this team.
 
-Found besides, already in main: a building near a district's edge can wear another stone when the next district is loaded (its seed is its place in that district's list). Worked out from the data, not seen in the game.
+## Pictures (left main as it was, right now)
 
-Speed in the twelve districts: `handover/qa/SPEED.md` (main as it was at 01:30, 960 by 600). Mean 9.3 ms to draw a picture; the slowest view is George Square, 18.1. Later in the night Princes Street at 1280 by 800, on a very busy Mac, took 23 to 35 ms.
+`handover/`: `buccleuch-place.jpg`, `newhaven-harbour.jpg`, `river-murrayfield.jpg` (before the last halving of the sunlight), `tram.jpg`.
