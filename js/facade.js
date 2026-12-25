@@ -3,31 +3,42 @@
 import * as THREE from 'three';
 import {W,H,cell,mb,kit,addSeg,MAT,chimney} from './world.js';
 import {dress} from './render.js';
-import {shops,streetKind,WAY,USUAL} from './front.js';
+import {shops,streetKind,streetOf,WAY,USUAL,BLOCK} from './front.js';
 import {cast} from './stone.js';
 import {LITE} from './pix.js';
 import {kit as plain,spin} from './masonry.js';
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),IRON=cast([.030,.0295,.029],0),PIPE=cast([.046,.044,.042],0);
 export const DOORS=[[.16,.02,.035],[.02,.07,.05],[.02,.04,.10],[.03,.03,.03],[.20,.03,.02],[.05,.08,.10],[.010,.045,.022],[.13,.012,.018],[.32,.30,.26]];
 // storey heights in metres: a ground floor with a shop, one without, then each floor above it, the last one repeating
-const ST={princes:[5.0,4.7,4.5,3.9,3.5,3.2,3.0],george:[4.6,4.2,3.95,3.2,2.7,2.7],new:[4.2,3.9,3.9,3.1,2.6,2.6],mile:[3.7,3.5,3.1],old:[3.6,3.5,3.1],tene:[3.7,3.6,3.15],south:[3.7,3.6,3.2],flats:[3.8,2.9,2.95],house:[3.6,2.8,2.75],school:[4.3,4.3,4.1],stony:[3.5,3.3,3.2]};
+const ST={princes:[5.4,4.7,4.4,3.8,3.5,3.2,3.0],george:[4.6,4.2,3.95,3.2,2.7,2.7],new:[4.2,3.9,3.9,3.1,2.6,2.6],mile:[3.7,3.5,3.1],old:[3.6,3.5,3.1],tene:[3.7,3.6,3.15],south:[3.7,3.6,3.2],flats:[3.8,2.9,2.95],house:[3.6,2.8,2.75],school:[4.3,4.3,4.1],stony:[3.5,3.3,3.2]};
 // ground along one stretch of wall, a step out from it: lowest and highest
 const along=(bx,bz,dx,dz,nx,nz,L)=>{let lo=1e9,hi=-1e9;for(const t of[.04,.27,.5,.73,.96]){const h=H(bx+dx*L*t+nx*.6,bz+dz*L*t+nz*.6);lo=Math.min(lo,h);hi=Math.max(hi,h)}return[lo,hi]};
 // the number of floors that fits a height best, and the lines between them. A counted number of storeys is believed; one that was only worked out from the height is not
-const stack=(b,T,g0,t,shop,eave,rule)=>{const Ht=T-g0,g=t[shop?0:1],u=i=>t[Math.min(t.length-1,2+i)],sum=n=>{let s=g;for(let i=0;i<n;i++)s+=u(i);return s};let n=0,q=9;for(let k=0;k<32;k++){const e=Math.abs(Math.log(Math.max(.1,Ht)/sum(k)));if(e<q){q=e;n=k}}
+const stack=(b,T,g0,t,shop,eave,rule,cap)=>{const Ht=T-g0,g=t[shop?0:1],u=i=>t[Math.min(t.length-1,2+i)],sum=n=>{let s=g;for(let i=0;i<n;i++)s+=u(i);return s};let n=0,q=9;for(let k=0;k<32;k++){const e=Math.abs(Math.log(Math.max(.1,Ht)/sum(k)));if(e<q){q=e;n=k}}
   const m=Math.round(b.lv||0),guess=[3.3,2.85].some(f=>m===Math.max(1,Math.round((b.h-.6)/f)));if(m>=1&&m<40){const e=Ht/sum(m-1);if(guess?e>.90&&e<1.12:e>.70&&e<1.5)n=m-1}
   // tenements: the survey's height at the eaves settles it, 3.6 metres for the ground floor and 3.1 for every one above
   if(rule)n=Math.max(0,Math.round((Ht+eave-3.6)/3.1));
+  // George Street has four floors and Princes Street five: a taller wall there has taller rooms, unless somebody counted more of them
+  if(cap){const lo=Math.ceil(Ht/5.1)-1;n=Math.max(lo,!guess&&m>lo&&m<=7?m-1:Math.min(n,cap-1))}
   // no storey is stretched to swallow the one above it
-  while(!rule&&n&&n<40&&(Ht-g*cl(Ht/sum(n),.92,1.14))/(sum(n)-g)>1.24)n++;
+  while(!cap&&!rule&&n&&n<40&&(Ht-g*cl(Ht/sum(n),.92,1.14))/(sum(n)-g)>1.24)n++;
   if(!n)return[g0+Ht];const k=Ht/sum(n),g1=g*cl(k,.92,1.14),r=(Ht-g1)/(sum(n)-g),Y=[g0+g1];for(let i=0;i<n;i++)Y.push(Y[i]+u(i)*r);return Y};
 /* one set of floor lines for a building, measured from the pavement of its main front up to the eaves. at(0) is the line over the ground floor of that front, at(-1) its pavement */
 export function plan(b,o){const{ten,stony,zone,shops,HOME,top0}=o;let main=null;
   b.r.forEach((ring,ri)=>{const c=ring.c,n=c.length/2;for(let i=0;i<n;i++){const j=(i+1)%n,L=Math.hypot(c[j*2]-c[i*2],c[j*2+1]-c[i*2+1]);if(L<1.5||ring.e[i]&1)continue;const bx=c[j*2],bz=c[j*2+1],dx=(c[i*2]-bx)/L,dz=(c[i*2+1]-bz)/L,fr=ring.e[i]>>1,mp=shops&&L>4&&shops.some(s=>s[0]===ri&&s[1]===i),sh=mp&&b.k!=='shed'||ten&&L>4&&fr===2&&!!(HOME||shops),w=Math.min(L,30)*(sh?4:fr?2:1);if(!main||w>main.w){const[lo,hi]=along(bx,bz,dx,dz,-dz,dx,L);main={w,lo,hi,sh,fr,x:bx+dx*L/2-dz*8,z:bz+dz*L/2+dx*8}}}});
-  const eave=ten||b.k==='school'?.62:.3,T=top0-eave,sk=main&&main.fr&&ten?(k=>main.fr===2||k==='princes'?k:'')(streetKind(main.x,main.z,zone)):'',shop=!!(main&&(main.sh||front2(sk,b,shops))),t=b.k==='school'?ST.school:ten?ST[sk==='princes'||sk==='george'?sk:zone==='old'?(sk?'mile':'old'):zone]||ST.tene:stony?ST.stony:b.k==='flats'?ST.flats:ST.house,g0=(main?main.hi:b.y)+(shop?.04:.12),Y=stack(b,T,g0,t,shop,eave,ten&&zone!=='new'&&sk!=='princes'&&sk!=='george'),n=Y.length,h0=Math.min(3.4,Y[0]-g0),hu=n>1?Y[n-1]-Y[n-2]:Y[0]-g0;
-  return{at:i=>i<0?g0+(i+1)*h0:i<n?Y[i]:Y[n-1]+(i-n+1)*hu,eave,shop,sk}}
+  const eave=ten||b.k==='school'?.62:.3,T=top0-eave,st=main&&main.fr&&ten?row(main.x,main.z,zone,main.fr):'',sk=main&&main.fr===2||front2(st,b,shops)?st:'',shop=!!(main&&(main.sh||front2(sk,b,shops))),t=b.k==='school'?ST.school:ten?ST[st==='princes'||st==='george'?st:zone==='old'?(sk?'mile':'old'):zone]||ST.tene:stony?ST.stony:b.k==='flats'?ST.flats:ST.house,g0=(main?main.hi:b.y)+(shop?.04:.12),Y=stack(b,T,g0,t,shop,eave,ten&&zone!=='new'&&st!=='princes'&&st!=='george',st==='princes'?5:st==='george'?4:0),n=Y.length,h0=Math.min(3.4,Y[0]-g0),hu=n>1?Y[n-1]-Y[n-2]:Y[0]-g0;
+  return{at:i=>i<0?g0+(i+1)*h0:i<n?Y[i]:Y[n-1]+(i-n+1)*hu,eave,shop,sk,mn:/^(princes|george)$/.test(st)&&ROW.test(streetOf(main.x,main.z))?manner(b,st,shop):''}}
 // some streets are shops from end to end whether or not the map names them
-export const front2=(sk,b,shops)=>sk==='princes'||sk==='george'&&(shops||!b.n&&b.s%5>0)||(sk==='mile'||sk==='bow')&&(shops||!b.n);
+export const row=(x,z,zone,fr)=>{const k=streetKind(x,z,zone);return fr===2||k==='princes'||k==='george'&&streetOf(x,z)==='George Street'?k:''};
+// what stands over the shops. Princes Street and George Street were rebuilt one house at a time for two hundred years, so hardly two neighbours are alike:
+// 'plain' the first New Town house, 'bays' Victorian oriels under gables, 'order' tall pilasters under a balustrade, 'palazzo' round-headed windows and corbels
+// as the banks liked them, 'frame' the pale stone and long metal windows of the years between and after the wars
+const ROW=/^(Princes Street|George Street|Shandwick Place)$/;
+export const manner=(b,st,sh=true)=>{let u=b.s*48271%2147483647%997/997;if(!sh)u*=.84;return st==='princes'?(u<.20?'plain':u<.46?'bays':u<.70?'order':u<.80?'palazzo':'frame'):(u<.42?'plain':u<.66?'palazzo':u<.84?'order':u<.92?'bays':'frame')};
+// each in its own stone: cleaned, weathered or black with a century of trains. Changes the wall colour c in place, and what the sills and chimneys are cut from
+const STONE={bays:[[.186,.143,.107,2],[.128,.119,.101,4],[.200,.166,.118,2]],order:[[.232,.200,.148,1],[.176,.158,.126,2],[.104,.098,.086,4]],palazzo:[[.222,.194,.150,1],[.112,.106,.094,4],[.190,.160,.114,2]],frame:[[.262,.248,.215,1],[.236,.213,.168,1]]};
+export const suit=(b,mn,c,wr,wc0)=>{const l=STONE[mn];if(!l||c.length!==3)return;const s=l[Math.floor(b.s/7)%l.length],t=s.slice(0,3);c.splice(0,3,...wc0(45,t,s[3]));wr.t=t;wr.s=s[3];wr.trim=cast(t.map(v=>v*1.10),Math.max(0,s[3]-1))};
+export const front2=(sk,b,shops)=>sk==='princes'||sk==='george'&&(shops||(b.n?BLOCK.test(b.n):b.s%5>0))||(sk==='mile'||sk==='bow')&&(shops||!b.n);
 /* one wall. e: everything building() knows about it; over and rng: the neighbour's roof it rises from, where it is a party wall */
 export function wall(b,e){const{L,bx,bz,dx,dz,nx,nz,mx,mz,uo,trim,R,seg,top,fr,ten,stony,rear,mat,col,low0,wr,mine,shopf,bay,railed,pl,style,ext,bi,sk}=e,N=[nx,0,nz],K=kit(bx,bz,dx,dz,nx,nz,mx,mz,uo,trim,R,fr?seg:null,b.y0+4.8),{P,q,ledge,glass,hole,sur,door,stain}=K,dirt=Math.min(1,.34+.13*(wr.s||0));
   const gAt=e.over||((s,o=.5)=>{const p=P(s,0,o);return H(p[0],p[2])}),open=(s,o=2.1)=>{const p=P(s,0,o);return cell(p[0],p[2])===0},[gl,gh]=e.rng||along(bx,bz,dx,dz,nx,nz,L),low=e.over?gl-.3:Math.min(gl,b.y0)-.7,school=b.k==='school',geo=ten&&fr&&wr.zone==='new',oldt=ten&&wr.zone==='old',{at}=pl,Te=top-pl.eave,lay=mat==='wall'&&col.length===3?Math.floor(col[0]/4+.01)%16:-1,
@@ -36,12 +47,12 @@ export function wall(b,e){const{L,bx,bz,dx,dz,nx,nz,mx,mz,uo,trim,R,seg,top,fr,t
   // mouldings run on round outside corners and stop short in inside ones
   const run=(m,ya,yb,o,c)=>ledge(m,-o*ext[0],L+o*ext[1],ya,yb,o,c);
   const need=shopf?(WAY[sk]||USUAL).ft-.75:2.5;let i0=0,nUp=0;while(at(i0)<gh+need&&i0<40)i0++;while(i0>-14&&at(i0-1)>=gh+need)i0--;let yb=at(i0);if(yb>Te-1.6)yb=Te;else{nUp=1;while(at(i0+nUp)<Te-1.7&&nUp<60)nUp++}const floors=nUp+1,up=f=>f===nUp?Te:at(i0+f);
-  const pitchW=geo?2.9:ten?2.6:stony?2.7:school?3.2:3.0,bays=ten?(L<1.9?0:Math.max(1,Math.round((L-.3)/pitchW))):Math.max(L>=2.1?1:0,Math.floor((L-.5)/pitchW)),pitch=L/Math.max(1,bays),ww=Math.min(ten?(geo?1.12:oldt?1.0:1.05):stony?1.1:school?1.7:1.5,L-.7),tall=shopf?gh+3.9:gh,
+  const pitchW=geo?2.9:ten?2.6:stony?2.7:school?3.2:3.0,bays=ten?(L<1.9||e.ret&&L<2.3?0:Math.max(1,Math.round((L-.3)/pitchW))):Math.max(L>=2.1?1:0,Math.floor((L-.5)/pitchW)),pitch=L/Math.max(1,bays),ww=Math.min(ten?(geo?(e.mn?1.24:1.12):oldt?1.0:1.05):stony?1.1:school?1.7:1.5,L-.7),tall=shopf?gh+3.9:gh,
     // on many Victorian fronts the windows go two by two, with a narrow pier between them
     pairs=ten&&!geo&&!oldt&&fr&&!bay&&b.s%5<3&&pitch>2.25,cx=k=>(k+.5)*pitch+(!pairs||k%2===0&&k+1>=bays?0:(k%2?-1:1)*Math.max(0,pitch-1.47)/2);
   // where the glass sits in a storey, sill and head in metres: tall drawing-room windows on the first floor of the New Town, smaller ones under its eaves
-  const fit=(lo,hi,f)=>{const h=hi-lo,t=f===nUp&&f>0;if(ten&&h>2.2){const u=geo&&f===1&&nUp>1,a=u?.5:.75;return[lo+a,lo+a+Math.min(geo?(u?2.7:t&&nUp>2?1.4:f?2.0:2.3):t?1.75:2.0,h-a-(t?.24:.34))]}let[a,z]=geo?(f===1&&nUp>1?[.52,.86]:t&&nUp>2?[.74,.42]:[.70,.70]):ten?(oldt?[.80,.56]:[.82,.62]):school?[1.0,.62]:stony?[.78,.55]:[.92,.44];if(t&&ten)z=.30;const k=Math.min(1,h/2.9),x=Math.max(0,h-(a+z)*k-(geo?(f===1&&nUp>1?3.0:2.45):ten?2.4:school?3.1:stony?2.1:1.75));return[lo+a*k+x*.55,hi-z*k-x*.45]};
-  const kind=geo?2:oldt?(style.pane===3&&R()<.5?3:2):ten||school?style.pane:R()<.3?3:0;
+  const fit=(lo,hi,f)=>{const h=hi-lo,t=f===nUp&&f>0;if(ten&&h>2.2){const u=geo&&f===1&&nUp>1,a=u?.5:.75,x=e.mn?cl(h/3.2,1,1.35):1;return[lo+a,lo+a+Math.min(geo?(u?2.7:t&&nUp>2?1.4:f?2.0:2.3)*x:t?1.75:2.0,h-a-(t?.24:.34))]}let[a,z]=geo?(f===1&&nUp>1?[.52,.86]:t&&nUp>2?[.74,.42]:[.70,.70]):ten?(oldt?[.80,.56]:[.82,.62]):school?[1.0,.62]:stony?[.78,.55]:[.92,.44];if(t&&ten)z=.30;const k=Math.min(1,h/2.9),x=Math.max(0,h-(a+z)*k-(geo?(f===1&&nUp>1?3.0:2.45):ten?2.4:school?3.1:stony?2.1:1.75));return[lo+a*k+x*.55,hi-z*k-x*.45]};
+  const mw=fr&&!e.over&&L>=6&&nUp&&(Te-yb)/nUp>2.6?e.mn||'':'',ov=mw==='order'||mw==='palazzo'||mw==='frame',kind=mw&&mw!=='plain'?0:geo?2:oldt?(style.pane===3&&R()<.5?3:2):ten||school?style.pane:R()<.3?3:0;
   const marg=(s0,s1,ya,yt,hood)=>{if(mg===2)sur(s0,s1,ya,yt,hood);else if(mg===3){q('trim',s0-.15,s0,ya-.02,yt,.028,trim);q('trim',s1,s1+.15,ya-.02,yt,.028,trim);q('trim',s0-.15,s1+.15,yt,yt+.24,.028,trim)}else if(mg===1)q('dress',s0-.13,s1+.13,yt,yt+.15,.02,CONC)};
   // a window: dressed margins, a deep reveal, a sill that throws water clear
   const win=(s0,s1,ya,yt,f,m=mat)=>{hole(s0,s1,ya,yt,.15,trim,'dress');glass(s0,s1,ya,yt,-.12,kind,.045);marg(s0,s1,ya,yt,geo&&f===1&&style.hood);ledge('trim',s0-.2,s1+.2,ya-.14,ya,.08,trim);if(fr&&col.length===3&&mat==='wall')stain(s0-.26,s1+.26,ya-.14-(.45+R()*.8),ya-.14,Math.min(1,dirt*(.75+R()*.8)),1)};
@@ -57,12 +68,13 @@ export function wall(b,e){const{L,bx,bz,dx,dz,nx,nz,mx,mz,uo,trim,R,seg,top,fr,t
   const pipes=(o,c)=>{const n=Math.max(1,Math.round(L/11)),y0=gl+.06;for(let i=0;i<(shopf?L>16?2:1:n);i++){const s=shopf?i?L-.11:.11:i?pairs?Math.round(L*i/n/pitch/2)*2*pitch:Math.round(L*i/n/pitch)*pitch:Math.min(pairs?.34:.42,L*.1);if(!shopf&&i&&(s<1.5||s>L-1.5))continue;ledge('dress',s-.12,s+.12,top-.62,top-.40,o+.08,c);if(LITE){ledge('dress',s-.05,s+.05,y0,top-.45,o,c);continue}tube(s,y0,top-.45,o-.052,.052,c);for(let y=y0+1.3;y<top-1;y+=2.1){ledge('dress',s-.105,s+.105,y+.015,y+.06,.035,c);tube(s,y-.02,y+.09,o-.052,.066,c)}}};
   // long and short stones up the corners
   const quoins=y0=>{const qh=.34;for(let y=y0,k=0;y<top-.98;y+=qh,k++)for(const a of[0,1]){if(ext[a]<.3)continue;const w=k%2?.52:.32;ledge('trim',a?L-w:-.035*ext[0],a?L+.035*ext[1]:w,y+.012,y+qh-.012,.035,trim)}};
+  if(ov)over(b,e,K,{mw,F:Array.from({length:nUp},(_,f)=>at(i0+f)).concat(Te),dirt});
   const per=geo?3:oldt?4:5,isDoor=k=>fr&&bays>0&&(b.all?L>10&&k===bays>>1:bays<=per?k===Math.floor(bays/2):k%per===per>>1);
   for(let f=0;f<floors;f++){const lo=f?at(i0+f-1):at(i0-1),yt=f===nUp?top:at(i0+f),ybot=f?lo:low,cl0=f||!low0?col:low0;
-    if(!f&&shopf)shops(b,e,{K,yb,yt,low,gAt,ww,kind});
+    if(ov&&f)break;if(!f&&shopf)shops(b,e,{K,yb,yt,low,gAt,ww,kind});
     else{let s=0;const dc=Math.floor(bays/2);
       for(let k=0;k<bays;k++){const m=cx(k),g=Math.max(gAt(m-ww/2),gAt(m+ww/2));
-        if((b.ck?fr&&bays>2&&k===dc:bay&&fr&&bays>2&&(k-dc)%2!==0)&&open(m)){const[ya,ye]=f?fit(lo,up(f),f):[Math.max(lo+.82,g+.8),yb-.5];if(ye-ya>1){bayWin(b,e,{K,m,pitch,f,s,ya,yb:ye,ybot,yt,first:f===(shopf?1:0),last:f===nUp,shopf});s=m+Math.min(pitch-.12,2.5)/2;continue}}
+        if((b.ck?fr&&bays>2&&k===dc:(bay||mw==='bays'&&f)&&fr&&bays>2&&(k-dc)%2!==0)&&open(m)){const[ya,ye]=f?fit(lo,up(f),f):[Math.max(lo+.82,g+.8),yb-.5];if(ye-ya>1){bayWin(b,e,{K,m,pitch,f,s,ya,yb:ye,ybot,yt,first:f===(shopf||mw==='bays'?1:0),last:f===nUp,shopf});s=m+Math.min(pitch-.12,2.5)/2;continue}}
         const s0=m-ww/2,s1=m+ww/2,ops=[];
         if(!f&&isDoor(k)){dm.push(m);const flat=mg<2&&b.k==='flats'&&ww>1.4,dw=mg===2||flat?ww:Math.min(ww,1.04),d0=m-dw/2,d1=m+dw/2,gy=gAt(m,.3)+.15,dt=Math.min(gy+(geo?3.05:mg===2?2.75:2.32),yb-(geo?.55:.12)),o=mg===2?.36:.22,dh=Math.min(gy+2.15,dt);hole(d0,d1,gy,dt,o,trim,'dress');
           // a block of flats has a glazed screen beside its door
@@ -83,12 +95,67 @@ export function wall(b,e){const{L,bx,bz,dx,dz,nx,nz,mx,mz,uo,trim,R,seg,top,fr,t
   // cast-iron balconies along the drawing-room floor of every third house in the New Town
   if(geo&&nUp>1&&L>5&&!shopf&&b.s%100<36){const y=at(i0)+.46*Math.min(1,(up(1)-at(i0))/2.9),o=.60,a=.30,z=L-.30;ledge('dress',a,z,y-.10,y,o,trim);for(let k=0;k<=bays;k++){const m=cl(k*pitch,a+.1,z-.1);ledge('dress',m-.07,m+.07,y-.36,y-.10,.40,trim)}fence(P(a+.05,y,o-.05),P(z-.05,y,o-.05),.84,.11);fence(P(a+.05,y,.01),P(a+.05,y,o-.05),.84,.11);fence(P(z-.05,y,o-.05),P(z-.05,y,.01),.84,.11)}
   if(ten||school){run('dress',top-.62,top-.34,.09,trim);if(mat==='wall'&&!e.over){stain(0,L,top-2.0,top-.60,Math.min(1,dirt*1.05));if(fr)stain(0,L,top-1.12,top-.60,dirt*.8)}run('dress',top-.34,top-.17,.40,trim);run('dress',top-.17,top-.03,.50,trim);run('dress',top-.03,top+.09,.56,IRON);
-    if(fr&&L>2.5){if(style.corbel)for(let s=.3;s<L-.2;s+=.72)ledge('trim',s,s+.17,top-.60,top-.34,.33,trim);
-      if(!geo)quoins(shopf?tall+.6:gh+.5)}
+    if(fr&&L>2.5){if(mw?mw==='palazzo':style.corbel)for(let s=.3;s<L-.2;s+=.72)ledge('trim',s,s+.17,top-.60,top-.34,.33,trim);
+      if(!geo||mw==='palazzo'||mw==='bays')quoins(shopf?tall+.6:gh+.5)}
     if(fr&&L>6)pipes(.15,PIPE);else if(rear&&L>5)pipes(.12,PIPE)}
   else if(b.k!=='shed'){if(stony&&fr){run('dress',top-.52,top-.32,.07,trim);run('dress',top-.32,top-.12,.20,trim);if(mat==='wall')stain(0,L,top-1.6,top-.50,dirt*.85);if(L>2.5)quoins((shopf?tall+.6:gh+.5))}else run('dress',top-.30,top-.10,.09,stony?trim:cast([.30,.29,.265]));run('dress',top-.13,top-.03,.25,IRON);run('dress',top-.03,top+.05,.31,IRON);
     if(b.k==='flats'&&L>2&&!stony)for(let f=0;f<nUp;f++)ledge('dress',0,L,at(i0+f)-.12,at(i0+f)+.05,.05,cast([.29,.275,.25]));if(L>5)pipes(.12,PIPE)}
-  if(ten&&fr&&!e.over&&!b.L&&sk!=='princes'&&sk!=='george')heads(b,e,K,{cx,bays,pitch,pairs,geo,oldt,kind,dc:Math.floor(bays/2),at,i0})}
+  if(mw&&!b.L)crown(b,e,K,{mw,cx,bays,kind,dc:Math.floor(bays/2)});else if(ten&&fr&&!e.over&&!b.L&&sk!=='princes'&&sk!=='george')heads(b,e,K,{cx,bays,pitch,pairs,geo,oldt,kind,dc:Math.floor(bays/2),at,i0})}
+/* the floors over the shops where they are not rows of sashes. F: the floor lines, from the one over the shops up to the eaves */
+function over(b,e,K,{mw,F,dirt}){
+  const{L,top,mat,col,trim,uo,mx,mz,nx,nz,dx,dz,R,sk}=e,{P,q,ledge,glass,hole,sur,stain}=K,n=F.length-1,N=[nx,0,nz],lo=F[0],Te=F[n];
+  // a strip of wall from a to z with openings [sill, head] in it
+  const strip=(a,z,ops)=>{let y=lo;for(const[u,v]of ops){q(mat,a,z,y,u,0,col);y=v}q(mat,a,z,y,top,0,col)};
+  const sill=(a,z,y)=>{ledge('trim',a-.18,z+.18,y-.15,y,.10,trim);if(mat==='wall'&&R()<.7)stain(a-.2,z+.2,y-.6-R()*.7,y-.15,Math.min(1,dirt*(.7+R()*.7)),1)};
+  // a stone post between two lights, as deep as the opening
+  const post=(m,ya,yt)=>{const D=mb('dress',mx,mz),a=m-.12,z=m+.12,t=[0,ya,.2,ya,.2,yt,0,yt];q('dress',a,z,ya,yt,-.05,trim);
+    D.quad(P(z,ya,-.05),P(z,ya,-.26),P(z,yt,-.26),P(z,yt,-.05),[dx,0,dz],t,trim);D.quad(P(a,ya,-.26),P(a,ya,-.05),P(a,yt,-.05),P(a,yt,-.26),[-dx,0,-dz],t,trim)};
+  if(mw==='frame'){
+    const end=L>11?1.05:.5,nb=Math.max(1,Math.round((L-2*end)/2.75)),p=(L-2*end)/nb,w=p/2-.30,y0=lo+.46,y1=Te-.42;
+    const SP=[[.050,.072,.062],[.082,.068,.048],[.052,.057,.064]][b.s%3];let s=0;
+    for(let i=0;i<nb;i++){const m=end+(i+.5)*p,a=m-w,z=m+w;q(mat,s,a,lo,top,0,col);strip(a,z,[[y0,y1]]);s=z;hole(a,z,y0,y1,.24,trim,'dress');
+      for(let f=0;f<n;f++){const l=f?F[f]+.66:y0,h=f<n-1?F[f+1]-.36:y1;glass(a,z,l,h,-.22,f||sk!=='princes'?1:8);if(!f&&sk==='princes'){const u=l+(h-l)*.70;q('paint',m-.03,m+.03,l,h,-.17,SP);q('paint',a,z,u-.035,u+.035,-.175,SP)}
+        if(f<n-1){q('paint',a,z,h,F[f+1]+.66,-.20,SP);for(const u of[.25,.5,.75])q('paint',a+2*w*u-.03,a+2*w*u+.03,h+.12,F[f+1]+.54,-.17,SP.map(v=>v*1.7))}}
+      sill(a,z,y0)}
+    q(mat,s,L,lo,top,0,col);
+    for(let i=0;i<=nb;i++){const m=end+i*p;ledge('dress',m-.15,m+.15,y0-.15,y1+.26,.14,trim)}
+    return}
+  const order=mw==='order',nb=Math.max(order?2:1,Math.round(L/(order?3.5:3.1))),p=L/nb,w=order?Math.min(1.0,p/2-.62):.61;let s=0;
+  for(let i=0;i<nb;i++){const m=(i+.5)*p,a=m-w,z=m+w,ops=[];
+    for(let f=0;f<n;f++){const l=F[f],h=F[f+1],ya=l+(f?order?.82:.72:.50),yt=Math.min(h-(f===n-1?.42:.56),ya+(f?2.5:3.2));if(yt-ya<.9)continue;ops.push([ya,yt]);hole(a,z,ya,yt,.26,trim,'dress');sill(a,z,ya);
+      if(order){// one broad window on the first floor, a pair with a stone post between them above
+        if(!f)glass(a,z,ya,yt,-.23,0);else{glass(a,m-.12,ya,yt,-.23,0);glass(m+.12,z,ya,yt,-.23,0);post(m,ya,yt)}
+        ledge('trim',a-.10,z+.10,yt,yt+.20,.05,trim);if(!f)ledge('trim',a-.22,z+.22,yt+.20,yt+.34,.22,trim);
+        if(f)q('trim',a+.10,z-.10,l+.10,ya-.24,.035,trim)}
+      else if(!f&&yt-ya>w+1){// a round head: the corners are filled in level with the wall, with a ring of cut stones and a keystone
+        glass(a,z,ya,yt,-.23,0);const y=yt-w,A=mb(mat,mx,mz),D=mb('dress',mx,mz),k=8,r=w+.24;
+        for(let j=0;j<k;j++){const a0=Math.PI*(1-j/k),a1=Math.PI*(1-(j+1)/k),C0=Math.cos(a0),S0=Math.sin(a0),C1=Math.cos(a1),S1=Math.sin(a1),x0=m+C0*w,x1=m+C1*w,y2=y+S0*w,y3=y+S1*w,am=(a0+a1)/2;
+          A.quad(P(x0,y2),P(x1,y3),P(x1,yt),P(x0,yt),N,[x0+uo,y2,x1+uo,y3,x1+uo,yt,x0+uo,yt],col);
+          D.quad(P(x0,y2,-.24),P(x1,y3,-.24),P(x1,y3,.05),P(x0,y2,.05),[-Math.cos(am)*dx,-Math.sin(am),-Math.cos(am)*dz],[j*.2,0,j*.2+.2,0,j*.2+.2,.3,j*.2,.3],trim);
+          D.quad(P(x0,y2,.05),P(x1,y3,.05),P(m+C1*r,y+S1*r,.05),P(m+C0*r,y+S0*r,.05),N,[j*.3,0,j*.3+.3,0,j*.3+.3,.24,j*.3,.24],trim)}
+        ledge('trim',a-.24,a,ya,y,.05,trim);ledge('trim',z,z+.24,ya,y,.05,trim);ledge('trim',m-.13,m+.13,yt-.04,yt+.36,.13,trim)}
+      else{glass(a,z,ya,yt,-.23,0);sur(a,z,ya,yt,f===1);
+        // a little pediment over each window of the second floor, every other one if the house is wide
+        if(f===1&&n>2&&(nb<4||i%2===0)&&F[f+1]-yt>.95){const y=yt+.17*1.4+.12;mb('dress',mx,mz).tri([P(a-.26,y,.15),P(z+.26,y,.15),P(m,y+.40,.15)],N,[[a,0],[z,0],[m,.4]],trim);
+          for(const g of[-1,1]){const u=m+g*(w+.26),h2=Math.hypot(w+.26,.40);mb('dress',mx,mz).quad(...(g<0?[P(u,y,.15),P(m,y+.40,.15),P(m,y+.40,0),P(u,y,0)]:[P(m,y+.40,.15),P(u,y,.15),P(u,y,0),P(m,y+.40,0)]),[dx*g*.40/h2,(w+.26)/h2,dz*g*.40/h2],[0,0,1,0,1,.15,0,.15],trim)}}}}
+    q(mat,s,a,lo,top,0,col);strip(a,z,ops);s=z}
+  q(mat,s,L,lo,top,0,col);
+  if(order){const y0=lo+.22,y1=Te-.02;for(let i=0;i<=nb;i++){const m=cl(i*p,.32,L-.32);
+      ledge('dress',m-.27,m+.27,y0,y1,.17,trim);ledge('dress',m-.34,m+.34,y0,y0+.38,.25,trim);
+      ledge('dress',m-.31,m+.31,y1-.62,y1-.54,.21,trim);ledge('dress',m-.33,m+.33,y1-.42,y1-.12,.24,trim);ledge('dress',m-.40,m+.40,y1-.12,y1,.30,trim)}}
+  else for(let f=1;f<n;f++)ledge('dress',0,L,F[f]-.02,F[f]+.16,.09,trim)}
+/* what finishes the wall against the sky */
+function crown(b,e,K,{mw,cx,bays,kind,dc}){const{L,top,trim,ext,mx,mz,dx,dz}=e,{P,q,ledge}=K,
+    // a wall that stands free above the gutter: the front of it and as much of its top and ends as the street sees
+    bar=(s0,s1,ya,yb,o,d=.34)=>{const m=mb('dress',mx,mz),w=o+d;q('dress',s0,s1,ya,yb,o,trim);m.quad(P(s0,yb,o),P(s1,yb,o),P(s1,yb,-d),P(s0,yb,-d),[0,1,0],[s0,0,s1,0,s1,w,s0,w],trim);
+      m.quad(P(s1,ya,o),P(s1,ya,-d),P(s1,yb,-d),P(s1,yb,o),[dx,0,dz],[0,ya,w,ya,w,yb,0,yb],trim);m.quad(P(s0,ya,-d),P(s0,ya,o),P(s0,yb,o),P(s0,yb,-d),[-dx,0,-dz],[0,ya,w,ya,w,yb,0,yb],trim)},
+    run=(ya,yb,o,d)=>bar(-o*ext[0],L+o*ext[1],ya,yb,o,d);
+  if(mw==='plain'||mw==='palazzo')return attic(b,e,K,{cx,bays,kind});
+  if(mw==='bays'){for(let k=0;k<bays;k++){const m=cx(k);if((k-dc)%2!==0&&m-1.3>.2&&m+1.3<L-.2)gable(b,e,K,m,2.4,1.0,1.55,b.s%3===0,[[m,.95,top+.34,top+1.72]],kind)}return}
+  if(mw==='frame'){run(top+.09,top+.95,.06);run(top+.95,top+1.08,.14);if(L>10){const w=Math.min(3.2,L*.16),m=L/2;bar(m-w,m+w,top+1.08,top+1.75,.10);bar(m-w-.1,m+w+.1,top+1.75,top+1.88,.18,.42)}return}
+  // a balustrade, with a pedestal over every pilaster
+  const nb=Math.max(2,Math.round(L/3.5)),p=L/nb;run(top+.09,top+.30,.10);run(top+.98,top+1.14,.14,.30);
+  for(let i=0;i<=nb;i++){const m=cl(i*p,.32,L-.32);bar(m-.32,m+.32,top+.30,top+.98,.12);if(i===nb)break;const a=m+.32,z=cl((i+1)*p,.32,L-.32)-.32,k=Math.max(1,Math.round((z-a)/.30));for(let j=0;j<k;j++){const u=a+(z-a)*(j+.5)/k;q('dress',u-.075,u+.075,top+.30,top+.98,.04,trim)}}}
 /* a stone gable standing on the wallhead: m its middle, w its width, h1 of upright wall and then h2 up to the point; step: crow steps instead of a straight coping. A slated roof runs back from it into the slope behind */
 function gable(b,e,K,m,w,h1,h2,step,wins,kind){const{top,trim,mat,col,mx,mz,nx,nz,dx,dz}=e,{P,q,ledge,glass}=K,y0=top+.04,y1=y0+h1,y2=y1+h2,bk=y=>-Math.min((y-top)/(b.i?.8:9)+.05,(b.i?b.i.d:1.4)+.8),D=mb('dress',mx,mz),
     // four corners in any order round, turned to face the way they should

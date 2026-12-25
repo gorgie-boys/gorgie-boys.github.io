@@ -19,6 +19,7 @@ import {shot} from './camera.js';
 import {HEART} from './tram.js';
 import {WHO,ONCE,LAST,TALK} from './lines.js';
 import {Npc,who,talk,win,lose,along,castleAt,OPEN,FOOT} from './jobs.js';
+import * as party from './derby.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),far=(x,z)=>Math.hypot(PL.x-x,PL.z-z),mark=(x,z,label,y=2.2,o)=>({x,z,y,label,...o});
 /* ---------- things people carry, drop and hang up ---------- */
 const outs=[];const put=m=>{m.traverse(o=>{o.castShadow=!!o.isMesh;o.userData.dyn=1});X.scene.add(m);outs.push(m);return m},bin=m=>{if(!m)return;m.removeFromParent();const i=outs.indexOf(m);if(i>=0)outs.splice(i,1)};
@@ -73,7 +74,7 @@ function floorHeart(x,z,size,yaw,n=48){for(const[k,q]of hearts)if(q.x===x&&q.z==
 // F lays it down; true once it is all there
 function lay(J,dt,secs,line){const h=J.fh;J.floor=1;J.hint=K('heart',line||'Hold');if(keys.KeyF){h.t=Math.min(1,h.t+dt/secs);X.hold=1;PL.on=true;S.spray(true,2)}else{X.hold=0;if(J.sp)S.spray(false)}J.sp=keys.KeyF;h.u.tt.value=h.t;J.part=h.t;if(h.t>=1){X.hold=0;J.floor=0;J.hint='';S.spray(false);PL.on=false;return true}return false}
 /* ---------- a set-up shot in the middle of a job; any key skips it ---------- */
-function film(J,o,end){J.film=1;const e=()=>{if(!J.film)return;J.film=0;X.skip=null;shot(null);HUD.cine(false);end&&end()};HUD.cine(true);let age=X.t;X.skip=()=>{if(X.t-age>.5)e()};shot({...o,end:e})}
+function film(J,o,end){J.film=1;const e=()=>{if(!J.film)return;J.film=0;X.skip=null;shot(null);HUD.cine(false);end&&end()};HUD.cine(true);let age=X.t;X.skip=()=>{const a=X.t-age;/* still punching or still walking when it cuts: that is not somebody who has seen enough */if(o.grace&&(a<o.grace||keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD))return;if(a>.5)e()};shot({...o,end:e})}
 const eye=(x,z,h)=>[x,footY(x,z)+h,z];
 /* ---------- throwing things ---------- */
 const scarves=[],rolls=[];
@@ -133,8 +134,16 @@ big:{begin(J){const g=who('deek')||PL,a=facade(g.x,g.z,3,90,1.2);J.h=a||facade(g
 quiet:{begin(J){J.w=0;X.empty=true;J.at=who('tam')||PL},tick(J,dt){const d=far(J.at.x,J.at.z);J.t=d>5?[mark(J.at.x,J.at.z,'The clock',4.6)]:[];J.line=d>5?'Go back to the clock':'Stand a minute';if(d<5&&Math.hypot(PL.vx,PL.vz)<.6){if(!J.w)S.hush(14);J.w+=dt}J.part=J.w/12;if(J.w>12){J.done='1914';win()}}},
 /* the biggest heart in the town, and then two lots of them to keep off it. Before it is up there is a clock and one pair on their way;
    once it is up nobody is painting any more: what is left is the wall, and them */
-derby:{begin(J){/* the biggest there is room for: a wall that is checked for the very size that is asked of it, or a smaller heart */const L=[J.g.size-.5,1.6,1],w=[()=>facade(70,30,0,100,L[0]),()=>facade(70,30,0,140,L[1]),()=>facade(PL.x,PL.z,2,160,L[2])];for(let i=0;i<3&&!J.h;i++){J.h=w[i]();J.size=L[i]+.5}J.time=140;J.gap=3;J.wave=0;J.up=0;J.more=0;J.dmg=0;PL.can=100;mate('shug',0);mate('deek',1);J.late='The teams are out. Too late.'},
-  tick(J,dt){const h=J.h,l=foes(),d=far(h.x,h.z);J.t=[mark(h.x,h.z,'The big wall',3.4),...l.filter(f=>f.state==='spray'||f.d>12).map(f=>mark(f.x,f.z,f.state==='spray'?'For the wall':'For you',2.2))];muster(l,dt,h);
+derby:{
+  // it is over: the last of them runs for it, everything slows down for a second, and then it is seen from across the road. derby.js turns the street round
+  won(J,dt){const h=J.h;J.t=[];J.line=J.hint='';J.part=undefined;J.et+=dt;
+    if(J.fin===1){J.fin=2;X.slow=1.15;X.slowK=.24;S.hush(1.5);S.sting(.9);const l=fans.filter(f=>f.jobbed&&f.team!=='hearts').sort((a,b)=>(b.hurtAt||0)-(a.hurtAt||0));l.forEach((f,i)=>{if(f.state==='down')f.t=Math.max(f.t,8.1-i*.5)});if(l[0])speak(l[0],'flee');return}
+    if(J.fin!==2||J.et<.62)return;J.fin=3;const again=!!SV.done.derby;let cam;
+    if(far(h.x,h.z)<45){if(BK.on)hop();if(!BK.on){const q=openAt(h.x+h.s.nx*1.75,h.z+h.s.nz*1.75,4);Object.assign(PL,{x:q[0],z:q[1],vx:0,vz:0,fy:undefined,cd:undefined,yaw:Math.atan2(-h.s.nx,-h.s.nz),pitch:.03,hurt:0,block:0,mode:'fists',auto:1})}}
+    try{cam=party.view(h);party.rejoice(h,{again,cam,job:J,mates:fans.filter(f=>f.jobbed&&f.team==='hearts').slice(0,2),kit:again?null:who('kit')})}catch(e){console.warn(e);win();return}
+    HUD.clearBubbles();film(J,{grace:again?.8:2.6,from:cam.from,to:cam.to,look:cam.look,dur:again?3:5.4,fov:52,fov2:45,sway:.8,open:[.9,2.7]},()=>{X.hold=0;J.pause=again?0:5400;if(X.job===J)win()});/* a key still held down does not walk you out of the picture */X.hold=1},end(J){if(J.fin)X.hold=0},
+  begin(J){party.warm();/* the biggest there is room for: a wall that is checked for the very size that is asked of it, or a smaller heart */const L=[J.g.size-.5,1.6,1],w=[()=>facade(70,30,0,100,L[0]),()=>facade(70,30,0,140,L[1]),()=>facade(PL.x,PL.z,2,160,L[2])];for(let i=0;i<3&&!J.h;i++){J.h=w[i]();J.size=L[i]+.5}J.time=140;J.gap=3;J.wave=0;J.up=0;J.more=0;J.dmg=0;PL.can=100;mate('shug',0);mate('deek',1);J.late='The teams are out. Too late.'},
+  tick(J,dt){if(J.fin){this.won(J,dt);return}const h=J.h,l=foes(),d=far(h.x,h.z);/* the last man of all does not wait to be put down */if(J.up&&J.wave===2&&!J.more&&l.length===1&&l[0].state==='chase'&&l[0].hp<l[0].max*.45){l[0].hurtAt=X.t;l[0].run();return}J.t=[mark(h.x,h.z,'The big wall',3.4),...l.filter(f=>f.state==='spray'||f.d>12).map(f=>mark(f.x,f.z,f.state==='spray'?'For the wall':'For you',2.2))];muster(l,dt,h);
     if(!J.up){J.line='The biggest heart in town';J.hint=d<4.4&&!X.sten&&!l.some(f=>f.d<5)?K('heart','Hold'):'';if(!J.sent&&d<32&&(J.gap-=dt)<0){J.sent=1;gang('hibs',2,corner(h.x,h.z,18,55));S.alert(1)}return}
     J.hint='';J.part=1-J.dmg/16;let sp=0;for(const f of l)if(f.state==='spray'&&f.jt>0){sp=1;J.dmg+=dt;if(J.dmg>9)f.yours=0;f.jt=Math.min(f.jt,4.4)}if(J.dmg>=16){lose('They got the big heart.');return}
     const way=()=>{const f=new Flow();f.to(h.x+h.s.nx*1.2,h.z+h.s.nz*1.2,90);return f},wall=f=>{f.state='spray';f.job=J.p;f.fl=J.fl;f.t=0;f.jt=0;/* the man at the wall is left to you: Shug and Deek have their own hands full */f.yours=1};
@@ -145,7 +154,7 @@ derby:{begin(J){/* the biggest there is room for: a wall that is checked for the
     if(J.more>0){if((J.mt-=dt)<0){const n=Math.min(2,J.more),fl=J.fl;J.more-=n;J.mt=7;J.wt=0;X.flow.to(PL.x,PL.z);const g=gang('hibs',n,joined(fl,h,X.flow)||joined(fl,h)||joined(fl,h,null,1)||corner(h.x,h.z,24,62),{r:.8});if(n>1)wall(g[0])}return}
     // nobody holds the end of it up: whoever is not here after fifty seconds goes home, and after a hundred so does everybody
     if(l.length){J.wt=(J.wt||0)+dt;if(J.wt>50)for(const f of l)if(f.d>12||J.wt>100)f.run();return}
-    if(J.wave===2){win();/* the street saw it: once the last punch is over, whoever is about turns round and cheers */setTimeout(()=>{for(const f of folk)if(f.d<45&&!f.gone&&!f.sat&&!f.stay&&!(f.kit&&f.kit.hand)&&cell(f.x,f.z)!==1){f.fear=0;f.gawk=14;f.rest=Math.max(f.rest||0,.6);f.does=pick(['clap','cheer','party','clap','photo'])}},1200);return}if((J.gap-=dt)>0)return;J.wave++;J.gap=4;J.more=J.wave+2;J.mt=0;J.fl=way();S.alert(1);HUD.toast(['','First lot.','Second lot. The last of them.'][J.wave],1)},
+    if(J.wave===2){J.fin=1;J.et=0;J.fixed=1;return}if((J.gap-=dt)>0)return;J.wave++;J.gap=4;J.more=J.wave+2;J.mt=0;J.fl=way();S.alert(1);HUD.toast(['','First lot.','Second lot. The last of them.'][J.wave],1)},
   heart(J,p,q,quick){if(J.up||Math.hypot(p.px-J.h.x,p.pz-J.h.z)>3.6||q<(quick?.45:.56))return false;p.team='hearts';J.up=1;J.p=p;J.size=0;J.time=999;J.gap=2;J.wt=0;J.done='Biggest heart in the toon';S.good();S.swell&&S.swell(1,6);HUD.toast('Heart up. Now keep them off it.',1);return true},
   back:()=>{const n=who('kit');return n?openAt(n.x+1.4,n.z+1):null}},
 /* three hearts by Murrayfield, and nobody phones the polis */

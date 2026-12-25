@@ -15,7 +15,7 @@ import {ST} from './masonry.js';
 import {planRail,railBridges,shadeRail,track} from './railway.js';
 import * as THREE from 'three';
 import {signSheet,rank} from './shops.js';
-import {plan,wall,DOORS,front2,aerial} from './facade.js';
+import {plan,wall,DOORS,front2,row,suit,aerial} from './facade.js';
 import {streetKind,mainStreet} from './front.js';
 import {paint,ramps,setDrops,dropAt,dropNear,DROPD} from './marks.js';
 import {pic,prop,bitmap,LITE} from './pix.js';
@@ -159,7 +159,7 @@ function materials(r){if(/^(-?[01]_-?[01]|murrayfield|easter-road)$/.test(TILE.k
      float fr=1.-gl,dn=max(dot(vd,-vWn),.14);vec2 bh=vec2(dot(vd,tg),vd.y)/dn,q=p+bh*(shop?.35:.16),pid=floor(p/sz*nb);
      float k=fract(sd*13.7),k2=fract(sd*31.3),k3=fract(sd*91.7),cu=0.;vec3 cc=vec3(.5),room=vec3(.05);
      if(ds<75.){// the room behind the glass, laid on the walls of a box, so it shifts as you walk past
-      vec3 ld=vec3(dot(vd,tg),vd.y,max(dot(vd,-vWn),.02)),hb=shop?vec3(sz.x*.5+.7,3.05,6.2):wide||kd==1?vec3(sz.x*.5+1.8,2.8,6.5):vec3(1.95,2.8,4.3),o3=vec3(p.x-sz.x*.5,p.y+(shop?.42:.72),0.);ld.xy+=vec2(1e-5);if(shop&&sz.x<1.35){hb.x=2.6;o3.x+=1.9;o3.y=p.y+(sz.y<1.2?2.18:.34);}
+      vec3 ld=vec3(dot(vd,tg),vd.y,max(dot(vd,-vWn),.02)),hb=shop?vec3(sz.x*.5+.7,max(3.05,sz.y+.70),6.2):wide||kd==1?vec3(sz.x*.5+1.8,max(2.8,sz.y+1.),6.5):vec3(1.95,2.8,4.3),o3=vec3(p.x-sz.x*.5,p.y+(shop?.42:.72),0.);ld.xy+=vec2(1e-5);if(shop&&sz.x<1.35){hb.x=2.6;o3.x+=1.9;o3.y=p.y+(sz.y<1.2?2.18:.34);}
       float t=min(((ld.x>0.?hb.x:-hb.x)-o3.x)/ld.x,min(((ld.y>0.?hb.y:0.)-o3.y)/ld.y,hb.z/ld.z));vec3 h=(o3+ld*t)*vec3(2.6,3.,6.)/hb+vec3(0.,-1.45,.12);
       bool flat4=!shop&&!wide&&kd!=1;if(flat4&&fract(sd*61.)<.5)h.x=-h.x;float lh=length(h),lod=log2(max(1.,fw.y*(ds+t)/ds*(flat4?163.:326.)/lh));
       vec2 r=vec2(atan(h.x,h.z)/3.14159+.5,.5-atan(h.y,length(h.xz))/1.5708),m=exp2(lod)*(flat4?vec2(.001,.002):vec2(.0005,.001));r=clamp(r,m,1.-m);
@@ -276,16 +276,17 @@ function building(b,bi,shops){if(EV!==W.map)evenUp();if(b.cut){for(const p of b.
   const front=kind==='metal'?'metal':'wall',FC=kind==='metal'?tinC:kind==='s'?wc0(wr.l,wr.t,wr.s):kind==='h'?wc0(R()<.4?9:10,soft(HARL[Math.floor(R()*HARL.length)]),R()*3):wc0(R()<2?15:12,soft(BRICKC[Math.floor(R()*BRICKC.length)]),R()*3);
   let KT=[.44,.385,.31];if(isKirk(b)){const k=.62+.2*R(),l=giles0(b)?[.27,.235,.19]:wr.t.map(v=>v*k);FC.splice(0,3,...wc0(giles0(b)?29:[29,5,29][Math.floor(R()*3)],l,giles0(b)?5:3+R()*3));KT=l.map(v=>Math.min(.62,v*1.75));wr.trim=wc0(13,l.map(v=>v*1.08),3)}
   if(kind==='s'&&!isKirk(b)&&Math.hypot((b.r[0].c[0]-ROCK[0]+TILE.o[0])/150,(b.r[0].c[1]-ROCK[1]+TILE.o[1])/100)<1&&front==='wall'){const k=.72+R()*.2;FC.splice(0,3,...wc0([7,6,29,0][Math.floor(R()*4)],[.33*k,.272*k,.205*k],3+R()*2))}
+  const stony=kind==='s'&&!ten&&b.k!=='school',pl=plan(b,{ten,stony,zone:wr.zone,shops,HOME,top0});if(pl.mn&&kind==='s'&&front==='wall')suit(b,pl.mn,FC,wr,wc0);
   if(b.ck&&kind==='s'){const k=.88+R()*.2;FC.splice(0,3,...wc0(29,[.132*k,.110*k,.083*k],2+R()*2.4));wr.trim=wc0(13,[.146*k,.123*k,.094*k],2)}
   const tone={w:kind==='s'?wc0(29,wr.t.map(v=>v*.9),Math.min(7,wr.s+2)):kind==='metal'?wr.rear:FC,c:wr.trim};
   const rust=wr.zone==='new'?wc0(61,wr.t.map(v=>v*1.03),wr.s):null; // channelled stone at street level, as the New Town has it
   const plain=()=>FC,RC=dim(wr.rear,.30),PC=dim(front==='wall'&&kind!=='s'?FC:wr.rear,.26),grand=!!(b.n&&b.h>14&&!mod&&kind==='s'&&front==='wall'&&Math.abs(b.r[0].c.reduce((a,v,i,c)=>i%2?a:a+v*c[(i+3)%c.length]-c[(i+2)%c.length]*c[i+1],0))>1800),RR=grand?FC:RC,maroon=(stadLook()||{col:[.3,.31,.33]}).col,dress2=wr.trim;
   const c0=b.r[0].c,far=c0[0]<-500||c0[0]>560||c0[1]<-410||c0[1]>410;
   const kirk=isKirk(b),giles=giles0(b);if(giles){crown(b,ST('#85785d',5,29));cathedral(b,bi);return}
-  const stony=kind==='s'&&!ten&&b.k!=='school',pl=plan(b,{ten,stony,zone:wr.zone,shops,HOME,top0}),style={hood:R()<.45,band:Math.floor(R()*3),corbel:ten&&wr.zone!=='new'?R()<.62:R()<.25,pane:R()<.45?3:0,door:DOORS[Math.floor(R()*DOORS.length)]};
+  const style={hood:R()<.45,band:Math.floor(R()*3),corbel:ten&&wr.zone!=='new'?R()<.62:R()<.25,pane:R()<.45?3:0,door:DOORS[Math.floor(R()*DOORS.length)]};
   b.r.forEach((ring,ri)=>{const c=ring.c,n=c.length/2;for(let i=0;i<n;i++){
     const ax=c[i*2],az=c[i*2+1],j=(i+1)%n,bx=c[j*2],bz=c[j*2+1],L=Math.hypot(bx-ax,bz-az);if(L<.05)continue;const top=LS?LS.top[ri][i]:top0,bh=top-b.y;
-    const shared=ring.e[i]&1,dx=(ax-bx)/L,dz=(az-bz)/L,nx=-dz*1,nz=dx*1,fr=ring.e[i]>>1||(ten&&!shared&&L>2.4&&(b.all||toRoad((ax+bx)/2,(az+bz)/2,nx,nz))?1:0);           // left->right seen from outside
+    const shared=ring.e[i]&1,dx=(ax-bx)/L,dz=(az-bz)/L,nx=-dz*1,nz=dx*1,ret=ten&&!shared&&!!pl.mn&&L<4&&!(ring.e[i]>>1)&&!!(ring.e[(i+1)%n]>>1||ring.e[(i+n-1)%n]>>1),fr=ring.e[i]>>1||(ret?1:0)||(ten&&!shared&&L>2.4&&(b.all||toRoad((ax+bx)/2,(az+bz)/2,nx,nz))?1:0);           // left->right seen from outside
     const N=[nx,0,nz],mx=(ax+bx)/2,mz=(az+bz)/2,seg={ax:bx,az:bz,dx,dz,L,nx,nz,y0:H(mx,mz)-.3,y1:top,fr,b:bi};
     if(skipEdge(b,nx,nz))continue;addSeg(seg);
     const uo=R()*9,trim=kind==='s'||ten?dress2:cast([.41*tv,.39*tv,.35*tv]);
@@ -307,12 +308,14 @@ function building(b,bi,shops){if(EV!==W.map)evenUp();if(b.cut){for(const p of b.
     // a front turns the corner in its own stone for a metre before the plain gable begins
     if(shared&&!pw&&b.k!=='shed'&&front==='wall'&&kind==='s'&&L>=1.5){const opn=d=>{let t=.6;for(;t<Math.min(L,9);t+=.5){const p=P(d>0?t:L-t,0,1.1);if(cell(p[0],p[2])===2)break}return Math.min(L,Math.max(1,t+.2))},r0=ring.e[j]>>1?Math.min(opn(1),L/2):0,r1=ring.e[(i+n-1)%n]>>1?Math.min(opn(-1),L/2):0;if(r0)q('wall',0,r0,y0,top,0,FC);if(r1)q('wall',L-r1,L,y0,top,0,FC);q('wall',r0,L-r1,y0,top,0,wr.zone==='new'&&(r0||r1)&&cell(mx+nx*1.3,mz+nz*1.3)!==2?FC:PC);continue}
     if(shared&&!pw||L<1.5){q(shared&&b.k!=='shed'?'wall':front,0,L,y0,top,0,shared&&b.k!=='shed'?PC:FC);continue}
-    if(far){const n=L<2?0:Math.max(1,Math.floor((L-.5)/2.8)),mt=ten&&!fr||pw?'wall':front,pc=pw?PW:ten&&!fr?RR:FC;q(mt,0,L,pw?Math.max(y0,pw.lo-.3):y0,top,0,pc);const gl=mb('glass',mx,mz);for(let f=-1;f<40&&pl.at(f)<top-1.6;f++)for(let k=0;k<n;k++){const m=(k+.5)*L/n,ya=pl.at(f)+.85,yb=Math.min(pl.at(f+1),top-pl.eave)-(ten?.55:.45);if(yb-ya<.7||pw&&ya<pw.at(m)+.7)continue;ledge('dress',m-.74,m+.74,ya-.14,yb+.14,.03,trim);gl.quad(P(m-.58,ya,.045),P(m+.58,ya,.045),P(m+.58,yb,.045),P(m-.58,yb,.045),N,[0,0,1,0,1,1,0,1],[.145,(yb-ya)/8,R()])}ledge('dress',0,L,top-.3,top,.3,trim);continue}
-    const rear=ten&&!fr||!!pw,mine=shops&&shops.filter(q=>q[0]===ri&&q[1]===i).map(q=>({kind:q[2],n:q[3],u:(q[4]-bx)*dx+(q[5]-bz)*dz})).sort((a,b)=>a.u-b.u),sk=ten&&ring.e[i]>>1?(k=>fr===2||k==='princes'?k:'')(streetKind(mx+nx*8,mz+nz*8,wr.zone)):'',shopf=L>4&&!pw&&(ten&&(fr===2||sk==='princes')&&(HOME||shops||front2(sk,b,shops))||!!(mine&&mine.length)&&b.k!=='shed');
+    if(far){const n=L<2?0:Math.max(1,Math.floor((L-.5)/2.8)),mt=ten&&!fr||pw?'wall':front,pc=pw?PW:ten&&!fr?RR:FC;q(mt,0,L,pw?Math.max(y0,pw.lo-.3):y0,top,0,pc);const gl=mb('glass',mx,mz),sf=fr&&L>4&&pl.sk&&pl.shop&&!pw;
+      if(sf)for(let k=0,m=Math.max(1,Math.round(L/6.5));k<m;k++){const pr=pl.sk==='princes',a=k*L/m+(pr?.22:.62),z=(k+1)*L/m-(pr?.22:.62),g=P((a+z)/2,0,.5),ya=H(g[0],g[2])+.4,yb=pl.at(0)-1.05;if(yb-ya<1.4)continue;gl.quad(P(a,ya,.05),P(z,ya,.05),P(z,yb,.05),P(a,yb,.05),N,[0,0,1,0,1,1,0,1],[(z-a)/8,(yb-ya)/8,.5]);ledge('dress',a,z,yb,yb+.72,.12,SIGNS[pr?(b.s+k)%SIGNS.length:[0,2,4,5][(b.s+k)%4]]);if(!pr)ledge('dress',(a+z)/2-(z-a)*.2,(a+z)/2+(z-a)*.2,yb+.28,yb+.44,.14,FAR_LETTERS)} // shops, seen from the next district
+      for(let f=sf?0:-1;f<40&&pl.at(f)<top-1.6;f++)for(let k=0;k<n;k++){const m=(k+.5)*L/n,ya=pl.at(f)+.85,yb=Math.min(pl.at(f+1),top-pl.eave)-(ten?.55:.45);if(yb-ya<.7||pw&&ya<pw.at(m)+.7)continue;ledge('dress',m-.74,m+.74,ya-.14,yb+.14,.03,trim);gl.quad(P(m-.58,ya,.045),P(m+.58,ya,.045),P(m+.58,yb,.045),P(m-.58,yb,.045),N,[0,0,1,0,1,1,0,1],[.145,(yb-ya)/8,R()])}ledge('dress',0,L,top-.3,top,.3,trim);continue}
+    const rear=ten&&!fr||!!pw,mine=shops&&shops.filter(q=>q[0]===ri&&q[1]===i).map(q=>({kind:q[2],n:q[3],u:(q[4]-bx)*dx+(q[5]-bz)*dz})).sort((a,b)=>a.u-b.u),sk=ten&&ring.e[i]>>1?(k=>fr===2||front2(k,b,shops)?k:'')(row(mx+nx*8,mz+nz*8,wr.zone,fr)):'',shopf=L>4&&!pw&&(ten&&(fr===2||sk)&&(HOME||shops||front2(sk,b,shops))||!!(mine&&mine.length)&&b.k!=='shed');
     // how far a moulding has to run on to meet the one round the corner
     const turn=(p,q2,sg)=>{const X=c[p*2]-c[q2*2],Z=c[p*2+1]-c[q2*2+1],l=Math.hypot(X,Z);if(l<.05)return 0;const ex=X/l,ez=Z/l,mxn=-ez,mzn=ex;return Math.max(-1.2,Math.min(1.2,(mxn*dx+mzn*dz)*sg/Math.max(.35,1+mxn*nx+mzn*nz)))};
     const h=(i+n-1)%n,j2=(j+1)%n,ext=[ring.e[j]&1?0:turn(j,j2,-1),ring.e[h]&1?0:turn(h,i,1)];
-    wall(b,{L,bx,bz,dx,dz,nx,nz,mx,mz,uo,trim,R:pw?rng(b.s*13+i):R,over:pw&&pw.at,rng:pw&&[pw.lo,pw.hi],seg,top,fr:pw?0:fr,ten,stony,rear,mat:rear?'wall':front,col:pw?PW:rear?RR:FC,low0:kind==='s'&&ten&&!rear&&wr.zone==='new'&&bi%10<7?rust:null,sk,wr,mine,shopf,bay,railed,pl,style,ext,bi});
+    wall(b,{ret,L,bx,bz,dx,dz,nx,nz,mx,mz,uo,trim,R:pw?rng(b.s*13+i):R,over:pw&&pw.at,rng:pw&&[pw.lo,pw.hi],seg,top,fr:pw?0:fr,ten,stony,rear,mn:pl.mn,mat:rear?'wall':front,col:pw?PW:rear?RR:FC,low0:kind==='s'&&ten&&!rear&&wr.zone==='new'&&bi%10<7?rust:null,sk,wr,mine,shopf,bay,railed,pl,style,ext,bi});
   }});
   const top=top0;if(LS){roofs(b,LS,{m:front,c:FC},{kirk,old:wr.zone==='old'||wr.zone==='new',trim:wr.trim,T:KT,stack:(x,z,ex,ez,l,ya,yb)=>chimney(x,z,ex,ez,Math.min(l,4.2),ya,yb,R,tone)});return}
   // roof
@@ -387,6 +390,7 @@ export function past(x,z,ux,uz,r,was){if(room||!thing(x,z,ux,uz,r+.06))return 0;
       const k=d+(cell(X,Z)===1?.6:0)-(s===was?1.5:0);if(k<cost){cost=k;best=s}break}}
   return best}
 // the nearest open spot to somebody who has ended up in a house all the same
+const FAR_LETTERS=cast([.62,.58,.48],0),SIGNS=[[.018,.019,.021],[.42,.02,.03],[.03,.10,.07],[.50,.49,.46],[.03,.05,.16],[.16,.02,.06]].map(c=>cast(c,0));
 export function outOf(x,z,r=.4,far=60){const q={x,z};for(let d=.5;d<=far;d+=.5)for(let i=0,n=Math.ceil(d*5);i<n;i++){const a=i/n*6.283,X=x+Math.cos(a)*d,Z=z+Math.sin(a)*d;if(cell(X,Z)===2||inside(X,Z,0)||W.wet&&W.wet(X,Z))continue;q.x=X;q.z=Z;pushOut(q,r);if(Math.hypot(q.x-X,q.z-Z)<.05)return q}return null}
 // which way the nearest street runs, so slabs are laid along it
 const OPEN={value:null};
