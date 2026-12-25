@@ -88,6 +88,15 @@ function finder(on){
     void VF.offsetWidth;VF.style.opacity=1}
   const[w,h]=box();if(VF.w!==w){VF.w=w;VF.b.style.width=w+'px';VF.b.style.height=h+'px'}}
 function lit(on){if(!VF||VF.on===on)return;VF.on=on;for(const c of VF.c)c.style.color=on?'#fff':'rgba(243,234,217,.6)';VF.x.style.borderColor=on?'#fff':'rgba(243,234,217,.45)'}
+// The game's own eye opens up 2.4 times at most (render.js, meter()), and a dark wall in the shade is still dark then. This lens goes by the same
+// rule and does not stop there, so that the wall in the frame comes out as bright as a street does. The exposure is lent: the map puts back
+// what it found, so whatever this last set is known by its value, and is taken off again whenever the camera is not up in play
+const EX={base:0,last:-1,k:1},light=()=>{const f=X.G&&X.G.fin,u=f&&f.mf&&f.mf.uniforms;return u&&u.exposure};
+const shut=()=>{const e=light();if(e&&e.value===EX.last)e.value=EX.base;EX.k=1};
+function widen(k,dt){const e=light(),f=X.G.fin;if(!e||!(f.E>0&&f.K>0))return;if(e.value!==EX.last)EX.base=e.value;
+  EX.k+=(cl(Math.pow(f.K/f.E,.8)/2.4,1,3)-EX.k)*(1-Math.exp(-dt*7));e.value=EX.last=EX.base*(1+(EX.k-1)*k)}
+// nor do the frame and the print lie over the big map or the menu
+always.push(function finderOff(){const on=X.on&&!HUD.M.on;if(!on)shut();for(const e of[VF,PRINT])if(e&&(e.style.visibility==='hidden')===on)e.style.visibility=on?'':'hidden'});
 // what the lens saw, cut to the frame, as a print with a white edge and a word under it
 function develop(word){
   const G=X.G,src=G.r.domElement,[bw,bh]=box(),k=src.width/innerWidth,W1=720,H1=480,c=document.createElement('canvas');c.width=W1+48;c.height=H1+118;
@@ -116,7 +125,7 @@ function inTheWay(J){const c=X.cam.position,w=J.plan.w,dx=w.x-c.x,dz=w.z-c.z,D=h
   for(const l of[folk,fans])for(const f of l){const a=f.x-c.x,b=f.z-c.z,k=a*ux+b*uz;if(k>.5&&k<D-.3&&abs(a*uz-b*ux)<.38+(k/D)*.35&&f.state!=='down'&&f.state!=='sit')return 2}
   return 0}
 function raise(J){if(J.up||BK.on)return;J.up=1;J.tp=PL.tp;PL.tp=0;PL.cd=undefined;J.look=.9;J.hp=PL.hp;setSeen();S.tap()}
-function lower(J){if(!J.up)return;J.up=0;finder(0);X.empty=false;if(J.tp){PL.tp=J.tp;PL.cd=undefined;setSeen()}}
+function lower(J){if(!J.up)return;J.up=0;finder(0);shut();X.empty=false;if(J.tp){PL.tp=J.tp;PL.cd=undefined;setSeen()}}
 const framed=J=>J.up&&J.zoom>.8&&E.ang<6&&!J.block;
 function press(J){
   if(J.st!==0||!framed(J))return;aim(J);const c=1-cl(E.ang/6,0,1),q=1-cl(abs(E.sq)/11,0,1);J.score=.5*c+.5*q;J.st=1;J.w=2.7;J.hold=true;J.t.length=0;J.hint='';X.hold=1;PL.vx=PL.vz=0;
@@ -159,7 +168,7 @@ SD.kind('photo',{
       const side=E.sq>0?'left':'right';   // which way to step to stand square to the wall
       J.say=J.block===1?'Typical. Wait for it to pass.':J.block?'There\u2019s a heid in the way.':E.ang>=6?'Get the tag in the middle.':abs(E.sq)>7?`Step to the ${side} a bit.`:'';
       // the picture is zoomed so that the tag fills the middle of the frame. camera.js eases the angle back every frame: this asks for just enough more that it lands where it should
-      const[bw]=box(),want=cl(2*Math.atan(2.3*innerHeight/(.96*bw*E.D))*DEG,17,46),base=SV.set.fov||64,k=J.zoom*J.zoom*(3-2*J.zoom),to=base+(want-base)*k,r=min(.9,dt*5);
+      const[bw]=box(),want=cl(2*Math.atan(2.3*innerHeight/(.96*bw*E.D))*DEG,17,46),base=SV.set.fov||64,k=J.zoom*J.zoom*(3-2*J.zoom),to=base+(want-base)*k,r=min(.9,dt*5);widen(k,dt);
       X.cam.fov=(to-base*r)/(1-r);X.cam.updateProjectionMatrix()}
     else{finder(0);if(!J.t.length)J.t.push(J.m);J.line=d<2?'Raise the camera':J.lads.some(f=>f.state==='chase')?'They\u2019ve clocked ye':'Find the chalk mark'}
     // they notice somebody hanging about, and somebody with a camera sooner
@@ -169,7 +178,7 @@ SD.kind('photo',{
       if(J.sus>=1){SD.bark(up[0],SD.L('photo','oi',null,0),2.4);S.alert(1);for(const f of up)f.alert()}}},
   // a heart over it is a fine thing, but it is not evidence any more
   heart(J,q){const w=J.plan.w;if(J.st!==0||q.s!==w.s||hypot(q.px-w.x,q.pz-w.z)>2.4)return false;setTimeout(()=>SD.fail(J,'Ye painted over the evidence.'),0);return true},
-  end(J,ok){finder(0);lower(J);J.up=0;X.empty=false;X.hold=0;unshow();J.plan.won=ok;if(!ok)wipe(J.plan)},
+  end(J,ok){finder(0);lower(J);shut();J.up=0;X.empty=false;X.hold=0;unshow();J.plan.won=ok;if(!ok)wipe(J.plan)},
   words:{
     offer0:['There\u2019s a new tag up. It\u2019s a disgrace.','I\u2019ve chalked ye a mark across fae it. Stand on that.','One photie. Straight on, nae thumbs.'],
     offer1:['I\u2019m makin\u2019 an album. Things they cannae spell.','Stand on the chalk. The two lads\u2019ll no notice.','They\u2019ll notice. Get the photie first.'],
@@ -316,7 +325,7 @@ function eyes(){const a=ARM;if(!a)return;const J=a.J,va=X.G.va,B=va.B,b=PL.bob||
 /* ---------- playing it ---------- */
 const held=(J,x,z,secs,dt,label)=>{ // hold Use beside a knot. A blow and you have lost your place in it
   if(PL.hp<(J.hp||0)-1)J.k=0;J.hp=PL.hp;
-  const d=SD.dist(x,z),on=d<1.9&&!BK.on;J.busy=on&&keys.KeyG&&hypot(PL.vx,PL.vz)<1.2;J.hint=BK.on&&d<8?SD.K('bike','Get off the bike'):on&&!keys.KeyG?SD.K('use','Hold'):'';if(on&&keys.KeyG&&HUD.touch())SD.K('use','Hold');
+  const d=SD.dist(x,z),on=d<1.9&&!BK.on;J.busy=on&&keys.KeyG&&hypot(PL.vx,PL.vz)<1.2;J.hint=BK.on&&d<8?SD.K('bike','Get off the bike'):on&&!keys.KeyG?SD.K('use','Hold to tie it'):'';if(on&&keys.KeyG&&HUD.touch())SD.K('use','Hold to tie it');
   if(on&&keys.KeyG&&hypot(PL.vx,PL.vz)<1.2){J.k=(J.k||0)+dt;SD.ring(J.k/secs,label);if((J.rs=(J.rs||0)-dt)<0){J.rs=.42;S.tap()}if(J.k>=secs){J.k=0;SD.ring(0);J.hint='';return true}}
   else{J.k=max(0,(J.k||0)-dt*2);SD.ring(J.k/secs,'')}return false};
 SD.person('sd_banner',{n:'The Banner Man',no:21,met:'Fourteen metres of cloth. No pals.',g:'m'});
@@ -360,12 +369,12 @@ SD.kind('banner',{
       if(D>min(22,s.L+6)){SD.fail(J,'It ripped. That was the good sheet.');return}
       if(held(J,s.b[0],s.b[1],2,dt,'Tie it')){J.st=2;this.up(J);S.good();this.next(J)}}
     else if(J.st===2&&J.at){J.k=0;SD.ring(0);J.hint='Nae use. They\u2019re haulin\u2019 on the first knot.'} // the cloth will not stay still while they pull it
-    else if(J.st===2&&held(J,J.q[0],J.q[1],1.9,dt,'Tie it')){J.ups.push(J.u);this.up(J);if(J.ups.length<3){S.good();this.next(J);this.knot(J,dt);return}
+    else if(J.st===2&&held(J,J.tie[0],J.tie[1],1.9,dt,'Tie it')){J.ups.push(J.u);this.up(J);if(J.ups.length<3){S.good();this.next(J);this.knot(J,dt);return}
       J.st=3;offArms();X.empty=false;J.sheet.settle();S.good(1);J.t.length=0;J.hint='';J.hold=true;this.reveal(J);return}
     this.knot(J,dt)},
   up(J){const s=J.plan.s,q=by(s,s.L,s.off);J.sheet.hang(q[0],0,q[1],[0,...J.ups,1].sort((a,b)=>a-b),1);this.bundle(J,q,0)},
   // three more along the top, working back towards the first knot
-  next(J){const s=J.plan.s,n=J.ups.length,m=J.t[0];J.u=[.75,.5,.25][n];J.q=SD.safe(...by(s,s.L*J.u,1.1),1.2)||s.m;m.x=J.q[0];m.z=J.q[1];m.label='Next tie';J.line=['It\u2019s hingin\u2019. Three ties along the top','Two ties to go','Last tie'][n]},
+  next(J){const s=J.plan.s,n=J.ups.length,m=J.t[0];J.u=[.75,.5,.25][n];J.tie=J.q=SD.safe(...by(s,s.L*J.u,1.1),1.2)||s.m;m.x=J.tie[0];m.z=J.tie[1];m.label='Next tie';J.line=['It\u2019s hingin\u2019. Three ties along the top','Two ties to go','Last tie'][n]},
   // the lads go for the first knot; stand near them and it is you they want
   knot(J,dt){
     if(!J.sheet)return;const s=J.plan.s;let at=0;
