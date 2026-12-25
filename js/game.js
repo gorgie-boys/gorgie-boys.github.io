@@ -3,7 +3,7 @@ import {loadVoices} from './voice.js';
 import {tickPlaces} from './ambient.js';
 import * as THREE from 'three';
 import {PL,X,keys,mouse,fans,folk,cl,R} from './state.js';
-import {W,H,cell,footY,rng,rayWall} from './world.js';
+import {W,H,cell,footY,rng,rayWall,go as walk} from './world.js';
 import {inCastle} from './castle.js';
 import {onHill,inPark} from './hill.js';
 import {bakeCrowd} from './stadium.js';
@@ -39,8 +39,9 @@ let G,scene,cam,tch=null,gone=0,warned=0,place='',st=0,sat=0,room='',lead='';con
 // a clear bit of pavement near a spot
 const touching=(c,x,z)=>{const dx=x-c.x,dz=z-c.z;if(Math.abs(dx)+Math.abs(dz)>9)return false;return Math.abs(dx*c.ux+dz*c.uz)<c.l+.5&&Math.abs(-dx*c.uz+dz*c.ux)<c.w+.5};
 function open(x,z){for(let r=0;r<160;r+=1.5)for(let a=0;a<6.28;a+=Math.min(1,2/(r+.1))){const X1=cl(x+Math.cos(a)*r,CORE[0]+12,CORE[1]-12),Z1=cl(z+Math.sin(a)*r,CORE[2]+12,CORE[3]-12);if(cell(X1,Z1)!==0||W.cars.some(c=>!c.dyn&&touching(c,X1,Z1)))continue;let ok=true;for(let b=0;b<6.28;b+=.8)if(cell(X1+Math.cos(b)*1.2,Z1+Math.sin(b)*1.2)===2)ok=false;if(ok&&(r>60||streetAt(X1,Z1)))return[X1,Z1]}return[x,z]}
-// look where there is most to see: down the street, not at the nearest wall
-function face(x,z){let b=[-1,0];for(let i=0;i<24;i++){const a=i*Math.PI/12;let s=0;for(const q of[-.22,0,.22]){let r=1;while(r<60&&cell(x-Math.sin(a+q)*r,z-Math.cos(a+q)*r)!==2)r+=1.5;s+=r}if(s>b[0])b=[s,a]}return b[1]}
+// look where there is most to see: down the street, not at the nearest wall; and only where the first ten paces can be walked (a railing is no building, and stops you all the same, and so does the river)
+function face(x,z){let b=[-1,0],w=[-1,0];for(let i=0;i<24;i++){const a=i*Math.PI/12,ux=-Math.sin(a),uz=-Math.cos(a);let s=0;for(const q of[-.22,0,.22]){let r=1;while(r<60&&cell(x-Math.sin(a+q)*r,z-Math.cos(a+q)*r)!==2)r+=1.5;s+=r}
+  const p=walk({x:x+ux*10,z:z+uz*10},x,z,.36);let d=(p.x-x)*ux+(p.z-z)*uz;for(let r=1;r<=10;r++)if(W.wet&&W.wet(x+ux*r,z+uz*r)){d=Math.min(d,r-1);break}if(d>w[0])w=[d,a];if(d>8.5&&s>b[0])b=[s,a]}return b[0]<0?w[1]:b[1]}
 // where you come round after a doing: in Gorgie, the door of the pub
 function home(){if(TILE.k==='0_0')return[-93.1,148,.345];const s=TILE.k==='arthurs-seat'?[-300,215]:TILE.k==='easter-road'?[-115,-10]:TILE.k==='castle'?[190,-22]:TILE.k==='murrayfield'?[259,17]:W.route&&W.route.length?W.route[W.route.length>>1]:[30,0],[x,z]=open(...s);return[x,z,face(x,z)]}
 function arrive(){const a=TILE.at||(!X.test&&SV.at&&SV.at.k===TILE.k?SV.at:null);let x,z,yaw;if(a){[x,z]=[cl(a.x,CORE[0]+6,CORE[1]-6),cl(a.z,CORE[2]+6,CORE[3]-6)];yaw=a.yaw||0;if(a.stop)[x,z,yaw]=TR.spot(x,z,open);if(cell(x,z)===2||!a.bike&&cell(x,z)!==0)[x,z]=open(x,z);PL.tp=a.tp||0;PL.hp=a.hp||100;PL.heat=a.heat||0}else[x,z,yaw]=home();PL.x=x;PL.z=z;PL.yaw=yaw;BK.x=x+1.4;BK.z=z+.6;BK.yaw=yaw;if(cell(BK.x,BK.z)===2){BK.x=x;BK.z=z}if(a&&a.bike){BK.x=x;BK.z=z;BK.on=true}}
@@ -68,10 +69,13 @@ function applySet(){const q=SV.set;S.mix({all:q.vol,street:q.street,hits:q.hits,
 /* ---------- what G does, and the line at the bottom that says so ---------- */
 // in order of what matters: the first that fits is what you get
 const near=()=>HI.pick(near0());function near0(){if(W.room){const k=KK.nearDoor(PL);return k?['Back out to the Mile',()=>kirk(k)]:null}/* a second go that waits without a clock does not shut the pubs */if(X.again&&X.again.keep){const b=PB.near();if(b)return b}const j=JB.near();if(j)return j;{const b=PB.near();if(b)return b}if(X.job)return null;const k=KK.nearDoor(PL);if(k)return['Go in',()=>kirk(k)];if(A.onHeart())return['Spit for luck',A.spit];const t=JB.nearTale();if(t)return t;const s=FR.say();if(s)return[s,FR.use];return PLUG.ask()||TR.near()}
+// off the bike at speed: the brakes first, and you step off at a jog. B again and you jump off at once
+function getOff(){if(BK.on&&BK.v>3.5&&!BK.off&&!(PL.down>0)){BK.off=1;return}stepOff()}
+function stepOff(){const on=BK.on,v=Math.min(BK.v,6),y=BK.yaw;BK.off=0;A.hop();if(on&&!BK.on&&v>0){PL.vx=-Math.sin(y)*v*.9;PL.vz=-Math.cos(y)*v*.9}}
 function use(){if(BK.on){const j=JB.near();if(j&&j[2])j[1]();return}const n=near();if(n)n[1]()}
-function hint(){const n=!BK.on||X.job?near():null;if(n&&!(BK.on&&!n[2]))return HUD.touch()?'':`${key('use')}${n[0]}${X.again&&n[0]==='Try again'?` ${key('leave')}Leave it`:''}`;const j=JB.hint();if(j)return j;if(BK.on)return known('ride',2)||HUD.touch()&&JB.near()?'':HUD.touch()?'Push up to pedal. Right up to go harder.':`${key('fwd')}Pedal ${key('run')}Harder ${key('bike')}Get off`;
-  if(X.sten&&!X.sten.off)return HUD.touch()?'Keep holding':`${key('heart')}Hold`;const f=fans.some(f=>f.state==='chase'&&f.tg===PL&&f.d<4&&f.team!=='police');if(f&&HUD.touch())return!known('block')?'Block as he swings, then punch':!known('step')?'Flick your left thumb to step aside':'';if(f)return!known('block')?`${mb(1)}Block as he swings ${mb(0)}Hit him`:!known('step')?`${key('step')}Step out of the way ${key('shove')}Shove`:'';
-  if(PL.mode==='can'){if(PL.can<=2)return`${key('shake')}Shake the can`;if(PL.wall&&PL.wall.t<3&&!known('heart')&&!CL.refuse(PL.wall.s))return HUD.touch()?'Hold Heart to paint one':`${key('heart')}Hold to paint a heart`}return''}
+function hint(){const n=!BK.on||X.job?near():null;if(n&&!(BK.on&&!n[2]))return HUD.touch()?'':`${key('use')}${n[0]}${X.again&&n[0]==='Try again'?` ${key('leave')}Leave it`:''}`;const mug=X.on&&!BK.on&&!(known('block')&&known('step'))&&fans.some(f=>f.state==='chase'&&f.tg===PL&&f.d<4&&f.team!=='police'),j=mug?'':JB.hint();if(j)return j;if(BK.on)return known('ride',2)||HUD.touch()&&JB.near()?'':HUD.touch()?'Push up to pedal. Push further to go harder.':`${key('fwd')}Pedal ${key('run')}Harder ${key('bike')}Get off`;
+  if(X.sten&&!X.sten.off)return HUD.touch()?'Keep holding':`${key('heart')}Hold`;const f=fans.some(f=>f.state==='chase'&&f.tg===PL&&f.d<4&&f.team!=='police');if(f&&HUD.touch())return!known('block')?'Block as he swings, then punch':!known('step')?'Flick your left thumb to step aside':'';if(f)return!known('block')?`${usingPad()?'':'<kbd>C</kbd>or'}${mb(1)}Block as he swings ${mb(0)}Hit him`:!known('step')?`${key('step')}Step out of the way ${key('shove')}Shove`:'';
+  if(PL.mode==='can'){if(PL.can<=2)return`${key('shake')}Shake the can`;if(PL.wall&&PL.wall.t<3&&!known('heart')&&!CL.refuse(PL.wall.s))return HUD.touch()?'Hold Heart to paint one':`${key('heart')}Hold to paint a heart`}const nx=X.job||X.chased||W.room||known('map',1)?null:JB.nextJob();return nx&&nx.k!==TILE.k?HUD.touch()?'Tap the pin at the top to open the map':`${key('map')}Open the map`:''}
 /* ---------- set up ---------- */
 export async function init(g){G=g;X.G=g;scene=X.scene=g.scene;cam=X.cam=g.cam;X.test=g.test;X.home=home;X.open=open;const map=W.map;if(g.test)noSave();else loadSave();
   X.win=CL.wanted(map.roads,CORE);initCrew(scene,cam,map);arrive();HUD.init({G,PL,BK,SV,touch:isTouch(),pad:usingPad,save,applySet,fans,folk,playing:()=>X.on,targets:()=>JB.targets(),facing:A.facing,aim,noCross:()=>!!(X.sten||HUD.talking()||X.shot||BK.on||PL.mode==='none'||PL.down>0),street:()=>place,count:CL.count,win:()=>TILE.k==='easter-road'&&SV.done.hibs?0:X.win,claims:()=>X.claims,job:()=>JB.panel(),hint,saved,left:BACK.line,warn:BACK.warn,sight,city:()=>[total(),FIFTY],kit:()=>kit().map(k=>k.id==='supper'&&(PL.hp>=100||scrap())?{...k,can:false,d:scrap()?'No in the middle of a fight':'You\u2019re no hungry'}:k),jobs:JB.list,done:JB.doneJobs,busy:()=>X.job&&!X.job.fixed,drop:JB.leaveJob,buy,carry,fresh,map:()=>openMap(),quit});TR.init({halt,go:begin,open,leave,targets:()=>JB.targets(),traffic:()=>G.traffic,cab:()=>openMap('cab'),moved:settle});
@@ -82,8 +86,8 @@ export async function init(g){G=g;X.G=g;scene=X.scene=g.scene;cam=X.cam=g.cam;X.
   const put9=[],here0=TILE.k==='0_0',bare=(s,u,y,w)=>{if(s.bays&&s.bays.some(b=>b[0]<u+w&&b[1]>u-w))return false;if(!s.ar||s.ar.length<2)return s.y1>y+.6;let sh=0;for(const a of s.ar){if(!(a[0]<u+w&&a[1]>u-w&&a[2]<y+.5&&a[3]>y-.5))continue;if(a[5]==='shutter'&&a[0]<=u-w+.05&&a[1]>=u+w-.05){sh=1;continue}if(/glass|paint|door|shutter|plank/.test(a[5]))return false}return true};
   if(all.length)for(let i=0,tr=0;i<16&&tr<2600;tr++){const s=all[Math.floor(rn()*all.length)],u=1.2+rn()*(s.L-2.4),x=s.ax+s.dx*u,z=s.az+s.dz*u,y=H(x+s.nx*.6,z+s.nz*.6)+1.55;if(!bare(s,u,y,words[k%6][1].length<4?.85:1.25)||here0&&Math.hypot(x+90.9,z-131.4)<9||put9.some(q=>Math.hypot(q[0]-x,q[1]-z)<14))continue;put9.push([x,z]);const[t,w]=words[k++%6];P.rivalTag({s,u,y},t,w);i++}
   Object.assign(A.hook,{fail:JB.fail,spat:JB.spat});Object.assign(CL.listen,{heart:JB.heart,done:JB.painted,first:JB.first,whole:JB.whole});onBuy(id=>{if(id==='supper'){PL.hp=100;HUD.toast('Salt and sauce. Barry.')}dressUp()});
-  initInput({canvas:g.r.domElement,touch:isTouch(),pause:()=>pause(),map:()=>openMap(),view(){if(W.room)return;PL.tp=PL.tp?0:1;PL.cd=undefined;setSeen()},bike:A.hop,use,swap(){if(BK.on||W.room||X.empty)return;PL.mode=PL.mode==='can'?'fists':'can';PL.auto=0;PL.lock=X.t+4;X.sten=null;S.pick()},shove:A.shove,shake:A.shake,dodge:A.dodge});
-  CL.restore();JB.init({G,open,home,leave,begin,streetAt,kirk});applySet();bakeCrowd(G.r,scene);FR.initFringe(G,{bubble:HUD.bubble,toast:HUD.toast,PL,SV,save});
+  initInput({canvas:g.r.domElement,touch:isTouch(),pause:()=>pause(),map:()=>openMap(),view(){if(W.room)return;PL.tp=PL.tp?0:1;PL.cd=undefined;setSeen()},bike:getOff,use,swap(){if(BK.on||W.room||X.empty)return;PL.mode=PL.mode==='can'?'fists':'can';PL.auto=0;PL.lock=X.t+4;X.sten=null;S.pick()},shove:A.shove,shake:A.shake,dodge:A.dodge});
+  JB.init({G,open,home,leave,begin,streetAt,kirk});/* your saved hearts go on last: over the green tag, as you left them */CL.restore();applySet();bakeCrowd(G.r,scene);FR.initFringe(G,{bubble:HUD.bubble,toast:HUD.toast,PL,SV,save});
   tch=initTouch({PL,keys,mouse,SV,playing:()=>X.on&&!HUD.M.on&&!BM.M.on,pause:()=>pause(),BK,use:()=>{const n=near();return n&&BK.on&&!n[2]?null:n},press:use});if(tch){g.r.domElement.style.touchAction='none'}
   for(const n of strangers())soft.add(n);loadFolk(crowdNames(),G.r,FEW.first,locals());prime();BM.initMap({leave,G,PL,BK,win:X.win,streetAt,targets:()=>JB.targets(),traffic:d=>roadTick(d,1),claims:()=>X.claims,job:()=>X.job&&X.job.g.title,moved:settle,arrived:n=>HUD.banner(n,'Out the cab',2.8),hud(v){HUD.show(v);if(v)begin()}});
   if(TILE.k==='castle'){W.kirk=KK.door();KK.prep()}Object.assign(G,{TR,PL,X,keys,mouse,fans,folk,BK,P,S,HUD,JB,MI,CL,A,SV,map:BM,tile:TILE,openMap,leave,openAt:open,begin,pause,boot,kirk,streetAt,spawn,Fan,flow:X.flow,shot,on:()=>X.on||PL.down>0,claims:()=>X.claims,finish:CL.finish,respawn:A.respawn,hop:A.hop,scatter});HI.init(G)}
@@ -108,10 +112,10 @@ export function tick(dt){pollPad(dt);if(tch)tch(dt);const fr=dt;PLUG.idle(dt);if
   // meeting somebody: the picture stops on them for a moment
   if(X.intro){const q=X.intro;if(q.on){q.t-=dt;HUD.tick(dt);if(q.t<=0){X.intro=null;X.hold=0;HUD.unmeet();wake();q.go()}return}if((q.t-=dt)<=0){q.on=1;q.t=1.7;HUD.meet(...q.is);S.beat();still()}}
   if(BM.M.on){X.t+=dt;BM.tick(dt);return}
-  if(X.slow>0){X.slow-=dt;dt*=X.slowK||.15;if(X.slow<=0)X.slowK=0}X.t+=dt;if(W.room){mouse.l=0;PL.buf=0;KK.tickKirk(dt,cam)}
+  if(X.slow>0){const s=Math.min(dt,X.slow);X.slow-=s;dt=s*(X.slowK||.15)+dt-s;if(X.slow<=1e-6)X.slow=X.slowK=0}X.t+=dt;if(W.room){mouse.l=0;PL.buf=0;KK.tickKirk(dt,cam)}
   if((st-=dt)<0){st=.25;place=W.room?'St Giles\u2019':BOWL[TILE.k]&&W.bowlAt?.(PL.x,PL.z)?BOWL[TILE.k]:streetAt(PL.x,PL.z)||'';X.inCastle=TILE.k!=='x'&&inCastle(PL.x,PL.z)>0;X.hill=onHill()&&inPark(PL.x,PL.z);if(X.on)ahead();air();BACK.watch()}
   if(X.on&&(sat-=dt)<0){sat=6;keep();save()}PLUG.run(dt);
-  if(X.on||PL.down>0){player(dt);if(!W.room){FR.tickFringe(dt);JB.tick(dt,fr);TR.tick(dt);CL.tickClaims(dt)}}
+  if(X.on||PL.down>0){if(BK.off&&(!BK.on||BK.v<=3.5)){if(BK.on)stepOff();else BK.off=0}player(dt);if(!W.room){FR.tickFringe(dt);JB.tick(dt,fr);TR.tick(dt);CL.tickClaims(dt)}}
   if(!W.room){tickTram(dt,PL,()=>S.gong(.6));tickCrew(dt);const b=roadTick(dt);if(b)S.passBy(b.d,b.v,b.b);JB.tickConfetti(dt)}P.tickPaint(dt,X.test?null:cam.position);X.shake=Math.max(0,X.shake-dt*1.8);
   camera(dt);arms(dt);PB.tick(dt);HUD.tick(fr);tune(dt);HI.tick()}
 const player=A.player;

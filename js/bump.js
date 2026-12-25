@@ -45,12 +45,30 @@ export function spill(v,ux,uz,why){if(!BK.on)return;const sy=Math.sin(BK.yaw),cy
 // B. Lying on the road: no. The bike lying a few steps off: walk over and pick it up. Out of sight or a minute gone: it comes to you as it always did
 export function pickUp(){if(PL.flat>0)return true;if(!BK.dn||BK.on)return false;const d=Math.hypot(BK.x-PL.x,BK.z-PL.z);
   if(d>3.5&&d<45&&X.t-(BK.dnT||0)<60&&X.mine!==false){nag(LYING,1,3);return true}BK.dn=0;BK.lean=0;BK.sx=BK.sz=0;BK.yaw=PL.yaw;BK.y=footY(BK.x,BK.z);return false}
+// over an edge you fall; in the air you keep your own height, whatever the ground does under you
+function fallen(ox,oz,dt){if(!(dt>0)||W.room||PL.fy===undefined)return;const y=footY(PL.x,PL.z),d=footY(ox,oz)-y,v=Math.hypot(PL.vx,PL.vz);let up=0;
+  // a step of up to .6 is taken in the knees (the rows of a stand are .22 to .58). Steeper than 53 degrees both behind and in front is no step: there is nothing to stand on
+  if(PL.jy>0)up=Math.max(1e-4,PL.jy+d)-PL.jy;
+  else if(v>.6&&d>.02){const a=PL.vx/v*.15,b=PL.vz/v*.15;if(d>.6||footY(PL.x-a,PL.z-b)-y>.2&&y-footY(PL.x+a,PL.z+b)>.2){up=d;PL.jv=0}}
+  if(up){PL.jy=(PL.jy||0)+up;PL.fy-=up}
+  if(PL.jy>0)PL.fv=PL.jv;else{if(PL.fv<-5){jolt(.35);S.fall(0)}PL.fv=0}}
+// what stops you takes your speed as well: nobody walks on the spot against a wall
+export function halted(ox,oz,dt){fallen(ox,oz,dt);if(!(dt>0))return;if(PL.dash>0){/* a quick step ends standing: what is left of it is not carried on, or its length hangs on the screen */if(PL.dash<=dt)PL.vx=PL.vz=0;return}const ax=(PL.x-ox)/dt,az=(PL.z-oz)/dt;if(ax*ax+az*az<PL.vx*PL.vx+PL.vz*PL.vz){PL.vx=ax;PL.vz=az}}
+// a hill is felt on foot: a tenth slower up a steep one, a touch quicker down. Not while a job is on: its times and its chases stay as they are
+export function climb(dt){const v=Math.hypot(PL.vx,PL.vz);let g=0;if(v>.5&&!W.room&&!X.job&&!(PL.jy>0)){const a=PL.vx/v*1.5,b=PL.vz/v*1.5;g=(footY(PL.x+a,PL.z+b)-footY(PL.x-a,PL.z-b))/3}
+  PL.gr=(PL.gr||0)+(g-(PL.gr||0))*(1-Math.exp(-dt*1.5));return Math.max(.9,Math.min(1.04,1-1.2*PL.gr))}
+// at the water's edge you keep the part of the step that runs along the bank: which way the water lies is asked in a ring round you
+export function bank(q,ox,oz){let nx=0,nz=0;for(let i=0;i<16;i++){const a=i*.3927,x=Math.cos(a),z=Math.sin(a);for(const r of[.7,1.4])if(W.wet(ox+x*r,oz+z*r)){nx+=x;nz+=z}}
+  const l=Math.hypot(nx,nz);let tx=q.x-ox,tz=q.z-oz,mx=0,mz=0;const r=Math.hypot(PL.vx,PL.vz)/(Math.hypot(tx,tz)||1);if(l>.1){nx/=l;nz/=l;const k=Math.max(0,tx*nx+tz*nz);tx-=nx*k;tz-=nz*k}
+  const L=Math.hypot(tx,tz),dry=(x,z)=>!W.wet(ox+x,oz+z),X=Math.sign(tx)*L,Z=Math.sign(tz)*L,f=Math.abs(tx)>=Math.abs(tz);
+  if(dry(tx,tz)){mx=tx;mz=tz}else if(f&&dry(X,0))mx=X;else if(dry(0,Z)&&Z)mz=Z;else if(dry(X,0))mx=X;
+  /* the speed you keep is the speed along the bank, not along the side of a square of the map */PL.vx=tx*r*.9999;PL.vz=tz*r*.9999;q.x=ox+mx;q.z=oz+mz;go(q,ox,oz,.36);if(W.wet(q.x,q.z)){q.x=ox;q.z=oz}}
 // the driver: stops dead, and once he has stopped, says his piece. cv: how fast he met you
 export function driver(c,cv){c.stop=Math.max(c.stop||0,cv<2.4?1.6:3.6+R()*1.4);const b=c.box,w=c.who||(c.who={x:0,z:0,stay:1,tall:1});w.x=b.x+b.ux*(b.l+.5);w.z=b.z+b.uz*(b.l+.5);w.tall=c.b?1.25:.82;
   say(w,cv<2.4?'slow':BUMP.last&&BUMP.last.t===X.t&&BUMP.last.bike?'bike':c.b?'bus':c.cab?'cab':'car')}
 export function say(w,k){const l=SAID[k]||SAID.car;let t=l[Math.floor(R()*l.length)];if(t===lastSaid)t=l[(l.indexOf(t)+1)%l.length];lastSaid=t;w.stay=1;talk={w,t,in:k==='slow'?.3:1}}
 // tram rails, laid flush in the road, each .7175 either side of the middle of its track
-let RM=null,RG=null,F0x=0,F0z=0,F0t=-9,rat=0,ratOff=0,tick=0;
+let kerbT=-9,RM=null,RG=null,F0x=0,F0z=0,F0t=-9,rat=0,ratOff=0,tick=0;
 function railGrid(){RM=W.map;RG=new Map();for(const r of W.map&&W.map.rails||[]){if(r.k!=='tram')continue;const l=r.l;for(let i=0;i+3<l.length;i+=2){const ax=l[i],az=l[i+1],bx=l[i+2],bz=l[i+3],L=Math.hypot(bx-ax,bz-az);if(L<.01)continue;const n=Math.ceil(L/4);let last=null;
   for(let j=0;j<=n;j++){const k=Math.floor((ax+(bx-ax)*j/n)/8)*4096+Math.floor((az+(bz-az)*j/n)/8);if(k===last)continue;last=k;let a=RG.get(k);if(!a)RG.set(k,a=[]);a.push(ax,az,(bx-ax)/L,(bz-az)/L,L)}}}}
 // the front wheel. A rail crossed at less than about twenty degrees, faster than a walk, has it. It rattles first
@@ -65,7 +83,7 @@ const rise=(x,z,dx,dz)=>footY(x,z)-footY(x-dx*.3,z-dz*.3),edge=(x,z,dx,dz)=>{for
 function hazards(dt){if(BK.jy>.04){F0t=-9;return}const sy=Math.sin(BK.yaw),cy=Math.cos(BK.yaw),fx=-sy,fz=-cy,x=BK.x+fx*.5,z=BK.z+fz*.5,v=BK.v,tr=Math.hypot(x-F0x,z-F0z);let done=0;
   if(X.t-F0t<.2&&tr<1.5&&tr>.001){if(v>5.4){const n=Math.ceil(tr/.1);for(let i=1;i<=n;i++){const px=F0x+(x-F0x)*i/n,pz=F0z+(z-F0z)*i/n,up=rise(px,pz,fx,fz);
       if(up>.075&&up<.3){// square-on: a metre to either side the kerb comes at very nearly the same moment
-        const a=edge(px-cy,pz+sy,fx,fz),b=edge(px+cy,pz-sy,fx,fz);if(a<9&&b<9&&Math.abs(a-b)<.95){nag(KERB,1,6);spill(v*.8,fx,fz,'kerb');done=1;break}}}}
+        const a=edge(px-cy,pz+sy,fx,fz),b=edge(px+cy,pz-sy,fx,fz);if(a<9&&b<9&&Math.abs(a-b)<.95){nag(KERB,1,6);done=1;/* over the bars only at a sprint; at an ordinary pace it is a hard bump, and most of your speed */if(v>9.6)spill(v*.8,fx,fz,'kerb');else if(X.t-kerbT>.7){kerbT=X.t;BK.v*=.55;BK.wob=1;jolt(.34);S.step()}break}}}}
     if(!done&&v>2.2)rails(dt,x,z,fx,fz,v)}
   F0x=x;F0z=z;F0t=X.t}
 // every frame, first thing. True while you are lying in the road and have no say in where you go

@@ -8,14 +8,18 @@ import {W,H,cell,rng,inst,mb,MAT as M} from './world.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),UP=V(0,1,0),GA=2.399963;
 // c: which spray, h: height, t: where the crown starts, r: how wide, n: masses, s: half a spray, f: shape
 const KIND=[{c:0,h:9.2,t:.25,r:3.3,n:38,s:.47,f:0},{c:1,h:10,t:.22,r:2.9,n:39,s:.45,f:1},{c:1,h:9.4,t:.30,r:3.6,n:40,s:.45,f:2},{c:2,h:5.6,t:.33,r:1.9,n:20,s:.37,f:0},{c:2,h:7.6,t:.20,r:2.0,n:26,s:.38,f:1},{c:0,h:15,t:.20,r:5.0,n:58,s:.55,f:0},{c:1,h:17,t:.20,r:4.7,n:60,s:.53,f:1},{c:0,h:4.9,t:.27,r:3.6,n:32,s:.38,f:2}];
+// nothing hangs in the sky by itself: how far (in its own half-widths) a mass may stand off the next one, and a shoot off its mass. 9 takes it back
+const HANG=.5,SHOOT=1.18;
 function shape(k,seed){const R=rng(seed),rnd=()=>R()*2-1,dir=()=>{const y=rnd(),a=R()*6.2832,r=Math.sqrt(1-y*y);return V(r*Math.cos(a),y,r*Math.sin(a))};
   const ry=k.h*(1-k.t)/2,C=V(rnd()*.25,k.h*k.t+ry,rnd()*.25),cr=k.r*(k.n>45?.268:k.n<30?.395:.312),M_=[],lean=V(rnd()*.05,1,rnd()*.05).normalize();
   for(let i=0;i<k.n;i++){const y=1-(i+.5)/k.n*1.62,a=i*GA+R()*.5,q=Math.sqrt(Math.max(0,1-y*y)),w=k.f===1?1-.28*Math.max(0,y):k.f===2?.78+.30*y:1,j=1+rnd()*.17;M_.push({c:V(Math.cos(a)*q*(k.r-cr*.75)*w*j+C.x,y*(ry-cr*.72)*j+C.y,Math.sin(a)*q*(k.r-cr*.75)*w*j+C.z),r:cr*(.66+R()*.72),v:R()})}
+  for(const b of M_){let n=null,g=9;for(const o of M_)if(o!==b){const d=(b.c.distanceTo(o.c)-o.r)/b.r;if(d<g){g=d;n=o}}if(g>HANG&&n)b.c.sub(n.c).setLength(n.r+HANG*b.r).add(n.c)}
   // one or two in the middle, so there is no hole to see through
   M_.push({c:C.clone().add(V(0,ry*.15,0)),r:cr*1.15,v:.4,in:1},{c:C.clone().add(V(0,-ry*.35,0)),r:cr*.95,v:.6,in:1});
   const leaves=(m,big,sprig)=>{const P=[],N=[],U=[],K=[],q=new THREE.Quaternion(),z=V(0,0,1);
     // single shoots past the edge of the crown, so its outline is ragged and not a row of balls
-    for(let i=0;i<sprig;i++){let u=dir();if(u.y<-.35)u.y*=-.6;u.normalize();const w=k.f===1?1-.28*Math.max(0,u.y):k.f===2?.78+.30*u.y:1,j=.93+R()*.15,p=V(C.x+u.x*k.r*w*j,C.y+u.y*ry*j,C.z+u.z*k.r*w*j),s=k.s*big*(.55+R()*.45),cx=(k.c%2)*.5,cy=k.c<2?.5:0,g=R(),nn=u.clone().addScaledVector(UP,.3).normalize();q.setFromUnitVectors(z,u.clone().add(dir().multiplyScalar(1.3)).normalize()).multiply(new THREE.Quaternion().setFromAxisAngle(z,R()*6.2832));
+    for(let i=0;i<sprig;i++){let u=dir();if(u.y<-.35)u.y*=-.6;u.normalize();const w=k.f===1?1-.28*Math.max(0,u.y):k.f===2?.78+.30*u.y:1,j=.93+R()*.15,p=V(C.x+u.x*k.r*w*j,C.y+u.y*ry*j,C.z+u.z*k.r*w*j),s=k.s*big*(.55+R()*.45),cx=(k.c%2)*.5,cy=k.c<2?.5:0,g=R(),nn=u.clone().addScaledVector(UP,.3).normalize();{let n=null,g=9;for(const o of M_){const d=p.distanceTo(o.c)/o.r;if(d<g){g=d;n=o}}if(g>SHOOT&&n)p.sub(n.c).setLength(n.r*SHOOT).add(n.c)}
+      q.setFromUnitVectors(z,u.clone().add(dir().multiplyScalar(1.3)).normalize()).multiply(new THREE.Quaternion().setFromAxisAngle(z,R()*6.2832));
       const Q=[[-1,-1],[1,-1],[1,1],[-1,1]].map(a=>V(a[0]*s,a[1]*s,0).applyQuaternion(q).add(p));const E=Q.map(v=>nn.clone().addScaledVector(v.clone().sub(p),.5/s).normalize());for(const j of[0,1,2,0,2,3]){P.push(Q[j].x,Q[j].y,Q[j].z);N.push(E[j].x*127,E[j].y*127,E[j].z*127);U.push(cx+(j===1||j===2?.5:0),cy+(j>1?.5:0));K.push(Math.min(255,(.82+.18*u.y)*(.86+.28*g)*255),R()*255,g*255)}}
     for(const b of M_){const n=b.in?Math.ceil(m*.5):m;for(let i=0;i<n;i++){const out=b.c.clone().sub(C);out.y*=k.r/ry;out.normalize();let u=dir();if(!b.in&&u.dot(out)<-.25)u.negate();const p=b.c.clone().addScaledVector(u.clone().multiply(V(1.08,.86,1.08)),b.r*(.54+.62*R())),o=p.clone().sub(C);o.y*=k.r/ry;const d=o.length()/k.r;o.normalize();
       q.setFromUnitVectors(z,u.clone().add(dir().multiplyScalar(.75)).normalize()).multiply(new THREE.Quaternion().setFromAxisAngle(z,R()*6.2832));const s=k.s*big*(.8+R()*.42),nn=u.clone().multiplyScalar(.32).addScaledVector(o,.44).addScaledVector(UP,.18).addScaledVector(dir(),.58).normalize();
@@ -38,11 +42,13 @@ const LEAF=`{vec4 lf=texture2D(map,vMapUv,${LITE?'-1.':'-1.7'});lfN=(lf.gb-.502)
   k=mix(vec3(dot(k,vec3(.34,.56,.10))),k,.71)*vec3(1.19,1.05,.93);diffuseColor=vec4(k*vColor.r,min(1.,lf.a*(1.10+length(vWp-cameraPosition)*${LITE?'.016':'.011'})));
   // the sun comes in through the gaps: patches of light and shade the size of a branch and of a twig
   vec2 su=vec2(dot(vWp,SX),dot(vWp,SY));float n1=texture2D(sootMap,su*.21+vTn).g,n2=texture2D(sootMap,su*.83+vWp.yx*.07).g;lfS=mix(.30,1.06,smoothstep(.20,.42,n1*.55+n2*.45));}`;
+// how much of the sky's light a crown takes in the shade
+const SKYLIT='1.35';
 // every leaf leans its own way; further off they run together and the crown is lit as one mass
 const LEAN='{vec3 n0=normalize(vNormal),up=normalize((viewMatrix*vec4(.12,1.,.07,0.)).xyz),t0=normalize(cross(n0,up)+vec3(1e-4)),b0=cross(t0,n0);normal=normalize(n0+(t0*lfN.x+b0*lfN.y)*1.15);}';
 const SWAY=`{vec3 wo=vec3(0.);\n#ifdef USE_INSTANCING\nwo=instanceMatrix[3].xyz;\n#endif\nfloat k=max(0.,position.y-1.8)*.0045;transformed.x+=sin(time*1.3+wo.x+position.y*.8+position.z)*k;transformed.z+=cos(time*1.1+wo.z+position.x*1.3)*k;vec2 q=floor(wo.xz);vTn=vec2(fract(sin(dot(q,vec2(12.98,78.23)))*4375.5),fract(sin(dot(q,vec2(39.35,11.13)))*2743.1));}`;
 let sheet=null;export const sprays=()=>{if(!sheet){sheet=pic('leaves',{srgb:0,wrap:0,an:4})}return sheet};
-export const leafy=(key='leafy',color=LEAF)=>{const m=dress(new THREE.MeshStandardMaterial({map:sprays(),alphaTest:.42,alphaToCoverage:true,side:2,vertexColors:true,roughness:1}),{key,color,vbegin:SWAY,vpars:'uniform float time;varying vec2 vTn;',fpars:`varying vec2 vTn;vec2 lfN=vec2(0.);float lfS=1.;const vec3 SX=vec3(${SUNX[0]}),SY=vec3(${SUNX[1]});`,spec:'reflectedLight.indirectDiffuse*=1.75;',normal:LEAN});m.defines={...(m.defines||{}),LEAF:''};return m};
+export const leafy=(key='leafy',color=LEAF)=>{const m=dress(new THREE.MeshStandardMaterial({map:sprays(),alphaTest:.42,alphaToCoverage:true,side:2,vertexColors:true,roughness:1}),{key,color,vbegin:SWAY,vpars:'uniform float time;varying vec2 vTn;',fpars:`varying vec2 vTn;vec2 lfN=vec2(0.);float lfS=1.;const vec3 SX=vec3(${SUNX[0]}),SY=vec3(${SUNX[1]});`,spec:`reflectedLight.indirectDiffuse*=${SKYLIT};`,normal:LEAN});m.defines={...(m.defines||{}),LEAF:''};return m};
 let one=null;const leafs=()=>one||(one=leafy());
 export function trees(scene,map){const lm=leafs(),bt=k=>{return pic('bark_brown_02_'+k,{an:k==='c'?4:2})};
   const bark=dress(new THREE.MeshStandardMaterial({map:bt('c'),normalMap:bt('n'),roughness:.95}),{key:'bark',color:'{float n=texture2D(sootMap,vWp.xy*.35+vWp.z*.21).g;diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.33))),diffuseColor.rgb,.40)*vec3(.50,.47,.42);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.72,.86,.55),smoothstep(.35,.6,n)*.6);}',spec:'{float cr_=smoothstep(2.7,4.4,vWp.y-gH(vWp.xz));reflectedLight.indirectDiffuse*=1.-.55*cr_;reflectedLight.directDiffuse*=1.-.62*cr_;}'});

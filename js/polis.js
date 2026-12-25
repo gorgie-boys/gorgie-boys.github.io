@@ -13,15 +13,15 @@ import {SV,save} from './save.js';
 
 /* ---------- what gets said. Each has a number, t_polis_<kind>_<n>, so that a recorded voice can be dropped in later ---------- */
 export const SAY={
-  paint:['Haw. I can see you. Stop, or I phone the polis.','That\u2019s somebody\u2019s wall, son. Chuck it or I phone.','Put it away or I\u2019m phoning.','You\u2019re no Raeburn, pal. Chuck it, or it\u2019s the polis.','I pay council tax for that wall. Stop, or I phone.','One more squirt and I\u2019m on to the polis.','Does your mother know you\u2019re out? The polis will.','In broad daylight. Stop, or I\u2019m phoning.','I\u2019ve a phone, son, and I\u2019m no feart to use it.','That\u2019ll no wash off. Neither will a polis record.','Stop that. I\u2019ll no tell you twice. I\u2019ll phone.','Away and paint your own house, or I phone the polis.','Aye, very good. Now stop, before I phone.','I\u2019m standing right here, pal. Wi\u2019 a phone.'],
+  paint:['Here. I can see ye. Stop, or I phone the polis.','That\u2019s somebody\u2019s wall, son. Chuck it or I phone.','Put it away or I\u2019m phoning.','You\u2019re no Raeburn, pal. Chuck it, or it\u2019s the polis.','I pay council tax for that wall. Stop, or I phone.','One more squirt and I\u2019m on to the polis.','Does your mum know you\u2019re out here? The polis will.','In broad daylight. Stop, or I\u2019m phoning.','I\u2019ve a phone, son, and I\u2019m no feart to use it.','That\u2019ll no wash off. Neither will a polis record.','Stop that. I\u2019ll no tell you twice. I\u2019ll phone.','Away and paint your own house, or I phone the polis.','Aye, very good. Now stop, before I phone.','I\u2019m standing right here, pal. Wi\u2019 a phone.'],
   twice:['That\u2019s twice you\u2019ve been telt on this street.','Again? Right. That\u2019s me phoning.','Telt you once already. Polis it is.','Second time. I\u2019m no asking a third.'],
   fight:['Pack it in, or I phone the polis!','It\u2019s no even kick-off yet! I\u2019m phoning!','Take it up the road, or it\u2019s the polis!','There\u2019s bairns watching. Stop, or I phone.','Stop that or I\u2019m phoning!'],
-  call:['Polis, please. Aye, I\u2019ll hold.','Aye, he\u2019s still here. Looks pleased wi\u2019 himself.','Hello? Aye. Maroon paint. Everywhere.','No, it\u2019s no an emergency. Well. A wee bit.','Right. That\u2019s me phoning.'],
+  call:['Polis, please. Aye, I\u2019ll hold.','Aye, he\u2019s still here. Looks pleased wi\u2019 himself.','Hello? Aye. Maroon paint. Everywhere.','No, it\u2019s no an emergency. Well. A wee bit.','Hello, polis? It\u2019s me again.'],
   run:['Aye, run. I never forget a face.','Never mind, hen. He\u2019s away.','Typical. Gone. Sorry to bother you.','He\u2019s off. Like a whippet.'],
   calm:['Aye. On you go, then.','That\u2019s better. Mind and behave.','Right. We\u2019ll say no more about it.','Never mind, hen. False alarm.'],
   hit:['He\u2019s just went for me! Get here quick!','And now he\u2019s assaulted me. Write that doon.'],
   done:['They\u2019re coming. I\u2019d leg it, personally.','That\u2019s them on their way. You\u2019ve been telt.','Ten minutes, they said. Time enough to say sorry.'],
-  tell:['He went that way. Maroon all over him.','I telt him. Twice.','Wee guy. Can in his hand. Awfy pleased wi\u2019 himself.'],
+  tell:['He went that way. Maroon all over him.','I telt him. Twice.','Wee guy. Can in his hand. Whistling.'],
   wall:['Nobody here. Paint\u2019s still wet, mind.','He\u2019ll be in the pub by now.','Hearts, is it. There\u2019s a surprise.'],
   word:['Thanks. We\u2019ll take it from here.','We\u2019ll keep an eye out. Mind how you go.'],
   see:['There he is!','Oi! Maroon! Stay there!','That\u2019s him. Go!'],
@@ -34,7 +34,9 @@ export const SAY={
 const last={};X.howl=SAY.pal;
 // never the same one twice running
 const nth=k=>{const n=SAY[k].length;let i=Math.floor(R()*n);if(i===last[k])i=(i+1+Math.floor(R()*(n-1)))%n;last[k]=i;return i};
-function line(f,k,i=nth(k)){const t=SAY[k][i];bubble(f,t);if(f===P.w){P.said=t;P.sT=X.t+Math.max(2.6,1.2+t.length*.06)}if(f.p)f.p.tk=1+t.length*.045;f.pt=X.t+3.5;const g=.16*cl(1.3-f.d/30,.1,1),id='t_polis_'+k+'_'+i,who=f.name||f.p&&f.p.name;if(!(who&&S.say(id+'|'+who,pan(f),g*3))&&!S.say(id,pan(f),g*3))S.shout(pan(f),g,f.p&&f.p.g?f.p.g.scale.x*100:1,f.d)}
+// what is bawled is heard as a shout; what is only said is there to read
+const BAWLED=/^(see|go|gof|brk|pal)$/;
+function line(f,k,i=nth(k)){const t=SAY[k][i];bubble(f,t);if(f===P.w){P.said=t;P.sT=X.t+Math.max(2.6,1.2+t.length*.06)}if(f.p)f.p.tk=1+t.length*.045;f.pt=X.t+3.5;if(BAWLED.test(k))S.shout(pan(f),.25,1,f.d)}
 // what the folk who only pass by may say about your painting: the old lines, less the empty threat
 export const MILD=[0,1,2,3,5,6];
 const quietly=()=>!!(X.job&&X.job.g&&X.job.g.t==='quietly');
@@ -122,7 +124,7 @@ export const grabWord=()=>touch()?'Tap Struggle':`Tap ${keyName('left')} and ${k
 export function struck(f,kind){if(f.team!=='police')return;if(kind!=='shove'&&!P.wn){P.wn=1;toast('Hit the polis and the fine doubles. And more of them come.',1)}if(!P.cops.includes(f)){if(!P.old.includes(f))return;P.cops.push(...P.old.splice(0))}if(P.st!=='chase')after(f)}
 // one of them on the deck brings two more, and doubles what it costs you
 function decked(f){if(f.dn)return;f.dn=1;P.k=2;if(P.cops.length+P.more.length*2<6){P.more.push(X.t+18+R()*10);toast('Two more on their way. The fine\u2019s doubled.',1)}}
-function more(){if(P.more.length&&X.t>P.more[0]){if(arrive(2,1))P.more.shift();else P.more[0]=X.t+2}}
+function more(){if(P.more.length&&X.t>P.more[0]){if(arrive(2,1)){P.more.shift();S.siren(1,.28,1,pan(P.cops.at(-1)))}else P.more[0]=X.t+2}}
 function search(){P.st='search';P.t=0;if(!P.fl)P.fl=new A.Flow();P.fl.to(P.lx,P.lz,110);let i=0;for(const f of P.cops)if(f.state!=='down'){f.state='scene';f.t=0;f.to=[P.lx,P.lz];f.fl=P.fl;f.arr=2.5+i++*1.6;f.pace=4.2;f.act=null;f.look=Math.atan2(P.lx-f.x,P.lz-f.z)+(R()-.5)}}
 function hiding(){if(P.hide>0||W.room)return'in';const gx=PL.x+TILE.o[0],gz=PL.z+TILE.o[1];for(const y of YARDS)if(Math.hypot(gx-y[0],gz-y[1])<y[2])return'kirkyard';const s=A.streetAt(PL.x,PL.z);if(s&&CLOSE.test(s))return'close';let n=0;for(const f of folk)if(f.d<5.5&&++n>=6)return'crowd';return''}
 function escaped(k='lost'){const s=SV.polis;s.esc++;s.run=(s.run||0)+1;s.n=(s.n||0)+1;s.long=Math.max(s.long,Math.round(P.ch));save();banner('Lost them.',(s.run>1?`That\u2019s ${s.run} in a row. `:'')+(s.lift?`Slipped them ${s.esc}, lifted ${s.lift}.`:'Never lifted.'),3);for(const f of P.cops)if(f.state!=='down'&&f.d<45){line(f,k);break}off();idle(25,'Clear')}
@@ -191,8 +193,8 @@ export function tick(dt,api){A=api;if(P.grip&&X.t-P.gt>.5)P.grip=0;
     if(!P.hit&&(end||P.gone>1.6||P.calm>3)){if(ok){w.does='idle';w.gawk=P.gone>1.6?0:2;if(w.d<24)line(w,P.gone>1.6?'run':'calm')}toast('They hung up.');idle(P.gone>1.6?10:20)}
     else{P.c+=dt*(P.hit?1.6:1);if(P.c>=8){if(ok){if(w.d<24&&P.vis&&!(w.fear>0))line(w,'done');w.does='idle';w.gawk=P.hit?0:3}P.st='coming';P.t=0;P.try=0;P.eta=eta()*(P.hit?.6:1);toast('The polis are coming.',1)}}
     if(P.st===st)bar(dt,35+25*cl(P.c/8,0,1),'Phoning')}
-  else if(st==='coming'){if(P.t>P.eta*.55&&!P.sir){P.sir=1;S.siren(1,.06)}
-    if(P.t>=P.eta&&(P.try-=dt)<0){P.try=1.5;if(Math.hypot(PL.x-P.x,PL.z-P.z)>260){toast('The polis came and found nobody.');idle(5)}else if(ready('Police_Male_03')||P.t>P.eta+15){if(arrive(2)){P.st='scene';P.t=0;P.look=0;P.q=0;toast('The polis are round the corner.',1)}else if(P.t>P.eta+14){toast('The polis never showed.');idle(15)}}}
+  else if(st==='coming'){if(P.t>P.eta*.55&&!P.sir){P.sir=1;S.siren(1,.20)}
+    if(P.t>=P.eta&&(P.try-=dt)<0){P.try=1.5;if(Math.hypot(PL.x-P.x,PL.z-P.z)>260){toast('The polis came and found nobody.');idle(5)}else if(ready('Police_Male_03')||P.t>P.eta+15){if(arrive(2)){S.siren(1,.28,1,pan(P.cops[0]));P.st='scene';P.t=0;P.look=0;P.q=0;toast('The polis are round the corner.',1)}else if(P.t>P.eta+14){toast('The polis never showed.');idle(15)}}}
     if(P.st===st)bar(dt,60+40*cl(P.t/P.eta,0,1),'Coming')}
   else if(st==='scene'){const f0=spotted();if(!P.cops.length)idle(10);else if(f0)after(f0);else{let here=1;for(const f of P.cops)if(f.state==='scene')here=0;else if(f.state==='down')decked(f);
       // nobody about: a look at the wall, a word with whoever phoned, and away

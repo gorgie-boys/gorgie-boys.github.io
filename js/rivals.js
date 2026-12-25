@@ -44,13 +44,13 @@ export const KINDS={
     lines:['Wrong end of town, pal.','Gorgie? Never heard of it.','That your paint, aye? Shame.','We\u2019ll have that wall back by full time.','Maroon\u2019s just brown that gave up.']},
   casual:{name:'The Casual',bodies:['Male_Adult_12','Male_Adult_17','Male_Adult_07','Male_Adult_20'],tall:[.98,1.04],wide:[.97,1.0],top:()=>({a:INK,b:WH,pat:8}),long:1,legs:DARK,way:[0],hat:[['cap','d','d'],['cap','k','k'],['cap','g','w']],soft:1,more:['collar'],walk:'walkpk',rest:'pocket',lean:.04,
     hp:[60,75],sp:4.9,reach:1.7,dmg:[5,8],cour:[.55,.75],wind:.7,rec:.5,slip:1.5,role:'quick jabs, one after the other; swing at him from too far off and he is not there',
-    lines:['Hands oot the pockets for you. Feel honoured.','Nice jaikit. Did yer maw pick it?','Quiet now. Nae cameras here.','Ye swing like a linesman flags.','Blink and ye\u2019ll miss me. Ye did.']},
+    lines:['Hands oot the pockets for you. Feel honoured.','Nice jaiket. Did yer mum pick it?','Careful. I\u2019ve just had this pressed.','Ye swing like a linesman flags.','Blink and ye\u2019ll miss me. Ye did.']},
   lump:{name:'The Big Lump',bodies:['Male_Adult_11','Male_Adult_08','Male_Adult_06'],tall:[1.06,1.10],wide:[1.15,1.21],top:kit,way:[3,0],walk:'walk',rest:'cross',lean:-.09,
     hp:[110,130],sp:3.6,reach:1.85,dmg:[18,23],cour:[.75,.9],wind:2.2,rec:1.8,heavy:1,firm:1,role:'one slow swing you can see coming, that hits like a bus; soaks up three punches more; cannot be shoved',
     lines:['I had a pie the size of you at half time.','Come ahead. I\u2019ve no got all day, I\u2019ve got till the chippy shuts.','You\u2019ll need a bigger tin, son.','Shove away. The turnstile couldnae shift me either.','I only swing the once. Mind it.']},
   bucket:{name:'The Bucket Hat',bodies:['Male_Adult_01','Male_Adult_16','Male_Adult_09'],tall:[.96,1.03],wide:[.98,1.04],top:S=>S.pat?kit(S):{a:S.g,b:WH,pat:5},way:[0],hat:[['bucket','w','g'],['bucket','g','w']],more:['cup'],hold:HOLD.cup,grip:.5,walk:'stagger',rest:'stand',
     hp:[50,65],sp:4.3,reach:1.7,dmg:[7,11],cour:[.5,.7],pie:6,role:'throws his pie or his cup from across the road before he comes',
-    lines:['Hold ma cup. Naw, wait: catch.','Ninety-one called. It wants its hat back and it cannae have it.','That pie cost me three pound and you\u2019re wearing it.','Heads!','Best throw-in ye\u2019ll see the day.']},
+    lines:['Haud ma cup. Naw, wait: catch.','Ninety-one called. It wants its hat back and it cannae have it.','That pie cost me three pound and you\u2019re wearing it.','Heads!','Best throw-in ye\u2019ll see the day.']},
   flag:{name:'The Flag Man',bodies:['Male_Adult_06','Male_Adult_11','Male_Adult_16'],tall:[1.0,1.06],wide:[1.0,1.05],top:kit,way:[1],more:['flag'],hold:POLE,grip:.9,walk:'walk',rest:'stand',
     hp:[60,80],sp:4.0,reach:2.3,dmg:[9,13],cour:[.6,.75],wind:1.3,rec:1.9,jab:1,role:'the pole gives him the longest reach on the street; slow to get it back; knock him down and the flag lies where it fell',
     lines:['Mind the flag. It\u2019s been to more away games than you\u2019ve had dinners.','Six foot of pole says you go round.','It\u2019s no a flag, it\u2019s a boundary.','Corner flag\u2019s that way. This yin\u2019s mine.','Stay oot ma technical area.']},
@@ -68,7 +68,7 @@ export const KINDS={
     lines:['I saw the real thing, son, and it wasnae you.','In my day we painted wi\u2019 a brush and we were grateful.','Away hame and ask yer faither who won.','I mind when this was all terracing, son.','Ye call that a heart? I\u2019ve seen better on a butcher\u2019s tray.']},
   wee:{name:'The Wee Team',bodies:['Male_Adult_16','Male_Adult_01','Male_Adult_02'],tall:[.85,.89],wide:[.86,.9],top:(S,n,v)=>({a:v.i%2?BLK:S.g,b:WH,pat:6}),long:1,legs:[BLK,[.016,.02,.034]],shoes:1,way:[0,0,1],hat:[['cap','k','w'],null,['cap','g','g']],walk:'cool',rest:'text',
     hp:[30,38],sp:4.8,reach:1.5,dmg:[3,5],cour:[.4,.55],wind:.7,rec:.55,orb:.9,kick:1,role:'two of them, round and round you, boots at your shins; gone when one drops',
-    lines:['Ma big brother\u2019s in the Casuals, by the way.','Haw, mister. Mister. Yer heart\u2019s squint.','We\u2019re wee, no young. There\u2019s a difference.','Mind yer shins.','Two against wan. That\u2019s just maths.']},
+    lines:['Ma big brother does karate, mind.','Here, mister. Mister. Yer heart\u2019s squint.','We\u2019re wee, no young. There\u2019s a difference.','Mind yer shins.','Two against yin. That\u2019s just maths.']},
   top:{name:'The Top Boy',bodies:['Male_Adult_07','Male_Adult_12','Male_Adult_08'],tall:[1.04,1.08],wide:[1.03,1.07],top:()=>({a:BLK,b:BLK,pat:0}),long:1,legs:[BLK],way:[2],more:['mask'],walk:'cool',rest:'cross',lean:-.06,
     hp:[95,110],sp:4.7,reach:1.8,dmg:[10,14],cour:[1,1],wind:.8,rec:.75,guard:.5,role:'the leader and the best of them: his hands are up before yours, and he hits back; when he falls the rest scatter',
     lines:['You\u2019ll have had your wee walk, then.','I don\u2019t run. I\u2019ve folk for that.','Tell Gorgie I was asking for it.','Is that you finished? I\u2019ve no started.','Nice try. Everybody gets the one.']},
@@ -201,11 +201,11 @@ function stance(p,k){p.style=k.walk;if(p.rv)return;p.rv=1;const up=p.update,an=p
    them does that nobody else does. fight(): every frame he is after somebody (true: he has done his own thing this frame). struck(): somebody lands one on
    him (an answer means it did not land). fell(): he goes down. shy(): he is about to square up (true: he does something else). took(): he has just painted
    over a heart. say(): one of his own lines. tick(): what flies, what lies on the ground, the can he ran off with and the wall to win back. */
-const LINE={shame:['That\u2019s somebody\u2019s grandad!','Hitting an auld man. In they colours.','He\u2019s eighty if he\u2019s a day, ya bam.','Shame on ye. He was only talking.'],
-  waver:['Who\u2019s got the words now?','It\u2019s gone awfy quiet.','I only ken the chorus.'],top:['That\u2019s the Top Boy down. I\u2019m away.','Naebody telt me this could happen.','Every man for himsel\u2019!'],
+const LINE={shame:['That\u2019s somebody\u2019s grandad!','Hitting an auld man. In thae colours.','Pick on somebody yer ain age!','Shame on ye. He was only talking.'],
+  waver:['Who\u2019s got the words now?','It\u2019s gone awfy quiet.','I only ken the chorus.'],top:['That\u2019s the Top Boy down. I\u2019m away.','Naebody telt me this could happen.','Every man for himsel!'],
   quit:['Ach. I\u2019ve a bus to catch.','Away ye go. I\u2019ve said ma piece.'],fetch:'Ye want it? Fetch.'};
 const pk=a=>a[Math.floor(R()*a.length)],NAMED={},BARE={};
-function tell(f,t,hold){bubble(f,t,hold);if(f.p)f.p.tk=1+t.length*.045;S.shout(pan(f),.16*cl(1.3-f.d/30,.1,1),f.p?f.p.g.scale.x*100:1,f.d)}
+function tell(f,t,hold){bubble(f,t,hold);if(f.p)f.p.tk=1+t.length*.045;/* he who only argues does not bawl */if(!(f.kd&&f.kd.id==='auld'))S.shout(pan(f),.16*cl(1.3-f.d/30,.1,1),f.p?f.p.g.scale.x*100:1,f.d)}
 export function say(f){const k=f.kd;if(!k||k.boss||!k.lines.length||R()<.4)return false;tell(f,pk(k.lines));return true}
 // the others of his lot who are still at it, near enough to matter
 const rouse=f=>{for(const g of fans)if(g.crew===f.crew&&g!==f&&(g.state==='wander'||g.state==='spray2'||g.state==='watch')&&Math.hypot(g.x-f.x,g.z-f.z)<30){g.state='chase';g.lost=0;g.t=-R()*.6}};
@@ -219,7 +219,7 @@ export function fight(f,dt,T,dx,dz,d,los,o){const k=f.kd,me=T===PL,p=f.p;
       if(b>.26&&f.mt<=.26){p.punch(-1);S.whoosh()}
       if(d>4.2){f.mv=null;f.wu=0;f.tok=0;f.cd=.9;return true}
       if(f.mt<=0){f.mv=null;f.wu=0;f.tok=0;f.cd=(1.05+R()*1.1)*k.rec;const r=d<k.reach?f.land(T,dx/d,dz/d,hit(f),1):'miss';if(r==='miss'||r==='none'){f.open=Math.max(f.open,1.3);p.stag=Math.max(p.stag,.45)}}return true}
-    if(f.wu>0){f.mv='swing';f.mT=f.mt=f.wu;if(me)nag('He\u2019s winding up. Get out the road.',0,45);return true}break;
+    if(f.wu>0){f.mv='swing';f.mT=f.mt=f.wu;if(me)nag('Big swing coming. Step aside.',0,45);return true}break;
   // his pie or his cup first, from across the road; then he comes
   case'bucket':if(f.thrown||!me)break;
     if(f.mv==='lob'){f.mt-=dt;f.sp*=.8;f.tok=0;f.face(Math.atan2(dx,dz),dt);p.wind=f.lobbed?0:Math.min(1,(.85-f.mt)/.3);o.anim='angry';if(!f.lobbed&&f.mt<=.3){f.lobbed=1;p.punch(-1);lob(f)}if(f.mt<=0){f.mv=null;f.thrown=1;wear(p,bare(k),f.team,f.vv)}return true}

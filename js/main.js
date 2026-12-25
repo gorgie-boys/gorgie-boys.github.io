@@ -7,6 +7,7 @@ import {settle} from './cull.js';
 import {loadBike} from './bike.js';
 import {statues} from './arms.js';
 import {init,tick,PL} from './game.js';
+import {stalled} from './input.js';
 import {JOBS,WHO} from './lines.js';
 import {where} from './tile.js';
 import {LITE,SMALL,lost} from './pix.js';
@@ -52,7 +53,7 @@ let fr=0,was9=false;const lp=new THREE.Vector3(1e5,0,0),lk=new THREE.Vector3();
 G.draw=()=>{const sun=G.csm,wide=G.map&&G.map.M.wide;U.time.value=performance.now()/1e3;cam.updateMatrixWorld();if(!W.room){const far=lp.distanceTo(cam.position)>9;if(!wide||far||fr%30===0)lod(cam.position,wide,far||wide!==was9);lp.copy(cam.position);was9=wide;W.mow(cam.position,cam)}
   cam.getWorldDirection(lk);W.fleet&&W.fleet(cam.position,Math.atan2(-lk.x,-lk.z),wide);cullPeople(G.fans,cam);cullPeople(G.folk,cam);cullPeople(G.JB?G.JB.npcs:[],cam);
   if(W.room)sun.far=-1;else{lk.y=0;lk.normalize();sun.update(wide?G.map.focus():cam.position,lk,G.quality==='fast'||LITE||fin.lite)}
-  if(fin.st){const M=fin.movers;M.length=0;if(!W.room||1){const who=(f,y)=>M.push({o:f,x:f.x,y,z:f.z,r:.62,h:2.2});for(const L of[G.fans,G.folk,G.JB?G.JB.npcs:[]])for(const f of L)if(f.p&&f.p.root)who(f,f.p.root.position.y);else if(f.m&&f.d<40)who(f,f.y||0);for(const c of G.traffic||[]){const b=c.box;M.push({o:b,x:b.x,y:H(b.x,b.z)-.12,z:b.z,r:b.w+.3,l:Math.max(0,b.l-b.w),ux:b.ux,uz:b.uz,h:c.b||c.tour?4.7:2.1})}if(G.carried)M.push(...G.carried);if(G.novs&&!G.free)M.push(G.BK&&G.BK.on?{o:PL,x:G.BK.x,y:G.BK.y,z:G.BK.z,r:1.05,h:2.2}:{o:PL,x:PL.x,y:PL.fy||0,z:PL.z,r:.62,h:2.2})}}
+  if(fin.st){const M=fin.movers;M.length=0;if(!W.room||1){const who=(f,y)=>M.push({o:f,x:f.x,y,z:f.z,r:.62,h:2.2});for(const L of[G.fans,G.folk,G.JB?G.JB.npcs:[],G.cast||[]])for(const f of L)if(f.p&&f.p.root)who(f,f.p.root.position.y);else if(f.m&&f.d<40)who(f,f.y||0);for(const c of G.traffic||[]){const b=c.box;M.push({o:b,x:b.x,y:H(b.x,b.z)-.12,z:b.z,r:b.w+.3,l:Math.max(0,b.l-b.w),ux:b.ux,uz:b.uz,h:c.b||c.tour?4.7:2.1})}if(G.carried)M.push(...G.carried);if(G.novs&&!G.free)M.push(G.BK&&G.BK.on?{o:PL,x:G.BK.x,y:G.BK.y,z:G.BK.z,r:1.05,h:2.2}:{o:PL,x:PL.x,y:PL.fy||0,z:PL.z,r:.62,h:2.2})}}
   fr++;r.info.reset();fin.render(scene,cam,G.free||!G.on()||G.novs?null:G.vs,G.vcam)};
 G.step=(n=1,dt=1/30)=>{for(let i=0;i<n;i++)tick(dt);G.draw()};
 G.look=(x,z,yaw,pitch=0)=>{PL.x=x;PL.z=z;PL.yaw=yaw;PL.pitch=pitch;PL.fy=undefined;PL.vx=PL.vz=0};
@@ -98,5 +99,5 @@ try{
     if(gap<9.5&&G.quality!=='sharp')return;                                                      // 120 pictures a second and more: every second one will do
     const wide=G.map&&G.map.M.on;if(test||G.on()||wide)seen=t;if(t-seen>4000&&gap<48)return;      // nobody is playing: idle along quietly
     if(LITE&&!G.sixty&&gap<30)return;
-    if(t-seen<4000)adapt(gap/1000);const dt=Math.min(.05,Math.max(0,gap/1000));last=t;if(!G.hold||G.live)try{tick(dt)}catch(e){if(bad++<5)console.error(e)}if((!G.hold||test)&&!G.still)G.draw()};requestAnimationFrame(loop);
+    if(t-seen<4000)adapt(gap/1000);if(gap>1000&&!G.hold)stalled();/* a long stop is never a long step: a twentieth of a second at most */const dt=Math.min(.05,Math.max(0,gap/1000));last=t;if(!G.hold||G.live)try{tick(dt)}catch(e){if(bad++<5)console.error(e)}if((!G.hold||test)&&!G.still)G.draw()};requestAnimationFrame(loop);
   LD.p(1);G.boot();LD.keep()}catch(e){console.error(e);LD.fail('Haar.','Edinburgh is in there somewhere, but it would not load. ('+(e&&e.message||'one of the files')+')')}

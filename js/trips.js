@@ -28,7 +28,7 @@ function look(){at=null;if(W.room)return;let b=2.7;for(const q of W.stopAt||[]){
 export const near=()=>at&&!X.job&&linesAt(at.x+TILE.o[0],at.z+TILE.o[1]).length?[at.k==='t'?'Read the tram board':'Read the board',()=>C.halt(board)]:cabNear();
 // what is worth getting off for: whoever wants you next
 function tags(q){const o={};for(const t of C.targets()){if(!t.main&&!t.pin)continue;const x=t.x+TILE.o[0],z=t.z+TILE.o[1];let b=[520,-1];q.ids.forEach((i,j)=>{const s=net().S[i],d=Math.hypot(s[0]-x,s[1]-z);if(j!==q.here&&d<b[0])b=[d,j]});if(b[1]>=0)o[b[1]]=t.pin?'Your mark':t.label.replace(/,.*/,'')}return o}
-export function board(){const p=at,L=linesAt(p.x+TILE.o[0],p.z+TILE.o[1]);BD.show({name:p.n||TILE.name,say:SV.quid<FARE?'You\u2019re skint. The driver\u2019ll let ye on.':`\u00a3${FARE} to anywhere. You have \u00a3${SV.quid}.`,
+export function board(){const p=at,L=linesAt(p.x+TILE.o[0],p.z+TILE.o[1]);BD.show({name:p.n||TILE.name,say:SV.quid<FARE?'You\u2019re skint. The driver\u2019ll let you on.':`\u00a3${FARE} to anywhere. You have \u00a3${SV.quid}.`,
   lines:L.map(q=>{const t=tags(q);return{...q,stops:q.ids.map((i,j)=>({n:net().S[i][2],tag:t[j]}))}}),ride,off:()=>C.go()})}
 const pay=n=>{SV.quid=Math.max(0,SV.quid-n);save()};
 // up to six names between here and there, for the line across the page
