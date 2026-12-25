@@ -5,6 +5,8 @@ import {dress} from './render.js';
 import {mergeGeometries} from '../vendor/jsm/utils/BufferGeometryUtils.js';
 import {W,H,footY,cell,pushOut,inside,outOf} from './world.js';
 import {scale} from './castle.js';
+import * as S from './sound.js';
+import {PL,turn} from './state.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const BK={on:false,x:-94,z:146,yaw:-1.3,v:0,lean:0,steer:0,crank:0,roll:0,pitch:0,y:0,wob:0,skid:0};let meta,bin,tex;
 export async function loadBike(){const[h,b,at]=await pack('pix/bike.gz');meta=h;bin=b.slice(at);tex=pic('bike_c',{flip:0,wrap:0})}
@@ -28,22 +30,28 @@ export class Bike{constructor(csm=true){this.g=new THREE.Group();this.g.userData
 // second and stop you at about 0.6 g (more than that and a bike goes over its front wheel); the back wheel locks. The bars cannot turn tighter than a bike can
 // (RMIN), the tyres cannot hold more than GRIP sideways, so the circle grows with the square of the speed, and the lean is the lean that speed and bend ask for.
 const C0=.08,C2=.004,TOP=8.46,FAST=12.1,BRK=6.2,GRIP=6.8,RMIN=1.7;
-export function ride(dt,keys,look,st){const b=BK,up=keys.KeyW||keys.ArrowUp,br=keys.KeyS||keys.ArrowDown,sp=keys.ShiftLeft&&st>2&&up,max=(sp?FAST:TOP)*(b.k||1),slope=b.pitch,air=b.jy>0,v0=b.v;
+export function ride(dt,keys,look,st){const b=BK,up=(keys.KeyW||keys.ArrowUp)&&!b.off,br=keys.KeyS||keys.ArrowDown||b.off,sp=keys.ShiftLeft&&st>2&&up,max=(sp?FAST:TOP)*(b.k||1),slope=b.pitch,air=b.jy>0,v0=b.v,y0=b.yaw;
   let a=0;if(!air){if(up&&b.v>-.3)a=Math.min(sp?3.3:2.7,(C0+C2*max*max)*max*(1+2*(1-cl(b.v/max,0,1)))/Math.max(b.v,.8));a-=9.8*Math.sin(slope)+Math.sign(b.v)*(C0*(b.sett?1.5:1)+C2*b.v*b.v)}
-  b.bk=(b.bk||0)+((br&&!air?1:0)-(b.bk||0))*Math.min(1,dt*10);if(br&&!air)a-=b.v>.3?BRK*b.bk:(b.v>-1.4?2:0);b.v+=a*dt;if(!br&&b.v<0)b.v=Math.min(0,b.v+4*dt);if(!up&&!br&&Math.abs(b.v)<.15)b.v=0;b.v=cl(b.v,-1.6,17);b.skid=b.bk>.8&&b.v>4.5?1:0;b.brk=br?1:0;
+  // stopped with the brakes on they hold you for a third of a second before the bike is walked back
+  b.hs=!br?0:b.v>.3?0:(b.hs||0)+dt;
+  b.bk=(b.bk||0)+((br&&!air?1:0)-(b.bk||0))*Math.min(1,dt*10);if(br&&!air)a-=b.v>.3?BRK*b.bk:(b.hs>.35&&b.v>-1.4?2:0);b.v+=a*dt;if(br&&!air&&b.hs<=.35&&Math.abs(b.v)<=.3)b.v=0;if(!br&&b.v<0)b.v=Math.min(0,b.v+4*dt);if(!up&&!br&&Math.abs(b.v)<.15)b.v=0;b.v=cl(b.v,-1.6,17);b.skid=b.bk>.8&&b.v>4.5?1:0;b.brk=br?1:0;
   b.ac=(b.ac||0)+((b.v-v0)/Math.max(dt,.001)-(b.ac||0))*Math.min(1,dt*4);
   let d=Math.atan2(Math.sin(look-b.yaw),Math.cos(look-b.yaw));const key=keys.ax??((keys.KeyA?1:0)-(keys.KeyD?1:0)),av=Math.abs(b.v),lim=Math.min(av/RMIN,GRIP*(1-.3*(b.bk||0))/Math.max(av,.1));
-  const want=air?b.om||0:cl(key?key*lim:Math.abs(d)<.02?0:d*3.4,-lim,lim)*(b.v<-.1?-1:1);b.om=(b.om||0)+(want-(b.om||0))*Math.min(1,dt*9/(1+av*.12));b.yaw+=b.om*dt*(b.skid?1.35:1);
+  const want=air?b.om||0:cl(key?key*lim:Math.abs(d)<.02||b.v<-.1?0:d*3.4,-lim,lim)*(b.v<-.1?-1:1);b.om=(b.om||0)+(want-(b.om||0))*Math.min(1,dt*9/(1+av*.12));b.yaw+=b.om*dt*(b.skid?1.35:1);
   const L=-Math.atan((b.om+want)*.5*b.v/9.8)*.92;b.lean+=(L-b.lean)*Math.min(1,dt*8);b.steer+=((av<.3?cl(key?key*.45:d*.5,-.45,.45):cl(Math.atan(1.05*b.om/Math.max(av,.3)),-.7,.7))+(b.sett&&av>1.5?Math.sin(b.roll*7.3)*.012:0)-b.steer)*Math.min(1,dt*9);
   if(inside(b.x,b.z)){const o=outOf(b.x,b.z,.5);if(o){b.x=o.x;b.z=o.z;b.v=0}}const ox=b.x,oz=b.z,sy=Math.sin(b.yaw),cy=Math.cos(b.yaw),nose=inside(ox-sy*.62,oz-cy*.62),N=Math.max(1,Math.ceil(Math.abs(b.v)*dt/.2)),st_=b.v*dt/N;let px=0,pz=0;
   // in short steps, both wheels out of whatever is in the way, and neither of them into a house
   for(let i=0;i<N;i++){const x0=b.x,z0=b.z;b.x-=sy*st_;b.z-=cy*st_;const q={x:b.x,z:b.z},e={x:b.x-sy*.62,z:b.z-cy*.62},ex=e.x,ez=e.z;pushOut(q,.36);pushOut(e,.24);const dx=q.x-b.x+(e.x-ex),dz=q.z-b.z+(e.z-ez);b.x+=dx;b.z+=dz;px+=dx;pz+=dz;if(inside(b.x,b.z)||!nose&&inside(b.x-sy*.62,b.z-cy*.62)){b.x=x0;b.z=z0;px=sy*Math.sign(b.v||1)*.01;pz=cy*Math.sign(b.v||1)*.01;break}}
   // something solid alongside: the bike is turned along it and rubs, it does not slide sideways down it; met more squarely it stops you
-  const pl=Math.hypot(px,pz);let bump=0;if(pl>.03*dt){const into=-(px*-Math.sin(b.yaw)+pz*-Math.cos(b.yaw))/pl*Math.sign(b.v||1),sd=Math.sign(px*-Math.cos(b.yaw)+pz*Math.sin(b.yaw))||1;
-    if(into>0){b.yaw+=sd*Math.min(Math.asin(Math.min(1,into)),4*dt)*(into>.2?.5:1)*Math.sign(b.v||1);b.om*=.6}if(into>.2){bump=Math.abs(b.v)*into;b.v*=Math.pow(1-into*.75,dt*30)}else b.v*=1-Math.min(.3,.5*dt)}
-  {const x0=b.x,z0=b.z;scale(b,ox,oz);if(Math.hypot(b.x-x0,b.z-z0)>.004){b.v*=.55;bump=Math.max(bump,.5)}}
+  const pl=Math.hypot(px,pz);let bump=0,thump=0;const bv=b.v;if(pl>1e-5){const into=-(px*-Math.sin(b.yaw)+pz*-Math.cos(b.yaw))/pl*Math.sign(b.v||1),sd=Math.sign(px*-Math.cos(b.yaw)+pz*Math.sin(b.yaw))||1;
+    if(into>0){b.yaw+=sd*Math.min(Math.asin(Math.min(1,into)),4*dt)*(into>.2?.5:1)*Math.sign(b.v||1);b.om*=Math.pow(.6,dt*60)}if(into>.2){bump=Math.abs(b.v)*into;b.v*=Math.pow(1-into*.75,Math.min(dt,(Math.asin(Math.min(1,into))-.2)/2)*30)}else b.v*=1-.3*dt}
+  // a brush at a slant scrapes and goes on; square on, or hard, riding() stops you, and pushing on against the wall does not clatter again
+  b.rub=Math.max(0,(b.rub||0)-dt);if(bump>1.2&&bump<=3.6){if(bump>.7*Math.abs(bv)){if(b.rub<=.4){thump=(.1+.08*bump)/.16;S.clatter()}b.rub=1.2}else{bump=0;if(!b.rub){b.rub=.4;thump=1.25;S.clatter()}}}
+  {const x0=b.x,z0=b.z;scale(b,ox,oz);if(Math.hypot(b.x-x0,b.z-z0)>.004){b.v*=Math.pow(.55,dt*60);bump=Math.max(bump,.5)}}
   // the ground under both wheels; a hop is on top of that, and comes down at the rate everything does
-  const f=k=>footY(b.x-Math.sin(b.yaw)*k,b.z-Math.cos(b.yaw)*k),yf=f(.5),yb=f(-.5),ny=(yf+yb)/2;let g=b.y-(b.jy||0),land=0;const jolt=Math.abs(ny-g-b.v*Math.tan(b.pitch)/22)>.03&&!air?1:0;g+=(ny-g)*Math.min(1,dt*22);
+  const f=k=>footY(b.x-Math.sin(b.yaw)*k,b.z-Math.cos(b.yaw)*k),yf=f(.5),yb=f(-.5),ny=(yf+yb)/2;let g=b.y-(b.jy||0),land=0;const kq=yf+yb-2*f(0),ks=Math.abs(kq)>.045&&!air?Math.sign(kq):0,jolt=ks&&ks!==b.ks?1:0;b.ks=ks;g+=(ny-g)*Math.min(1,dt*22);
   if(air){b.jy+=b.jv*dt-4.905*dt*dt;b.jv-=9.81*dt;if(b.jy<=0){b.jy=0;b.jv=0;land=1}}const rat=b.sett&&av>1.5&&!air?Math.min(1,av/6):0;b.y=g+(b.jy||0)+(rat?Math.sin(b.roll*9.1)*.003*rat:0);
   b.pitch+=(Math.atan2(yf-yb,1)+(air?cl(b.jv*.05,-.1,.14):0)-b.pitch)*Math.min(1,dt*14);b.roll+=b.v*dt/.35;b.rr=(b.rr||0)+(b.skid?0:b.v*dt/.35);b.ped=up&&b.v<max+.5&&!air;if(b.ped)b.crank+=Math.max(1.2,b.v)*dt/.35*.36;
-  return{bump,jolt:jolt*Math.min(1,av/6),land,rat}}
+  // A or D turns you as well as the bike, so it stays turned when you let go; hands off, it steers to where you look
+  b.kt=Math.abs(key)>.1?.35:Math.max(0,(b.kt||0)-dt);if(b.kt>0){PL.yaw+=turn(b.yaw,y0);if(Math.abs(key)>.1)PL.yaw+=turn(b.yaw,PL.yaw)*(1-Math.exp(-dt*5))}
+  return{bump,jolt:Math.max(jolt*Math.min(1,av/6),thump),land,rat}}

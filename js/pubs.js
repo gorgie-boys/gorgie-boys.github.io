@@ -2,12 +2,13 @@
    Walk up to the door of any pub in the city and the use key buys you one. A short film at the bar: it goes down in one, the glass comes down,
    whoever is serving says something dry, and you are back on the pavement with your health and your puff. It costs what a pint costs in that
    part of town. One per pub every five minutes; a third inside ten minutes and the pavement moves for a minute, and nobody will serve you.
-   Beside Easter Road they take one look at the scarf.
+   Beside Easter Road they take one look at the scarf. None of that stands between a hurt player and a pint: below full health, with the
+   price of it in your pocket, every open door pours you one, every time, and it puts you back to full.
    The bar is one small set (two draw calls, under 1,500 triangles, no pictures), painted afresh for each pub, that is not made until the first pint is poured, and is kept out of sight
    high over your head the rest of the time. Football rivalry only in here: nothing else. */
 import * as THREE from 'three';
 import {PL,X,fans,cl,R} from './state.js';
-import {W,H,MAT,cell} from './world.js';
+import {W,H,MAT,cell,near as walls,go as go1} from './world.js';
 import {T as TILE} from './tile.js';
 import {Person,ready,need} from './people.js';
 import {SV,save} from './save.js';
@@ -23,38 +24,39 @@ const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),sm=k=>{k=cl(k,0,1);return k*k*(3
 /* ---------- what they say ---------- */
 // after it has gone down in one
 const SAY={
-  any:['That didnae touch the sides.','Thirsty, were ye?','It\u2019s no a race, son. Well. It wis.','Ye\u2019ll be wantin\u2019 the glass back, aye.','Savour it, why don\u2019t ye.','Same again? No? Away ye go then.','Ah\u2019ve seen slower drains.',
-    'Mind the step on yer way oot. Naebody ever does.','Ye\u2019ve paint on yer hands. Ah\u2019m no askin\u2019.','Dinnae tell me the score. Ah\u2019m recordin\u2019 it.','Wis that yer breakfast?','Nae rush. We shut in nine hours.',
-    'Want a straw for the next yin?','First the day? Dinnae answer that.','That glass wis clean when ah gied ye it.','Aye, well. Better in than oot.','Ah pulled that slow, tae let it settle. Mair fool me.'],
-  gorgie:['Maroon. Good lad. That yin wis poured wi\u2019 love.','The scarf\u2019s welcome. You, we\u2019ll see.','Up the Jambos. Noo get oot there and paint somethin\u2019.','Any Jambo pays full price in here. But it\u2019s poured kindly.',
-    'Ma faither drank in here afore every game. Lost maist o\u2019 them. Came back anyway.','Tell them at the ground we\u2019re still open.','Derby day and ye\u2019ve time for wan? Aye. Correct.'],
-  dalry:['Dalry Road. Hauf way tae the game and hauf way hame.','Ye can hear Tynecastle fae the door. Ye can hear it fae the cellar, some days.','Scarf\u2019s fine in here. It\u2019s the singin\u2019 we cannae staun.'],
+  any:['That didnae touch the sides.','Thirsty, were ye?','It\u2019s no a race, son. Well. It was.','Ye\u2019ll be wantin\u2019 the glass back, aye.','Savour it, why don\u2019t ye.','Same again? No? Away ye go then.','I\u2019ve seen slower drains.',
+    'Mind the step on yer way oot. Naebody ever does.','Ye\u2019ve paint on yer hands. I\u2019m no askin\u2019.','Dinnae tell me the score. I\u2019m recordin\u2019 it.','Was that yer breakfast?','Nae rush. We shut in nine hours.',
+    'Want a straw for the next yin?','First the day? Dinnae answer that.','That glass was clean when I gied ye it.','Aye, well. Better in than oot.','I pulled that slow, tae let it settle. Mair fool me.'],
+  gorgie:['Maroon. Good lad. That yin was poured wi\u2019 love.','The scarf\u2019s welcome. You, we\u2019ll see.','C\u2019mon the Hearts. Noo get oot there and paint somethin\u2019.','Any Jambo pays full price in here. But it\u2019s poured kindly.',
+    'Ma faither drank in here afore every game. Lost maist o\u2019 them. Came back anyway.','Tell them at the ground we\u2019re still open.','Derby day and ye\u2019ve time for yin? Aye. Correct.'],
+  dalry:['Dalry Road. Half way tae the game and half way hame.','Ye can hear Tynecastle fae the door. Ye can hear it fae the cellar, some days.','Scarf\u2019s fine in here. It\u2019s the singin\u2019 we cannae stand.'],
   mile:['Seven pound. The castle\u2019s included in the view.','Ye\u2019re the first the day that\u2019s no asked where the castle is.','No, we dinnae dae a tartan yin.','That\u2019s the local price. Ye should see the ither yin.',
     'Folk have drunk on this street five hunner year. Naebody that fast.'],
-  old:['Mind the close on yer way oot. It\u2019s steeper than it wis when ye came in.','Auld Toon prices, son. The stairs are free.','Burke and Hare drank roon\u2019 here. Tipped better an\u2019 aw.'],
-  grass:['They used tae hang folk oot there. Service wis slower then.','The Grassmarket. Horse fair, gallows, stag nights. It\u2019s aye been rough.','Mind the cobbles. They\u2019ve had mair folk than the polis.'],
-  george:['Seven pound. The glass is hand-polished, apparently.','We\u2019d normally ask ye tae sip it. In here.','Ye can keep the scarf on. This once.','That wis a craft pint. Ye were meant tae discuss it.'],
-  rose:['Rose Street. There\u2019s a wheen mair doors tae try, if ye\u2019re daein\u2019 the lot.','Folk used tae dae the hale street, a hauf in every pub. Folk were harder.','Wan doon. Ye\u2019ll no manage the street at that rate. Or ye will. That\u2019s the worry.'],
+  old:['Mind the close on yer way oot. It\u2019s steeper than it was when ye came in.','Auld Toon prices, son. The stairs are free.','Burke and Hare drank roon here. Tipped better and a\u2019.'],
+  grass:['They used tae hang folk oot there. Service was slower then.','The Grassmarket. Horse fair, gallows, stag nights. It\u2019s aye been rough.','Mind the cobbles. They\u2019ve had mair folk than the polis.'],
+  george:['Seven pound. The glass is hand-polished, apparently.','We\u2019d normally ask ye tae sip it. In here.','Ye can keep the scarf on. This once.','That was a craft pint. Ye were meant tae discuss it.'],
+  rose:['Rose Street. There\u2019s a wheen mair doors tae try, if ye\u2019re daein\u2019 the lot.','Folk used tae dae the whole street, a hauf in every pub. Folk were harder.','Yin doon. Ye\u2019ll no manage the street at that rate. Or ye will. That\u2019s the worry.'],
   new:['New Toon. We haud the door for ye and charge ye for it.','That\u2019s six pound o\u2019 Georgian elegance ye just tanned.'],
-  walk:['Ye\u2019re a long way doon the Walk in that scarf. Brave. Or lost.','Drink up and keep the heid doon. It\u2019s maistly green roon\u2019 here.','Maroon, on Leith Walk. Ah\u2019ll say this, son, ye\u2019re no shy.'],
-  leith:['Leith wis its ain toon till nineteen-twenty. We\u2019re still no speakin\u2019 tae Edinburgh.','Ye ken ye\u2019re in Leith, in that scarf? Aye. Thought ye might no.'],
-  toll:['Tollcross. Five roads oot and ye still came in here.','The King\u2019s is roon\u2019 the corner if ye want a performance. That wis yin.']};
+  walk:['Ye\u2019re a long way doon the Walk in that scarf. Brave. Or lost.','Drink up and keep the heid doon. It\u2019s maistly green roon here.','Maroon, on Leith Walk. I\u2019ll say this, son, ye\u2019re no shy.'],
+  leith:['Leith was its ain toon till nineteen-twenty. We\u2019re still no speakin\u2019 tae Edinburgh.','Ye ken ye\u2019re in Leith, in that scarf? Aye. Thought ye might no.'],
+  er:['In that scarf? Aye, well. Ye look like ye need it. Yin, then oot.','I\u2019ll pour it. I\u2019ll no smile. Drink up and take the scarf wi\u2019 ye.','Maroon, in here. Ye\u2019re hurt or ye\u2019re daft. Sit doon afore ye fa\u2019 doon.'],
+  toll:['Tollcross. Five roads oot and ye still came in here.','The King\u2019s is roon the corner if ye want a performance. That was yin.']};
 // on the name over their own door
-const NAMED=[[/^Tynecastle Arms/,'Right colours, son. Nearest pint tae the pitch. We measured.'],[/Athletic Arms/,'The Diggers, tae you. Cried for the gravediggers ower the road. They drank fast an\u2019 aw.'],
-  [/^Deacon Brodie/,'Cooncillor by day, burglar by night, wis Brodie. You, ah\u2019m no sure aboot either.'],[/World's End/,'This wis the edge o\u2019 the toon wance. Past the wall wis somebody else\u2019s problem.'],
-  [/Last Drop/,'The Last Drop. Aye, like that. And like the ither thing, oot the windae.'],[/White Hart/,'Burns drank in here. He took his time ower it.'],
+const NAMED=[[/^Tynecastle Arms/,'Right colours, son. Nearest pint tae the pitch. We measured.'],[/Athletic Arms/,'The Diggers, tae you. Cried for the gravediggers ower the road. They drank fast and a\u2019.'],
+  [/^Deacon Brodie/,'Cooncillor by day, burglar by night, was Brodie. You, I\u2019m no sure aboot either.'],[/World's End/,'This was the edge o\u2019 the toon once. Past the wall was somebody else\u2019s problem.'],
+  [/Last Drop/,'The Last Drap. Aye, like that. And like the ither thing, oot the windae.'],[/White Hart/,'Burns drank in here. He took his time ower it.'],
   [/^Greyfriars Bobby/,'The wee dug waited fourteen year. You couldnae wait fourteen seconds.'],[/^Sandy Bell/,'There\u2019s usually a fiddle goin\u2019. Ye finished that afore he\u2019d tuned up.'],
   [/^Abbotsford/,'Yon island bar\u2019s been here since nineteen-oh-two. So has him in the corner.'],[/Kenilworth/,'Cried efter a Walter Scott novel. Naebody in here\u2019s read it either.'],
   [/^Cafe Royal/,'Mind the tiles. They\u2019re worth mair than the street.'],[/^Guildford Arms/,'Look up, son. That ceilin\u2019 cost mair than yer hoose.'],
   [/^Bennets Bar/,'The actors fae the King\u2019s drink slower. They\u2019re paid tae.'],[/^Oxford Bar/,'Quiet in here. Folk come in tae think. Or tae look like it.'],
   [/^Sheep Heid/,'Auldest howff in the country. Skittles through the back, if ye\u2019ve the patience. Ye havenae.'],
-  [/^Ryries/,'Ye\u2019ve a train tae catch? Naw? Then whit wis that?'],[/^Brass Monkey/,'Cauld enough oot there for ye, is it?'],[/Caley Sample Room/,'It\u2019s a sample room. That wis a gey big sample.'],
+  [/^Ryries/,'Ye\u2019ve a train tae catch? Naw? Then whit was that?'],[/^Brass Monkey/,'Cauld enough oot there for ye, is it?'],[/Caley Sample Room/,'It\u2019s a sample room. That was a gey big sample.'],
   [/Golden Rule/,'The golden rule in here: naebody mentions the derby till it\u2019s by.'],[/^Bow Bar/,'Three hunner whiskies on that gantry and ye had a pint.'],[/Jolly Judge/,'Ye found us, then. Maist folk walk by the close.'],
-  [/Halfway House/,'Smallest pub in the toon. Ye\u2019ve been in it and oot it in wan breath.'],[/^Stratfords/,'Scarf, paint, thirst. Ye\u2019re the full set, son.']];
+  [/Halfway House/,'Smallest pub in the toon. Ye\u2019ve been in it and oot it in one breath.'],[/^Stratfords/,'Scarf, paint, thirst. Ye\u2019re the full set, son.']];
 const NO=['No in here, son.','No in that scarf, pal. Gorgie\u2019s that way. A long way.','We\u2019re full. For you we\u2019re aye full.','Maroon? Naw. The door\u2019s ahint ye.'],
-  SKINT=['Skint? Here. Cooncil juice. On the hoose.','Nae money, nae pint. Tap water\u2019s free. So\u2019s the advice: get a job.','Water. And ah\u2019m no pittin\u2019 ice in it.','Empty pockets on derby day. Here, drink that and think aboot it.'],
-  LAST=['That\u2019s three in ten minutes. Ye\u2019re done, son. Away and get some air.','Three, and ah\u2019ve no finished wipin\u2019 the bar. That\u2019s yer lot.'],
-  OFF=['Ah telt ye. Away and walk it aff.','No. Look at the state o\u2019 ye. Ten minutes and a roll, then we\u2019ll talk.'],FIGHT=['No wi\u2019 that lot at yer back. Sort it oot on the pavement.','Ah\u2019m no servin\u2019 a square go. Finish it ootside, then we\u2019ll see.'],SOON=['Ye were just in. Gie it five minutes. Gie me five minutes.','Again? Ah\u2019ve no washed yer glass yet.'];
+  SKINT=['Skint? Here. Cooncil juice. On the hoose.','Nae money, nae pint. Tap water\u2019s free. So\u2019s the seat.','Water. And I\u2019m no pittin\u2019 ice in it.','Empty pockets on derby day. Here, drink that and think aboot it.'],
+  LAST=['That\u2019s three in ten minutes. Ye\u2019re done, son. Away and get some air.','Three, and I\u2019ve no finished wipin\u2019 the bar. That\u2019s yer lot.'],
+  OFF=['I telt ye. Away and walk it aff.','No. Look at the state o\u2019 ye. Ten minutes and a roll, then we\u2019ll talk.'],FIGHT=['No wi\u2019 that lot at yer back. Sort it oot on the pavement.','I\u2019m no servin\u2019 a square go. Finish it ootside, then we\u2019ll see.'],SOON=['Ye were just in. Gie it five minutes. Gie me five minutes.','Again? I\u2019ve no washed yer glass yet.'];
 /* ---------- which pub, where, and what it costs ---------- */
 const PLAIN=/^(Public Bar|Ales & Spirits|Free House|Bar|Lounge Bar)$/,
   MILE=/^(Castlehill|Lawnmarket|High Street|Canongate)$/,GRASS=/^(Grassmarket|West Port|Cowgatehead|Candlemaker Row|West Bow|Victoria Street)$/,WALK=/^(Leith Walk|Elm Row|Haddington Place|Croall Place|Albert Place|Crighton Place|Antigua Street|Gayfield Place|Union Place)$/;
@@ -67,21 +69,40 @@ function part(X0,Z0,st,real){if(Math.hypot(X0-ER[0],Z0-ER[1])<430&&!/Edinburgh C
 const COST={er:4,gorgie:4,dalry:4,walk:4,leith:5,toon:5,toll:5,old:6,grass:6,rose:6,new:6,mile:7,george:7};
 // Two famous ones are built by hand in mile.js, lettering and all, in place of the house the map has: so the map's shopfront, and with it the door, was never made.
 // Theirs is given here: [the name lettered over the door, the name in the map, the middle of the hand-built house as mile.js has it, the door, the way out of it], city metres
-const HAND=[['The Crooked Deacon',"Deacon Brodie's Tavern",2505,-1216,2529.01,-1217.09,.191,.982],['Greyfriars Boaby\u2019s Bar','Greyfriars Bobby',2622.05,-921.85,2621.78,-922.36,.888,-.460]];
+const HAND=[['The Crooked Deacon',"Deacon Brodie's Tavern",2505,-1216,2529.01,-1217.09,.191,.982],['The Greyfriars Terrier','Greyfriars Bobby',2622.05,-921.85,2621.78,-922.36,.888,-.460]];
 let list=null,at=null;
-// the pubs of this district: every pub or bar that has a shopfront and a door of its own
+// can you walk away from here? taken in steps a person could take: a lane too narrow to get down, or a yard with no way out of it, is no place for a door
+const free=(x,z)=>{if(cell(x,z)===2)return false;const step=(a,b,k)=>go1({x:a+Math.cos(k*.7854)*.5,z:b+Math.sin(k*.7854)*.5},a,b,.36),far=q=>Math.hypot(q.x-x,q.z-z)>14;
+  for(let k=0;k<8;k++){let q={x,z};for(let i=0;i<36&&!far(q);i++)q=step(q.x,q.z,k);if(far(q))return true}
+  const S=new Set(),Q=[{x,z}];for(let h=0;h<Q.length&&h<900;h++)for(let k=0;k<8;k++){const q=step(Q[h].x,Q[h].z,k),n=Math.round(q.x*3)+','+Math.round(q.z*3);if(S.has(n))continue;if(far(q))return true;S.add(n);Q.push(q)}return false};
+// a door on the front of house b nearest to (x,z) that a person can walk up to: a real one if there is one close by, or else the wall. b null: whichever wall is nearest, for the big hotels, which are built by hand. [the wall, the way out]
+function front(b,x,z){const c=[],seen=new Set();let m=null;for(let i=-3;i<4;i++)for(let j=-3;j<4;j++)for(const s of walls(x+i*10,z+j*10)){if(seen.has(s))continue;seen.add(s);if(s.L<1.6||(b===null?s.y1-H(s.ax+s.nx,s.az+s.nz)<2.5:s.b!==b||!s.fr))continue;
+    const u=cl((x-s.ax)*s.dx+(z-s.az)*s.dz,.8,s.L-.8),X=s.ax+s.dx*u,Z=s.az+s.dz*u,d=Math.hypot(X-x,Z-z);if(d<30)c.push([d,X,Z,s.nx,s.nz])}
+  c.sort((p,q)=>p[0]-q[0]);for(const q of c)if(free(q[1]+q[3]*.95,q[2]+q[4]*.95)){m=q.slice(1);break}
+  if(m){let e=6,g=null;for(const q of W.doors){const d=Math.hypot(q.x-m[0],q.z-m[1]);if(d<e&&q.nx*m[2]+q.nz*m[3]>.95&&free(q.x+q.nx*.95,q.z+q.nz*.95)){e=d;g=q}}if(g)m=[g.x,g.z,g.nx,g.nz]}return m}
+const stand=(p,m)=>{p.wx=m[0];p.wz=m[1];p.nx=m[2];p.nz=m[3];p.x=m[0]+m[2]*.95;p.z=m[1]+m[3]*.95};
+// every pub the map has, by the house it is in
+const each=fn=>{const l=W.map&&W.map.shops||{};for(const b in l)for(const q of l[b])if(/^(pub|bar)$/.test(q[2]||'')&&q[3])fn(+b,q)};
+// a shopfront nobody can get to: the same house may have a side to the street, or else it is asked for at the nearest wall that is on one
+function yards(){for(const p of list)if(!free(p.x,p.z))each((b,q)=>{if(fix(q[3])!==p.real||Math.hypot(q[4]-p.x,q[5]-p.z)>40)return;const m=front(b,q[4],q[5])||front(null,q[4],q[5]);if(m)stand(p,m)})}
+// and a pub that never got a shopfront, because its wall is too short for one or its house is of another kind, is still a pub
+function strays(ox,oz){each((b,q)=>{const real=fix(q[3]),x=q[4],z=q[5];if(x<-450||x>510||z<-360||z>360||list.some(p=>p.real===real&&Math.hypot(p.x-x,p.z-z)<70))return;const m=front(b,x,z)||front(null,x,z);if(!m)return;
+  let id=-1,bd=70;PUBS.forEach((r,i)=>{if(fix(r[0])!==real)return;const e=Math.hypot(r[1]-x-ox,r[2]-z-oz);if(e<bd){bd=e;id=i}});if(id<0||list.some(p=>p.id===id))return;
+  const name=pubName(real).replace(/'/g,'\u2019'),st=streetAt(m[0]+m[2],m[1]+m[3])||'',area=part(x+ox,z+oz,st.replace(/ (East|West)$/,''),real),p={s:{n:name},name,real,id,st,area,cost:COST[area],down:false};stand(p,m);list.push(p)})}
+// the pubs of this district: every pub or bar the map has
 export function pubs(){if(list&&at===W.shopf)return list;if(!W.shopf)return[];at=W.shopf;list=[];const[ox,oz]=TILE.o;
   for(const s of W.shopf){if(!/^(pub|bar)$/.test(s.kind||''))continue;const u=s.dm??s.z-.795,w=s.P(u,0,0),real=fix(s.rn);let d=s.P(u,0,.95);
     // where you stand to ask: on the pavement if there is any
     for(const k of[.95,.7,1.25,.5,1.6]){const q=s.P(u,0,k);if(cell(q[0],q[2])===0){d=q;break}}const X0=w[0]+ox,Z0=w[2]+oz;
     let id=-1,bd=70;PUBS.forEach((q,i)=>{if(q[0]!==real)return;const e=Math.hypot(q[1]-X0,q[2]-Z0);if(e<bd){bd=e;id=i}});
     const name=(s.n&&!PLAIN.test(s.n)?s.n:real?pubName(real):s.n||'Public Bar').replace(/'/g,'\u2019'),st=streetAt(d[0],d[2])||'',area=part(X0,Z0,st.replace(/ (East|West)$/,''),real);
-    list.push({s,x:d[0],z:d[2],wx:w[0],wz:w[2],nx:d[0]-w[0],nz:d[2]-w[2],name,real,id:id<0?'x'+Math.round(X0/15)+'_'+Math.round(Z0/15):id,st,area,cost:COST[area],shut:!!s.closed})}
+    list.push({s,x:d[0],z:d[2],wx:w[0],wz:w[2],nx:d[0]-w[0],nz:d[2]-w[2],name,real,id:id<0?'x'+Math.round(X0/15)+'_'+Math.round(Z0/15):id,st,area,cost:COST[area],down:!!s.closed})}
   // the hand-built ones, wherever the district is the one that builds them (the same test as civic.js plan())
   {const b=W.map&&W.map.b;if(b)for(const[n,real,cx,cz,X0,Z0,ux,uz]of HAND){const lx=cx-ox,lz=cz-oz;if(!(lx>b[0]+3&&lx<b[1]-3&&lz>b[2]+3&&lz<b[3]-3)||list.some(p=>p.real===real))continue;const wx=X0-ox,wz=Z0-oz;let d=[wx+ux*.95,wz+uz*.95];
     for(const k of[.95,.7,1.25,.5,1.6]){const x=wx+ux*k,z=wz+uz*k;if(cell(x,z)===0){d=[x,z];break}}let id=-1,bd=70;PUBS.forEach((q,i)=>{if(q[0]!==real)return;const e=Math.hypot(q[1]-X0,q[2]-Z0);if(e<bd){bd=e;id=i}});
-    const st=streetAt(d[0],d[1])||'',area=part(X0,Z0,st.replace(/ (East|West)$/,''),real);list.push({s:{n},x:d[0],z:d[1],wx,wz,nx:d[0]-wx,nz:d[1]-wz,name:n,real,id:id<0?'x'+Math.round(X0/15)+'_'+Math.round(Z0/15):id,st,area,cost:COST[area],shut:false})}}
-  for(const p of list){const l=Math.hypot(p.nx,p.nz)||1;p.nx/=l;p.nz/=l;const f=()=>go(p);p.use=[p.area==='er'?`Chance a pint in ${p.name}`:`A pint in ${p.name}  \u00a3${p.cost}`,f];p.soon=[`${p.name}: ye were just in`,f];p.no=[`${p.name}: shut the day`,()=>HUD.toast('Shutters are doon. Try the next yin.')]}
+    const st=streetAt(d[0],d[1])||'',area=part(X0,Z0,st.replace(/ (East|West)$/,''),real);list.push({s:{n},x:d[0],z:d[1],wx,wz,nx:d[0]-wx,nz:d[1]-wz,name:n,real,id:id<0?'x'+Math.round(X0/15)+'_'+Math.round(Z0/15):id,st,area,cost:COST[area],down:false})}}
+  yards();strays(ox,oz);
+  for(const p of list){const l=Math.hypot(p.nx,p.nz)||1;p.nx/=l;p.nz/=l;const f=()=>go(p);p.buy=[`${p.down?'Chap the shutters at':'A pint in'} ${p.name}  \u00a3${p.cost}`,f];p.use=p.area==='er'?[`Chance a pint in ${p.name}`,f]:p.buy;p.soon=[`${p.name}: ye were just in`,f]}
   wake();return list}
 const been=()=>SV.pubs||(SV.pubs={});
 // what the pause screen says
@@ -98,23 +119,25 @@ function keep(){try{const n=Date.now(),t=X.t,o={d:drunk.map(v=>n-(t-v)*1e3),off:
   for(const p of list||[])if(p.t!==undefined&&t-p.t<300)o.l[p.id]=n-(t-p.t)*1e3;sessionStorage.setItem(KEY,JSON.stringify(o))}catch{}}
 function wake(){try{const o=JSON.parse(sessionStorage.getItem(KEY)||'null');if(!o)return;const n=Date.now(),t=X.t||0;if(!drunk.length)for(const d of o.d||[])if(n-d<6e5)drunk.push(t-(n-d)/1e3);if(o.off>n)off=Math.max(off,t+(o.off-n)/1e3);if(o.tip>n)tip=Math.max(tip,(o.tip-n)/1e3);
   for(const p of list)if(p.t===undefined&&o.l&&o.l[p.id]&&n-o.l[p.id]<3e5)p.t=t-(n-o.l[p.id])/1e3}catch{}}
+// hurt, and good for the price of it: no rule of the house comes between that and a pint (tap water is not a pint: the skint still wait their five minutes)
+const sore=p=>PL.hp<100&&SV.quid>=p.cost;
 // G at a pub door: the line at the bottom of the screen and what the key does
-export function near(){if(busy())return null;const t=X.t;for(const p of pubs()){const dx=PL.x-p.x,dz=PL.z-p.z;if(dx*dx+dz*dz<5.3)return p.shut?p.no:p.area!=='er'&&p.t!==undefined&&t-p.t<300?p.soon:p.use}return null}
+export function near(){if(busy())return null;const t=X.t;for(const p of pubs()){const dx=PL.x-p.x,dz=PL.z-p.z;if(dx*dx+dz*dz<5.3)return sore(p)?p.buy:p.area!=='er'&&p.t!==undefined&&t-p.t<300?p.soon:p.use}return null}
 const say=(l,k)=>{let i=Math.floor(R()*l.length);if(l.length>1&&l[i]===last[k])i=(i+1)%l.length;last[k]=l[i];return l[i]};
 function line(p,first){const n=NAMED.find(q=>q[0].test(p.real));if(n&&(first||R()<.34))return n[1];const a=SAY[p.area];return a&&R()<.62?say(a,p.area):say(SAY.any,'any')}
 // lying low: nobody in a uniform saw you go in, so the search goes cold; if they did, they are at the door when you come out
 function low(){const seen=fans.some(f=>f.team==='police'&&f.state!=='down'&&f.d<45&&f.los);if(seen)return;PL.heat=Math.min(PL.heat,24);
   (polis||(polis=import('./polis.js').catch(()=>({})))).then(m=>{try{m.hide&&m.hide(40)}catch{}})}
-function go(p){if(busy())return;const t=X.t,b=been();
-  if(p.area==='er'){away(p);return}
-  // nobody gets served with a fight at their back
-  if(fans.some(f=>f.team!=='hearts'&&f.team!=='police'&&f.state==='chase'&&f.d<16)){HUD.toast(say(FIGHT,'fight'));S.tick();return}
-  while(drunk.length&&t-drunk[0]>600)drunk.shift();if(off>t){HUD.toast(say(OFF,'off'));S.tick();return}
-  if(p.t!==undefined&&t-p.t<300){HUD.toast(say(SOON,'soon'));S.tick();return}
+function go(p){if(busy())return;const t=X.t,b=been(),hurt=sore(p);
+  if(p.area==='er'&&!hurt){away(p);return}
+  // nobody gets served with a fight at their back, unless they are the one bleeding: then those after you wait at the door (film())
+  if(!hurt&&fans.some(f=>f.team!=='hearts'&&f.team!=='police'&&f.state==='chase'&&f.d<16)){HUD.toast(say(FIGHT,'fight'));S.tick();return}
+  while(drunk.length&&t-drunk[0]>600)drunk.shift();if(off>t&&!hurt){HUD.toast(say(OFF,'off'));S.tick();return}
+  if(p.t!==undefined&&t-p.t<300&&!hurt){HUD.toast(say(SOON,'soon'));S.tick();return}
   const skint=SV.quid<p.cost,first=b[p.id]!==2;p.t=t;b[p.id]=2;
   // tap water buys you nothing with the polis: lying low is for paying customers
   if(skint){film(p,say(SKINT,'skint'),1);keep();return}
-  low();SV.quid-=p.cost;SV.pints=(SV.pints||0)+1;drunk.push(t);S.coin();const three=drunk.length>=3;if(three)off=t+600;film(p,three?say(LAST,'last'):line(p,first),0,three);keep()}
+  low();SV.quid-=p.cost;drunk.push(t);S.coin();const three=drunk.length>=3;if(three)off=t+600;film(p,three?say(LAST,'last'):line(p,first),0,three);keep()}
 /* ---------- the bar: one mesh, and a glass ---------- */
 // colours are light, not paint: the game's own painted-wood material does the rest
 const WOOD=[.060,.024,.015],WOOD2=[.115,.050,.027],BRASS=[.27,.17,.045],BRASS2=[.50,.34,.09],GLASSC=[.46,.52,.50],CREAM=[.62,.55,.40];
@@ -236,7 +259,7 @@ function outside(p){let ex=PL.x,ez=PL.z;for(const k of[1.75,1.4,2.2,1.1,.8]){con
   Object.assign(PL,{x:ex,z:ez,fy:undefined,yaw:Math.atan2(-dx,-dz),pitch:0,vx:0,vz:0,regen:0});setSeen()}
 function end(){const c=cut,G=X.G;if(!c)return;cut=null;X.skip=null;shot(null);HUD.cine(false);if(dom)dom.classList.remove('on');grp.visible=false;if(c.b)c.b.root.visible=false;if(c.r)c.r.root.visible=false;G.scene.environmentIntensity=c.env;G.csm.lights[0].color.copy(c.col);G.csm.lights[0].intensity=c.int;
   const u=G.fin&&G.fin.mf&&G.fin.mf.uniforms;if(u){u.lens.value=c.lens;u.exposure.value=c.exp}S.street(lead());X.hold=c.hold;PL.mode=c.mode;PL.safe=.6;for(const f of c.wait)if(f.state==='hold')f.state='chase';outside(c.p);
-  if(c.water){PL.hp=Math.min(100,PL.hp+15);PL.st=Math.min(100,PL.st+30)}else{PL.hp=100;PL.st=100}if(c.three){tip=60;HUD.toast('Three in ten minutes. The pavement\u2019s moving.',1)}keep();save()}
+  if(c.water){PL.hp=Math.min(100,PL.hp+15);PL.st=Math.min(100,PL.st+30)}else{PL.hp=100;PL.st=100;/* counted when the glass is empty: scenes.js has a moment of its own for the first one, and it would talk over the film */SV.pints=(SV.pints||0)+1}if(c.three){tip=60;HUD.toast('Three in ten minutes. The pavement\u2019s moving.',1)}keep();save()}
 /* ---------- no in here, son ---------- */
 function away(p){const t=X.t;if(p.t!==undefined&&t-p.t<60||t-lastOut<240||fans.some(f=>f.team==='hibs'&&f.state==='chase')){HUD.toast(say(NO,'no'));S.tick();return}p.t=t;if(been()[p.id]!==2)been()[p.id]=1;
   // two of them fill the doorway, and one does the talking
@@ -250,11 +273,14 @@ function out(){const c=cut;if(!c)return;cut=null;X.skip=null;shot(null);HUD.cine
   // and then they come out after you: it is about the football, and only that
   for(const f of c.l){f.state='chase';f.lost=0;f.cd=1.2+R()}if(c.l.length)S.alert(1,0)}
 /* ---------- every frame ---------- */
-export function tick(dt){const G=X.G;if(!G)return;if(!G.pubMarks){G.pubs=tally;G.pubMarks=marks;G.pubList=()=>pubs().map(p=>({name:p.name,real:p.real,board:p.s.n,x:+p.x.toFixed(1),z:+p.z.toFixed(1),wx:+p.wx.toFixed(1),wz:+p.wz.toFixed(1),id:p.id,area:p.area,cost:p.cost,shut:p.shut,st:p.st,cell:cell(p.x,p.z)}));G.pint=(i,o={})=>{const p=pubs()[i];if(!p)return null;if(o.skint)SV.quid=0;else if(o.quid!==undefined)SV.quid=o.quid;if(o.at){PL.x=p.x;PL.z=p.z}go(p);return p.name};G.pubState=()=>({cut:cut&&{t:+cut.t.toFixed(2),no:!!cut.no,T2:+cut.T2.toFixed(2)},tip:+tip.toFixed(1),off:+(off-X.t).toFixed(0),drunk:drunk.length,tris:grp?grp.tris:0,staff:man&&man.name,reg:reg&&reg.root.visible&&reg.name,words:dom?dom.lastChild.textContent:''})}
+// said once in a save, in the first quiet moment after you have been hurt: where health comes from. Held on screen long enough to read
+const TELL='Sair yin, that. Any pub door: a pint pits ye back tae full health.';let tell=0,ouch=0;
+export function tick(dt){const G=X.G;if(!G)return;if(!G.pubMarks){G.pubs=tally;G.pubMarks=marks;G.pubList=()=>pubs().map(p=>({name:p.name,real:p.real,board:p.s.n,x:+p.x.toFixed(1),z:+p.z.toFixed(1),wx:+p.wx.toFixed(1),wz:+p.wz.toFixed(1),id:p.id,area:p.area,cost:p.cost,down:p.down,st:p.st,cell:cell(p.x,p.z)}));G.pint=(i,o={})=>{const p=pubs()[i];if(!p)return null;if(o.skint)SV.quid=0;else if(o.quid!==undefined)SV.quid=o.quid;if(o.at){PL.x=p.x;PL.z=p.z}go(p);return p.name};G.pubState=()=>({cut:cut&&{t:+cut.t.toFixed(2),no:!!cut.no,T2:+cut.T2.toFixed(2)},tip:+tip.toFixed(1),off:+(off-X.t).toFixed(0),drunk:drunk.length,tris:grp?grp.tris:0,staff:man&&man.name,reg:reg&&reg.root.visible&&reg.name,words:dom?dom.lastChild.textContent:''})}
   if(cut){if(cut.no){const f=cut.l[0];if(f&&f.p&&cut.t<cut.T2-.4)f.p.tk=.3;if((cut.t+=dt)>cut.T2)out()}else roll(dt);return}
   if((scan-=dt)<0){scan=.6;const b=been();let nd=900,np=null;for(const p of pubs()){const dx=PL.x-p.x,dz=PL.z-p.z,d=dx*dx+dz*dz;if(d<nd){nd=d;np=p}if(!b[p.id]&&d<1600)b[p.id]=1}
     // whoever is on shift in the nearest pub is fetched before you reach the door; and nobody is served on a bike
-    if(np&&!np.shut){const a=who(np,0),c=who(np,1);if(a)need(a);if(c)need(c);if(BK.on&&nd<7&&X.t>bikeT){bikeT=X.t+25;HUD.toast('Nae bikes at the bar. Hop aff and try the door.')}}}
+    if(np){const a=who(np,0),c=who(np,1);if(a)need(a);if(c)need(c);if(BK.on&&nd<7&&X.t>bikeT){bikeT=X.t+25;HUD.toast('Nae bikes at the bar. Hop aff and try the door.')}}
+    if(PL.hp<80)ouch=1;if(tell>X.t)HUD.toast(TELL,1);else if(ouch&&!SV.pints&&PL.hp>0&&X.on&&!busy()){const o=SV.once||(SV.once={});if(!o.pint&&!fans.some(f=>f.state==='chase'&&f.team!=='hearts'&&f.d<16)){o.pint=1;tell=X.t+4;HUD.toast(TELL,1);save()}}}
   // three in ten minutes: you walk and aim a wee bit squint for a minute. Never in a boss fight, never in the last half minute of a job against the clock
   if(tip>0){tip-=dt;if(tip<=0)HUD.toast('Head\u2019s clear.');else if(X.on&&!X.boss&&!(X.job&&X.job.time<30)&&PL.down<=0){const k=Math.min(1,tip/6,(60-tip)/3)*(SV.set.shake?1:.35),t=X.t;
     PL.ky=(PL.ky||0)+dt*.13*k*(Math.sin(t*.83)+.5*Math.sin(t*1.9+1));PL.kp=(PL.kp||0)+dt*.07*k*Math.sin(t*1.13+.6);PL.yaw+=dt*.030*k*Math.sin(t*.47);PL.pitch=cl(PL.pitch+dt*.012*k*Math.sin(t*.71+2),-1.4,1.4)}}}
