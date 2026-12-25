@@ -16,11 +16,12 @@ export function refuse(s){if(s.keep)return ONCE[s.keep]?ONCE[s.keep][1]:null;con
 // with a steady hand get 85 to 92, very shaky ones 73 to 86; a letter V gets 51, a zigzag 53, a triangle 45, and those are not to pass)
 const PASS=.56,FINE=70,BELTER=85;
 export function finish(p,quick){if(!p)return 1;const q=p.heart();
-  if(listen.heart(p,q,quick)){forJob(p,q,quick);P.newStroke();return q}if(p.team==='hearts')return 1;
+  const was=p.team==='hearts';
+  if(listen.heart(p,q,quick)){/* one that counts already and gets another coat stays as it is written down */if(!was||quick)forJob(p,q,quick);P.newStroke();return q}if(p.team==='hearts')return 1;
   if(q<(quick?.45:PASS)){if(quick||q<.02)return q;if(p.small)nag('Too wee. Go bigger.',1,10);else nag(q>=.4?'Nearly. Bring the point down.':'That\u2019s no a heart, pal.',1,6);return q}
   const cover=p.team&&p.team!=='hearts',st=streetAt(p.px,p.pz),box=p.box;p.team='hearts';const k=quick?null:P.keep(box);P.newStroke();if(!X.job)PL.heat=Math.min(100,PL.heat+16);S.good();const first=!SV.hearts.length;
-  const m=Math.min(100,Math.round(q*100));let pay=(cover?8:5)*(quick?1:m>=BELTER?3:m>=FINE?2:1);if(st&&!X.claims[st]){X.claims[st]=p;const had=kept(st),n=count(),w=X.win;put(p,st,k);banner(`${st} is Hearts`,n<=w?`${n} of ${w} street${w===1?'':'s'}`:'Another one',2.8,1);if(n>=w&&!X.over)X.job?full():whole();if(had)pay=Math.ceil(pay/2)}else pay=Math.ceil(pay/2);
-  SV.quid+=pay;S.coin();toast(`+\u00a3${pay}  ${quick?'':m+' out of 100. '}${quick&&cover?'Painted over them.':m>=BELTER?'Belter of a heart.':m>=FINE?'Nice heart.':cover?'Painted over them.':'Heart up.'}`);if(P.solid(p.s)<.75&&!quick)nag('You can see the wall through it. Another coat.',0,12);save();if(first)listen.first(p);listen.done(p,q,st);return Math.max(q,.6)}   // act.js takes less than .6 to mean that it did not count
+  /* the mark is for what is on the wall: a thin coat is worth less */const so=quick?1:P.solid(p.s),m=Math.min(100,Math.round(q*100*(.6+.4*Math.min(1,so/.75))));let pay=(cover?8:5)*(quick?1:m>=BELTER?3:m>=FINE?2:1);if(st&&!X.claims[st]){X.claims[st]=p;const had=kept(st),n=count(),w=X.win;put(p,st,k);banner(`${st} is Hearts`,n<=w?`${n} of ${w} street${w===1?'':'s'}`:'Another one',2.8,1);if(n>=w&&!X.over)X.job?full():whole();if(had)pay=Math.ceil(pay/2)}else pay=Math.ceil(pay/2);
+  SV.quid+=pay;S.coin();toast(`+\u00a3${pay}  ${quick?'':m+' out of 100. '}${quick&&cover?'Painted over them.':m>=BELTER?'Belter of a heart.':m>=FINE?'Nice heart.':cover?'Painted over them.':'Heart up.'}`);if(so<.75)nag('You can see the wall through it. Another coat.',0,12);save();if(first)listen.first(p);listen.done(p,q,st);return Math.max(q,.6)}   // act.js takes less than .6 to mean that it did not count
 // what is written down of a heart: the street, the district, the place on its wall, the size, and (k) the dabs of one drawn by hand. The held one is
 // always the same heart, so its size will do: the middle and the size here are the ones wholeHeart() in paint.js wants to lay the very same heart again
 const here=h=>(h.k||'0_0')===TILE.k,once=()=>SV.once||(SV.once={});
