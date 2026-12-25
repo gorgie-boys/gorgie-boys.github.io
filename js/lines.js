@@ -4,7 +4,7 @@ export const WHO={shug:['Big Shug','Male_Adult_05',1.07],isla:['Wee Isla','Femal
 export const MET={shug:[2,'Has a cousin for everything.'],isla:[3,'Never aff her phone.'],tam:[4,'Was there in \u201998. Was there in \u201986 and all.'],deek:[5,'Knows every polis by first name.'],jean:[6,'Up the hill before her tea.'],kit:[7,'Counts every sock.'],gran:[8,'Ninety-one. Knitted the scarf.'],eck:[9,'Leith born. Cannae be helped.'],big:[10,'Through for the day. Brought his pals.']};
 export const ACTS=['Oor end','Up the toon','Doon Leith','The hill','Hame'];
 // the few words before it all starts
-export const OPEN=['16 May. The last day of the season.','Hearts have been top for 250 days. They need a draw.','87 minutes. It\u2019s a draw.','Autumn. Derby week.'];
+export const OPEN=['16 May. The last day of the season.','Hearts have been top for 250 days. They need a draw.','87 minutes. It\u2019s a draw.','August. Derby week. The Festival\u2019s on.'];
 // the places that count, and how many hearts each one wants: fifty in all, one for every five days at the top
 export const PLACES={'0_0':['Gorgie',8,1],'1_-1':['Dalry and Haymarket',5,1],murrayfield:['Murrayfield',4,2],'2_-1':['Lothian Road',5,2],'3_-3':['New Town',5,2],castle:['Old Town',6,2],'4_-3':['Abbeyhill',4,3],'4_-5':['Leith Walk',6,3],'easter-road':['Easter Road',1,3],'4_-2':['Holyrood',4,4],'arthurs-seat':['Arthur\u2019s Seat',1,4],hame:['Tynecastle',1,5]};
 /* the jobs, in story order. k: district; need: jobs that must be done first; bit: which fifth of the 1914 flag it brings home */

@@ -6,7 +6,7 @@
 
 On 16 May 2026 Hearts had been top of the league for 250 days. They needed a draw on the last day to be champions for the first time since 1960. Three minutes from the end they still had it. Then they lost.
 
-All spring there had been a painted heart on every shutter from Gorgie to Haymarket. By the summer folk could not look at them, and they scrubbed them off. Now it is autumn, it is derby week, and somebody has written HIBEES on Shug’s cousin’s kebab shop.
+All spring there had been a painted heart on every shutter from Gorgie to Haymarket. By the summer folk could not look at them, and they scrubbed them off. Now it is August, the Festival is on, it is derby week, and somebody has written HIBEES on Shug’s cousin’s kebab shop.
 
 You are going to put them back. **Fifty hearts, one for every five days at the top.**
 
@@ -40,7 +40,7 @@ The five pals and everyone you meet are made up. The battalion, the league table
 *16 May. The last day of the season.*  
 *Hearts have been top for 250 days. They need a draw.*  
 *87 minutes. It’s a draw.*  
-*Autumn. Derby week.*
+*August. Derby week. The Festival’s on.*
 
 ## Act 1. Oor end
 
