@@ -137,17 +137,20 @@ for(let o=s;o<e;o++)if(was[o]===1||Y[o]&1){const r=D[o]*3,P=L[K[r]].g.attributes
 export function pack(scene,only,g,foot){const t0=performance.now(),by=new Map(),L=[],O=[];scene.updateMatrixWorld();
   scene.traverse(o=>{if(!fit(o)){if(beside(o))O.push(o.geometry);return}const k=o.material.customProgramCacheKey();if(only&&!only(k,o))return;if(!o.material.transparent&&!o.userData.sliver&&!o.geometry.userData.lap){o.geometry.userData.lap=1;L.push({g:o.geometry,m:o.material,k,wall:WALLS.has(k),thin:false})}else if(o.userData.sliver&&!o.material.transparent&&!o.geometry.userData.lap){o.geometry.userData.lap=1;L.push({g:o.geometry,m:o.material,k,wall:false,thin:true})}else if(!LEVEL.test(k))O.push(o.geometry);let e=by.get(o.material);if(!e)by.set(o.material,e={k,l:[],n:0});e.l.push(o);e.n+=o.geometry.attributes.position.count});
   for(const o of L)o.packed=(by.get(o.m)||{n:0}).n>=15000;if(g)laps(L,O,reach(g,foot));else for(const o of L)if(!o.thin)lap(o.g,o.wall);info.lap=Math.round(performance.now()-t0);
+  // every packed material keeps hold of this whole call for as long as it lives, and with it these lists of every shape as it was: 370 MB at the castle, and an iPhone closed the page for it
+  L.length=O.length=0;
   let corners=0,meshes=0;const rows=[];
-  for(const[m,e]of by){if(e.n<15000)continue;const wall=WALLS.has(e.k);
+  for(const[m,e]of by){const all=e.l;e.l=null;if(e.n<15000)continue;const wall=WALLS.has(e.k);
     // how far the numbers reach
-    let um=0,cm=0,lo=0;const l=[];for(const o of e.l){const a=o.geometry.attributes,U=a.uv.array,C=a.color.array,n=a.position.count;let u1=0;
+    let um=0,cm=0,lo=0;const l=[];for(const o of all){const a=o.geometry.attributes,U=a.uv.array,C=a.color.array,n=a.position.count;let u1=0;
       // along a wall it does not matter where the counting starts, so every run of corners that hang together counts from near zero
       if(e.k==='civic1wall'){let lo=1e9,hi=-1e9;for(let i=0;i<n*2;i+=2){const v=U[i];if(v<lo)lo=v;if(v>hi)hi=v}const s=Math.round((lo+hi)/2);if(Math.abs(s)>8)for(let i=0;i<n*2;i+=2)U[i]-=s}
       else{const q=whole(e.k,o.material);if(q)near0(U,o.geometry.index.array,n,C,q)}
       for(let i=0;i<n*2;i++){const v=U[i]<0?-U[i]:U[i];if(v>u1)u1=v}if(!wall)for(let i=0;i<n*3;i++){const v=C[i];if(v>cm)cm=v;else if(v<lo)lo=v}if(u1>um)um=u1}
-    rows.push([e.k,e.l.length,e.n,+um.toFixed(2),+cm.toFixed(3),+lo.toFixed(3)]);if(!wall&&(cm>4||lo<-.001))continue;if(um>2047)continue;
+    rows.push([e.k,all.length,e.n,+um.toFixed(2),+cm.toFixed(3),+lo.toFixed(3)]);if(!wall&&(cm>4||lo<-.001))continue;if(um>2047)continue;
     const K={u:up2(um*1.0001),c:up2(cm*1.0001)},v=m.clone();v.defines={...m.defines};v.onBeforeCompile=(s,r)=>{m.onBeforeCompile.call(m,s,r);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+HEAD(K,wall))};v.customProgramCacheKey=()=>e.k+'#'+K.u+'_'+K.c;v.userData={...m.userData,packed:K};
-    for(const o of e.l){const q=one(o.geometry,K,wall);if(!q)continue;o.wS=q.w;o.geometry=q.g;o.matrix.copy(q.m);o.matrixWorld.copy(q.m);o.material=v;corners+=q.n;meshes++}}
+    for(const o of all){const q=one(o.geometry,K,wall);if(!q)continue;o.wS=q.w;o.geometry=q.g;o.matrix.copy(q.m);o.matrixWorld.copy(q.m);o.material=v;corners+=q.n;meshes++}}
+  by.clear();
   return Object.assign(info,{ms:Math.round(performance.now()-t0),corners,meshes,rows})}
 // how long one repeat of the picture is, across and up: for the walls by the stone (stone.js), for the plain materials by their picture's own repeat; null for whatever uses its numbers otherwise
 const RUN=SCALE.map(s=>s.map(v=>1/+(1/v).toFixed(4)));
@@ -170,5 +173,5 @@ function one(g,K,wall){const a=g.attributes,n=a.position.count,P=a.position.arra
   const h=new THREE.BufferGeometry(),pa=new THREE.BufferAttribute(A,4,true),qa=new THREE.BufferAttribute(B,4,true);h.setAttribute('position',pa);h.setAttribute('pq',pa);h.setAttribute('qq',qa);h.setIndex(g.index);if(g.drawRange.count<Infinity)h.setDrawRange(0,g.drawRange.count);
   if(!g.boundingSphere)g.computeBoundingSphere();const w=g.boundingSphere.clone(),S=[st[0]*32767,st[1]*32767,st[2]*32767],M=new THREE.Matrix4().set(S[0],0,0,mx,0,S[1],0,my,0,0,S[2],mz,0,0,0,1);
   h.boundingSphere=new THREE.Sphere(new THREE.Vector3((w.center.x-mx)/S[0],(w.center.y-my)/S[1],(w.center.z-mz)/S[2]),w.radius/Math.max(...S));h.boundingBox=new THREE.Box3(new THREE.Vector3((x0-mx)/S[0],(y0-my)/S[1],(z0-mz)/S[2]),new THREE.Vector3((x1-mx)/S[0],(y1-my)/S[1],(z1-mz)/S[2]));
-  const f=function(){this.array=NONE};pa.onUpload(f);qa.onUpload(f);if(g.index.onUploadCallback===THREE.BufferAttribute.prototype.onUploadCallback)g.index.onUpload(f);return{g:h,m:M,w,n}}
-const NONE=new Int16Array(0);
+  pa.onUpload(sent);qa.onUpload(sent);if(g.index.onUploadCallback===THREE.BufferAttribute.prototype.onUploadCallback)g.index.onUpload(sent);return{g:h,m:M,w,n}}
+const NONE=new Int16Array(0);function sent(){this.array=NONE}

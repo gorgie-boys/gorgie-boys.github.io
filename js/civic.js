@@ -36,8 +36,8 @@ class Geo{constructor(m){this.st=m==='civic';this.p=[];this.n=[];this.u=[];this.
   // 36 bytes a corner; once the chip has them the copy in memory goes (the outline, for sorting and culling, is worked out before that)
   geo(){const g=new THREE.BufferGeometry(),F=THREE.Float32BufferAttribute,k=this.p.length/3,N8=new Int8Array(k*4);for(let i=0;i<k;i++)for(let j=0;j<3;j++)N8[i*4+j]=Math.max(-127,Math.min(127,Math.round(this.n[i*3+j]*127)));
     g.setAttribute('position',new F(this.p,3));g.setAttribute('normal',new THREE.BufferAttribute(N8,4,true));g.setAttribute('uv',new F(this.u,2));g.setAttribute('color',new F(this.c,3));g.setIndex(k<65536?new THREE.Uint16BufferAttribute(this.x,1):new THREE.Uint32BufferAttribute(this.x,1));
-    g.computeBoundingSphere();g.computeBoundingBox();const f=function(){this.array=GONE};for(const q in g.attributes)g.attributes[q].onUpload(f);g.index.onUpload(f);return g}}
-const GONE=new Float32Array(0);
+    g.computeBoundingSphere();g.computeBoundingBox();for(const q in g.attributes)g.attributes[q].onUpload(sent);g.index.onUpload(sent);return g}}
+const GONE=new Float32Array(0);function sent(){this.array=GONE}
 // a landmark may tone its stone by the way it faces: tone:[in the shade, in full sun] (the sun never moves, and full sun bleaches pale stone)
 let TN=null;const toner=([a,b])=>(n,c)=>{const l=4*Math.floor(c[0]*.25+.01);if(l>396)return c;const s=4*Math.floor(c[1]*.25+.01),f=a+(b-a)*(n[1]>.7?.4:Math.max(0,n[2]*.853-n[0]*.522));return[l+Math.min(1.9,(c[0]-l)*f),s+Math.min(1.9,(c[1]-s)*f),Math.min(1.9,c[2]*f)]};
 // a big building is kept in pieces of so many metres: what lies behind you, below the skyline of the houses, or too far off for its small things can then be left out

@@ -5,7 +5,8 @@ import {halts,plates,REGS,shapes as haltKit} from './halt.js';
 import * as THREE from 'three';
 import {mergeGeometries} from '../vendor/jsm/utils/BufferGeometryUtils.js';
 import {dress,U} from './render.js';
-import {W,H,cell,rng,mb} from './world.js';
+import {W,H,cell,rng,mb,drop} from './world.js';
+import {LITE} from './pix.js';
 import {zoneAt,wc0} from './stone.js';
 import {T as TILE} from './tile.js';
 const BLK=[.018,.019,.021],GRY=[.085,.09,.095],RED=[.27,.013,.011],WHT=[.60,.60,.58],YEL=[.50,.33,.02],GRN=[.018,.055,.036],STL=[.30,.31,.32],STONE=[.34,.31,.26],BRZ=[.075,.062,.042],WOOD=[.16,.095,.05],GOLD=[.50,.34,.09],BLUE=[.012,.05,.26],SHEL=[.032,.034,.038],KSK=[.060,.063,.068];
@@ -92,7 +93,7 @@ const toRoad=(x,z,R=14)=>{for(let r=.4;r<R;r+=.4){let a=0,b=0,n=0;for(let k=0;k<
 function bake(scene,mat,list,far,sd,noShadow){const C=110,by={};for(const e of list)(by[Math.floor(e[1]/C)+','+Math.floor(e[3]/C)]||=[]).push(e);const v=new THREE.Vector3(),q=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0);
   for(const k in by){let n=0;for(const e of by[k])n+=e[0].attributes.position.count;const P=new Float32Array(n*3),N=new Int8Array(n*4),Cc=new Uint8Array(n*4),Uu=new Float32Array(n*2),A=new Float32Array(n);let o=0;
     for(const[g,x,y,z,yaw,s,ph]of by[k]){const p=g.attributes.position,m=g.attributes.normal,c=g.attributes.color,u=g.attributes.uv;q.setFromAxisAngle(up,yaw||0);for(let i=0;i<p.count;i++,o++){v.fromBufferAttribute(p,i).multiplyScalar(s||1).applyQuaternion(q);P[o*3]=v.x+x;P[o*3+1]=v.y+y;P[o*3+2]=v.z+z;v.fromBufferAttribute(m,i).applyQuaternion(q);N[o*4]=v.x*127;N[o*4+1]=v.y*127;N[o*4+2]=v.z*127;if(c){Cc[o*4]=Math.min(1,Math.sqrt(c.getX(i)))*255;Cc[o*4+1]=Math.min(1,Math.sqrt(c.getY(i)))*255;Cc[o*4+2]=Math.min(1,Math.sqrt(c.getZ(i)))*255}Uu[o*2]=u.getX(i);Uu[o*2+1]=u.getY(i);A[o]=ph||0}}
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,4,true));g.setAttribute('color',new THREE.BufferAttribute(Cc,4,true));g.setAttribute('uv',new THREE.BufferAttribute(Uu,2));g.setAttribute('ph',new THREE.BufferAttribute(A,1));g.computeBoundingSphere();
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,4,true));g.setAttribute('color',new THREE.BufferAttribute(Cc,4,true));g.setAttribute('uv',new THREE.BufferAttribute(Uu,2));g.setAttribute('ph',new THREE.BufferAttribute(A,1));g.computeBoundingSphere();if(LITE)drop(g);
     const m=new THREE.Mesh(g,mat);m.castShadow=!noShadow;m.receiveShadow=true;m.matrixAutoUpdate=false;if(!noShadow){m.userData.sh=true;m.userData.sd=sd}scene.add(m);W.lod.push([m,far])}}
 export function kit(scene,map){shapes();const R=rng(515),A=[],B=[],C=[],solid=(x,z,l,w,yaw=0)=>W.cars.push({x,z,ux:Math.cos(yaw),uz:-Math.sin(yaw),l,w});
   const put=(g,x,z,yaw=0,s=1,ph=0,y)=>A.push([typeof g==='string'?KIT[g]:g,x,y??H(x,z),z,yaw,s,ph]),fine=(x,z)=>cell(x,z)===0;

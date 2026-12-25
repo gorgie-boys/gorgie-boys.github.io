@@ -130,10 +130,11 @@ function join(w,x,z,pace,does){w.in9={x,z,t:0,does,o:R()*9,there:x===undefined};
 function leave9(w){if(!w.in9)return;delete w.think;w.pose=null;w.in9=null;w.keep=w.k9||0;w.road=0;w.rest=R()*3;w.does='talk';if(w.team==='hearts'&&!w.goal&&day.goal&&!w.way)w.goal=day.goal}
 
 // the street turns. h: the heart; o.again: not the first time, so half of it; o.mates: your two; o.kit: the man who pays; o.cam: where the shot is taken from
-// the cloths, drawn while there is time for it
-export const warm=()=>{for(const i of[0,1,2])scarfCloth(i);flagCloth()};
+// the scarves and the flag are drawn, sent to the chip and seen once, out of sight under the street, while there is time for it: not in the first picture of the ending
+let warmed=0;
+export const warm=()=>{if(warmed)return;warmed=1;const mk=[()=>strip(0),()=>strip(1),()=>strip(2),banner];mk.forEach((f,i)=>setTimeout(()=>{try{const m=f();m.position.y=-60;setTimeout(()=>m.removeFromParent(),900)}catch(e){console.warn(e)}},600+i*700))};
 export function rejoice(h,o={}){if(B)over(true);
-  const V=o.cam||{a:0,r:13},n=PH?9:o.again?8:17,b=B={h,t:0,T:o.again?17:31,l:[],f:[],m:o.mates||[],job:o.job,sung:0,ct:1.2,ch:2.6,n:0,kit:o.kit||null,un:[]};
+  const V=o.cam||{a:0,r:13},n=PH?9:o.again?8:17,b=B={h,t:0,T:o.again?17:31,l:[],f:[],m:o.mates||[],job:o.job,sung:0,q:[],qt:.05,ct:1.2,ch:2.6,n:0,kit:o.kit||null,un:[]};
   // nothing on wheels stands in the picture: it is a cut, so nobody sees them go
   const cx=(h.x+at(h,V.a,V.r)[0])/2,cz=(h.z+at(h,V.a,V.r)[1])/2;for(const c of X.G.traffic||[])if(c.on&&!c.hail&&c.ks&&Math.hypot(c.box.x-cx,c.box.z-cz)<V.r/2+c.box.l+4){for(const e of c.ks)e.k.node.rs.delete(c);c.on=0;c.ks=[];c.by=null;c.v=0;c.box.x=c.box.z=1e5}
   const slots=[];for(const[r,l]of[[3.3,[-64,-33,34,66]],[4.7,[-72,-46,-20,8,32,56,76]],[6.2,[-62,-40,-17,13,38,60]]])for(const d of l){const q=at(h,Math.sin(d/57.3)*r,1.7+Math.cos(d/57.3)*r);if(free(q[0],q[1]))slots.push({x:q[0],z:q[1],r})}
@@ -150,7 +151,11 @@ export function rejoice(h,o={}){if(B)over(true);
   for(const w of near){const x=w.x-h.x,z=w.z-h.z,a=x*h.s.dx+z*h.s.dz,c=x*h.s.nx+z*h.s.nz;if(Math.abs(a)<2.9&&c<3.6)for(const k of[3.5,4.2,4.9,5.6,6.3,7,7.7,8.4]){const q=at(h,a<0?-k:k,1.05+k%1);if(!free(q[0],q[1])||folk.some(o=>o!==w&&Math.hypot(o.x-q[0],o.z-q[1])<.7))continue;w.x=q[0];w.z=q[1];w.yaw=w.ty=to(q[0],q[1],h);break}}
   for(const w of near){if(w.team==='hearts'&&i<S2.length*.4&&!w.kit){const s=S2.find(s=>!s.w&&clear(w.x,w.z,s.x,s.z));if(s){s.w=w;i++;join(w,s.x,s.z,3.6,['clap','cheer','wave','clap']);b.l.push(w);continue}}
     if(cell(w.x,w.z)===1&&w.road)continue;join(w,undefined,0,0,w.team==='hearts'?['cheer','clap','wave','clap']:R()<.2?['photo']:R()<.5?['clap']:['clap','cheer','clap','clap']);b.l.push(w)}
-  let j=0;for(const s of S2){if(s.w||j>=n-i)continue;const[x,z]=from(s,j+nf);j++;const w=new Walker({x,z},{team:'hearts',from:day.from||faces(),yaw:to(x,z,s)});w.sp=w.v=3;join(w,s.x,s.z,3.3+R()*1.1,j%5===4?['photo','cheer']:pick([['clap','cheer','wave','clap'],['cheer','clap','dance','clap'],['wave','clap','cheer','cheer']]));b.l.push(w)}
+  let j=0;for(const s of S2){if(s.w||j>=n-i)continue;const[x,z]=from(s,j+nf);const jj=j++,come=()=>{const w=new Walker({x,z},{team:'hearts',from:day.from||faces(),yaw:to(x,z,s)});w.sp=w.v=3;join(w,s.x,s.z,3.3+R()*1.1,jj%5===3?['photo','cheer']:pick([['clap','cheer','wave','clap'],['cheer','clap','dance','clap'],['wave','clap','cheer','cheer']]));b.l.push(w)};
+    // who is in the picture from the start is made now, who runs in from outside it one after the other
+    if((jj+nf)%4<2)come();else b.q.push(come)}
+  // nobody's head right in front of the lens
+  if(V.from&&V.to)for(const w of near){const ax=V.to[0]-V.from[0],az=V.to[2]-V.from[2],k=cl(((w.x-V.from[0])*ax+(w.z-V.from[2])*az)/(ax*ax+az*az||1),0,1);if(Math.hypot(w.x-V.from[0]-ax*k,w.z-V.from[2]-az*k)>2.8)continue;for(const e of[4,-4,5.5,-5.5,7,-7]){const x=w.x+h.s.dx*e,z=w.z+h.s.dz*e;if(!free(x,z)||Math.hypot(x-V.from[0],z-V.from[2])<3)continue;w.x=x;w.z=z;break}}
   // none of theirs stands about in the middle of it: they are at the edge of the picture, going
   let away=0;for(const f of fans)if(f.state==='flee'&&f.team!=='hearts'&&(f.v<.5||Math.hypot(f.x-h.x,f.z-h.z)<9)){for(const e of away%2?[1,-1]:[-1,1]){const q=at(h,e*(12+away*1.5),3);if(!free(q[0],q[1]))continue;Object.assign(f,{x:q[0],z:q[1],node:null,prev:null,sp:4.7,fy:undefined});break}away++}
   // your own two beside you, and the man who pays
@@ -168,7 +173,7 @@ function over(now){const b=B;if(!b)return;B=null;for(const w of b.l)if(!w.gone)l
 const gone=[];
 ticks.push(function sing(dt){
   for(let i=gone.length-1;i>=0;i--){const f=gone[i],on=fans.includes(f);if(on&&f.d<95&&!(f.d>30&&!f.los))continue;f.drop9();if(on)f.remove();gone.splice(i,1)}
-  const b=B;if(!b)return;b.t+=dt;if(X.talk&&b.T<90)b.T+=dt;const h=b.h,d=Math.hypot(PL.x-h.x,PL.z-h.z);
+  const b=B;if(!b)return;b.t+=dt;if(b.q.length&&(b.qt-=dt)<0){b.qt=.09;b.q.shift()()}if(X.talk&&b.T<90)b.T+=dt;const h=b.h,d=Math.hypot(PL.x-h.x,PL.z-h.z);
   if(X.job&&X.job!==b.job||d>75||PL.down>0&&b.t>6||b.t>b.T&&!X.talk&&!X.shot||b.t>120){over(d>110);return}
   // a verse about every three seconds: hands up, clapping, hands up again
   for(const w of b.l)if(w.in9&&!w.gone){const q=w.in9.does;w.does=q[Math.floor((b.t+w.in9.o*.35)/3.1)%q.length]}

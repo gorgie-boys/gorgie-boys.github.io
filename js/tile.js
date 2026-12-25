@@ -46,7 +46,7 @@ export async function loadTile(){const k=await where,st=layer(k,gz),hills=gz(HIL
   J.kerb=J.kerb.map(k=>pair(k,50));{const m=J.mk||={};for(const k of['e','c','p'])m[k]=(m[k]||[]).map(a=>[a[0],Array.from(pair(a.slice(1),200))]);for(const k of['s','g','x','w','z','q','d','i'])m[k]||=[];J.fur||=[]}for(const b of J.B)b.tv=b.i?b.i.c:b.r.flatMap(r=>r.c);
   const W=J.hw,Hh=J.hh,h=new Float32Array(W*Hh);for(let j=0;j<Hh;j++){let a=0;for(let i=0;i<W;i++)h[j*W+i]=(a+=J.hg[j*W+i])/50}J.hg=h;const R=rimHouses(J);lay(J,await st);onRim(J,R,await hills);decks(J);byHand(J,heights(J));morePubs(J);J.wl=levels(J.G.water,wl);
   // one entry for wherever you were heading, kept through the change of district
-  let at=null;try{at=JSON.parse(sessionStorage.getItem('gb-at')||'null');sessionStorage.removeItem('gb-at')}catch{}if(at&&at.k===k)T.at=at;return J}
+  let at=null;/* it stays till you are there (LD.keep): a page that was closed on the way knows where it was going */try{at=JSON.parse(sessionStorage.getItem('gb-at')||'null')}catch{}if(at&&at.k===k)T.at=at;return J}
 export function heights(J){const{hw:w,hh:n,hs:s,hg:g,b}=J;return(x,z)=>{x=(x-b[0])/s;z=(z-b[2])/s;let i=Math.floor(x),j=Math.floor(z);i=i<0?0:i>w-2?w-2:i;j=j<0?0:j>n-2?n-2:j;let u=x-i,v=z-j;u=u<0?0:u>1?1:u;v=v<0?0:v>1?1:v;const o=j*w+i,B=g[o+1],C=g[o+w];if(u+v<=1){const A=g[o];return A+(B-A)*u+(C-A)*v}const D=g[o+w+1];return D+(C-D)*(1-u)+(B-D)*(1-v)}}
 export function heightMap(J){const t=new THREE.DataTexture(J.hg,J.hw,J.hh,THREE.RedFormat,THREE.FloatType);t.magFilter=t.minFilter=THREE.NearestFilter;t.needsUpdate=true;return t}
 // the same rule on the graphics chip

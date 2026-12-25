@@ -27,7 +27,7 @@ import {city} from './city.js';
 import {detail} from './detail.js';
 import {planStadium,buildStadium,skipEdge,standFace,look as stadLook,GROUND} from './stadium.js';
 import {planBowl,buildBowl} from './bowl.js';
-import {loadTile,heights,heightMap,rasters,T as TILE} from './tile.js';
+import {loadTile,heights,heightMap,rasters,T as TILE,CORE} from './tile.js';
 import {wallMat,wallsReady,wear,zoneAt,wc,wc0,cast,CUT,OLD,HARL,BRICKC,dim} from './stone.js';
 import {isKirk,kirkMat,crown,scott} from './gothic.js';
 import {shape,above,roofs,kirkWall} from './roof.js';
@@ -448,6 +448,9 @@ export function lod(p,big,now){if(big){lod1(p);all();part=0;return}if(now){lp.co
 const nearer=LITE?v=>v<=200?v*.7:v:v=>v;
 function one(l,p){const m=l[0],f=nearer(l[1]),s=m.wS||m.boundingSphere||m.geometry.boundingSphere,c=s.center,r=s.radius,x=c.x-p.x,y=c.y-p.y,z=c.z-p.z,d=x*x+y*y+z*z,u=m.userData,a=nearer(u.near??-1e9)+r;m.visible=d<(f+r)*(f+r)&&(a<=0||d>=a*a);if(u.sh===undefined&&m.isInstancedMesh)u.sh=m.castShadow;if(u.sh){const q=nearer(u.sd||60)+r;m.castShadow=d<q*q}}
 function lod1(p){for(const[m,f]of W.lod){const s=m.wS||m.boundingSphere||m.geometry.boundingSphere,d=Math.hypot(s.center.x-p.x,s.center.y-p.y,s.center.z-p.z)-s.radius,u=m.userData;if(m.isInstancedMesh&&u.sh===undefined)u.sh=m.castShadow;m.visible=m.isInstancedMesh?((u.near!==undefined&&!(u.car&&d>300))||(u.sd&&!(f===38)&&d<650)||(f===170&&!u.sd&&d<260)):f>=200&&!(m.userData.fine&&d>m.userData.fine);if(u.sh)m.castShadow=u.near!==undefined&&d<900}if(W.blades)W.blades.visible=false}
+/* On a phone nothing is kept that cannot be seen: a small thing that is only drawn from so many metres away, and stands further than that from every place you can walk to.
+   After a start that ran out of room (LD.lean) the small things go altogether. */
+function unseen(){const lean=!!(window.LD&&LD.lean),L=W.lod;let k=0,n=0,c=0;for(const l of L){const m=l[0],f=l[1];if(f<200&&!m.isInstancedMesh&&!m.children.length&&m.userData.near===undefined&&m.geometry){const s=m.wS||m.boundingSphere||m.geometry.boundingSphere;if(s){const x=s.center.x,z=s.center.z,e=Math.hypot(Math.max(0,CORE[0]-x,x-CORE[1]),Math.max(0,CORE[2]-z,z-CORE[3]))-s.radius;if(e>f+15||lean&&f<=100){n++;c+=m.geometry.attributes.position.count;m.removeFromParent();m.geometry.dispose();continue}}}L[k++]=l}L.length=k;W.unseen=[n,c]}
 export async function build(scene,r){
   const map=W.map=await loadTile();await fetchCastle(map);gb=map.b;const ra=rasters(map);H=await park(raised(level(decked(heights(map),map,ra),gb),map),map);W.H=H;U.hgt.value=rock()||onHill()?heightTex(map,H):heightMap(map);U.gb.value.set(gb[0],gb[1],gb[2],gb[3]);
   U.openMap.value=floorMap(map,ra,lay(ra,gb,{image:await bitmap(`data/t/${TILE.k}.webp`,0)}));
@@ -459,4 +462,4 @@ export async function build(scene,r){
   let tris=0;for(const k in chunks){const mat=k.split('|')[0],fn=chunks[k].f;if(fn&&fn.m&&!fn.done){fn.done=1;const q=turn(new THREE.Mesh(fn.geo(),M[mat]),H);q.receiveShadow=true;q.castShadow=true;q.userData.sh=true;q.userData.sd=26;q.userData.sliver=1;q.matrixAutoUpdate=false;q.geometry.computeBoundingSphere();q.geometry.computeBoundingBox();W.lod.push([q,LITE?46:72]);scene.add(q);drop(q.geometry)}if(!chunks[k].m){delete chunks[k];continue}const g=chunks[k].geo();tris+=g.index.count/3;const m=turn(new THREE.Mesh(g,M[mat]),H);m.receiveShadow=true;m.castShadow=!['word','tac','tset','trk','line','tag','dmg','patch','cover','litter','sign','track','setts','grass','bank','yard','pave','kerb','fall','iron','road','water','door','shutter','stad','clear','stain','fence','aerial','area'].includes(mat);{const sd={cope:60,trim:38,dress:110,paint:60,plank:70,metal:90,smooth:110}[mat];if(sd){m.userData.sh=true;m.userData.sd=sd}}m.matrixAutoUpdate=false;{const fi={smooth:240,dress:240,paint:240,plank:260,kerb:380,line:520}[mat];if(fi)m.userData.fine=fi}if(mat==='line')m.renderOrder=2;if(mat==='stain'){m.renderOrder=.5;m.receiveShadow=false}if(mat==='dmg'||mat==='patch')m.renderOrder=1;if(mat==='cover'||mat==='litter')m.renderOrder=.4;if(mat==='tag')m.renderOrder=2.5;g.computeBoundingSphere();g.computeBoundingBox();drop(g);const lim={word:160,tac:120,cope:300,smooth:320,dress:320,trim:120,paint:430,line:260,kerb:300,plank:260,dmg:70,stain:95,patch:90,cover:46,litter:LITE?20:34,tag:80,glass:420,fall:55,iron:70,fence:200,aerial:170,area:110,sheet:240}[mat];if(lim)W.lod.push([m,lim]);scene.add(m);delete chunks[k]}
   W.tris=tris;
   W.city=await city(scene);
-  await props(scene,map);W.M=M;initOcc(scene,map,gb);if(!/[?&]nopack/.test(location.search))W.packed=pack(scene,null,LITE?null:grid(),footY);return W}
+  await props(scene,map);W.M=M;if(LITE)unseen();initOcc(scene,map,gb);if(!/[?&]nopack/.test(location.search))W.packed=pack(scene,null,LITE?null:grid(),footY);return W}
