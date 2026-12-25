@@ -443,7 +443,7 @@ function fill() {
     if (made > 3 || alive >= CAP) return;
     if (s.w) continue;
     const e = Math.hypot(s.x - PL.x, s.z - PL.z);
-    if (e > 96 || e < 1 || !(isFresh() || unseen(s.x, s.z, e))) continue;
+    if (e > 108 || e < 1 || !(isFresh() || unseen(s.x, s.z, e))) continue;
     if (!faces().some(ready)) return;
     try { if (person(s)) { calm(s.w); alive++; made++; } } catch (e2) { warn('a watcher could not be made', e2); return; }
   }

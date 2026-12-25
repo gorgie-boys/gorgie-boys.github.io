@@ -118,11 +118,11 @@ thief:{begin(J){lend();const c=X.nodes.filter(n=>{const d=gap(n,PL);return d>30&
   back:()=>{const n=who('isla');return n?openAt(n.x+1.4,n.z+1):null}},
 /* Tam's wall: three lots of them, and two pals beside you */
 guard:{begin(J){const g=who('tam')||PL,h=J.h=facade(g.x,g.z,3,60)||facade(g.x,g.z,1,160);J.p=P.wholeHeart({s:h.s,u:h.u,y:h.y},1.4);J.p.settle();J.wave=0;J.gap=5;J.dmg=0;mate('shug',0);mate('deek',1)},
-  tick(J,dt){const h=J.h,l=foes();J.t=[mark(h.x,h.z,'Tam\u2019s wall',2.7),.../* the one at the wall, and any of them still on the way: you can see where they are coming from */l.filter(f=>f.state==='spray'||f.d>12).map(f=>mark(f.x,f.z,'',2.2))];J.part=1-J.dmg/9;let sp=0;for(const f of l)if(f.state==='spray'&&f.jt>0){sp=1;J.dmg+=dt;f.jt=J.dmg>=9?9:Math.min(f.jt,4.4)}if(J.dmg>=9){lose('They got Tam\u2019s wall.');return}
+  tick(J,dt){const h=J.h,l=foes();J.t=[mark(h.x,h.z,'Tam\u2019s wall',2.7),.../* the one at the wall, and any of them still on the way: you can see where they are coming from */l.filter(f=>f.state==='spray'||f.d>12).map(f=>mark(f.x,f.z,f.state==='spray'?'For the wall':'For you',2.2))];J.part=1-J.dmg/14;let sp=0;for(const f of l)if(f.state==='spray'&&f.jt>0){sp=1;J.dmg+=dt;f.jt=J.dmg>=14?9:Math.min(f.jt,4.4)}if(J.dmg>=14){lose('They got Tam\u2019s wall.');return}
     J.line=J.wave&&l.length?sp?'Get them off the wall':`Lot ${J.wave} of 3`:J.wave===3?'':J.wave?'More coming':'Here they come';muster(l,dt,h);
     // two at a time: the rest of a lot is some seconds behind the first pair. From a corner they can walk from, to the wall and to you
     const from=()=>{X.flow.to(PL.x,PL.z);return joined(J.fl,h,X.flow)||joined(J.fl,h)||joined(J.fl,h,null,1)||corner(h.x,h.z,24,62)};if(J.more>0&&(J.mt-=dt)<0){const n=Math.min(2,J.more);J.more-=n;J.mt=7;gang('hibs',n,from(),{r:.8});return}
-    if(l.length||J.more>0)return;if(J.wave===3){win();return}if((J.gap-=dt)>0)return;J.wave++;J.gap=4;J.more=J.wave-1;J.mt=7;const fl=J.fl=new Flow();fl.to(h.x+h.s.nx*1.2,h.z+h.s.nz*1.2,90);gang('hibs',2,from(),{r:.8}).forEach((f,i)=>{if(!i){f.state='spray';f.job=J.p;f.fl=fl}});S.alert(1);HUD.toast(['','First lot.','Second lot. Bigger lads.','Last lot.'][J.wave],1)},
+    if(l.length||J.more>0)return;if(J.wave===3){win();return}if((J.gap-=dt)>0)return;J.wave++;J.gap=4;J.more=J.wave-1;J.mt=7;const fl=J.fl=new Flow();fl.to(h.x+h.s.nx*1.2,h.z+h.s.nz*1.2,90);gang('hibs',2,from(),{r:.8}).forEach((f,i)=>{if(!i){f.state='spray';f.job=J.p;f.fl=fl;f.yours=1}});S.alert(1);HUD.toast(['','First lot.','Second lot. Bigger lads.','Last lot.'][J.wave],1)},
   back:()=>{const n=who('tam');return n?openAt(n.x+1.5,n.z+1):null}},
 /* one big heart in one go */
 big:{begin(J){const g=who('deek')||PL,a=facade(g.x,g.z,3,90,1.2);J.h=a||facade(g.x,g.z,2,130,.6);/* no bigger than the wall is checked for */J.size=a?J.g.size:1.1;J.time=80;J.gap=9;PL.can=100},
@@ -134,9 +134,9 @@ quiet:{begin(J){J.w=0;X.empty=true;J.at=who('tam')||PL},tick(J,dt){const d=far(J
 /* the biggest heart in the town, and then two lots of them to keep off it. Before it is up there is a clock and one pair on their way;
    once it is up nobody is painting any more: what is left is the wall, and them */
 derby:{begin(J){/* the biggest there is room for: a wall that is checked for the very size that is asked of it, or a smaller heart */const L=[J.g.size-.5,1.6,1],w=[()=>facade(70,30,0,100,L[0]),()=>facade(70,30,0,140,L[1]),()=>facade(PL.x,PL.z,2,160,L[2])];for(let i=0;i<3&&!J.h;i++){J.h=w[i]();J.size=L[i]+.5}J.time=140;J.gap=3;J.wave=0;J.up=0;J.more=0;J.dmg=0;PL.can=100;mate('shug',0);mate('deek',1);J.late='The teams are out. Too late.'},
-  tick(J,dt){const h=J.h,l=foes(),d=far(h.x,h.z);J.t=[mark(h.x,h.z,'The big wall',3.4),...l.filter(f=>f.state==='spray'||f.d>12).map(f=>mark(f.x,f.z,'',2.2))];muster(l,dt,h);
+  tick(J,dt){const h=J.h,l=foes(),d=far(h.x,h.z);J.t=[mark(h.x,h.z,'The big wall',3.4),...l.filter(f=>f.state==='spray'||f.d>12).map(f=>mark(f.x,f.z,f.state==='spray'?'For the wall':'For you',2.2))];muster(l,dt,h);
     if(!J.up){J.line='The biggest heart in town';J.hint=d<4.4&&!X.sten&&!l.some(f=>f.d<5)?K('heart','Hold'):'';if(!J.sent&&d<32&&(J.gap-=dt)<0){J.sent=1;gang('hibs',2,corner(h.x,h.z,18,55));S.alert(1)}return}
-    J.hint='';J.part=1-J.dmg/12;let sp=0;for(const f of l)if(f.state==='spray'&&f.jt>0){sp=1;J.dmg+=dt;f.jt=Math.min(f.jt,4.4)}if(J.dmg>=12){lose('They got the big heart.');return}
+    J.hint='';J.part=1-J.dmg/16;let sp=0;for(const f of l)if(f.state==='spray'&&f.jt>0){sp=1;J.dmg+=dt;f.jt=Math.min(f.jt,4.4)}if(J.dmg>=16){lose('They got the big heart.');return}
     const way=()=>{const f=new Flow();f.to(h.x+h.s.nx*1.2,h.z+h.s.nz*1.2,90);return f},wall=f=>{f.state='spray';f.job=J.p;f.fl=J.fl;f.t=0;f.jt=0;/* the man at the wall is left to you: Shug and Deek have their own hands full */f.yours=1};
     // the pair who were on their way already are the first of lot one: the one who is not on you yet turns for the wall
     if(J.up===1){J.up=2;if(l.length){J.wave=1;J.more=1;J.mt=5;J.fl=way();const f=l.find(f=>f.d>7);if(f)wall(f)}}
@@ -146,7 +146,7 @@ derby:{begin(J){/* the biggest there is room for: a wall that is checked for the
     // nobody holds the end of it up: whoever is not here after fifty seconds goes home, and after a hundred so does everybody
     if(l.length){J.wt=(J.wt||0)+dt;if(J.wt>50)for(const f of l)if(f.d>12||J.wt>100)f.run();return}
     if(J.wave===2){win();return}if((J.gap-=dt)>0)return;J.wave++;J.gap=4;J.more=J.wave+2;J.mt=0;J.fl=way();S.alert(1);HUD.toast(['','First lot.','Second lot. The last of them.'][J.wave],1)},
-  heart(J,p,q,quick){if(J.up||Math.hypot(p.px-J.h.x,p.pz-J.h.z)>3.6||q<(quick?.45:.56))return false;p.team='hearts';J.up=1;J.p=p;J.size=0;J.time=999;J.gap=2;J.wt=0;J.done=TILE.name+' is ours';S.good();S.swell&&S.swell(1,6);HUD.toast('Heart up. Now keep them off it.',1);return true},
+  heart(J,p,q,quick){if(J.up||Math.hypot(p.px-J.h.x,p.pz-J.h.z)>3.6||q<(quick?.45:.56))return false;p.team='hearts';J.up=1;J.p=p;J.size=0;J.time=999;J.gap=2;J.wt=0;J.done='Biggest heart in the toon';S.good();S.swell&&S.swell(1,6);HUD.toast('Heart up. Now keep them off it.',1);return true},
   back:()=>{const n=who('kit');return n?openAt(n.x+1.4,n.z+1):null}},
 /* three hearts by Murrayfield, and nobody phones the polis */
 quietly:{begin(J){J.n=0;J.ps=[];PL.heat=0},tick(J,dt){J.t=[];/* only who has his face to you, and nothing in between: a back sees nothing */const near=folk.filter(f=>f.d<11&&Math.sin(f.yaw)*(PL.x-f.x)+Math.cos(f.yaw)*(PL.z-f.z)>.2*f.d&&clear(f.x,f.z,PL.x,PL.z)).length;if(PL.on||X.sten)PL.heat=Math.min(100,PL.heat+dt*(2+near*3.2));J.part=cl(PL.heat/50,0,1);J.line=`${J.n} of 3 hearts. `+(PL.heat>34?'Folk are staring. Walk on':PL.heat>15?'Folk are looking':'Naebody\u2019s bothered');if(PL.heat>=50)lose('Somebody phoned the polis.')},

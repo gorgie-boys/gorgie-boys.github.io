@@ -103,13 +103,13 @@ function pavement(a,b){
   return{p,len,road}}
 
 /* ---------- a mate, cornered ---------- */
-SD.person('sd_gav',{n:'Wee Gav',no:20,met:'Quick mooth. Slow feet.',g:'m',s:.95,b:['Male_Adult_02','Male_Adult_07','Male_Adult_12','Male_Adult_09']});
-const GAV=['Male_Adult_02','Male_Adult_16','Male_Adult_01','Male_Adult_07','Male_Adult_12','Male_Adult_09'];
+SD.person('sd_gav',{n:'Wee Gav',no:20,met:'Quick mooth. Slow feet.',g:'m',s:.95,b:['Male_Adult_02','Male_Adult_07','Male_Adult_12']});
+const GAV=['Male_Adult_02','Male_Adult_07','Male_Adult_12'];
 // not Rab's face, the same one every time you meet him, and from now on nobody's in the street
 const gavFace=()=>{const w=WHO.sd_gav,a=WHO.sd_scarf&&WHO.sd_scarf[1];let b=w[1];if(!b||!ready(b)){b=GAV.find(b=>ready(b)&&b!==a)||GAV.find(ready);if(b)w[1]=b}if(b)mine(b);return b};
 // Gav against the wall, the rest round him in an open half ring with room for a camera in it
 function corner(p){
-  const g=new Fan('hearts',p.x,p.z,'sd_gav',{name:gavFace(),scale:.95,state:'hold',shirt:true});g.calm=1;g.look=p.yaw;g.yaw=p.yaw;g.act='wait';
+  const g=new Fan('hearts',p.x,p.z,'sd_gav',{name:gavFace(),scale:.95,state:'hold',shirt:true});g.calm=1;g.look=p.yaw;g.yaw=p.yaw;g.act='excited';g.p.mood='worry';
   const l=lot(SD.rivals(),p.ring.length,p.ring[0],[YOU,g.p.name]);
   l.forEach((f,i)=>{const q=p.ring[i];f.x=q[0];f.z=q[1];f.look=f.yaw=Math.atan2(p.x-q[0],p.z-q[1]);f.act=i?'taunt':'angry';f.trig=0});
   return{g,l}}
@@ -155,7 +155,7 @@ SD.kind('mate',{
     J.line=l.length?`See them off. ${l.length} left`:'';dots(J,1,l);
     if(d>50&&gap(PL,g)>38&&l.length){if((J.off=(J.off||0)+dt)>9){SD.fail(J,'Ye left him tae it.');return}J.line='Dinnae leave him'}else J.off=0;
     if(l.length){J.w=1.1;return}if((g.state==='down'||g.p&&g.p.fall>.05)&&(J.lie=(J.lie||0)+dt)<8||(J.w-=dt)>0)return;
-    SD.done(J,{pay:7+J.l.length,line:SD.L('mate','win'+laps('mate')%2),npc:g,banner:'Seen off'});g.state='hold';g.stay=1;g.calm=1;g.act='wait';g.leave=0;g.wu=g.tok=0;if(g.p){g.p.fallT=0;g.p.guard=0}g.look=Math.atan2(PL.x-g.x,PL.z-g.z);gavOut={g,t:X.t};
+    SD.done(J,{pay:7+J.l.length,line:SD.L('mate','win'+laps('mate')%2),npc:g,banner:'Seen off'});g.state='hold';g.stay=1;g.calm=1;g.act='wait';g.leave=0;g.wu=g.tok=0;if(g.p){g.p.fallT=0;g.p.guard=0;g.p.mood='smile'}g.look=Math.atan2(PL.x-g.x,PL.z-g.z);gavOut={g,t:X.t};
     // not in your face for the last word: a couple of paces off, so that there is room for a camera
     if(gap(PL,g)<1.9){const a=Math.atan2(g.x-PL.x,g.z-PL.z);for(const o of[0,.6,-.6,1.2,-1.2,2,-2,3]){const u=PL.x+sin(a+o)*2.3,v=PL.z+cos(a+o)*2.3;if(!firm(u,v)||!clear(PL.x,PL.z,u,v))continue;g.state='to';g.to=[u,v];g.then='hold';g.pace=1.7;g.t=0;g.look=a+o+Math.PI;break}}},
   end(J){J.m=null}});

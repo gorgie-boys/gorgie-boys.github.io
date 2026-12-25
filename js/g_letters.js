@@ -260,7 +260,7 @@ function roll(job, st, i0, i1) {
 }
 
 register({id: 'throw', name: 'Bubble writing', w: 3.4, h: 1.2, T: 9, cost: 34, pay: 6, heat: 12, where: 'low', variants: THROW.hearts, rival: 1, plan: throwPlan, paint: sprayThrow,
-  lock: () => SV.hearts.length >= 3 ? '' : 'Claim 3 streets', done: j => `${throwWord('hearts', j.v)}, big and fat.`,
+  lock: () => SV.hearts.length >= 3 || SV.kinds && SV.kinds.throw ? '' : 'Claim 3 streets', done: j => `${throwWord('hearts', j.v)}, big and fat.`,
   icon: '<path fill-rule="evenodd" d="M7.6 3.2h3.4a3.4 3.4 0 0 1 3.4 3.4 3.4 3.4 0 0 1-.7 2.1h1.9a3.6 3.6 0 0 1 3.6 3.6v3.9a4.6 4.6 0 0 1-4.6 4.6h-7A4.6 4.6 0 0 1 3 16.2V7.8a4.6 4.6 0 0 1 4.6-4.6zM8.4 7v2.2h2.4V7zm0 6v3.4h5.2V13z"/>'});
 // The roller slogan is switched off: neighbouring letters can run into each other (the H and E of HEARTS share an upright). ?roller in the address shows it
 if (new URLSearchParams(location.search).has('roller')) register({id: 'roller', name: 'Roller slogan', words: 'Big plain letters, high up', w: 4.4, h: .8, T: 12, cost: 40, pay: 8, heat: 14, price: 30, where: 'high', variants: SLOGANS, plan: rollPlan, paint: roll,

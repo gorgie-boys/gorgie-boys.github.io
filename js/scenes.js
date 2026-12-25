@@ -215,7 +215,7 @@ function build(s,name,o){const key=o.who,nm=WHO[key]?WHO[key][0]:key||'',lines=o
   lines.forEach((l,i)=>{if(B.some(b=>b.li===i))return;const j=B.findIndex(b=>b.li>i),b=c.L(i,'ots');j<0?B.push(b):B.splice(j,0,b)});return B}
 // an empty set: whoever only happens to stand within six metres of the two of you is not there any more when the picture cuts to the film (never one with a
 // place of his own, never a pal or a rival). They have gone on by the time it is over; the street sees to new ones by itself
-function empty(A){const B=A&&A.d<16?A:PL,near=f=>Math.min(Math.hypot(f.x-PL.x,f.z-PL.z),Math.hypot(f.x-B.x,f.z-B.z))<6;for(const f of[...folk])if(!f.keep&&!f.gone&&f.remove&&near(f)){const g=f.grp;f.remove();for(const w of g||[])if(w!==f&&!w.gone&&!w.keep&&near(w))w.remove()}}
+function empty(A){const B=A||PL,near=f=>Math.min(Math.hypot(f.x-PL.x,f.z-PL.z),Math.hypot(f.x-B.x,f.z-B.z))<6;for(const f of[...folk])if(!f.keep&&!f.gone&&f.remove&&near(f)){const g=f.grp;f.remove();for(const w of g||[])if(w!==f&&!w.gone&&!w.keep&&near(w))w.remove()}}
 export function scene(name,o={}){/* one left over from a game that was quit */if(S&&(X.title||!X.on||!(HUD.talking()||X.intro))){stop(1);HUD.hush()}
   if(S||W.room||PL.down>0||!X.cam||!X.G||!X.G.me)return false;const pro=name==='prologue',n=o.npc||npc(o.who),two=!!n&&/^(hibs|celtic)_end$/.test(name)&&!!sat(),A=n&&n.p&&!n.hide&&!two&&n.d<125?n:null,job=name.split('_')[0],own=!pro&&!o.beats&&!o.lines&&'x_'+name+(name==='district'?'_'+TILE.k:'');
   // a talk beside somebody is staged; a word from far off is not (but for the last one of all); a moment of its own needs a scene written for it

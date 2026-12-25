@@ -100,7 +100,7 @@ export function cullPeople(l,cam){EYE.copy(cam.position);if(after.cull&&l===(aft
 // auburn, once
 // who spoke last in a film scene
 let SPK=null;
-const GREY=new Set(['Female_Adult_12','Business_Female_02']),CROP=new Set(['Male_Adult_03']);
+const GREY=new Set(['Female_Adult_12','Business_Female_02']),CROP=new Set(['Male_Adult_03','Male_Adult_05']);
 // the colour of the hair of two men the camera goes close to: yours, and Big Shug's, as grey as his beard is getting
 const OWNHAIR={Male_Adult_10:[.026,.017,.011,.35],Male_Adult_05:[.19,.18,.17,.85]};
 // hair painted on the head shines no more than the strands that lie on it. hr_: how much of this spot is hair: dark, and behind the face or above the forehead (hz: how high that begins on this head)
@@ -180,7 +180,7 @@ export class Person{
     if(this.ownh===OWNHEAD){this.tuft=tufts(S.lod[0],this.mesh,S.m.opacity.map);this.hc.value.set(.015,.0104,.0074,.95);const l=this.mesh.material;l[2]=l[3]}
     this.f0={};for(const n in this.B)if(n.includes('Finger'))this.f0[n]=this.B[n].quaternion.clone();
     if(this.hatted){const sk=this.mesh.skeleton,t=this.hat=new THREE.SkinnedMesh(beanie(name,S.lod[0],sk),wool(HATS2(name,team)));t.castShadow=t.receiveShadow=true;t.frustumCulled=false;t.position.copy(this.mesh.position);t.quaternion.copy(this.mesh.quaternion);this.mesh.parent.add(t);t.bind(sk,this.mesh.bindMatrix)}
-    if(CLUB[team]&&!CLUB[team].bare){const sk=this.mesh.skeleton,k=this.kind=look&&look.sc||(name==='Male_Adult_05'?1:1+Math.floor(Math.random()*2.3)),t=this.scarf=new THREE.SkinnedMesh(drape(name,S.lod[0],sk,k),scarf(team,k));t.castShadow=t.receiveShadow=true;t.frustumCulled=false;t.position.copy(this.mesh.position);t.quaternion.copy(this.mesh.quaternion);this.mesh.parent.add(t);t.bind(sk,this.mesh.bindMatrix);this.ends=[];if(k<3)unthread(this)}
+    if(CLUB[team]&&!CLUB[team].bare){const sk=this.mesh.skeleton,k=this.kind=look&&look.sc||(name==='Male_Adult_05'?1:gloves?2:1+Math.floor(Math.random()*2.3)),t=this.scarf=new THREE.SkinnedMesh(drape(name,S.lod[0],sk,k),scarf(team,k));t.castShadow=t.receiveShadow=true;t.frustumCulled=false;t.position.copy(this.mesh.position);t.quaternion.copy(this.mesh.quaternion);this.mesh.parent.add(t);t.bind(sk,this.mesh.bindMatrix);this.ends=[];if(k<3)unthread(this)}
     this.mix=new THREE.AnimationMixer(this.g);this.act={};this.fem=isFem(name);this.style=this.fem?'walk':Math.random()<.45?'cool':'walk';this.beat=.82+Math.random()*.36;this.does('idle',1)
     this.w={idle:1};this.cur='idle';this.guard=0;this.p={t:9,h:1};this.stag=0;this.fall=0;this.fallT=0;this.lean=0;scene.add(this.root)}
   does(k,w=0){let A=this.act[k];if(!A){const d=DO[k]||DO.idle,c2=clip(d[this.fem]||d[0]);A=this.act[k]=this.mix.clipAction(k in DO&&!HOLD[k]?c2:c2.clone());A.play();A.setEffectiveWeight(w);A.time=Math.random()*c2.duration}return A}
@@ -206,7 +206,7 @@ export class Person{
     this.rot('Spine',-k*.34,(this.p.side||0)*k);this.rot('Neck',-k*.28,0);this.rotY('Spine1',h*.20*k);this.rotY('Head',h*.62*k)}
   update(dt,target,spray){const S=Math.min(1,dt*9);for(const k in this.act){const w=(this.w[k]||0)+((k===this.cur?1:0)-(this.w[k]||0))*S;this.w[k]=w<.004?0:w;this.act[k].setEffectiveWeight(this.w[k])}
     this.p.t+=dt;this.stag=Math.max(0,this.stag-dt*2.2);this.fall=this.fallT>.5?Math.min(1,this.fall+dt/.82):Math.max(0,this.fall-dt/1.75);if(!this.mesh.visible&&!spray&&(this.lag=(this.lag||0)+dt)<.3)return;const D=dt+(this.lag||0);this.lag=0;
-    this.anim(D);if(this.hy&&Math.abs(this.hy)>.02){this.rotY('Neck',this.hy*.35);this.rotY('Head',this.hy*.65)}
+    this.anim(D);if(this.fem&&/^(walk|stroll)$/.test(this.cur)){fist(this.B,'L',.22);fist(this.B,'R',.22)}if(this.hy&&Math.abs(this.hy)>.02){this.rotY('Neck',this.hy*.35);this.rotY('Head',this.hy*.65)}
     const f=this.fall;if(f>0||this.dn)this.drop(f);else{this.tilt.rotation.x=0;this.tilt.position.set(0,0,0)}
     this.reel(D,f);
     // the shoulder goes with the fist and the hips a little; the eyes stay on the man

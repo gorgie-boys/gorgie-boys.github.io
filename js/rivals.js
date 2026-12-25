@@ -318,7 +318,7 @@ function marks(){const G=X.G;if(!G)return;const M=G.marks||(G.marks=[]);M.length
 // who has a Chant Leader singing behind him; and the two big ones stand about in their own colours before the fight as well
 let tk=0;export function tick(dt){if(X.on){fly(dt);can(dt);hunt(dt)}marks();if((tk-=dt)>0)return;tk=.4;let ch=null;
   for(const f of fans){const k=f.kd;if(!k)continue;if(f.state==='spray'&&!k.boss&&k!==KINDS.painter){f.kd=KINDS.painter;f.kind='painter';wear(f.p,f.kd,f.team,f.vv=vary(f.slot||0))}
-    if(f.kd===KINDS.painter&&f.state==='spray'&&f.los&&f.d<13&&!f.jobbed)shy(f);if(k===KINDS.chant&&f.state==='chase')ch=ch||[],ch.push(f)}
+    if(f.kd===KINDS.painter&&f.state==='spray'&&f.los&&f.d<6&&!f.jobbed)shy(f);if(k===KINDS.chant&&f.state==='chase')ch=ch||[],ch.push(f)}
   for(const f of fans)if(f.kd){f.egg=0;if(ch&&f.kd!==KINDS.chant&&f.state==='chase')for(const c of ch)if(c.team===f.team&&Math.hypot(c.x-f.x,c.z-f.z)<14)f.egg=1}
   const J=X.G&&X.G.JB;if(J&&J.npcs)for(const n of J.npcs){const b=BOSS[n.key];if(b&&n.p&&n.p.kd!==KINDS[b]&&SIDE[n.p.team])wear(n.p,KINDS[b],n.p.team)}}
 // for the test page and the next stage: what the pieces weigh

@@ -71,7 +71,7 @@ export function player(dt){{const k=Math.exp(-dt*11);PL.ky=(PL.ky||0)*k;PL.kp=(P
   const v=Math.hypot(PL.vx,PL.vz),ob=PL.bob;if(v>.4)did('walk');if(!(PL.jy>0))PL.bob+=v*dt*Math.PI*stepsPerM(v);if(Math.floor(PL.bob/Math.PI)!==Math.floor(ob/Math.PI)&&v>.6&&!(PL.dash>0)){S.step(run,ground());PL.kp=(PL.kp||0)-(run?.008:.003);PL.ky=(PL.ky||0)+(R()-.5)*(run?.006:.002)}
   puffs(dt,run?-5.5/(1+up('legs')*.3):(PL.block?4:17)*(1+up('legs')*.18));if(PL.hitAt>0){PL.hitAt-=dt;if(PL.hitAt<=0)strike()}
   // hands come up when somebody squares up to you, and go back down after
-  const foe=fans.some(f=>f.state==='chase'&&f.tg===PL&&f.d<5);if(foe)PL.near=X.t;if(!W.room&&!X.empty){if(foe&&PL.mode!=='fists'&&!spray&&!(PL.lock>X.t))PL.mode='fists',PL.auto=1;else if(PL.auto&&PL.mode==='fists'&&X.t-(PL.near||-9)>6){PL.mode='can';PL.auto=0}else if(PL.mode==='none')PL.mode='can'}else PL.mode='none';
+  const foe=fans.some(f=>(f.state==='chase'&&f.tg===PL||f.state==='spray'&&f.yours)&&f.d<5);if(foe)PL.near=X.t;if(!W.room&&!X.empty){if(foe&&PL.mode!=='fists'&&!spray&&!(PL.lock>X.t))PL.mode='fists',PL.auto=1;else if(PL.auto&&PL.mode==='fists'&&X.t-(PL.near||-9)>6){PL.mode='can';PL.auto=0}else if(PL.mode==='none')PL.mode='can'}else PL.mode='none';
   can(dt);PL.buf=Math.max(0,(PL.buf||0)-dt);if(PL.mode==='fists'&&(mouse.l||PL.buf>0)){if(PL.atk>=.3)PL.buf=0;punch(dt)}PL.bt=PL.block?(PL.bt??0)+dt:0;PL.open=Math.max(0,(PL.open||0)-dt)}
 const puffs=(dt,r)=>{PL.st=cl(PL.st+dt*r,0,100);PL.regen=(PL.regen||0)-dt;if(PL.regen<0)PL.hp=Math.min(100,PL.hp+dt*5)};
 // one ring in the middle of the screen, whoever needs it most

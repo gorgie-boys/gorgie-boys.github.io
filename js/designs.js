@@ -215,7 +215,7 @@ const same = s => (s.job ? s.job.kind : KINDS[0]) === (X.job ? KINDS[0] : chosen
 function begin(h) {
   if (X.job) return false;                         // a job always gets the heart
   const no = shut();
-  if (no) { flashRing(); S.tap(); nag(`${no.name} is locked. ${no.lock()}.`); cardT = 2.5; return true; }
+  if (no) { flashRing(); S.tap(); cardT = 2.5; return true; }
   const k = chosen();
   if (!k || !k.plan) return false;
   let job = resume(k, h);

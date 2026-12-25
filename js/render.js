@@ -118,7 +118,7 @@ const fs=(f,u)=>new THREE.ShaderMaterial({vertexShader:V,fragmentShader:f,unifor
 // the picture's samples are then merged once a frame and not twice, and the street behind the hands is never shaded.
 const HAND='.02';
 // how the eye and the film behave, one number for each: how far the eye opens in the shade (how eagerly, and at most how many times)
-const SHADE=[.9,3.2],FILM=[.8,2.4];   // (in a film shot it opens less: a face in the sun must not burn out)
+const SHADE=[.9,3.2],FILM=[.8,1.65];   // (in a film shot it opens less: a face in the sun must not burn out)
 // film shots through a long lens: the street behind whoever is speaking goes soft. The width of the lens in metres (.018 is f/2.8 on a 50 mm);
 // 0 takes it back. Only in true close-ups (under 32 degrees): in wider shots somebody in the middle distance got a stepped outline. Nothing nearer than BEHIND metres past the one it is set on is touched, so a head is sharp from nose to nape.
 const LENS=.018,BEHIND=.35;

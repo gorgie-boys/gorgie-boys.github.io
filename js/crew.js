@@ -108,7 +108,7 @@ export class Fan{
     else if(st==='to'){const tx=this.to[0]-this.x,tz=this.to[1]-this.z,l=Math.hypot(tx,tz);if(l<.5){this.state=this.then||'hold';this.t=0}else this.go(tx,tz,this.pace||1.5,dt)}
     else if(st==='spray2'){const p=this.pal;if(!p||p.state!=='spray'){this.state='wander';this.node=null}else{const tx=p.x+1.2-this.x,tz=p.z+.6-this.z,l=Math.hypot(tx,tz);if(l>1.4)this.go(tx,tz,cl(l*1.3,1.2,3.4),dt);else{this.sp*=.8;if(d<20)this.face(Math.atan2(dx,dz),dt)}}if(los&&d<6)this.alert()}
     else if(st==='spray'){const p=this.job,tx=p.px+p.s.nx*1.05-this.x,tz=p.pz+p.s.nz*1.05-this.z,l=Math.hypot(tx,tz);if(p.team!=='hearts')this.state='wander';else if(l>.7&&(this.t<40||/* never from where he has stuck, streets away */l>4)){/* and he does not stand there for good: the raid would never end */if(this.t>45){this.run();return}const v=this.a;if(l<5||!this.fl||!this.fl.dir(this.x,this.z,v)){v.x=tx;v.z=tz}this.go(v.x,v.z,l>8?3.4:1.8,dt);this.jt=0}else{this.sp=0;this.face(Math.atan2(-p.s.nx,-p.s.nz),dt);this.jt+=dt;const u=p.u+Math.sin(this.jt*5)*.7,y=p.y+Math.sin(this.jt*2.1)*.55;spr=V().set(p.s.ax+p.s.dx*u,y,p.s.az+p.s.dz*u);p.dot(u,y,.09,P.COL[this.team],dt*12);if(this.jt>5){if(this.kd)RV.took(this,p);P.scrub(p,this.team);on.scrubbed(p,this);this.state=this.jobbed?'chase':'wander';this.say()}}
-      if(los&&d<6)this.alert()}
+      if(los&&d<6&&(!this.yours||l>.7&&this.t>=40))this.alert()}
     if(this.state!=='chase'){this.tok=0;this.wu=0;this.mv=null}
     this.x+=this.kx*dt;this.z+=this.kz*dt;this.kx*=Math.exp(-dt*7);this.kz*=Math.exp(-dt*7);
     for(const f of fans)if(f!==this&&f.state!=='down'&&st!=='down'){const ex=this.x-f.x,ez=this.z-f.z,l=Math.hypot(ex,ez);if(l<.62&&l>.001){this.x+=ex/l*(.62-l)*.5;this.z+=ez/l*(.62-l)*.5}}

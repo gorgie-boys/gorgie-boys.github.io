@@ -5,7 +5,7 @@ import {W,H,cell,mb,MAT as M} from './world.js';
 import {zoneAt} from './stone.js';
 import {T as TILE} from './tile.js';
 import {close,inCastle} from './castle.js';
-const WHITE=[.56,.56,.53],YEL=[.50,.33,.035],PRIM=[.53,.42,.12],RED=[.36,.05,.045],TINT=[.115,.052,.045],Y0=-.106,UV=[0,0,1,0,1,1,0,1];
+const WHITE=[.56,.56,.53],YEL=[.50,.33,.035],PRIM=[.53,.42,.12],RED=[.22,.028,.024],TINT=[.115,.052,.045],Y0=-.106,UV=[0,0,1,0,1,1,0,1];
 // no painted bays on the setts before St Giles' west door
 const QUIET=[[2612,-1210,34]],quiet=(x,z)=>QUIET.some(p=>Math.hypot(x+TILE.o[0]-p[0],z+TILE.o[1]-p[1])<p[2]);
 const DROP=.105,HALF=1.25,FLARE=.9;let drops=new Map();

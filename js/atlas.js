@@ -230,6 +230,7 @@ function icon(c,ic,x,y,u,col){c.save();c.translate(x,y);c.scale(u,u);c.lineJoin=
 const font=(c,wt,sz)=>{const f=`${wt} ${Math.round(sz*dpr*10)/10}px Heros,Arial,sans-serif`;if(f!==lastF){c.font=f;lastF=f}};
 // a strip of the game's own: white on black, white on maroon
 function strip(c,t,x,y,bg,fg,put,sz=12,force=0,try1=0){const u=dpr;font(c,700,sz);if('letterSpacing' in c)c.letterSpacing='0px';const w=c.measureText(t).width+12*u,h=(sz+9)*u;let ok=0;for(const o of try1?AWAY:HERE){const X=x+o[0]*(w/2+14*u),Y=y+o[1]*u,b=[X-w/2,Y-h/2,X+w/2,Y+h/2];if(!force&&hits(put,b))continue;put.push(b);x=X;y=Y;ok=1;c.fillStyle=bg;c.fillRect(b[0],b[1],w,h);break}if(!ok)return 0;c.fillStyle=fg;c.fillText(t,x,y+.5*u);return 1}
+const tie=(c,a,b,put,u)=>{const r=put[put.length-1];c.save();for(const q of put)if(q!==r&&!(a>q[0]&&a<q[2]&&b>q[1]&&b<q[3])){c.beginPath();c.rect(0,0,cw,ch);c.rect(q[0],q[1],q[2]-q[0],q[3]-q[1]);c.clip('evenodd')}c.beginPath();c.moveTo(a,b);c.lineTo(Math.max(r[0],Math.min(r[2],a)),Math.max(r[1],Math.min(r[3],b)));c.strokeStyle=MAROON;c.lineWidth=1.8*u;c.stroke();c.restore()};
 const HERE=[[0,0]],AWAY=[[0,0],[0,-30],[0,30],[-1,0],[1,0],[0,-54],[0,54],[1,-30],[-1,-30]];
 // one name off the sheet, with its small drawing. `sure`: the drawing goes on even when there is no room for the words
 function name(c,l,x,y,put,sure){const u=dpr;font(c,l.wt||700,l.sz);if('letterSpacing' in c)c.letterSpacing=l.caps?(l.caps*l.sz*.09*u)+'px':'0px';
@@ -253,7 +254,7 @@ function paint(){dirty=0;const c=cx,u=dpr,kk=v.k*u,x0=v.x-cw/2/kk,z0=v.z-ch/2/kk
   put.push([mx-11*u,my-11*u,mx+11*u,my+11*u]);for(const t of tg){const[a,b]=S(t.x+ox,t.z+oz);put.push([a-9*u,b-9*u,a+9*u,b+9*u])}
   // your own name first, then whoever has something for you, each where there is room: names on top of each other cannot be read
   {const up=!tg.some(t=>{const[a,b]=S(t.x+ox,t.z+oz);return Math.hypot(a-mx,b-my)<70*u&&b<=my+6*u}),you=f=>strip(c,'You',mx,my+(up?-26:24)*u,'#fff',MAROON,put,13,f,1);you(0)||you(1);
-    for(const t of[...tg].sort((a,b)=>!!a.done-!!b.done)){if(!t.label)continue;const[a,b]=S(t.x+ox,t.z+oz);if(a<0||a>cw||b<0||b>ch)continue;const by=Math.hypot(a-mx,b-my)<70*u;if(by&&v.k<.2)continue;strip(c,t.label+(t.title&&!t.done&&v.k>=.45?': '+t.title:''),a,b+(by&&b>my+6*u?22:-22)*u,t.done?'#fff':MAROON,t.done?'#000':'#fff',put,12,0,1)}}
+    for(const t of[...tg].sort((a,b)=>!!a.done-!!b.done)){if(!t.label)continue;const[a,b]=S(t.x+ox,t.z+oz);if(a<0||a>cw||b<0||b>ch)continue;const by=Math.hypot(a-mx,b-my)<70*u;if(by&&v.k<.2)continue;strip(c,t.label+(t.title&&!t.done&&v.k>=.45?': '+t.title:''),a,b+(by&&b>my+6*u?22:-22)*u,t.done?'#fff':MAROON,t.done?'#000':'#fff',put,12,0,1)&&tie(c,a,b,put,u)}}
   for(const l of D.lab)if(l.ic==='heart'){const[a,b]=S(l.x,l.z);if(a<-60*u||a>cw+60*u||b<-20*u||b>ch+20*u)continue;name(c,l,a,b,put,1)}
   // the pubs: close to, they go on first and the names find room round them; from far off, only where there is room left
   const near=v.k>=.6,low=sore(),pints=()=>{for(const p of thin()){const x=(p.x-x0)*kk,y=(p.z-z0)*kk;if(p===low||x<-9*u||x>cw+9*u||y<-9*u||y>ch+9*u)continue;const b=[x-6*u,y-8*u,x+6*u,y+8*u];if(!near&&hits(put,b))continue;put.push(b);icon(c,'pint',x,y,u,beer(p))}};

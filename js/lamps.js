@@ -7,7 +7,7 @@ import {G,box,cyl,lathe,clear} from './kit.js';
 import {close,inCastle} from './castle.js';
 import {tramPoles} from './tram.js';
 const J=a=>mergeGeometries(a),V2=(x,y)=>new THREE.Vector2(x,y);
-const GAL=[.33,.345,.355],LED=[.20,.21,.22],PALE=[.74,.73,.68],TRAM=[.075,.088,.100],BLK=[.017,.018,.020],DARK=[.045,.05,.058],DOOR=[.11,.115,.12];
+const GAL=[.20,.21,.217],LED=[.20,.21,.22],PALE=[.74,.73,.68],TRAM=[.075,.088,.100],BLK=[.017,.018,.020],DARK=[.045,.05,.058],DOOR=[.11,.115,.12];
 // a tube through points that lie in the plane of the arm
 const tube=(P,r,c,n=6,rg=45)=>{const R=i=>Array.isArray(r)?r[i]:r,f=P.map((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[-(b[1]-a[1])/l,(b[0]-a[0])/l]}),p=[],q=[],at=(i,j)=>{const t=j/n*Math.PI*2,x=f[i][0]*Math.cos(t),y=f[i][1]*Math.cos(t),z=Math.sin(t);p.push(P[i][0]+x*R(i),P[i][1]+y*R(i),z*R(i));q.push(x,y,z)};
   for(let i=0;i<P.length-1;i++)for(let j=0;j<n;j++){at(i,j);at(i,j+1);at(i+1,j+1);at(i,j);at(i+1,j+1);at(i+1,j)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(q,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(p.length/3*2),2));return G(g,c,0,rg)};

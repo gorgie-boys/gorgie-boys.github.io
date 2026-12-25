@@ -26,6 +26,7 @@ float off_(highp sampler2DShadow m,float s,vec3 a,vec2 ga,float D,vec3 P){vec3 p
   float w=pc3(shC,p.xy,p.z-${SOFT.toFixed(1)}/sqrt(shK[2].z),vec2(0.));if(w>.999)return s;if(w<.001)return 0.;
   p=(shM[1]*vec4(P,1.)).xyz;if(max(abs(p.x-.5),abs(p.y-.5))>.49)return s;p.z-=${SOFT.toFixed(1)}/sqrt(shK[1].z);const vec2 o=vec2(1.5,-1.5)/${S}.;
   float v=.25*(pc3(shB,p.xy+o.xx,p.z,vec2(0.))+pc3(shB,p.xy+o.xy,p.z,vec2(0.))+pc3(shB,p.xy+o.yx,p.z,vec2(0.))+pc3(shB,p.xy+o.yy,p.z,vec2(0.))),f=pc5(m,a.xy,a.z-${SOFT.toFixed(1)}/sqrt(D),ga);
+  if(f<.5){p.z+=${(SOFT-.5).toFixed(1)}/sqrt(shK[1].z);v=min(v,pc3(shB,p.xy,p.z,vec2(0.)));}
   return mix(v,min(v,f),smoothstep(.6,.85,v))*min(1.,(s+.02)/(f+.02));}
 #define OFF_(i,T,s) off_(T,s,p,g,shK[i].z,wP+N*(shK[i].x*k))
 #else
