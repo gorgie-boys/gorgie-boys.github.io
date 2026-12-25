@@ -13,7 +13,7 @@ function sheet(){const c=document.createElement('canvas');c.width=c.height=1024;
   const g=x.createLinearGradient(0,0,512,640);g.addColorStop(0,'#2a2f2d');g.addColorStop(.5,'#212624');g.addColorStop(1,'#1b1f1e');x.fillStyle=g;x.fillRect(0,0,512,640);for(let i=0;i<5;i++){x.strokeStyle=i%2?'#141816':'#454e4a';x.lineWidth=5;x.strokeRect(5+i*6,5+i*6,502-i*12,630-i*12)}
   for(let i=0;i<900;i++){x.fillStyle=`rgba(${Math.random()<.5?'120,140,128':'20,24,22'},.05)`;x.beginPath();x.arc(Math.random()*512,Math.random()*640,4+Math.random()*26,0,7);x.fill()}
   x.save();x.translate(256,128);for(let i=0;i<34;i++){x.save();x.rotate(i/34*6.283);x.fillStyle=i%2?'#4a544f':'#38413d';x.beginPath();x.ellipse(52,0,15,6.5,.7,0,7);x.fill();x.restore()}x.fillStyle='#4a544f';x.beginPath();x.moveTo(0,30);x.bezierCurveTo(-52,-4,-26,-42,0,-16);x.bezierCurveTo(26,-42,52,-4,0,30);x.fill();x.strokeStyle='#2f3533';x.lineWidth=3;x.stroke();x.restore();
-  const T=[['ERECTED BY',24],['THE HEART OF MIDLOTHIAN',30],['FOOTBALL CLUB',30],['TO THE MEMORY OF',24],['THEIR PLAYERS AND MEMBERS',27],['WHO FELL IN THE GREAT WAR',27],['1914 \u2013 1918',27]];T.forEach(([t,s],i)=>{font(x,s);const y=236+i*50;x.fillStyle='#262c2a';x.fillText(t,258,y+2,430);x.fillStyle='#5f6a63';x.fillText(t,256,y,430)});
+  const T=[['ERECTED BY',24],['THE HEART OF MIDLOTHIAN',30],['FOOTBALL CLUB',30],['TO THE MEMORY OF',24],['THEIR PLAYERS AND MEMBERS',27],['WHO FELL IN THE GREAT WAR',27],['1914 \u2013 1919',27]];T.forEach(([t,s],i)=>{font(x,s);const y=236+i*50;x.fillStyle='#262c2a';x.fillText(t,258,y+2,430);x.fillStyle='#5f6a63';x.fillText(t,256,y,430)});
   // the dial, 512 square
   dial(x);
   // a wreath of poppies

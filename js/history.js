@@ -107,6 +107,8 @@ function shape(p,i){let s=i*7919+13;const rn=()=>(s=(s*16807)%2147483647)/214748
 function build(){if(!PQ.length)return;PQ.forEach(shape);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(VP,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(VN,3));g.setAttribute('color',new THREE.Float32BufferAttribute(VC,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(VP.length/3*2),2));g.setIndex(VI);g.computeBoundingSphere();g.computeBoundingBox();
   const m=new THREE.Mesh(g,MAT.paint);m.name='lore';m.receiveShadow=true;m.castShadow=false;m.matrixAutoUpdate=false;m.userData.noocc=1;G.scene.add(m);G.loreMesh=m;VP.length=VN.length=VC.length=VI.length=0}
 /* ---------- reading one ---------- */
+// lore.js is typed with a plain apostrophe and a hyphen in scores and dates; on the plaque they are printed like every other word of the game
+const neat=s=>s.replace(/'/g,'\u2019').replace(/(\d)-(\d)/g,'$1\u2013$2');
 const CSS=`#lore{position:absolute;left:50%;bottom:calc(150*var(--u));width:min(88vw,calc(660*var(--u)));transform:translateX(-50%);display:none}#lore.on{display:block}
 #lore b{display:block;width:max-content;max-width:100%;background:var(--o);color:#fff;font-size:calc(42*var(--u));line-height:.95;letter-spacing:-.045em;padding:calc(8*var(--u)) calc(18*var(--u)) calc(12*var(--u))}
 #lore span{display:flex;width:max-content;max-width:100%}#lore i,#lore em{font-style:normal;font-size:calc(17*var(--u));padding:calc(4*var(--u)) calc(18*var(--u)) calc(5*var(--u));background:var(--k);color:#fff1cf}#lore em{background:#fff;color:#000}#lore em:empty{display:none}
@@ -120,7 +122,7 @@ function card(){const s=document.createElement('style');s.textContent=CSS;docume
   const stop=(e,all)=>{if(!on||performance.now()-tOn<250)return;shut();if(all||e.target.closest&&e.target.closest('b[data-k]')){e.stopImmediatePropagation();e.preventDefault()}};addEventListener('mousedown',e=>stop(e,1),true);addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')stop(e)},true)}
 // the first reading of each counts: a pound, as a thank-you
 function read(p){const t=performance.now();if(on){if(t-tOn>250)shut();return}if(t-tOff<250||!el)return;const q=p.q,L=read9(),first=!L[q[0]];on=p;tOn=t;sx=PL.x;sz=PL.z;if(first){L[q[0]]=1;SV.quid+=1;save();S.coin()}else S.pick();
-  el.children[0].textContent=q[1];const r=el.children[1].children;r[0].textContent=q[2];r[1].textContent=(first?'+\u00a31  ':'')+tally();el.children[2].textContent=q[3];el.className='';void el.offsetWidth;el.className='on'}
+  el.children[0].textContent=neat(q[1]);const r=el.children[1].children;r[0].textContent=neat(q[2]);r[1].textContent=(first?'+\u00a31  ':'')+tally();el.children[2].textContent=neat(q[3]);el.className='';void el.offsetWidth;el.className='on'}
 export function shut(){if(!on)return;on=null;tOff=performance.now();el.className=''}
 // the one you are standing in front of and looking at
 function facing(){if(on||W.room||BK.on||PL.down>0||X.shot||X.talk||X.intro||!PQ.length||fans.some(f=>f.state==='chase'&&f.tg===PL&&f.d<9))return null;const e=X.cam.matrixWorld.elements;let best=null,bd=1e9;
@@ -131,6 +133,6 @@ export function pick(o){if(on)return AWAY;const p=facing();return p&&(!o||p.d<2.
 export function tick(){if(on&&(!X.on||PL.down>0||HUD.talking()||X.shot||X.intro||W.room||Math.hypot(PL.x-on.x,PL.z-on.z)>7||Math.hypot(PL.x-sx,PL.z-sz)>2.5||performance.now()-tOn>45000))shut()}
 /* ---------- the big map: the ones you have read by name, the ones you have not as a faint mark when you are within 150 m ---------- */
 function marks(add,labs){for(let i=labs.length-1;i>=0;i--)if(/^lore/.test(labs[i].k)){labs[i].e.remove();labs.splice(i,1)}const L=read9();
-  for(const p of PQ){const f=L[p.id];if(!f&&Math.hypot(p.x-PL.x,p.z-PL.z)>150)continue;const l=add(f?p.q[1]:'?',p.x,p.z,2.2,f?'lore':'lore un',f?96:60);if(!f)l.e.style.pointerEvents='none'}}
+  for(const p of PQ){const f=L[p.id];if(!f&&Math.hypot(p.x-PL.x,p.z-PL.z)>150)continue;const l=add(f?neat(p.q[1]):'?',p.x,p.z,2.2,f?'lore':'lore un',f?96:60);if(!f)l.e.style.pointerEvents='none'}}
 export function init(g){G=g;const hid=[],t0=performance.now();try{G.scene.traverse(o=>{if((o.isSkinnedMesh||o.userData.dyn)&&o.visible){o.visible=false;hid.push(o)}});eyes();place();RT.dispose();DM.dispose()}catch(e){console.error(e)}aim(0,0,0);ALL.length=0;for(const o of hid)o.visible=true;build();card();G.loreStat={ms:Math.round(performance.now()-t0),looks,eye};G.lore=()=>tally()+'. ';G.loreMarks=marks;
   G.loreList=()=>PQ.map(p=>({id:p.id,x:+p.x.toFixed(2),y:+p.y.toFixed(2),z:+p.z.toFixed(2),nx:+p.nx.toFixed(3),nz:+p.nz.toFixed(3),post:p.post,moved:+p.moved.toFixed(1)}));G.loreMiss=MISS;G.loreRead=i=>read(PQ[i]);G.loreShut=shut;G.loreOpen=()=>on&&on.id}

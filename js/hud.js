@@ -11,7 +11,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 let C,G,PL,BK,SV,u=1,el={},t0=0;
 /* ---------- keys ---------- */
 // what each key does out of the box; the rest of the game only ever hears these names, whatever you have moved them to
-export const KEYS=[['fwd','KeyW','Walk'],['left','KeyA','Left'],['back','KeyS','Back'],['right','KeyD','Right'],['run','ShiftLeft','Run'],['heart','KeyF','Quick heart (hold)'],['use','KeyG','Talk, take, use'],['swap','KeyQ','Can or fists'],['shake','KeyR','Shake the can'],['shove','KeyE','Shove'],['step','Space','Sidestep'],['bike','KeyB','Bike on and off'],['view','KeyV','Change the view'],['map','KeyM','Map'],['leave','KeyX','Say no, give up a job (hold)'],['pause','KeyP','Pause']];
+export const KEYS=[['fwd','KeyW','Walk'],['left','KeyA','Left'],['back','KeyS','Back'],['right','KeyD','Right'],['run','ShiftLeft','Run'],['heart','KeyF','Paint a heart (hold)'],['use','KeyG','Talk, take, use'],['swap','KeyQ','Can or fists'],['shake','KeyR','Shake the can'],['shove','KeyE','Shove'],['step','Space','Sidestep'],['bike','KeyB','Bike on and off'],['view','KeyV','Change the view'],['map','KeyM','Map'],['leave','KeyX','Say no, give up a job (hold)'],['pause','KeyP','Pause']];
 const DEF=Object.fromEntries(KEYS.map(k=>[k[0],k[1]]));
 export const canon=code=>{const b=SV.set.bind||{};for(const a in b)if(b[a]===code)return DEF[a];for(const a in b)if(DEF[a]===code&&b[a]!==code)return'';return code==='ArrowUp'?'KeyW':code==='ArrowDown'?'KeyS':code==='ArrowLeft'?'KeyA':code==='ArrowRight'?'KeyD':code};
 const NAME={ShiftLeft:'Shift',ShiftRight:'Right Shift',Space:'Space',ArrowUp:'\u2191',ArrowDown:'\u2193',ArrowLeft:'\u2190',ArrowRight:'\u2192',ControlLeft:'Ctrl',AltLeft:'Alt',Enter:'Enter',Backquote:'`',CapsLock:'Caps'};
@@ -94,7 +94,7 @@ function map(){const mv=W.room?'none':'';if(el.mp.style.display!==mv)el.mp.style
   x.restore();x.save();x.scale(k,k);x.fillStyle='#fff';x.strokeStyle='#0a0a0a';x.lineWidth=5;x.lineJoin='miter';x.beginPath();x.moveTo(m,m-10);x.lineTo(m+7,m+8);x.lineTo(m-7,m+8);x.closePath();x.stroke();x.fill();x.restore();
   const a=PL.yaw-Math.PI/2,ax=Math.cos(a),ay=Math.sin(a),R=80*u/Math.max(Math.abs(ax),Math.abs(ay));el.mn.style.transform=`translate(${ax*R}px,${ay*R}px)`}
 /* ---------- every frame ---------- */
-const BAR={hp:['Health','#fff'],st:['Puff','#fff'],can:['Paint','#d0103c'],heat:['Police','#4b9dff']};let bv={},ht=0,cash=-1,cashV=0;
+const BAR={hp:['Health','#fff'],st:['Puff','#fff'],can:['Paint','#d0103c'],heat:['Polis','#4b9dff']};let bv={},ht=0,cash=-1,cashV=0;
 export function tick(dt){t0+=dt;
   if(bt>0){bt-=dt;if(bt<=0)el.ban.className=''}if((bt<=0||bh)&&!T&&wait.length){const w=wait.shift();toast(...w)}if(mt>0&&(mt-=dt)<=0)unmeet();
   for(const d of[...el.tos.children])if((d.life-=dt)<0)d.remove();
