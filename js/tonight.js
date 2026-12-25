@@ -1,5 +1,5 @@
 // The add-ons. Each is fetched on its own once the game itself is in, so one that is missing, does not parse or throws is left out and named in PLUG.dead.
 // ?plain in the address leaves them all out.
 import {dead} from './plug.js';
-const LIST=[];
+const LIST=['screen','score','swag','birds','about','photo','tally','season'];
 if(!new URLSearchParams(location.search).has('plain'))for(const m of LIST)import(`./${m}.js`).catch(e=>{dead.push(m+': '+(e&&e.message||e))});
