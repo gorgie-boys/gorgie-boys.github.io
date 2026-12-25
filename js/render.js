@@ -114,6 +114,10 @@ const fs=(f,u)=>new THREE.ShaderMaterial({vertexShader:V,fragmentShader:f,unifor
 const HAND='.02';
 // how the eye and the film behave, one number for each: how far the eye opens in the shade (how eagerly, and at most how many times)
 const SHADE=[.9,3.2];
+// the brightest things (cloud, a white van in the sun) go up to white: .07 more, from .76 of white on, so that a sunlit face is left alone
+const WHITE='.07';
+// how dark the corners of the picture go
+const CORNER='.26';
 export class Finish{
   constructor(r){this.r=r;this.k=1;const flt=r.extensions.has('EXT_color_buffer_float'),o=flt?{type:THREE.HalfFloatType,format:THREE.RGBFormat,internalFormat:'R11F_G11F_B10F'}:{type:THREE.HalfFloatType},no={depthBuffer:false};this.o=o;
     const ask=new URLSearchParams(location.search).get('taa');this.st=(ask?ask==='1':!LITE)?new Steady(fs):null;this.movers=[];this.a=new THREE.WebGLRenderTarget(4,4,{...o,samples:this.st?0:LITE?2:4});this.a.depthTexture=new THREE.DepthTexture(4,4,THREE.UnsignedIntType);
@@ -161,8 +165,8 @@ export class Finish{
        float mb=smoothstep(.0006,.0035,length(vel));if(mb>0.&&hand<.5){vec3 s=c;float w=1.;float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;for(int i=-4;i<=4;i++){vec2 q=u+vel*(float(i)+j)/9.;float k=hands>.5?1.-step(texture2D(d,q).x,${HAND}):1.;s+=min(texture2D(t,q).rgb,vec3(12.))*k;w+=k;}c=mix(c,s/w,mb);}else mb=0.;
        vec3 nb=(texture2D(t,u+vec2(px.x,0.)).rgb+texture2D(t,u-vec2(px.x,0.)).rgb+texture2D(t,u+vec2(0.,px.y)).rgb+texture2D(t,u-vec2(0.,px.y)).rgb)*.25;c=max(c+clamp((c0-nb)*edge*(1.-mb),-.2*(c0+nb),.2*(c0+nb)),0.);
        // the wall's corner shading belongs to the wall, never to the hand in front of it
-       c*=mix(1.,texture2D(ao,u).r,.92*(1.-hand));c+=texture2D(bl,u).rgb*.05;c*=exposure;vec2 q=v-.5;c*=1.-(lens>0.?.62*smoothstep(.35,1.25,r2):dot(q,q)*.4);c=agx(c);
-       if(lens>0.){float l=dot(c,vec3(.25,.65,.1));c=mix(vec3(l),c,.95);c=mix(c,c*vec3(.995,1.,1.0),1.-l);c*=1.-.03*smoothstep(.8,1.,l);c=clamp((c-.010)*1.085,0.,1.);
+       c*=mix(1.,texture2D(ao,u).r,.92*(1.-hand));c+=texture2D(bl,u).rgb*.05;c*=exposure;vec2 q=v-.5;c*=1.-(lens>0.?${CORNER}*smoothstep(.35,1.25,r2):dot(q,q)*.4);c=agx(c);
+       if(lens>0.){float l=dot(c,vec3(.25,.65,.1));c=mix(vec3(l),c,.95);c=mix(c,c*vec3(.995,1.,1.0),1.-l);c*=1.+${WHITE}*smoothstep(.76,.96,l);c=clamp((c-.010)*1.085,0.,1.);
         // deeper shade and mid tones, the lights left alone: measured against photographs of the same streets
         c-=tone.x*c*(1.-c)*(1.-c)*(1.-c);l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,tone.y);c*=mix(vec3(.984,1.004,.990),vec3(1.),smoothstep(.35,.70,l));}
        c=mix(c,vec3(dot(c,vec3(.3,.6,.1)))*vec3(1.1,.7,.7),hurt*.5*smoothstep(.1,.7,length(q)));float gl=dot(c,vec3(.3,.6,.1));c+=(h(floor(gl_FragCoord.xy/1.5))-.5)*mix(.020,.007,smoothstep(0.,.6,gl))*(lens>0.?1.:.5)*grain;
