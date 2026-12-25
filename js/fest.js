@@ -18,7 +18,8 @@ import * as SELF from './fest.js';
 // The packages that are switched on.
 // ids: 'acts1', 'acts2', 'dress', 'flyer', 'play'. To try one before it is on: ?packs=flyer,dress or ?packs=all in the address.
 // ?fest=flyer loads that one and nothing else, whatever is switched on: that is how to see what one of them costs.
-export const ON = ['acts1', 'acts2', 'dress', 'flyer', 'play'];
+// Empty until the festival has been played in the full game: with nothing on and nothing asked for, init says no and the game is as it was before.
+export const ON = [];
 const PACKS = {acts1: 'festacts1', acts2: 'festacts2', dress: 'festdress', flyer: 'festflyer', play: 'festplay'};
 const QS = new URLSearchParams(location.search), TEST = QS.has('test'), MARK = QS.has('festmark');
 const names = k => (QS.get(k) || '').split(',').filter(Boolean), asked = names('packs'), only = QS.has('fest') ? names('fest') : null;
@@ -595,6 +596,7 @@ async function packs() {
 export async function init(g, c) {
   if (up) return true;
   if (!TILE || !g || !c) return false;
+  if (!MARK && !Object.keys(PACKS).some(wanted)) return false;     // nothing is switched on: no crowds, no thinning, no prompts
   G = g; SV = c.SV; bubble_ = c.bubble; toast_ = c.toast; save_ = c.save; old = c.old || null;
   findPlaces();
   G.fest = SELF;

@@ -1,4 +1,4 @@
-NOT READY: not played. All five parts of the festival are switched on, but the full game has never been run with them (no game browser came free), and on the plain test page they cost more than the design allows.
+NOT READY: not played. The festival has never been run in the full game (no game browser came free), so all five of its parts are switched off; merged as it is, a player sees the game exactly as on main.
 
 # HANDOVER: mac/fringe
 
@@ -6,25 +6,50 @@ Job: more of the Fringe: flyerers and street performers where they would really 
 
 ## State at this push
 
-The branch holds the latest `main` (69ec5fc). On top of it: the core (`js/fest.js`), the five packages, and five short hooks in `js/fringe.js`.
+The branch holds the latest `main` (f1a1590). On top of it: the core (`js/fest.js`), five packages, and five short hooks in `js/fringe.js`.
 
-To merge without a player seeing anything new: `export const ON = [];` near the top of `js/fest.js`. To leave out one part, take its id out of that list. The parts do not need one another.
+`export const ON = [];` near the top of `js/fest.js` is the switch. To see everything without changing a file: `?packs=all` in the address. To switch it on for players: `export const ON = ['acts1', 'acts2', 'dress', 'flyer', 'play'];`. The parts do not need one another, but they have only been tried all together or one at a time, never some without others: without `acts1` the bandstand has benches and no piper.
 
-## Built and switched on (seen on a plain test page only, not in the game)
+New at this push: with `ON` empty the core now says no at once (one line in `init`). Before, an empty list still put groups of people about at each place, because the judges' mends had moved those people into the core.
 
-- `acts1`: fire juggler on a tall unicycle (West Parliament Square), escape artist and silver statue (the Mound), magician (High Street), piper (the bandstand in West Princes Street Gardens).
-- `acts2`: string quartet and a poet with a typewriter (Grassmarket), caricaturist (the Mound), five singers (Hunter Square), one-man band (George Square), silent disco tour (walks the High Street).
+## Finished and working in the game as a player gets it
+
+Nothing new. The hooks and the core are there and idle.
+
+## Built, seen on a plain test page only, and SWITCHED OFF
+
+- `acts1`: fire juggler on a tall unicycle (West Parliament Square, Bristo Square), escape artist and silver statue (the Mound), magician (High Street), piper (the bandstand in West Princes Street Gardens).
+- `acts2`: string quartet and a poet with a typewriter (Grassmarket; a quartet in St Andrew Square too), caricaturist (the Mound, Bristo Square), five singers (Hunter Square), one-man band (George Square), silent disco tour (walks the High Street).
 - `flyer`: people with flyers who step into your way, pitch, walk two steps with you and give up; the card of the show you took; six different shows give £10 once; paper on the ground and round the bins (not on a phone).
-- `dress`: posters, flags, venue boards, box offices with queues, stalls that sell, two tents you can walk into on the Meadows, a ticket caravan, deckchairs, the bandstand's benches and banner.
+- `dress`: posters on both faces of railings and boards, flags, venue boards, box offices with queues, stalls that sell, two tents you can walk into on the Meadows, a ticket caravan, deckchairs, the bandstand's benches and banner. It also reprints the posters of the older High Street drums and boards in the same style.
 - `play`: hide from police or rivals in an audience; a performer's circle you must not ride through; people who drift up and away; a murmur, claps and laughs near a crowd; one line the first time you come to a place; all six main places give £10 once.
 
 All shows, venues, acts and people are invented. The six acts already on the High Street are as they were.
 
-Address switches: `?oldfringe` (`js/fest.js` is not fetched: main's behaviour), `?fest=flyer` (that part and nothing else), `?packs=flyer,dress` or `?packs=all` (adds parts that are off), `?festmark` (a post at each place and pitch).
+Address switches: `?packs=all` or `?packs=flyer,dress` (adds parts that are off), `?fest=flyer` (that part and nothing else), `?oldfringe` (`js/fest.js` is not even fetched), `?festmark` (a post at each place and pitch).
 
-## Half done and switched off
+Left out of the design: the queues do not move up; nothing steams over the soup; no steward and no bollards; no flags in St Andrew Square.
 
-Nothing is switched off. Left out: the queues do not move up; nothing steams over the soup; the steward and the bollards of the design were dropped.
+## Still open, worst first
+
+1. (major) Never run in the full game. Unproved there: page errors, a saved game loading, the High Street story jobs, Gorgie (0_0), a real police chase into a crowd, the real bike at a circle, sound by ear, the phone, Safari, frame times. See TO BE PLAYED.
+2. (major) The cost at the places. Plain page, best of 5, milliseconds a picture, `?oldfringe` then festival, two pairs some minutes apart on a busy Mac:
+
+| place | pair 1 | pair 2 | triangles | people |
+|---|---|---|---|---|
+| West Parliament Square | 9.9 to 18.0 | 6.3 to 17.8 | 462,000 to 723,000 | 180 to 234 |
+| the Mound | 7.4 to 10.6 | 5.5 to 8.4 | 403,000 to 532,000 | 89 to 112 |
+| the quartet | 10.8 to 15.3 | 11.0 to 12.9 | 434,000 to 558,000 | 88 to 104 |
+| the magician | 12.3 to 12.1 | 9.4 to 15.3 | 489,000 to 612,000 | 193 to 245 |
+| far from every place | 6.8 to 7.3 | 6.1 to 6.2 | the same | the same |
+
+   Of that, script: West Parliament Square 0.6-0.9 to 3.9-4.4 ms, the Mound 0.4-0.6 to 1.5-2.3 ms. West Parliament Square needs work first. The phone is undecided: one pair showed no rise, the other did (Mound 4.9 to 10.1, West Parliament Square 7.0 to 10.1).
+3. (major, `flyer`) Of three people with flyers at the Mound, the one who talks to you is still the plain far-off figure at 1.6 m: blurred face, arms hanging, nothing held out (`handover/flyerers-fault.jpg`). Seen in every run. `pose()` in `js/festflyer.js` skips such figures. Cause not proved: either all ten places for whole bodies are taken and `js/folk.js` (lines 219 and 220) never gives one back for somebody nearer, or the body is not loaded yet and `lend()` (line 43) returns without one. A phone gives only three people whole bodies, so expect it more there.
+4. (minor, `acts1`) The acts draw their lines at random with no memory: in one walk the magician said the same line three times, and the escape artist ended two shows running with the same one. `patter()` in `js/fest.js` does it right.
+5. (minor, `acts1`, `dress`) 18 stiff lines in `js/festacts1.js` without contractions ("And that is why I do not own a bike lock."), and one in `js/festdress.js` line 408 ("That is £... You have £...").
+6. (minor, core, phone) 5 of 11 watchers are the same woman in different clothes: `js/few.js` loads six bodies for a phone district. Mend: never the same body twice in one group or side by side.
+7. (minor) If you arrive within 64 m already looking at the poet's chair or the sitter's stool, that person appears on it after about 0.8 s, in view.
+8. (minor) The end of one row of railings in castle (near 372, -71) and in 3_-2 (near -143, 111) stands partly in a wall or the road; towers, boards and huts can stand some metres apart in two neighbouring districts.
 
 ## Where each thing is
 
@@ -32,89 +57,61 @@ Prompts are used with G (a button on a phone), on foot, not during a job. x and 
 
 | place | address | x, z | what is there |
 |---|---|---|---|
-| The Mound | `?test&d=castle` | 140, -297 | escape artist, caricaturist, statue, four stalls, box office, people with flyers |
-| West Parliament Square | `?test&d=castle` | 388, -45 | unicycle and fire |
-| Grassmarket | `?test&d=castle` | 115, 166 | quartet, poet (78, 149), five stalls |
-| The bandstand | `?test&d=castle` | -137, -199 | piper, benches with listeners |
-| High Street | `?test&d=3_-2` | -26, 88 | magician (-8, 88), silent disco, two box offices, the six older acts |
-| Hunter Square | `?test&d=3_-2` | 123, 98 | five singers |
-| Bristo Square | `?test&d=3_-1` | 55, -92 | three stalls, two box offices, people with flyers |
-| George Square garden | `?test&d=3_-1` | 56, 85 | one-man band, box office, deckchairs |
-| The Meadows | `?test&d=3_-1` | -130, 245 | two tents: (-128, 283) and (-150, 236), caravan |
-| St Andrew Square | `?test&d=3_-3` | -215, 288 | deckchairs, posters, venue board |
-| George Street | `?test&d=2_-2` | 340, -294 | posters, venue board, people with flyers |
+| The Mound | `?test&packs=all&d=castle` | 140, -297 | escape artist, caricaturist, statue, four stalls, box office, people with flyers |
+| West Parliament Square | `?test&packs=all&d=castle` | 388, -45 | unicycle and fire |
+| Grassmarket | `?test&packs=all&d=castle` | 115, 166 | quartet, poet (78, 149), five stalls |
+| The bandstand | `?test&packs=all&d=castle` | -137, -199 | piper, benches with listeners |
+| High Street | `?test&packs=all&d=3_-2` | -26, 88 | magician (-8, 88), silent disco, two box offices, the six older acts |
+| Hunter Square | `?test&packs=all&d=3_-2` | 123, 98 | five singers |
+| Bristo Square | `?test&packs=all&d=3_-1` | 55, -92 | three stalls, two box offices, people with flyers |
+| George Square garden | `?test&packs=all&d=3_-1` | 56, 85 | one-man band, box office, deckchairs |
+| The Meadows | `?test&packs=all&d=3_-1` | -130, 245 | two tents: (-128, 283) and (-150, 236), caravan |
+| St Andrew Square | `?test&packs=all&d=3_-3` | -215, 288 | deckchairs, posters, venue board |
+| George Street | `?test&packs=all&d=2_-2` | 340, -294 | posters, venue board, people with flyers |
 
 ## Existing files touched
 
-- `js/fringe.js`: (1) after the imports, `wider()`, which fetches `./fest.js` unless `?oldfringe`; (2) `initFringe` calls it; (3) `say`, (4) `use` and (5) `tickFringe` ask the festival first.
+- `js/fringe.js`: (1) after the imports, `wider()`, which fetches `./fest.js` unless `?oldfringe`; (2) `initFringe` calls it; (3) `say`, (4) `use` and (5) `tickFringe` ask the festival first. With `ON` empty none of the last three finds anything to ask.
 
-No other existing file of the game is changed. The save gains `SV.once.fringe`: `tip`, `badges`, `fly`, `seen`, `got`. Nothing is renamed or removed.
+No other existing file of the game is changed. With the festival on, the save gains `SV.once.fringe`: `tip`, `badges`, `fly`, `seen`, `got`. Nothing is renamed or removed.
 
 ## New files
 
-`js/fest.js` (core), `js/festacts1.js`, `js/festacts2.js`, `js/festdress.js`, `js/festflyer.js`, `js/festplay.js`: the publisher must add all six to the file list. `handover/*.jpg`: twelve pictures, ALL from the plain test page (the real map, people and festival code, plain blocks for houses). None is a picture of the game. The two older pictures of test posts are taken out.
+`js/fest.js` (core), `js/festacts1.js`, `js/festacts2.js`, `js/festdress.js`, `js/festflyer.js`, `js/festplay.js`: the publisher must add all six to the file list. `handover/*.jpg`: twelve pictures, ALL from the plain test page (the real map, people and festival code, plain blocks for houses). None is a picture of the game.
 
 ## How it was tested, and the numbers
 
-On the plain page, all five parts on together:
-- castle, 3_-2, 3_-1, 3_-3 and 2_-2, and castle, 3_-2 and 3_-1 as a phone: every part loads; no page errors (3_-3 and 2_-2 were loaded before the last mend of the core, the rest after it); no act, prop, person with flyers or watcher's place in a building, on an open road or in a prop. The exceptions: the end of one row of railings in castle and in 3_-2 stands partly in a wall or the road (near 372, -71 in castle; -143, 111 in 3_-2), and one watcher's place touched the caricaturist's easel, which was then mended in the core (`aside`).
-- The core's own script for one frame beside a place: 0.01 to 1.4 ms, the highest at the Grassmarket (0.8 to 1.4).
+- After main f1a1590 was merged in, on the plain page: castle, 3_-2 and castle as a phone with `?packs=all`: all six files load, `js/fringe.js` loads, every act is built, no page errors. Castle with nothing asked for: no act, no place, no errors.
+- All seven files pass a syntax check.
+- Before the merge, same page: 3_-1, 2_-2 and 3_-3 as well, no page errors; 77 lines on a walk and a run past ten people with flyers, no line twice; 90 s beside the caricaturist and the quartet, no line twice; 88 to 90 people within 20 m of the acts in Bristo Square.
+- From the builders' own runs of single parts: walks at 30, 60 and 120 pictures a second through the props of `dress` (327 in 3_-1, 519 in 3_-2, 522 in castle as a phone), none through a thing, none stuck; `play` with officers 10, 15 and 22 m behind: hidden after 3.3 to 4.1 s; at 6 m you are grabbed.
 
-From the builders' own plain-page runs, each part by itself, before the parts were joined:
-- `dress`: walks at 30, 60 and 120 pictures a second through its props (327 in 3_-1, 519 in 3_-2, 522 in castle as a phone): none through a thing, none stuck;
-- `play`: with officers 10, 15 and 22 m behind you are hidden after 3.3 to 4.1 s and never grabbed; at 6 m you are grabbed. Two rivals 6 to 22 m behind give up at 3.3 s;
-- `acts1`, `acts2`: each act looked at beat by beat; a coin taken; sound measured as nothing beyond its range. Nobody has listened to it.
+NOT done: `gb.py check`, the run as a player, the run with `?oldfringe`, the phone and the frame time in the full game. One script for all of it (`fringe/ship7/run.py`) joined the queue for the one game browser at 07:07 with five runs ahead of it and had no browser when this was pushed. The verifier before it waited 1300 s for nothing.
 
-Milliseconds a picture, plain page, castle, computer build, busy Mac, two turns each way, one after the other. This is NOT the game:
+## The independent judges
 
-| where | `?oldfringe` | all on | people |
-|---|---|---|---|
-| the Mound | 6.0, 3.2 | 7.8, 5.9 | 89 to 154 |
-| the quartet | 9.7, 8.6 | 15.2, 10.2 | 88 to 141 |
-| the magician | 13.4, 6.7 | 16.1, 9.6 | 204 to 276 |
-| West Parliament Square | 9.6, 5.2 | 15.2, 13.7 | 227 to 288 (317) |
-| 500 m from every place | 6.3, 4.1 | 6.2, 4.4 | 30 to 29 |
-
-The design allows 2 ms at a new place and 0.5 ms on the High Street. West Parliament Square is 5.6 and 8.5 ms over the old build, the quartet 5.5 and 1.7, the magician 2.7 and 2.9, the Mound 1.8 and 2.7. Away from the places the difference was -0.1 and +0.3 ms, inside the 0.5 allowed.
-
-NOT done, because no game browser came free (the integrator queued from 05:07 to 05:25; the run made for this push: see the end of this section):
-- `gb.py check` on this branch; page errors in the full game, on a computer or a phone;
-- the frame time in the game, at the places or away from them;
-- the G key, the prompts and the phone's buttons;
-- the sound of anything by ear; Safari.
-
-The run made for this push (`fringe/ship/ship3.py`: castle, castle with `?oldfringe`, the phone) queued from 05:27, about eleven others ahead of it, and had no browser when this was pushed.
-
-## The independent judges, and what is still open
-
-Each of the five parts was judged on the plain page and mended after it. `flyer`, `acts1`, `dress` and `play`: mended after judging, and not judged again since. `acts2` was judged; still open:
-- (major) it has never been run in the real game; the list below says what to look at;
-- (minor) if you arrive within 64 m already looking at the poet's chair or the sitter's stool, that person appears on it after about 0.8 s, in view;
-- (minor) silent disco: far off, where the leader is the cheap crowd figure, the flag pole is only beside his hand.
-
-Also open:
-- the cost, above. If the game shows the same, cut in the design's order: the second row of a ring, the size of a ring, the queues, the paper, the flags. The silent disco's ten walkers are not counted in the core's cap of 90 people;
-- one passer-by near the George Square deckchairs stood with her arms straight out in a test picture: look whether it happens in the game;
-- towers, boards and huts can stand some metres apart in two neighbouring districts at the Mound, Bristo Square and the Grassmarket (the stalls do not).
+Each part was judged by itself and mended, then two judges looked at the whole on the plain page and it was mended again. The verifier then passed 14 of 18 points; not passed: never played, the cost, repeated lines (half mended), stiff lines (half mended). It found the fault of the person with flyers. All of it is in "Still open".
 
 ## TO BE PLAYED
 
-1. `?test&d=castle`, `?test&d=3_-2`, `?test&d=3_-1`, `?test&d=0_0` and `?test&lite&touch&d=castle`: no page errors.
+All with `packs=all` in the address.
+
+1. `?test&packs=all&d=castle`, then `d=3_-2`, `d=3_-1`, `d=0_0`, then `?test&lite&touch&packs=all&d=castle`: no page errors. `?packs=all` without `test`: an old save loads with its money and jobs.
 2. `G.time(8)` at (388, -45), (116, 172), (136, -292) and far away (-380, 300) in castle, then the same with `?oldfringe`.
 3. The Mound: from the escape artist's ring press G at the hat with a pound and without one; G at the statue's hat (he bows once, then not for 26 s).
-4. The Mound, (137, -313): walk past at an ordinary pace. Three in black step into your way. G takes the flyer: the card comes up, and the prompt goes.
+4. The Mound, (137, -313): walk past at an ordinary pace. Three in black step into your way. G takes the flyer: the card comes up, and the prompt goes. Look at the one who talks (Still open 3).
 5. A stall, G: the pound goes, health comes up. A box office, G: it tells you what is on.
 6. The Grassmarket poet, G "Ask for a poem": the card over the real screen. Then walk through the nearest pub door while it is up: the card must go.
 7. Ride through a ring: the act stops, you are slowed, the hat refuses your coin for 20 s. Listen to the piper afterwards: he plays on.
 8. With two rivals, then two officers, about 11 m behind, run into the row at (136, -305) and stand still for 2 s: "Lost in the crowd." and they turn away.
-9. 3_-2: the box offices at (-71, 103) and (21, 85) stand clear of cafe tables, arches and shop doors; a bike gets through the street. Wait for the silent disco to stop (every 14 s).
+9. 3_-2: the box offices at (-71, 103) and (21, 85) stand clear of cafe tables, arches and shop doors; a bike gets through the street; the story jobs on the High Street still start and end. Wait for the silent disco to stop (every 14 s).
 10. 3_-1: walk into both tents: matting flat on the grass, dark enough inside, sitters on the benches.
 11. The paper on the real setts near (390, -65) in castle: flat on the ground, no flicker.
 12. The phone: the prompt button and the poem card against the thumb buttons. Safari: load, and the sound of each act by ear.
 
-Scripts for most of this are in the team's work folder: `fringe/integ/wait.py` (all places) and `fringe/ship/ship3.py` (errors, frame time, coin, phone). Neither has run against the game, so expect faults in the scripts too.
+The team's script for one run of points 1 to 4 is `fringe/ship7/run.py` in its work folder.
 
 ## Questions for the lead
 
-- Is the crowd at West Parliament Square worth its cost? That is for you to say once it is measured in the game.
+- Is the crowd at West Parliament Square worth its cost? If not, cut in the design's order: the second row of a ring, the size of a ring, the queues, the paper, the flags.
 - Module names to list in `js/tonight.js`: none; `js/fringe.js` fetches the core itself.
