@@ -98,7 +98,7 @@ export const TALES=[
  ['tyne','Tynecastle',[55.9393,-3.2318],['Hearts moved in here in 1886.','The new stand was late in 2017. Somebody forgot tae order the seats.']],
  ['diggers','The Diggers',[55.93901,-3.22373],['There\u2019s a graveyard either side o\u2019 this pub.','The gravediggers came in here when they were done. So it\u2019s The Diggers.']],
  ['farm','Gorgie Farm',[55.93880,-3.22836],['Folk roon here cleared this yard theirsels and made a farm.','It\u2019s been shut mair than once. They keep fighting for it.']],
- ['fifteen','The clock',[55.9459,-3.2185],['Hearts were top when the team joined up.','Soldiers a\u2019 week, then a match on the Saturday. They came second.']],
+ ['fifteen','The clock',[55.94629,-3.21650],['Hearts were top when the team joined up.','Soldiers a\u2019 week, then a match on the Saturday. They came second.']],
  ['murray','Murrayfield',[55.9422,-3.2408],['1975. Scotland against Wales. A hunner and four thousand folk.','Ma uncle Jim never got his airms doon.']],
  ['witch','The Witches\u2019 Well',[55.94884,-3.19615],['They burned folk for witches up here. Maistly women. Hunners o\u2019 them.','This wee well\u2019s a\u2019 they got.']],
  ['honours','A box in the castle',[55.94855,-3.19955],['The crown jewels were lost for a hunner and eleven years.','They were in a box. In here. Walter Scott opened it.','Same Scott that wrote The Heart of Midlothian.']],
