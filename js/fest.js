@@ -20,7 +20,7 @@ import * as SELF from './fest.js';
 // ids: 'acts1', 'acts2', 'dress', 'flyer', 'play'. To try one before it is on: ?packs=flyer,dress or ?packs=all in the address.
 // ?fest=flyer loads that one and nothing else, whatever is switched on: that is how to see what one of them costs.
 // Empty it to switch the festival off: with nothing on and nothing asked for, init says no and the game is as it was before.
-export const ON = ['acts1', 'acts2', 'dress', 'flyer', 'play'];
+export const ON = [];
 const PACKS = {acts1: 'festacts1', acts2: 'festacts2', dress: 'festdress', flyer: 'festflyer', play: 'festplay'};
 const QS = new URLSearchParams(location.search), TEST = QS.has('test'), MARK = QS.has('festmark');
 const names = k => (QS.get(k) || '').split(',').filter(Boolean), asked = names('packs'), only = QS.has('fest') ? names('fest') : null;

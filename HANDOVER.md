@@ -1,4 +1,4 @@
-NOT READY: three places are switched on, but this joined tree (online release 720f942 plus the last mends) has been seen on the plain test page only, not in the full game. One run of `?test&d=castle` decides (list below). To switch everything off again: `ON = []` in `js/fest.js`.
+NOT READY: the whole festival is switched off (`ON = []` in `js/fest.js`), because this joined tree (online release 720f942 plus the last mends) was never loaded in the full game. A player notices nothing.
 
 # HANDOVER: mac/fringe
 
@@ -6,13 +6,20 @@ Job: more of the Fringe: flyerers and street performers where they would really 
 
 ## State at this commit
 
-The branch holds the online release 720f942. `ON` in `js/fest.js` names all five packages, and two lists beside it say how much of them a player gets: `OPEN` (places: the Mound, the Grassmarket, the bandstand) and `SHUT` (acts left out: the statue). On a phone nothing at all is built. `?packs=all` still shows every place and every act, on a phone too.
+**What a player notices: nothing.** `ON` in `js/fest.js` is empty. The older High Street acts of the online game are as they were. `js/fringe.js` still fetches `js/fest.js`, which then stops at once. That too was only read in the code, not loaded in the full game with `ON` empty.
 
-ON for players, on a computer: escape artist, caricaturist, stalls, box office, posters, bunting and people with flyers on the Mound; quartet, poet and stalls in the Grassmarket; piper and benches at the bandstand; the hats, hiding in an audience and the ring you must not ride through, at these three.
+ON: nothing.
 
-OFF, and why:
-- West Parliament Square: about 6 ms a picture dearer than without in the full game (23.7 against 17.7 ms, best of five), not thinned yet; and the unicyclist's jump on and off, now half a second, still looks stiff in the air.
-- the silver statue: his coin hat hung in the air in the full game. It now looks for ground as high as his own, but that was not seen in the full game.
+OFF, ready to be tried first: the Mound, the Grassmarket and the bandstand. They were played in the full game at 95b26bf, before the online release was merged in and before the last mends (chain, flags, unicycle, statue's hat, the toast, the lists `OPEN` and `SHUT`). Nobody has played them since. **To switch them on: `ON = ['acts1', 'acts2', 'dress', 'flyer', 'play']`.** `OPEN` and `SHUT` beside it then give a player these three places only, without the statue, and nothing on a phone. `?packs=all` shows every place and act now, on a phone too.
+
+- The Mound: escape artist, caricaturist, stalls, box office, posters, bunting, people with flyers.
+- The Grassmarket: quartet, poet, stalls. Measure it again: best of five 23.3 against 22.9 ms, but the middle value was 30.1 against 25.6 ms.
+- The bandstand: piper, benches, banner. Sound never heard, cost never measured.
+- At all three: the hats, hiding in an audience (never tried with real pursuers there), the ring you must not ride through.
+
+OFF, with more to do:
+- West Parliament Square: about 6 ms a picture dearer than without in the full game (23.7 against 17.7 ms, best of five), not thinned; the unicyclist's jump, now half a second, still looks stiff in the air.
+- the silver statue: his coin hat hung in the air in the full game. The mend is not proved.
 - the High Street and Hunter Square: no whole show watched, no story job played there with the festival on.
 - Bristo Square, George Square, the Meadows, St Andrew Square, George Street: never seen in the full game. In both tents the mast stands between door and stage, and no performer was seen in the big one.
 - phones: never run.
@@ -21,7 +28,7 @@ Seen in the full game (branch at 95b26bf, 1280x800, castle with everything on, c
 
 Mended since, seen on the plain page only: the chain is dark steel, thinner and closer to him; no string of flags where any flag would hang less than 2.6 m above the ground, two metres to either side included (the fault was a terrace edge with a drop of 2.1 m on the Mound); "Lost in the crowd." only when somebody is after you; the unicycle and the statue's hat as above.
 
-To be played before it goes online, `?test&d=castle`: no page errors; the Mound at (156, -285): no flags at face height; the escape artist's chain; `G.time(8)` at (136, -292) and (116, 172) against `?oldfringe`; one story job that starts or ends in castle; then 3_-2 loads without errors (the Mound and the Grassmarket reach into it).
+**The one run that decides**, with `ON` filled as above, `?test&d=castle`: no page errors; the Mound at (156, -285): no flags at face height; the escape artist's chain; `G.time(8)` at (136, -292) and (116, 172) against `?oldfringe`; one story job that starts or ends in castle; then 3_-2 loads without errors (the Mound and the Grassmarket reach into it). After it: a saved game from before (without `test`) loads with its money and jobs; the phone page `?lite&touch&small` at 844 by 390 loads.
 
 What follows was written before that run in the full game; where it differs, the lines above hold.
 
