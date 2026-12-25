@@ -212,6 +212,9 @@ function build(s,name,o){const key=o.who,nm=WHO[key]?WHO[key][0]:key||'',lines=o
   let B;try{B=o.beats?o.beats(c):SCENES[name]?SCENES[name](c):plain(c,lines.length)}catch(e){console.warn('scene',name,e);B=plain(c,lines.length)}B=B.filter(b=>b&&(!b.once||!o.again));if(o.again)for(const b of B){if(b.cut&&b.cut[3])b.cut=b.cut.slice(0,3);b.tail=0}
   // every word of the story is said, whatever the scene has planned: a line it does not know goes in where it belongs
   lines.forEach((l,i)=>{if(B.some(b=>b.li===i))return;const j=B.findIndex(b=>b.li>i),b=c.L(i,'ots');j<0?B.push(b):B.splice(j,0,b)});return B}
+// an empty set: whoever only happens to stand within six metres of the two of you is not there any more when the picture cuts to the film (never one with a
+// place of his own, never a pal or a rival). They have gone on by the time it is over; the street sees to new ones by itself
+function empty(A){const B=A&&A.d<16?A:PL,near=f=>Math.min(Math.hypot(f.x-PL.x,f.z-PL.z),Math.hypot(f.x-B.x,f.z-B.z))<6;for(const f of[...folk])if(!f.keep&&!f.gone&&f.remove&&near(f)){const g=f.grp;f.remove();for(const w of g||[])if(w!==f&&!w.gone&&!w.keep&&near(w))w.remove()}}
 export function scene(name,o={}){/* one left over from a game that was quit */if(S&&(X.title||!X.on||!(HUD.talking()||X.intro))){stop(1);HUD.hush()}
   if(S||W.room||PL.down>0||!X.cam||!X.G||!X.G.me)return false;const pro=name==='prologue',n=o.npc||npc(o.who),two=!!n&&/^(hibs|celtic)_end$/.test(name)&&!!sat(),A=n&&n.p&&!n.hide&&!two&&n.d<125?n:null,job=name.split('_')[0],own=!pro&&!o.beats&&!o.lines&&'x_'+name+(name==='district'?'_'+TILE.k:'');
   // a talk beside somebody is staged; a word from far off is not (but for the last one of all); a moment of its own needs a scene written for it
@@ -229,6 +232,7 @@ export function scene(name,o={}){/* one left over from a game that was quit */if
   if(A&&A.d<16&&A.d>1.8){const d=Math.hypot(A.x-PL.x,A.z-PL.z);s.box={x:(A.x+PL.x)/2,z:(A.z+PL.z)/2,ux:(A.x-PL.x)/d,uz:(A.z-PL.z)/d,l:d/2-.75,w:.5,dyn:1};W.cars.push(s.box)}
   // which side of the line: the one with room for the camera, and the sun on their faces
   {let bs=-9;for(const sd of[1,-1]){s.side=sd;let sc=0;for(const k of['ots','cu','two','me','rev']){const L=list(k);if(clearOf(L[0]))sc+=2;else if(L.slice(1,-1).some(clearOf))sc+=1}let ux=A?A.x-PL.x:0,uz=A?A.z-PL.z:0;if(X.G.sunDir&&(-uz*sd*X.G.sunDir.x+ux*sd*X.G.sunDir.z)>0)sc+=1.5;if(sc>bs){bs=sc;s.best=sd}}s.side=s.best}
+  if(!pro)try{empty(A)}catch(e){console.warn('set',e)}
   if(pro){const sh=npc('shug');s.A=sh&&sh.p?sh:null;s.act0=s.A?s.A.act:null;s.mum0=s.A?s.A.mum:0;X.talk=null;s.beats=[{who:'',t:'',s:'at',o:{at:[-86,H(-86,134.5)+1.5,134.5],dir:[-1,.2],r:16,h:2.4,fov:46,push:.05},d:.75},{who:'',t:'',s:'at',o:{at:[TAG[0],H(TAG[0],TAG[1])+1.5,TAG[1]],dir:[PL.x-TAG[0],PL.z-TAG[1]],r:3.2,h:0,fov:38},d:.6},s.A&&{who:'',t:'',s:'low',d:.5}].filter(Boolean);HUD.banner('Gorgie','Derby day. Half past one.',1.9)}
   else s.beats=build(s,name,{...o,again:o.again||/_say$/.test(name)&&!!SV.done[job]});
   if(!s.beats.length){stop();X.talk=s.talk0;return false}if(own){(SV.once||(SV.once={}))[own]=1;save()}
@@ -268,7 +272,7 @@ let LATER=null,KEPT=0,DBL=null;const due=(k,n)=>{const o=SV.once;if(o[k]===undef
 export function watch(){
   // the giver kept away for a boss job's last scene: back when you have walked off, or when the man on the grass has gone
   if(DBL&&!S&&(Math.hypot(DBL.x-PL.x,DBL.z-PL.z)>30||!fans.some(f=>f.state==='sit'&&f.d<60))){DBL.hide=false;DBL=null}
-  if(S||!X.on||X.title||W.room||PL.down>0||X.talk||X.intro||X.leaving||X.job||HUD.talking()||!X.G||!X.G.me)return;
+  if(S||!X.on||X.title||W.room||PL.down>0||X.talk||X.intro||X.leaving||X.job||X.shot||X.skip||HUD.talking()||!X.G||!X.G.me)return;
   // the wee man's body is sent for before it is wanted, so that no scene waits for it
   if((X.G.npcs||[]).some(n=>n.d<80))need(WEE);
   for(const f of fans)if(f.state==='chase'&&f.tg===PL&&f.d<25)return;if(BK.on&&Math.abs(BK.v||0)>1)return;

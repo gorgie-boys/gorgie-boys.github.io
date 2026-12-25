@@ -5,6 +5,9 @@
 import * as THREE from 'three';
 const R=[8,33,135,520],FWD=[3.5,13,0,0],LIFT=[260,280,360,760],SLACK=[1.3,4.5],V=()=>new THREE.Vector3(),Mq=new THREE.Matrix4(),Fq=new THREE.Frustum(),NONE=new THREE.Matrix4().set(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1);
 export const SU={shA:{value:null},shB:{value:null},shC:{value:null},shD:{value:null},shM:{value:[0,1,2,3].map(()=>NONE)},shK:{value:[0,1,2,3].map(()=>new THREE.Vector4())},shE:{value:Array.from({length:9},V)}};
+// The sun is a disc and not a point: the shadow of something more than SOFT metres off (a roof, a chimney, a tall tree) has a soft edge.
+// 0 takes it back. The light version (small maps) goes without.
+const SOFT=10;
 const glsl=(d,S)=>`
 #if defined( USE_CSM ) && defined( USE_SHADOWMAP ) && !defined( FARLIT )
 uniform highp sampler2DShadow shA,shB,shC,shD;uniform mat4 shM[4];uniform vec4 shK[4];
@@ -14,13 +17,29 @@ float pc3(highp sampler2DShadow m,vec2 p,float z,vec2 g){const float S=${S}.;vec
 float pc5(highp sampler2DShadow m,vec2 p,float z,vec2 g){const float S=${S}.;vec2 u=p*S+.5,k=floor(u),f=u-k,b=(k-.5)/S,e=b-p,w0=4.-3.*f,w1=vec2(7.),w2=1.+3.*f,o0=(3.-2.*f)/w0-2.,o1=(3.+f)/7.,o2=f/w2+2.;
   return(w0.x*w0.y*ST(o0)+w1.x*w0.y*ST(vec2(o1.x,o0.y))+w2.x*w0.y*ST(vec2(o2.x,o0.y))+w0.x*w1.y*ST(vec2(o0.x,o1.y))+w1.x*w1.y*ST(o1)+w2.x*w1.y*ST(vec2(o2.x,o1.y))+w0.x*w2.y*ST(vec2(o0.x,o2.y))+w1.x*w2.y*ST(vec2(o1.x,o2.y))+w2.x*w2.y*ST(o2))/144.;}
 // each sample is compared against the slope of the surface itself, so a sill can shade the wall it is fixed to
-#define TRY(i,F,T) p=(shM[i]*vec4(wP+N*(shK[i].x*k),1.)).xyz;if(max(abs(p.x-.5),abs(p.y-.5))<.485-j&&p.z<.999){vec3 q=mat3(shM[i])*N;return F(T,p.xy,p.z,clamp(-(q.xy*shK[i].y)/(q.z*shK[i].z),-shK[i].w,shK[i].w));}
+#define TRY(i,F,T) p=(shM[i]*vec4(wP+N*(shK[i].x*k),1.)).xyz;if(max(abs(p.x-.5),abs(p.y-.5))<.485-j&&p.z<.999){vec3 q=mat3(shM[i])*N;vec2 g=clamp(-(q.xy*shK[i].y)/(q.z*shK[i].z),-shK[i].w,shK[i].w);float s=F(T,p.xy,p.z,g);return OFF_(i,T,s);}
+#if ${S>1024&&SOFT?1:0} && !defined( LEAF )
+// First a quick look at the wide map (points 13 cm across) with everything nearer left out: nothing far overhead, and the sharp map is
+// right as it is; all dark, and it is dark. Only in between, along the edge, is the middle map asked over a patch 22 cm across.
+// f is the sharp map asked for the far things alone, so that s/f is the shade of the near ones, which stays sharp; so does a wire.
+float off_(highp sampler2DShadow m,float s,vec3 a,vec2 ga,float D,vec3 P){vec3 p=(shM[2]*vec4(P,1.)).xyz;if(max(abs(p.x-.5),abs(p.y-.5))>.48||p.z>.999)return s;
+  float w=pc3(shC,p.xy,p.z-${SOFT.toFixed(1)}/sqrt(shK[2].z),vec2(0.));if(w>.999)return s;if(w<.001)return 0.;
+  p=(shM[1]*vec4(P,1.)).xyz;if(max(abs(p.x-.5),abs(p.y-.5))>.49)return s;p.z-=${SOFT.toFixed(1)}/sqrt(shK[1].z);const vec2 o=vec2(1.5,-1.5)/${S}.;
+  float v=.25*(pc3(shB,p.xy+o.xx,p.z,vec2(0.))+pc3(shB,p.xy+o.xy,p.z,vec2(0.))+pc3(shB,p.xy+o.yx,p.z,vec2(0.))+pc3(shB,p.xy+o.yy,p.z,vec2(0.))),f=pc5(m,a.xy,a.z-${SOFT.toFixed(1)}/sqrt(D),ga);
+  return mix(v,min(v,f),smoothstep(.6,.85,v))*min(1.,(s+.02)/(f+.02));}
+#define OFF_(i,T,s) off_(T,s,p,g,shK[i].z,wP+N*(shK[i].x*k))
+#else
+#define OFF_(i,T,s) s
+#endif
 float sunlit(){vec3 N=normalize(vWn),p,wP=vWp;
 #ifdef LEAF
   N=${d};wP+=N*.75;
 #endif
   float c=dot(N,${d});if(c<0.){N=-N;c=-c;}float k=.55+1.15*sqrt(max(0.,1.-c*c)),j=.05*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
-  TRY(0,pc5,shA)TRY(1,pc5,shB)TRY(2,pc3,shC)
+  TRY(0,pc5,shA)TRY(1,pc5,shB)
+#undef OFF_
+#define OFF_(i,T,s) s
+  TRY(2,pc3,shC)
   p=(shM[3]*vec4(wP+N*(shK[3].x*k),1.)).xyz;float e=max(abs(p.x-.5),abs(p.y-.5));if(e>.49||p.z>.999)return 1.;vec3 q=mat3(shM[3])*N;return mix(pc3(shD,p.xy,p.z,clamp(-(q.xy*shK[3].y)/(q.z*shK[3].z),-shK[3].w,shK[3].w)),1.,smoothstep(.40,.49,e));}
 #endif
 `;

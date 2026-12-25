@@ -1,14 +1,15 @@
 // Sound: recorded clips (CC0 or public domain, see credits.html) with synthesised ones filling the gaps, mixed in six groups through one limiter.
 // No whistles and no thin beeps in here: they carry over everything else and are the first thing to get on your nerves.
 import {LITE,read} from './pix.js';
-const B={},LP={},V={all:.8,street:1,hits:1,voice:1,music:1};let A,out,mas,G={},nb,hiss,crowd,wind,tyre,road,eng,echo,echoIn,clk=0,duckv=1;
+const B={},LP={},V={all:.8,street:1,hits:1,voice:1,music:1};const UP=1.3;// what the limiter used to add of its own accord to everything quiet
+let A,out,mas,G={},nb,hiss,crowd,wind,tyre,road,eng,echo,echoIn,clk=0,duckv=1;
 const now=()=>A.currentTime,R=Math.random;
 // Safari keeps the sound locked until a finger is lifted: single sounds started meanwhile would all go off together
 let woke=0;const live=()=>!!A&&(A.state==='running'||performance.now()-woke<400);
 export const setVol=v=>mix({all:v});
 // how loud each group is: everything, the street, hits and paint, voices, music
-export function mix(o){Object.assign(V,o);if(!A)return;const t=now();mas.gain.setTargetAtTime(V.all*duckv,t,.08);G.world.gain.setTargetAtTime(V.street,t,.05);G.steps.gain.setTargetAtTime(V.hits,t,.05);G.hits.gain.setTargetAtTime(V.hits,t,.05);G.spray.gain.setTargetAtTime(V.hits,t,.05);G.voice.gain.setTargetAtTime(V.voice,t,.05);G.ui.gain.setTargetAtTime(V.music,t,.05);G.music.gain.setTargetAtTime(V.music,t,.05)}
-export function duck(v){duckv=v;if(A)mas.gain.setTargetAtTime(V.all*v,now(),.1)}
+export function mix(o){Object.assign(V,o);if(!A)return;const t=now();mas.gain.setTargetAtTime(V.all*duckv*UP,t,.08);G.world.gain.setTargetAtTime(V.street,t,.05);G.steps.gain.setTargetAtTime(V.hits,t,.05);G.hits.gain.setTargetAtTime(V.hits,t,.05);G.spray.gain.setTargetAtTime(V.hits,t,.05);G.voice.gain.setTargetAtTime(V.voice,t,.05);G.ui.gain.setTargetAtTime(V.music,t,.05);G.music.gain.setTargetAtTime(V.music,t,.05)}
+export function duck(v){duckv=v;if(A)mas.gain.setTargetAtTime(V.all*v*UP,now(),.1)}
 // everything goes dull and far away, as when you have been knocked flat
 export function muffle(on){if(A)out.frequency.setTargetAtTime(on?480:20000,now(),on?.05:.25)}
 // slices: where each separate hit or shake starts inside a recording
@@ -18,8 +19,8 @@ const CLIPS=['crowd','shake','spray','punch','body','block','step1','step2','ste
 // (on a computer at 32 kHz: there is nothing above 16 in these files)
 const dec=async a=>{if(!LITE){try{return await new OfflineAudioContext(2,1,32000).decodeAudioData(a.slice(0))}catch{return A.decodeAudioData(a)}}const b=await new OfflineAudioContext(1,1,24000).decodeAudioData(a);if(b.numberOfChannels<2)return b;const m=A.createBuffer(1,b.length,b.sampleRate),d=m.getChannelData(0),p=b.getChannelData(0),q=b.getChannelData(1);for(let i=0;i<d.length;i++)d[i]=(p[i]+q[i])*.5;return m};
 async function fetchAll(){await Promise.all(CLIPS.map(async n=>{try{const b=await dec(await(await read('snd/'+n+'.mp3')).arrayBuffer());let p=0;for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i+=7)p=Math.max(p,Math.abs(d[i]))}B[n]={b,k:.8/Math.max(.05,p)}}catch{}}));if(B.punch)B.punch.c=cut(B.punch.b);
-  loop('spray','sprayL','spray',4.3,6,.12);loop('ride','rideL','world',8,33,.3);loop('freewheel','freeL','world',3,12,.3);loop('crowd','crowdL','world',6.6,15.2);loop('street','streetL','world',.3,58.5);loop('tyres','tarL','car',.2,3.3);loop('tyres','settL','car',3.8,6.5);lv('streetL',on.street,.8)}
-const on={street:.4};
+  loop('spray','sprayL','spray',4.3,6,.12);loop('ride','rideL','world',8,33,.3);loop('freewheel','freeL','world',3,12,.3);loop('crowd','crowdL','world',6.6,15.2);loop('street','streetL','world',.3,58.5);loop('tyres','tarL','car',.2,3.3);loop('tyres','settL','car',3.8,6.5);lv('streetL',on.street*on.near,.8)}
+const on={street:.23,near:1};
 function loop(n,k,g,a=0,z=0,f=0){const q=B[n];if(!q)return;const s=A.createBufferSource();s.loop=true;let o=a;
   // of a recording that only ever goes round, just the part that goes round is kept
   if(z){const r=q.b.sampleRate,l=Math.min(a,q.b.duration*.7),e=Math.min(z,q.b.duration-.05);if(!/crowd|tyres/.test(n)&&e-l>.5){const i=Math.floor(l*r),m=Math.floor((e-l)*r),b=A.createBuffer(q.b.numberOfChannels,m,r);for(let c=0;c<q.b.numberOfChannels;c++){const src=q.b.getChannelData(c);b.copyToChannel(src.subarray(i,i+m),c);
@@ -27,10 +28,13 @@ function loop(n,k,g,a=0,z=0,f=0){const q=B[n];if(!q)return;const s=A.createBuffe
       const n2=Math.min(Math.floor(f*r),src.length-i-m,m>>1);if(n2>0){const d=b.getChannelData(c);for(let j=0;j<n2;j++){const w=j/n2;d[j]=d[j]*Math.sqrt(w)+src[i+m+j]*Math.sqrt(1-w)}}}q.b=b;o=Math.max(0,a-l)}else{s.loopStart=l;s.loopEnd=e}}
   s.buffer=q.b;const v=A.createGain();v.gain.value=0;s.connect(v).connect(G[g]);s.start(0,o+(n==='street'?R()*55:0));LP[k]={s,v,k:q.k}}
 const lv=(k,g,t=.05,rate)=>{const l=LP[k];if(!l)return false;l.v.gain.setTargetAtTime(g*l.k,now(),t);if(rate)l.s.playbackRate.setTargetAtTime(rate,now(),.1);return true};
-function play(n,g=.5,rate=1,pan=0,off=0,dur=0,grp='hits',wet=0){const q=B[n];if(!live()||!q)return false;const s=A.createBufferSource(),v=A.createGain(),p=A.createStereoPanner();s.buffer=q.b;s.playbackRate.value=rate;v.gain.value=g*q.k;p.pan.value=pan;s.connect(v).connect(p).connect(G[grp]);if(wet)send(p,wet);s.start(0,off,dur||undefined);if(dur){v.gain.setValueAtTime(g*q.k,now()+dur*.6);v.gain.linearRampToValueAtTime(0,now()+dur)}return true}
+function play(n,g=.5,rate=1,pan=0,off=0,dur=0,grp='hits',wet=0){const q=B[n];if(!live()||!q)return false;const s=A.createBufferSource(),v=A.createGain(),p=A.createStereoPanner();s.buffer=q.b;s.playbackRate.value=rate;v.gain.value=g*q.k;p.pan.value=pan;s.connect(v).connect(p).connect(G[grp]);if(wet)send(p,wet);if(off>.02){v.gain.setValueAtTime(0,now());v.gain.linearRampToValueAtTime(g*q.k,now()+.01)}s.start(0,off,dur||undefined);if(dur){v.gain.setValueAtTime(g*q.k,now()+dur*.6);v.gain.linearRampToValueAtTime(0,now()+dur)}return v}
 /* recordings that belong to one place: fetched the first time you come near it, then as loud as you are close to it */
 const PC={};const bring=n=>{const q=PC[n]||(PC[n]={no:0});if(!q.p&&!B[n]&&q.no<3)q.p=read('snd/'+n+'.mp3').then(r=>r.arrayBuffer()).then(dec).then(b=>{const d=b.getChannelData(0);let p=0;for(let i=0;i<d.length;i+=7)p=Math.max(p,Math.abs(d[i]));B[n]={b,k:.8/Math.max(.05,p)}}).catch(()=>{q.p=null;q.no++});return q};
-export function place(n,g,pan=0,a=.2,z=0){if(!A||g<.004&&!(PC[n]&&PC[n].s))return;const o=bring(n),q=B[n];if(!q)return;if(!o.s){const s=A.createBufferSource();s.buffer=q.b;s.loop=true;s.loopStart=a;s.loopEnd=Math.min(z||q.b.duration,q.b.duration-.02);const v=A.createGain(),p=A.createStereoPanner();v.gain.value=0;s.connect(v).connect(p).connect(G.world);send(p,.12);s.start(0,a+R()*Math.max(0,s.loopEnd-a-1));Object.assign(o,{s,v,w:p,off:0})}
+export function place(n,g,pan=0,a=.2,z=0){if(!A||g<.004&&!(PC[n]&&PC[n].s))return;const o=bring(n),q=B[n];if(!q)return;if(!o.s){const s=A.createBufferSource(),e=Math.min(z||q.b.duration,q.b.duration-.02);
+  // what comes after the end is folded into the beginning, once, so that it goes round without a join
+  if(!q.f){q.f=1;const r=q.b.sampleRate,i=Math.floor(a*r),m=Math.floor(e*r),n=Math.min(Math.floor(.3*r),q.b.length-m,m-i>>1);for(let c=0;c<q.b.numberOfChannels;c++){const d=q.b.getChannelData(c);for(let j=0;j<n;j++){const w=j/n;d[i+j]=d[i+j]*Math.sqrt(w)+d[m+j]*Math.sqrt(1-w)}}}
+  s.buffer=q.b;s.loop=true;s.loopStart=a;s.loopEnd=e;const v=A.createGain(),p=A.createStereoPanner();v.gain.value=0;s.connect(v).connect(p).connect(G.world);send(p,.12);s.start(0,a+R()*Math.max(0,s.loopEnd-a-1));Object.assign(o,{s,v,w:p,off:0})}
   o.v.gain.setTargetAtTime(g*q.k,now(),.35);o.w.pan.setTargetAtTime(pan,now(),.2);if(g<.004){if(++o.off>30){o.s.stop();o.s=null}}else o.off=0}
 // one of them played through, now and then: false while it is still on its way
 export const what=()=>({state:A&&A.state,files:VO.length,places:Object.fromEntries(Object.entries(PC).map(([k,o])=>[k,o.s?+o.v.gain.value.toFixed(3):B[k]?'here':'-']))});
@@ -39,16 +43,16 @@ const send=(n,k)=>{const w=A.createGain();w.gain.value=k;n.connect(w).connect(ec
 /* the space you are in: open street, a close between walls, or under a stone vault */
 let ir={};const impulse=(t,dark)=>{const k=t+'|'+dark;if(ir[k])return ir[k];const n=Math.floor(A.sampleRate*t),b=A.createBuffer(2,n,A.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);let y=0;for(let i=0;i<n;i++){const e=Math.pow(1-i/n,2.6),x=(R()*2-1)*e;y+=(x-y)*(dark+(1-dark)*(1-i/n));d[i]=y}}return ir[k]=b};
 // A room each, built once: to give one echo another room stops the picture for up to a fiftieth of a second and cuts off what is still ringing. One that hears nothing costs nothing
-const ROOM={open:[.7,.5,.16],close:[1.1,.4,.5],vault:[4,.16,.95],bowl:[2.1,.25,.5]};
+const ROOM={open:[.7,.5,.16],close:[1.1,.4,1.1],vault:[4,.16,.95],bowl:[2.1,.25,.5]};
 let sp='';export function space(k){if(!A||k===sp)return;sp=k;echoIn.disconnect();echoIn.connect(echo[k]);echoIn.gain.setTargetAtTime(ROOM[k][2],now(),.3)}
 export const desk=()=>A&&{A,G,echo:echoIn};
 // nobody is looking: no sound, and no work for it
 export const hidden=h=>{if(A)(h?A.suspend():A.resume()).catch(()=>0)};
-export function start(){if(A){if(A.state!=='running')woke=performance.now();A.resume();return}woke=performance.now();try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}A=new(window.AudioContext||window.webkitAudioContext)();const lim=A.createDynamicsCompressor();lim.threshold.value=-12;lim.ratio.value=8;lim.attack.value=.003;lim.release.value=.25;lim.knee.value=6;out=A.createBiquadFilter();out.type='lowpass';out.frequency.value=20000;out.Q.value=.3;mas=A.createGain();mas.gain.value=0;mas.connect(out).connect(lim).connect(A.destination);
+export function start(){if(A){if(A.state!=='running')woke=performance.now();A.resume();return}woke=performance.now();try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}A=new(window.AudioContext||window.webkitAudioContext)();const lim=A.createDynamicsCompressor();lim.threshold.value=-5;lim.ratio.value=12;lim.attack.value=.003;lim.release.value=.25;lim.knee.value=3;out=A.createBiquadFilter();out.type='lowpass';out.frequency.value=20000;out.Q.value=.3;mas=A.createGain();mas.gain.value=0;mas.connect(out).connect(lim).connect(A.destination);
   for(const k of['world','steps','hits','voice','spray','ui','music']){G[k]=A.createGain();G[k].connect(mas)}G.car=A.createStereoPanner();G.car.connect(G.world);echo={};for(const k in ROOM){const c=echo[k]=A.createConvolver();c.buffer=impulse(...ROOM[k]);c.connect(mas)}echoIn=A.createGain();echoIn.gain.value=0;space('open');mix({});fetchAll();
   nb=A.createBuffer(1,A.sampleRate*2,A.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1;
-  const lp=(f,t,g,q,grp)=>{const s=A.createBufferSource();s.buffer=nb;s.loop=true;const b=A.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q;const v=A.createGain();v.gain.value=g;s.connect(b).connect(v).connect(G[grp]);s.start(0,R());return v};
-  hiss=lp(5200,'highpass',0,1,'spray');lp(180,'lowpass',.035,1,'world');crowd=lp(620,'bandpass',.010,1.4,'world');wind=lp(480,'bandpass',0,.6,'world');tyre=lp(1500,'bandpass',0,.8,'world');road=lp(900,'bandpass',0,.4,'car');eng=lp(105,'lowpass',0,2,'car');const l=A.createOscillator(),lg=A.createGain();l.frequency.value=.13;lg.gain.value=.006;l.connect(lg).connect(crowd.gain);l.start()}
+  const lp=(f,t,g,q,grp)=>{const s=A.createBufferSource();s.buffer=nb;s.loop=true;const b=A.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q;const v=A.createGain();v.gain.value=g;s.connect(b).connect(v).connect(G[grp]);s.start(0,R());v.f=b.frequency;return v};
+  hiss=lp(5200,'highpass',0,1,'spray');lp(180,'lowpass',.035,1,'world');crowd=lp(620,'bandpass',.010,1.4,'world');wind=lp(480,'bandpass',0,.6,'world');tyre=lp(1500,'bandpass',0,.8,'world');road=lp(900,'bandpass',0,.4,'car');eng=lp(240,'lowpass',0,.9,'car');const l=A.createOscillator(),lg=A.createGain();l.frequency.value=.13;lg.gain.value=.006;l.connect(lg).connect(crowd.gain);l.start()}
 export const ready=()=>!!A;
 export const spray=(o,cap=1)=>{if(!A)return;const r=lv('sprayL',o?.9:0,o?.02:.06,[1.25,1,.8][cap]);hiss.gain.setTargetAtTime(o?(r?.05:.2):0,now(),.025)};
 // a can running dry: the hiss drops away over a good half second
@@ -58,13 +62,25 @@ const CW=1.9;let cw=0,tk=0;export const crowdAt=(v,floor=0)=>{if(!A)return;cw=Ma
 export function swell(g=1,t=2.5){if(!A)return;const l=LP.crowdL;if(!l)return;const n=now();l.v.gain.cancelScheduledValues(n);l.v.gain.setTargetAtTime(Math.min(3.6,(cw+g)*CW*l.k),n,.12);l.v.gain.setTargetAtTime(cw*CW*l.k,n+t*.35,t*.3)}
 export const hush=(t=1.2)=>{const l=LP.crowdL;if(!l)return;const n=now();l.v.gain.setTargetAtTime(0,n,.05);l.v.gain.setTargetAtTime(cw*CW*l.k,n+t,.5)};
 // the street itself is a bed, not a performance: it stays well under whatever happens on it. Indoors there is none of it, and no car either
-export const street=v=>{on.street=v*.6;if(!A)return;lv('streetL',on.street,.4);if(!v)passBy(99,0)};
-export function cheer(g=.6){if(!A)return;play('crowd',g*.9,.96+R()*.08,0,0,6,'world',.25)}
+export const street=v=>{on.street=v*.34;if(!A)return;lv('streetL',on.street*on.near,.4);if(!v)passBy(99,0)};
+// between the walls of a close the street is round the corner: a third of it, and half of any car
+export const narrow=o=>{const n=o?.35:1;if(n===on.near)return;on.near=n;if(A)lv('streetL',on.street*n,.5)};
+// where a crowd really goes up: [recording, from, seconds, what makes it as loud as the others]. The second recording comes with the first cheer; the rest of both is murmur
+const UPS=[['crowd',0,4.6,1],['crowd',.95,3.6,1.05],['roar',1.05,3.4,1.15],['roar',4.35,3.1,1.1],['roar',7.6,3.3,1.1],['roar',11,2.1,1.5]];let up=0;
+export function cheer(g=.6,pan=0){if(!A)return;bring('roar');const m=B.roar?UPS.length:2;up=(up+1+Math.floor(R()*(m-1)))%m;const[n,o,d,k]=UPS[up];play(n,g*1.05*k,.93+R()*.13,pan,o,d,'world',.25)}
+// a dozen pairs of hands, every one at its own pace, thinning out after two seconds. Worked out once, at the first of it, in a thousandth of a second
+const hands=()=>{const r=24000,n=Math.floor(r*3.3),b=A.createBuffer(1,n,r),d=b.getChannelData(0);let m=1e-9;
+  for(let p=0;p<12;p++){const f=850+R()*1150,q=Math.exp(-Math.PI*f*.45/r),c=2*q*Math.cos(6.2832*f/r),g=.5+R()*.5,gap=.21+R()*.075,end=1.9+R()*1.1;
+    for(let t=R()*.4;t<end;t+=gap*(.95+R()*.1)){const o=Math.floor(t*r),a=g*(.8+R()*.4);let y=0,z=0;for(let i=0;i<900&&o+i<n;i++){const x=(R()*2-1)*Math.exp(-i/130)*a,w=x+c*y-q*q*z;z=y;y=w;d[o+i]+=w*.4+x*.6}}}
+  for(let i=0;i<n;i++)m=Math.max(m,Math.abs(d[i]));return{b,k:.8/m}};
+export function applause(g=.5,pan=0){if(!live())return;if(!B.hands)B.hands=hands();play('hands',g,.94+R()*.12,pan,0,0,'world',.2)}
 function burst(f,type,g,t,q=1,pan=0,dly=0,grp='hits',wet=0){if(!live())return;const s=A.createBufferSource();s.buffer=nb;const b=A.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;const v=A.createGain(),n=now()+dly;v.gain.setValueAtTime(0,now());v.gain.setValueAtTime(g,n);v.gain.exponentialRampToValueAtTime(.0005,n+t);const p=A.createStereoPanner();p.pan.value=pan;s.connect(b).connect(v).connect(p).connect(G[grp]);if(wet)send(p,wet);s.start(n,R());s.stop(n+t)}
 function tone(f0,f1,g,t,type='sine',pan=0,dly=0,grp='hits',wet=0,att=0){if(!live())return;const o=A.createOscillator(),v=A.createGain(),n=now()+dly,p=A.createStereoPanner();o.type=type;p.pan.value=pan;o.frequency.setValueAtTime(f0,n);o.frequency.exponentialRampToValueAtTime(f1,n+t);v.gain.setValueAtTime(att?.0001:g,n);if(att)v.gain.linearRampToValueAtTime(g,n+att);v.gain.exponentialRampToValueAtTime(.0005,n+t);o.connect(v).connect(p).connect(G[grp]);if(wet)send(p,wet);o.start(n);o.stop(n+t)}
 /* feet: what you hear depends on what you tread on */
 const SURF={slab:[1,.30,0],road:[.86,.24,900],sett:[1.12,.34,0],grass:[.7,.12,520],wood:[.8,.4,1400],stone:[1.05,.45,0]};
 export function step(run,on='slab'){if(!live())return;const[r,g,f]=SURF[on]||SURF.slab,q=B['step'+(1+Math.floor(R()*3))],lv2=g*(run?1.7:1);if(!q){burst(700+R()*400,'lowpass',.18*(run?1.5:1),.09,1,0,0,'steps');return}const s=A.createBufferSource(),v=A.createGain(),p=A.createStereoPanner();s.buffer=q.b;s.playbackRate.value=r*(.93+R()*.14);v.gain.value=lv2*q.k;p.pan.value=(R()-.5)*.24;let n=s;if(f){const b=A.createBiquadFilter();b.type='lowpass';b.frequency.value=f*(run?1.5:1);n.connect(b);n=b}n.connect(v).connect(p).connect(G.steps);send(p,on==='stone'?.7:.22);s.start();if(on==='grass')burst(2600,'bandpass',.05*(run?1.6:1),.12,.6,0,.02,'steps')}
+// somebody else's: which ear, how near he is (1 beside you, 0 out of earshot), what he runs on. At 1 it is as loud as your own at a run
+export const foot=(p=0,g=1,on='slab')=>{if(!(g>.1))return;const[r,k]=SURF[on]||SURF.slab;play('step'+(1+Math.floor(R()*3)),1.67*k*g*g,r*(.86+R()*.16),p,0,0,'steps',.2)};
 export const whoosh=()=>burst(900,'bandpass',.16,.16,1.2);
 export const hit=(p=0,h=1)=>{const c=B.punch&&B.punch.c;if(c){play('punch',.75*h,.92+R()*.2,p,c[Math.floor(R()*c.length)],.5,'hits',.2);tone(95,45,.35*h,.12,'sine',p);return}burst(1500,'lowpass',.5*h,.09,1,p);tone(150,48,.6*h,.15,'sine',p)};
 export const fall=(p=0)=>play('body',.6,.9,p,0,0,'hits',.2);
@@ -77,34 +93,48 @@ export const splat=()=>{burst(1500,'bandpass',.20,.045,1.4,0,0,'hits',.1);burst(
 export const tick=()=>burst(1700,'bandpass',.08,.025,1.4,0,0,'ui');
 export const pick=()=>{tone(300,240,.10,.05,'triangle',0,0,'ui');burst(1800,'bandpass',.05,.03,1,0,0,'ui')};
 /* the drum and the claps you hear behind every goal: one two, one two three, one two three four, and a shout */
-const drum=(g,t)=>{tone(86,44,.95*g,.34,'sine',0,t,'music',.35);tone(170,70,.35*g,.10,'triangle',0,t,'music');burst(260,'lowpass',.4*g,.10,1,0,t,'music',.2)};
+const drum=(g,t)=>{tone(86,44,.95*g,.34,'sine',0,t,'music',.35);tone(170,70,.35*g,.10,'triangle',0,t,'music');tone(172,88,.35*g,.14,'sine',0,t,'music');tone(410,240,.16*g,.06,'triangle',0,t,'music');burst(260,'lowpass',.4*g,.10,1,0,t,'music',.2)};
 export const beat=()=>{if(!A)return;drum(1,.02);drum(1,.42);drum(1.15,.82)};
+// a scene opens: one beat, a breath, and a softer one
+export const sting=(k=1)=>{if(!A)return;drum(.5*k,.02);drum(.28*k,1.45)};
 // trouble: two quick ones on the same drum and, when it is a crowd of them, a mob bawling somewhere round the corner
 export const alert=(mob=0,p=0)=>{if(!A)return;drum(.5,.02);drum(.6,.30);if(mob)play('mob',.26*mob,.94+R()*.1,p,0,0,'world',.5)};
 const clap=(g,t)=>{for(let i=0;i<5;i++)burst(1100+R()*900,'bandpass',.20*g,.05+R()*.05,1.4,(R()-.5)*1.4,t+Math.max(0,(R()-.4)*.035),'music',.25)};
 const roar=(g,t,d=.55)=>{if(!live()||!B.crowd)return;const s=A.createBufferSource(),v=A.createGain(),b=A.createBiquadFilter();s.buffer=B.crowd.b;b.type='bandpass';b.frequency.value=900;b.Q.value=.5;const n=now()+t;v.gain.setValueAtTime(0,n);v.gain.linearRampToValueAtTime(g*B.crowd.k,n+.06);v.gain.linearRampToValueAtTime(0,n+d);s.connect(b).connect(v).connect(G.music);send(v,.5);s.start(n,.15+R()*1.6,d+.1)};
-const BEAT=[0,1,-1,2,3,4,-1,5,6,7,8,-1,9,-1,-1,-1];// sixteen quavers at 120 a minute
+// bars of sixteen quavers at 120 a minute. x: drum and hands, o: the drum alone and softer, c: hands alone, R: a shout, .: nothing. The first is the terrace one; the last is the fill
+const BEAT=['xx.xxx.xxxx.R...','x..ox.x.x..ox.c.','x.cxx.c.x.cxx.R.','xo..xo.cxoo.x.c.','x.xxx.xxoxoxxxR.'];let bar=0,nb4=0;
 let mt=0,mi=0,ml=[0,0,0],mw=[0,0,0];export function music(a=0,b=0,c=0){mw=[a,b,c]}
-export function tickMusic(dt){if(!A||A.state!=='running')return;for(let i=0;i<3;i++)ml[i]+=(mw[i]-ml[i])*Math.min(1,dt*(mw[i]>ml[i]?2.5:.6));const t=now();if(ml[0]<.03&&ml[1]<.03){mt=0;return}if(!mt||mt<t){mt=Math.max(mt||0,t+.05);if(mt<t)mt=t+.05}while(mt<t+.25){const q=BEAT[mi%16];if(q>=0&&q<9){if(ml[0]>.03)drum(.55*ml[0],mt-t);if(ml[1]>.03)clap(ml[1],mt-t)}else if(q===9&&ml[1]>.3)roar(.35*ml[1],mt-t);mi++;mt+=.25}}
+export function tickMusic(dt){if(!A||A.state!=='running')return;for(let i=0;i<3;i++)ml[i]+=(mw[i]-ml[i])*Math.min(1,dt*(mw[i]>ml[i]?2.5:.6));const t=now();if(ml[0]<.03&&ml[1]<.03){mt=mi=0;return}if(!mt||mt<t){mt=Math.max(mt||0,t+.05);if(mt<t)mt=t+.05}while(mt<t+.25){if(mi%16===0)bar=++nb4%4===0?4:(bar+1+Math.floor(R()*3))%4;const q=BEAT[bar][mi%16],h=(q==='o'?.6:1)*(.85+R()*.3);
+  if((q==='x'||q==='o')&&ml[0]>.03)drum(.55*ml[0]*h,mt-t);if((q==='x'||q==='c')&&ml[1]>.03)clap(ml[1]*h,mt-t);if(q==='R'&&ml[1]>.3)roar(.35*ml[1],mt-t);mi++;mt+=.25}}
 // a flourish when a heart goes up, and a longer one for a street
 export function good(big){if(!A)return;const n=big?[0,.25,.5,.625,.75,1]:[0,.18,.36];n.forEach((t,i)=>{drum(i===n.length-1?.8:.5,t);clap(i===n.length-1?1:.55,t)});roar(big?.55:.3,n.at(-1)+.02,big?1.5:.8);const f=big?[110,139,165]:[110,165];f.forEach((q,i)=>tone(q,q,.09,big?.9:.5,'triangle',0,n.at(-1)+i*.05,'music',.4,.02))}
 export const bad=()=>{drum(.6,0);drum(.5,.22);tone(98,58,.16,.6,'triangle',0,.22,'music',.3,.02)};
 export const coin=()=>play('coin',.5,.97+R()*.06,0,0,0,'ui',.1);
 /* voices: real people's, see heard.js. voices() adds one file of a person's (he may have several) and where each thing he says sits in it: [start, length]; say() plays one of those, over() is how long he is still at it, shush() cuts a story line short.
-   far: down the phone, or out of a loudspeaker. shout() was a grunt made of noise and a tone. It is silent now: nothing a computer made is to pass for a voice */
+   far: down the phone, or out of a loudspeaker. Nothing a computer made is to pass for a voice: shout() is cut from a recording of men shouting */
 const VO=[];let vsrc=null,vend=0;export const voices=(who,b,m)=>{VO.push({who,b,m})},voiced=(who,n)=>VO.some(v=>v.who===who&&v.m[n-1]),over=()=>A?Math.max(0,vend-now()):0,shush=()=>{if(vsrc){try{vsrc.stop()}catch{}vsrc=null;vend=0}},decode=a=>A.decodeAudioData(a);
 export const say=(who,n,pan=0,g=1,far=0)=>{const q=VO.find(v=>v.who===who&&v.m[n-1]),m=q&&q.m[n-1];if(!A||!m)return 0;if(pan===0)shush();const s=A.createBufferSource(),v=A.createGain(),p=A.createStereoPanner();let o=s;if(far)for(const[t,f]of[['highpass',380],['lowpass',3300]]){const b=A.createBiquadFilter();b.type=t;b.frequency.value=f;o=o.connect(b)}s.buffer=q.b;v.gain.value=g;p.pan.value=pan;o.connect(v).connect(p).connect(G.voice);send(p,.12);s.start(0,m[0],m[1]);if(pan===0)vsrc=s;vend=now()+m[1];if(g>.2)tk=vend;return m[1]};
-export function shout(pan=0,g=.2,hi=1,d=6){return;if(!A)return;const k=Math.min(1,6/Math.max(3,d)),n=now(),t=.10+R()*.10,s=A.createBufferSource(),b=A.createBiquadFilter(),b2=A.createBiquadFilter(),v=A.createGain(),p=A.createStereoPanner();s.buffer=nb;b.type='bandpass';b.frequency.value=(520+R()*160)*hi;b.Q.value=2.2;b2.type='bandpass';b2.frequency.value=(1300+R()*300)*hi;b2.Q.value=3;v.gain.setValueAtTime(.0001,n);v.gain.linearRampToValueAtTime(g*1.3*k,n+.02);v.gain.exponentialRampToValueAtTime(.0005,n+t);p.pan.value=pan;s.connect(b).connect(v);s.connect(b2).connect(v);v.connect(p).connect(G.voice);send(p,.2);s.start(n,R());s.stop(n+t+.02);tone((150+R()*40)*hi,(95+R()*20)*hi,g*.35*k,t*1.2,'triangle',pan,0,'voice',.1,.015)}
-// the polis: a real siren a few streets off, five seconds of it, and not again for two minutes
-let sir=-1e3;export function siren(o,g=.13){if(A&&o&&now()-sir>120&&play('siren',g*1.7,1,R()*1.2-.6,0,0,'world',.4))sir=now()}
+// one shout: a piece of the men shouting, each from where a breath ends. d: metres off. hi under .82: a man going down, so a tone lower; under .92: the wee ones, a tone higher. One at a time, or it is a football crowd
+const BAWL=[[.02,.6],[.64,.55],[.96,.5],[1.5,.5],[1.92,.48]];let bw=0,bt=-9;
+export function shout(pan=0,g=.2,hi=1,d=6){if(!live()||!B.mob||d>45||now()-bt<.7)return;bt=now();bw=(bw+1+Math.floor(R()*(BAWL.length-1)))%BAWL.length;const[o,l]=BAWL[bw];play('mob',g*3*(1-d/45),(.9+R()*.22)*(hi<.82?.88:hi<.92?1.1:1),pan,o,l,'voice',.2)}
+// the polis: a real siren a few streets off, five seconds of it, and not again for two minutes. here: the van itself pulling up, which may follow the first. siren(false) cuts it short
+let sir=-1e3,wail=null;export function siren(o,g=.13,here=0,pan=R()*1.2-.6){if(!A)return;if(!o){if(wail)wail.gain.setTargetAtTime(0,now(),.2);wail=null;return}
+  if(now()-sir>(here?6:120)){const v=play('siren',g*1.7,1,pan,0,0,'world',.4);if(v){wail=v;sir=now()}}}
+// open air: how hard it blows where you stand, told four times a second. It howls a little higher as it rises, and the bike's own wind goes on top of it
+let air=0,rt=-9;const blow=(g,c)=>{wind.gain.setTargetAtTime(g,now(),c);wind.f.setTargetAtTime(480+(g-.12)*900,now(),c)};
+export const breeze=g=>{g=g>0?g:0;if(!A||!(g||air))return;air=g;if(now()-rt>.4)blow(g,.9)};
 // the bike: wind and tyres rise with speed, the freewheel ticks when you coast
-export function rideSound(v,ped,skid,dt){if(!A)return;v=Math.abs(v);wind.gain.setTargetAtTime(Math.min(.26,v*v*.0015),now(),.15);const rr=lv('rideL',Math.min(.5,v*.055),.12,.75+Math.min(.6,v*.045)),ff=lv('freeL',!ped&&v>1?Math.min(.36,.10+v*.025):0,.04,.6+v*.07);tyre.gain.setTargetAtTime(skid?.3:rr?0:Math.min(.05,v*.006),now(),.05);if(!ff&&!ped&&v>.6){clk-=dt*v*2.6;if(clk<0){clk=1;burst(3000,'bandpass',.04,.012,2,0,0,'world')}}}
+export function rideSound(v,ped,skid,dt){if(!A)return;v=Math.abs(v);rt=now();if(air)blow(Math.hypot(Math.min(.26,v*v*.0015),air),.15);else{wind.gain.setTargetAtTime(Math.min(.26,v*v*.0015),now(),.15);wind.f.setTargetAtTime(480,now(),.15)}const rr=lv('rideL',Math.min(.5,v*.055),.12,.75+Math.min(.6,v*.045)),ff=lv('freeL',!ped&&v>1?Math.min(.36,.10+v*.025):0,.04,.6+v*.07);tyre.gain.setTargetAtTime(skid?.3:rr?0:Math.min(.05,v*.006),now(),.05);if(!ff&&!ped&&v>.6){clk-=dt*v*2.6;if(clk<0){clk=1;burst(3000,'bandpass',.04,.012,2,0,0,'world')}}}
 export const bell=()=>play('bell',.28,.98+R()*.04,0,0,0,'hits',.04);
 // the bell of an Edinburgh tram, one stroke
 export const gong=(g=.5,p=0)=>play('gong',g*.5,1,p,0,0,'world',.3);
 export const clatter=()=>{burst(1900,'bandpass',.5,.16,1.5,0,0,'hits',.2);tone(420,180,.3,.18,'triangle');burst(3200,'bandpass',.22,.07,2,0,.05,'hits',.15)};
 // the nearest vehicle going past: its tyres on tar or on setts, from the side it is on, and its engine
 let stone=0;export const side=(p,s)=>{stone=s;if(A)G.car.pan.setTargetAtTime(p,now(),.1)};
-export function passBy(d,v,big){if(!A)return;const k=1/(1+d*d*.02),g=Math.min(.6,k*v*.06),r=.8+Math.min(.22,v*.022),a=lv('tarL',stone?0:g,.12,r),b=lv('settL',stone?g*1.2:0,.12,r);road.gain.setTargetAtTime(a&&b?0:Math.min(.24,k*v*.022),now(),.12);eng.gain.setTargetAtTime(k*(big?.75:.34)*(.5+v*.06),now(),.15)}
+// (said again every frame: when nobody says it any more, because the map or a card is up, the car is gone within a second or so)
+const held=(q,g,c)=>{const t=now();q.cancelScheduledValues(t);q.setTargetAtTime(g,t,c);q.setTargetAtTime(0,t+.7,.3)};
+export function passBy(d,v,big){if(!A)return;const k=(on.near<1?.5:1)/(1+d*d*.02),g=Math.min(.95,k*v*.09),r=.8+Math.min(.22,v*.022),a=LP.tarL,b=LP.settL;
+  if(a&&b){held(a.v.gain,stone?0:g*a.k,.12);held(b.v.gain,stone?g*1.2*b.k:0,.12);(stone?b:a).s.playbackRate.setTargetAtTime(r,now(),.1)}
+  held(road.gain,a&&b?0:Math.min(.24,k*v*.022),.12);held(eng.gain,k*(big?1:.3)*(.5+v*.06),.15)}
 export const horn=(p,big)=>play('horn',.28,big?.74:.97+R()*.06,p,0,0,'world',.3);
 export const gun=()=>{burst(120,'lowpass',1.6,1.2,1,0,0,'world',1);burst(900,'lowpass',.7,.25,1,0,0,'world',.8);tone(70,28,1.2,.9,'sine',0,0,'world',.8)};
