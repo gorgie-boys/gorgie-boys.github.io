@@ -32,7 +32,7 @@ export function ride(dt,keys,look,st){const b=BK,up=keys.KeyW||keys.ArrowUp,br=k
   let a=0;if(!air){if(up&&b.v>-.3)a=Math.min(sp?3.3:2.7,(C0+C2*max*max)*max*(1+2*(1-cl(b.v/max,0,1)))/Math.max(b.v,.8));a-=9.8*Math.sin(slope)+Math.sign(b.v)*(C0*(b.sett?1.5:1)+C2*b.v*b.v)}
   b.bk=(b.bk||0)+((br&&!air?1:0)-(b.bk||0))*Math.min(1,dt*10);if(br&&!air)a-=b.v>.3?BRK*b.bk:(b.v>-1.4?2:0);b.v+=a*dt;if(!br&&b.v<0)b.v=Math.min(0,b.v+4*dt);if(!up&&!br&&Math.abs(b.v)<.15)b.v=0;b.v=cl(b.v,-1.6,17);b.skid=b.bk>.8&&b.v>4.5?1:0;b.brk=br?1:0;
   b.ac=(b.ac||0)+((b.v-v0)/Math.max(dt,.001)-(b.ac||0))*Math.min(1,dt*4);
-  let d=(look-b.yaw+Math.PI*9)%(Math.PI*2)-Math.PI;const key=keys.ax??((keys.KeyA?1:0)-(keys.KeyD?1:0)),av=Math.abs(b.v),lim=Math.min(av/RMIN,GRIP*(1-.3*(b.bk||0))/Math.max(av,.1));
+  let d=Math.atan2(Math.sin(look-b.yaw),Math.cos(look-b.yaw));const key=keys.ax??((keys.KeyA?1:0)-(keys.KeyD?1:0)),av=Math.abs(b.v),lim=Math.min(av/RMIN,GRIP*(1-.3*(b.bk||0))/Math.max(av,.1));
   const want=air?b.om||0:cl(key?key*lim:Math.abs(d)<.02?0:d*3.4,-lim,lim)*(b.v<-.1?-1:1);b.om=(b.om||0)+(want-(b.om||0))*Math.min(1,dt*9/(1+av*.12));b.yaw+=b.om*dt*(b.skid?1.35:1);
   const L=-Math.atan((b.om+want)*.5*b.v/9.8)*.92;b.lean+=(L-b.lean)*Math.min(1,dt*8);b.steer+=((av<.3?cl(key?key*.45:d*.5,-.45,.45):cl(Math.atan(1.05*b.om/Math.max(av,.3)),-.7,.7))+(b.sett&&av>1.5?Math.sin(b.roll*7.3)*.012:0)-b.steer)*Math.min(1,dt*9);
   if(inside(b.x,b.z)){const o=outOf(b.x,b.z,.5);if(o){b.x=o.x;b.z=o.z;b.v=0}}const ox=b.x,oz=b.z,sy=Math.sin(b.yaw),cy=Math.cos(b.yaw),nose=inside(ox-sy*.62,oz-cy*.62),N=Math.max(1,Math.ceil(Math.abs(b.v)*dt/.2)),st_=b.v*dt/N;let px=0,pz=0;
@@ -43,7 +43,7 @@ export function ride(dt,keys,look,st){const b=BK,up=keys.KeyW||keys.ArrowUp,br=k
     if(into>0){b.yaw+=sd*Math.min(Math.asin(Math.min(1,into)),4*dt)*(into>.2?.5:1)*Math.sign(b.v||1);b.om*=.6}if(into>.2){bump=Math.abs(b.v)*into;b.v*=Math.pow(1-into*.75,dt*30)}else b.v*=1-Math.min(.3,.5*dt)}
   {const x0=b.x,z0=b.z;scale(b,ox,oz);if(Math.hypot(b.x-x0,b.z-z0)>.004){b.v*=.55;bump=Math.max(bump,.5)}}
   // the ground under both wheels; a hop is on top of that, and comes down at the rate everything does
-  const f=k=>footY(b.x-Math.sin(b.yaw)*k,b.z-Math.cos(b.yaw)*k),yf=f(.5),yb=f(-.5),ny=(yf+yb)/2;let g=b.y-(b.jy||0),land=0;const jolt=Math.abs(ny-g)>.03&&!air?1:0;g+=(ny-g)*Math.min(1,dt*22);
+  const f=k=>footY(b.x-Math.sin(b.yaw)*k,b.z-Math.cos(b.yaw)*k),yf=f(.5),yb=f(-.5),ny=(yf+yb)/2;let g=b.y-(b.jy||0),land=0;const jolt=Math.abs(ny-g-b.v*Math.tan(b.pitch)/22)>.03&&!air?1:0;g+=(ny-g)*Math.min(1,dt*22);
   if(air){b.jy+=b.jv*dt-4.905*dt*dt;b.jv-=9.81*dt;if(b.jy<=0){b.jy=0;b.jv=0;land=1}}const rat=b.sett&&av>1.5&&!air?Math.min(1,av/6):0;b.y=g+(b.jy||0)+(rat?Math.sin(b.roll*9.1)*.003*rat:0);
   b.pitch+=(Math.atan2(yf-yb,1)+(air?cl(b.jv*.05,-.1,.14):0)-b.pitch)*Math.min(1,dt*14);b.roll+=b.v*dt/.35;b.rr=(b.rr||0)+(b.skid?0:b.v*dt/.35);b.ped=up&&b.v<max+.5&&!air;if(b.ped)b.crank+=Math.max(1.2,b.v)*dt/.35*.36;
   return{bump,jolt:jolt*Math.min(1,av/6),land,rat}}

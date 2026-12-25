@@ -9,7 +9,7 @@ export const DIR=SMALL?'pix/m/':'pix/';
 // the shaders were tuned with pictures 2048 points wide; this is how many halvings away these are
 export const LV=SMALL?2:1;
 const DM=THREE.DefaultLoadingManager,made=new Map(),Z=t=>new Promise(r=>setTimeout(r,t));export const lost=[];
-const old=(()=>{const u=navigator.userAgent,s=/^((?!chrome|android).)*safari/i.test(u)&&/Version\/(\d+)/.exec(u),f=/Firefox\/(\d+)/.exec(u);return typeof createImageBitmap==='undefined'||(s&&+s[1]<17)||(f&&+f[1]<98)})();
+export const old=(()=>{const u=navigator.userAgent,s=/^((?!chrome|android).)*safari/i.test(u)&&/Version\/(\d+)/.exec(u),f=/Firefox\/(\d+)/.exec(u);return typeof createImageBitmap==='undefined'||(s&&+s[1]<17)||(f&&+f[1]<98)})();
 export const read=async(u,n=0)=>{try{const r=await fetch(u);if(!r.ok){const e=new Error(u+' '+r.status);e.gone=r.status===404;throw e}return r}catch(e){if(n>2||e.gone)throw e;await Z([800,1600,3200][n]);return read(u,n+1)}};
 // a picture, ready for the chip: upside down when flip is set, because these cannot be turned over on the way in
 export const bitmap=async(u,flip=1,pm=0,o)=>{if(old)return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u instanceof Blob?URL.createObjectURL(u):u});return createImageBitmap(u instanceof Blob?u:await(await read(u)).blob(),{imageOrientation:flip?'flipY':'none',premultiplyAlpha:pm?'premultiply':'none',colorSpaceConversion:'none',...o})};
