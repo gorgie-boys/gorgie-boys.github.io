@@ -106,7 +106,9 @@ button{font-family:var(--f);border-radius:0}
 /* a card in the way of everything */
 #veil{position:absolute;inset:0;background:var(--o);color:#fff;display:none;z-index:6}#veil.on{display:block}#veil h2{position:absolute;left:calc(32*var(--u));bottom:calc(152*var(--u));margin:0;font-size:min(calc(230*var(--u)),14vw);line-height:.84;letter-spacing:-.062em}#veil p{position:absolute;left:calc(44*var(--u));bottom:calc(48*var(--u));margin:0;font-size:calc(34*var(--u));line-height:1;letter-spacing:-.035em}
 #lb1,#lb2{position:absolute;left:0;right:0;height:0;background:#000;transition:height .3s}#lb1{top:0}#lb2{bottom:0}.cine #lb1,.cine #lb2{height:9vh}.cine #hud>*:not(#mks){visibility:hidden}
-.tk #hint,.tk #bars,.tk #tl{visibility:hidden}.near #hud>*{visibility:hidden!important}.near #lb1,.near #lb2{height:9vh}.cine #ban:not(.hi){top:auto;bottom:calc(9vh + 28*var(--u))}
+.tk #hint,.tk #bars,.tk #tl{visibility:hidden}.near #hud>*{visibility:hidden!important}.near #lb1,.near #lb2{height:9vh}
+/* while somebody speaks, or a film runs, a banner hangs at the top of the picture: the words have the foot of it to themselves */
+.cine #ban:not(.hi),.near #ban:not(.hi),#hud.tk~#ban:not(.hi){top:calc(9vh + 28*var(--u));bottom:auto}
 .pro{position:fixed;inset:0;background:#000;color:#fff;z-index:20;cursor:pointer}.pro p{position:absolute;left:calc(44*var(--u));right:calc(44*var(--u));bottom:calc(110*var(--u));margin:0;max-width:17em;font:700 calc(74*var(--u))/.98 var(--f);letter-spacing:-.05em;animation:cut .16s steps(3)}
 
 /* ---------- the whole city from above ---------- */
