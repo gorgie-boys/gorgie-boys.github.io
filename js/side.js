@@ -1,7 +1,8 @@
 // Side jobs and street events: the framework. Kinds register here; every place comes from the district's own data.
 // A kind is a small object (see kind()); it lives in sidelines.js (the core's own) or in a package js/side_<id>.js.
 // Every side job opens as a staged scene (scenes.js), ending on the choice to take it, and closes with one on its last line.
-// ?noside in the address turns all of it off. ?packs=wheels,hot loads packages that are not switched on yet (?packs=all: every one).
+// ?noside in the address turns all of it off. ?packs=wheels,hot loads packages that are not switched on yet (?packs=all: every one);
+// with ?packs= in the address the kinds in LATER come too.
 import {PL,X,fans,cl} from './state.js';
 import {W,H,cell,footY,rng as seeded,rayWall,pushOut,inside} from './world.js';
 import {T as TILE} from './tile.js';
@@ -21,8 +22,9 @@ import * as JB from './jobs.js';
 import {ticks,dead} from './plug.js';
 
 /* ---------- what is switched on ---------- */
-export const ON=['wheels','hot','quiet','feet','eye'];         // packages in the game: filled by whoever joins them up, nobody else
+export const ON=['quiet','feet','eye'];                        // packages in the game: filled by whoever joins them up, nobody else
 const ALL=['wheels','hot','quiet','feet','eye'];               // packages there are
+const LATER=['clues','tail','sweep','tagger'];                 // kinds kept back: nobody has yet won them, or seen them right, in the full game
 const Q=new URLSearchParams(location.search);
 export const LIVE=!Q.has('noside');
 const want=LIVE?[...new Set([...ON,...(Q.get('packs')||'').split(',').flatMap(p=>p==='all'?ALL:ALL.includes(p)?[p]:[])])]:[];
@@ -37,7 +39,7 @@ if(LIVE)Object.defineProperty(SV,'side',{get:mine,enumerable:false,configurable:
 /* ---------- people and kinds ---------- */
 const PEOPLE={},KINDS={};
 export function person(key,o){if(!LIVE)return;PEOPLE[key]=o;WHO[key]=[o.n,'',o.s||1];if(o.no)MET[key]=[o.no,o.met||'']}
-export function kind(id,def){if(!LIVE)return;KINDS[id]={words:{},...def,id};fresh=1}
+export function kind(id,def){if(!LIVE||LATER.includes(id)&&!Q.has('packs'))return;KINDS[id]={words:{},...def,id};fresh=1}
 // the body for one of ours: one that is loaded, of the right sex, that nobody in the story and nobody else here is wearing
 function body(key){
   const p=PEOPLE[key];if(!p)return!!WHO[key];const own=WHO[key];if(own[1]&&ready(own[1]))return true;
