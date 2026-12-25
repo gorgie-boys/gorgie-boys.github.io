@@ -262,6 +262,7 @@ function roll(job, st, i0, i1) {
 register({id: 'throw', name: 'Throw-up', w: 3.4, h: 1.2, T: 9, cost: 34, pay: 6, heat: 12, where: 'low', variants: THROW.hearts, rival: 1, plan: throwPlan, paint: sprayThrow,
   lock: () => SV.hearts.length >= 3 ? '' : 'Claim 3 streets', done: j => `${throwWord('hearts', j.v)}, big and fat.`,
   icon: '<path fill-rule="evenodd" d="M7.6 3.2h3.4a3.4 3.4 0 0 1 3.4 3.4 3.4 3.4 0 0 1-.7 2.1h1.9a3.6 3.6 0 0 1 3.6 3.6v3.9a4.6 4.6 0 0 1-4.6 4.6h-7A4.6 4.6 0 0 1 3 16.2V7.8a4.6 4.6 0 0 1 4.6-4.6zM8.4 7v2.2h2.4V7zm0 6v3.4h5.2V13z"/>'});
-register({id: 'roller', name: 'Roller slogan', words: 'Big plain letters, high up', w: 4.4, h: .8, T: 12, cost: 40, pay: 8, heat: 14, price: 30, where: 'high', variants: SLOGANS, plan: rollPlan, paint: roll,
+// The roller slogan is switched off: neighbouring letters can run into each other (the H and E of HEARTS share an upright). ?roller in the address shows it
+if (new URLSearchParams(location.search).has('roller')) register({id: 'roller', name: 'Roller slogan', words: 'Big plain letters, high up', w: 4.4, h: .8, T: 12, cost: 40, pay: 8, heat: 14, price: 30, where: 'high', variants: SLOGANS, plan: rollPlan, paint: roll,
   done: j => `${SLOGANS[j.v % SLOGANS.length]}. They\u2019ll see that from the bus.`,
   icon: '<path d="M3 3.5h15v6H3zM18 5.4h3.4v7.2H13v2.6h1v6.3h-4v-6.3h1v-4.4h8.4V7.2H18z"/>'});
