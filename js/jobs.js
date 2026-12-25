@@ -16,6 +16,7 @@ import {JOBS,WHO,MET,ACTS,PLACES,ONCE,TALES,LAST,TALK,OPEN as PRE} from './lines
 export {JOBS};
 import {openAt,scatter,later,on,speak} from './crew.js';
 import {quiet} from './claims.js';
+import {clean} from './polis.js';
 import {drop} from './act.js';
 import {shot} from './camera.js';
 import {scene,watch} from './scenes.js';
@@ -63,9 +64,9 @@ export function targets(){if(X.job)return X.job.t.map(t=>({main:1,...t}));if(X.s
   if(nx&&nx.k!==TILE.k){const c=INDEX[nx.k];if(c){const f=nx.k==='castle'?[2215-60,-1158+20]:c.o;o.push({x:f[0]-TILE.o[0],z:f[1]-TILE.o[1],y:14,label:`${WHO[nx.who][0]}, ${PLACES[nx.k]?PLACES[nx.k][0]:c.n}`,main:1})}}
   {const p=pin();if(p)o.push(p)}if(W.kirk&&!W.room)o.push({...W.kirk,y:3,label:'St Giles\u2019',bare:1,done:1});for(const t of tales)if(!SV.tales[t.id]&&Math.hypot(t.x-PL.x,t.z-PL.z)<48)o.push({x:t.x,z:t.z,y:2.1,label:t.name,bare:1});return o}
 export function panel(){const J=X.job;if(!J)return X.again?{title:X.again.title,line:`Try again? ${Math.ceil(X.again.t)}`}:null;return{title:J.g.title,nm:J.nm||J.g.title,line:J.line,time:J.time,part:J.part,boss:J.boss>0?J.boss:0,low:J.time<10}}
-export function hint(){const{key,mouse:mb,known}=HUD;if(X.job){const h=X.job.hint;if(h)return typeof h==='function'?h():h;return''}if(X.again)return HUD.touch()?'':`${key('use')}Try again ${key('leave')}Leave it`;const n=who('shug');if(!did('shutter')&&TILE.k==='0_0'&&n)return known('walk',1)?'Big Shug wants a word.':HUD.touch()?'Big Shug wants a word. Left thumb walks, right thumb looks.':`Big Shug wants a word. ${key('fwd')}to walk.`;return''}
+export function hint(){const{key,mouse:mb,known}=HUD;if(X.job){const h=X.job.hint;if(h)return typeof h==='function'?h():h;return''}if(X.chased)return'';if(X.again)return HUD.touch()?'':`${key('use')}Try again ${key('leave')}Leave it`;const n=who('shug');if(!did('shutter')&&TILE.k==='0_0'&&n)return known('walk',1)?'Big Shug wants a word.':HUD.touch()?'Big Shug wants a word. Left thumb walks, right thumb looks.':`Big Shug wants a word. ${key('fwd')}to walk.`;return''}
 // the thing G would do here, as [words, what happens, works from the bike too]
-export function near(){if(X.talk||X.shot)return null;if(X.again)return['Try again',retry,1];const J=X.job;if(J)return J.near?J.near():null;/* nobody chats in the middle of a fight */if(fans.some(f=>f.state==='chase'&&f.tg===PL&&f.d<9))return null;for(const j of gv){const n=who(j.who);if(n&&n.p&&!n.hide&&n.d<3.2&&Math.abs(BK.on?BK.v:0)<1.6)return[`Talk to ${n.name}`,()=>offer(j),1]}return null}
+export function near(){if(X.talk||X.shot)return null;if(X.again)return['Try again',retry,1];const J=X.job;if(J)return J.near?J.near():null;/* nobody chats in the middle of a fight */if(X.chased||fans.some(f=>f.state==='chase'&&f.tg===PL&&f.d<9))return null;for(const j of gv){const n=who(j.who);if(n&&n.p&&!n.hide&&n.d<3.2&&Math.abs(BK.on?BK.v:0)<1.6)return[`Talk to ${n.name}`,()=>offer(j),1]}return null}
 export const doneJobs=()=>`${Object.keys(SV.done).filter(k=>JOBS.some(j=>j.id===k)).length} of ${JOBS.length}`;
 export function list(){return ACTS.map((a,i)=>({t:typeof a==='string'?a:a[0]||a.t,l:JOBS.filter(j=>j.act===i+1).map(j=>({title:j.title,sub:`${WHO[j.who][0]}, ${PLACES[j.k]?PLACES[j.k][0]:'Haymarket'}`,done:did(j.id),shut:!openJob(j),pay:did(j.id)?Math.ceil(j.pay/2):j.pay}))}))}
 /* ---------- talking ---------- */
@@ -74,12 +75,12 @@ export function talk(key,id,lines,o={}){const n=o.npc||who(key);X.talk=W.room?nu
 export function radio(k,end){const[w,t]=ONCE[k];talk(w,'o_'+k,[{who:WHO[w]?WHO[w][0]:w,t,id:'o_'+k}],{far:1,end})}
 export function offer(j){if(BK.on)BK.v=0;talk(j.who,j.id+'_say',j.say,{yes:()=>start(j),yesText:did(j.id)?'Go again':'I\u2019m in',noText:'No the now'})}
 /* ---------- a job, from yes to paid ---------- */
-export function start(j,again){if(X.job)return;X.again=null;scatter();later(45);quiet(40);PL.heat=0;S.good();const J=X.job={g:j,t:[],time:999,line:'',st:0,size:0,again};X.boss=j.t==='boss'?1:0;X.nopolis=j.t!=='quietly';HUD.did('job');resetWalls();TYPES[j.t].begin(J);if(!again)HUD.banner(j.title,j.pay?`\u00a3${did(j.id)?Math.ceil(j.pay/2):j.pay}`:'',2.6)}
+export function start(j,again){if(X.job)return;X.again=null;scatter();later(45);quiet(40);PL.heat=0;S.good();const J=X.job={g:j,t:[],time:999,line:'',st:0,size:0,again};X.boss=j.t==='boss'?1:0;X.nopolis=j.t!=='quietly'&&!j.noLift;HUD.did('job');resetWalls();TYPES[j.t].begin(J);if(!again)HUD.banner(j.title,j.pay?`\u00a3${did(j.id)?Math.ceil(j.pay/2):j.pay}`:'',2.6)}
 const wash=()=>{X.job=null;X.boss=0;X.nopolis=false;X.empty=false;X.ring=null;X.trespass=false;hookOff();for(const n of npcs)n.hide=false,n.wait=false};
 const hookOff=()=>setOut();
 export function win(){const J=X.job;if(!J)return;gT=6;const j=J.g;TYPES[j.t].end&&TYPES[j.t].end(J,true);const first=!did(j.id),pay=first?j.pay:Math.ceil(j.pay/2),big=j.t==='boss'||j.t==='derby'||j.t==='finale';wash();for(const f of[...fans])if(f.jobbed){f.jobbed=0;f.stay=0;if(f.team==='hearts'){f.gone=0;f.state='mate';f.leave=X.t+14}else if(f.state!=='down'&&f.state!=='sit')f.run()}
-  SV.quid+=pay;SV.done[j.id]=(SV.done[j.id]||0)+1;if(j.bit&&first)SV.bits[j.bit]=1;if(j.t==='boss')PL.heat=0;save();S.good(big);S.cheer(big?1:.5);S.once('roar',big?.6:.32);confetti(big?600:200);if(pay)setTimeout(S.coin,300);later(big?60:35);quiet(60);
-  const n=Object.keys(SV.bits).length;HUD.banner(j.bit&&first?`Flag: ${n} of 5`:J.done||'Job done',pay?`+\u00a3${pay} from ${WHO[j.who][0]}`:'',big?4:2.8);
+  const nl=clean();SV.quid+=pay+nl;SV.done[j.id]=(SV.done[j.id]||0)+1;if(j.bit&&first)SV.bits[j.bit]=1;if(j.t==='boss')PL.heat=0;save();S.good(big);S.cheer(big?1:.5);S.once('roar',big?.6:.32);confetti(big?600:200);if(pay)setTimeout(S.coin,300);later(big?60:35);quiet(60);
+  const n=Object.keys(SV.bits).length;HUD.banner(j.bit&&first?`Flag: ${n} of 5`:J.done||'Job done',(pay?`+\u00a3${pay} from ${WHO[j.who][0]}. `:'')+(nl?`Never lifted${nl>5?', and gave them the slip':''}: +\u00a3${nl}`:'Lifted: no bonus'),big?4:2.8);
   setTimeout(()=>{if(!J.quiet&&first&&j.end)talk(J.endWho||j.who,j.id+'_end',j.end,{npc:J.gr,end:()=>after(j,first)});else after(j,first)},J.quiet?0:big?1800:1300);gT=0}
 // what opens up next, and who tells you
 function after(j,first){gather();if(!first)return;const say={derby:'toon',randolph:'leith',hibs:'hill',celtic:'hame'}[j.id];if(say){radio(say);return}if(j.act===1&&openJob(JOBS.find(q=>q.id==='derby'))&&!did('derby')&&!SV.once.kit){SV.once.kit=1;radio('kit')}}

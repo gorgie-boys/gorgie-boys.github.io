@@ -7,6 +7,7 @@ import {Person,ready,isFem,CLUB,HOLD} from './people.js';
 import {Mob,legOf,DRESS,free,take,hang} from './crowd.js';
 import {KIT,prams,dogs,PAD,MOV,COATS} from './carry.js';
 import {speak,clear} from './say.js';
+import {notice,busy,mild,tut} from './polis.js';
 import {BK} from './bike.js';
 import * as K from './walk.js';
 import {FEW} from './few.js';
@@ -102,7 +103,9 @@ export class Walker{
   mind(dt){const d=this.d,dx=PL.x-this.x,dz=PL.z-this.z;
     if(d<14&&!this.stay&&(PL.atk<1||fight&&fight.near))this.fear=Math.max(this.fear,4+R()*2);else if(this.fear<=0&&d>=14&&d<34&&(PL.atk<1||fight)&&!(this.g0>clk)&&!this.sat){this.g0=clk+20;if(cell(this.x,this.z)!==1&&R()<(this.goal?.4:.75)){this.gawk=5+R()*6;this.does=pick(['lookabout','wait','stand','photo','phone'])}}
     if(BK.on&&Math.abs(BK.v)>3&&d<1.1&&!(this.cr>X.t)){this.cr=X.t+4;BK.v*=.55;this.p.stag=.7;this.say('bike')}
-    if(X.on&&d<9&&this.fear<=0){if(PL.on){if(!(this.g1>clk)&&!this.sat){this.g1=clk+30;const r=R();if(r<.6&&!this.stay&&cell(this.x,this.z)!==1&&!keepOff(this.x,this.z)){this.gawk=4+R()*6;this.does=pick(['wait','lookabout','stand','photo','text'])}else if(r<.8)this.pace*=1.2}if(d<7&&!(this.tut>X.t)&&R()<dt*.25){this.tut=X.t+30;this.say('folk');if(!X.calm)PL.heat=Math.min(100,PL.heat+3)}}else if(d<7&&X.spat>X.t-1.2&&!(this.tut>X.t)&&R()<.6){this.tut=X.t+20;this.say('spit')}}
+    // anybody who can really see what you are at says so, and may phone (polis.js)
+    if(X.on&&d<24&&this.fear<=0&&!this.sat)notice(this,d,dt);
+    if(X.on&&d<9&&this.fear<=0){if(PL.on){if(!(this.g1>clk)&&!this.sat){this.g1=clk+30;const r=R();if(r<.6&&!this.stay&&cell(this.x,this.z)!==1&&!keepOff(this.x,this.z)){this.gawk=4+R()*6;this.does=pick(['wait','lookabout','stand','photo','text'])}else if(r<.8)this.pace*=1.2}if(d<7&&!(this.tut>X.t)&&R()<dt*.25&&!busy(this)){this.tut=X.t+30;this.say('folk',mild());tut()}}else if(d<7&&X.spat>X.t-1.2&&!(this.tut>X.t)&&R()<.6&&!busy(this)){this.tut=X.t+20;this.say('spit')}}
     // whoever stands or walks where you are going steps aside
     if(d<1.5&&!this.sat&&!this.fixed&&!this.stay&&!BK.on){const v=me.sp>.4?1/me.sp:0,s=v?Math.sign(dz*PL.vx-dx*PL.vz)||1:0,k=Math.min(1.5-d,dt*(1.2+(1.5-d)*5)),a=v?.5:1;this.x+=(-dx/d*a+PL.vz*v*s*.9)*k;this.z+=(-dz/d*a-PL.vx*v*s*.9)*k}
     // walked into: they say so, and get out of your way
