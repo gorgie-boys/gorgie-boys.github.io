@@ -1,44 +1,64 @@
-NOT READY: nothing was built. A plan only (`handover/DESIGN.md`). Nothing here to merge.
+NOT READY: the core of the festival only, with no act switched on, so a player sees no change; its present form has not been played in the game (no game browser came free).
 
 # HANDOVER: mac/fringe
 
-Job: More of the Fringe: flyerers and street performers where they would really be (tools/SECOND_SESSION.md, section 6).
+Job: more of the Fringe: flyerers and street performers where they would really be in August. Design: `handover/DESIGN.md`.
 
 ## State at this push
 
-This branch is `main` at 25c80a3 with two files added: this one and `handover/DESIGN.md`. No file of the game is changed, so it loads and plays exactly as `main` does.
-
-The job was not built. On the night, the Mac this team ran on slept with its lid shut from 20:07 to 21:46 Eastern, and at about 22:00 the session's model allowance ran out and every agent stopped where it stood. By then the architect had finished the plan. The session came back at 00:55, too late to build, judge and mend anything honestly before 01:45. Nothing of it is on `main` as far as this session can see, so the plan is offered as a starting point for a team there.
+The branch holds the latest `main` (69ec5fc). On top of it: `js/fest.js` (new) and five short hooks in `js/fringe.js`. The five package files that hold the acts, the flyerers, the dressing and the play are still being built and are NOT in this branch.
 
 ## Finished and working
 
-Nothing.
+Nothing that a player can see. The core is written, and works as far as it has been tested (below):
+
+- ten places outside the High Street, and the High Street itself, at measured city coordinates, the same in every district that shows them; pitches fitted to clear ground;
+- rings of watchers that clap, cheer, laugh, gasp, photograph and wave on a cue; a hat on the ground that takes £1;
+- caps: 90 people of the festival at once (26 on a phone), 8 full bodies (3), made only where the player is not looking, let go beyond 124 m;
+- each package is fetched by itself in its own try/catch; a function of a package that throws is dropped, and the rest goes on. If the core itself throws, the festival switches off for that visit.
 
 ## Half done and switched off
 
-Nothing.
+- Everything the core is for. `export const ON = [];` near the top of `js/fest.js` is empty: no package is fetched. The package files (`js/festacts1.js`, `js/festacts2.js`, `js/festdress.js`, `js/festflyer.js`, `js/festplay.js`) come in a later push. Until then `?packs=...` asks for files that are not there; each is named in the console and skipped.
+
+Address switches: `?oldfringe` (`js/fest.js` is not fetched), `?packs=flyer,dress` or `?packs=all` (adds packages), `?fest=flyer` (that one and nothing else), `?festmark` (a post at each place and pitch, stand-in crowds and hats).
 
 ## Existing files touched
 
-None.
+- `js/fringe.js`: (1) after the imports, `wider()`, which fetches `./fest.js` unless `?oldfringe`; (2) `initFringe` calls it; (3) `say`, (4) `use` and (5) `tickFringe` ask the festival first. The six acts on the High Street are as they were.
+
+No other existing file of the game is changed. The save gains `SV.once.fringe` (an object) the first time it is needed; the core writes only `tip`, the number of coins given.
 
 ## New files
 
-- `HANDOVER.md` (this file).
-- `handover/DESIGN.md`: the design, written after reading the code and the data it names. In short:
-  - `js/fringe.js` gets five short hooks and fetches a new `js/fest.js` with a dynamic `import()`; with `?oldfringe` that fetch never happens and the game is `main`. No hooks in `game.js`. `fest.js` holds a table of eleven festival places, fits pitches to clear ground, and loads five package files, each in its own try/catch: `js/festflyer.js` (flyerers who step into your way, the flyer card, paper round the bins), `js/festacts1.js` (unicycle fire juggler, escape artist, magician, living statue, bandstand piper), `js/festacts2.js` (string quartet, a cappella group, caricaturist, poet with a typewriter, one-man band, silent disco tour), `js/festdress.js` (posters for invented shows, bunting, venue signs, box offices and queues, stalls, tents, the bandstand), `js/festplay.js` (hiding in a crowd, the circle you must not ride through, drifting crowds, the sound of each place).
-  - The only save field is `SV.once.fringe` (an object, default `{}`); `save.js` is not edited. The six acts already on the Mile stay as they are.
-  - The places are typed in city metres, measured from the map data by name: the same named square came out up to 18 m apart in two neighbouring districts' data, so working them out per district would move a place at a page load. The Pleasance and Cockburn Street are left out (the Pleasance sits on a four-district corner). Every anchor was checked clear in the map data by script, but none was seen in the running game: nothing in the plan has been executed.
-  - Speed: 0.05 ms a frame away from festival places; a stated budget of 2.0 ms (1.5 ms on `?lite`) in a place that was empty before.
+- `js/fest.js`: the core.
+- `handover/core-mound-markers.jpg`, `handover/core-mound-crowd.jpg`: the Mound with `?festmark` (the posts are test markers). Taken on an EARLIER form of `js/fest.js`.
+- `handover/DESIGN.md` (already here).
 
-## How it was tested
+## How it was tested, and the numbers
 
-Nothing of this job exists to test. The branch differs from `main` 25c80a3 only by two Markdown files; `main` 25c80a3 itself was loaded and played on the Mac tonight (Chrome, headless, the real graphics chip, Apple M2) by three independent judges.
+On this branch as pushed, plain page without the 3D game (the real modules on the real castle map data, nothing drawn), after `main` was merged:
+- castle, and 3_-2 as a phone: `js/fringe.js` and `js/fest.js` load; no page error, nothing in the console; only `fest.js` is fetched, no package; no act, no ring, no prompt offered;
+- the core's own script for one frame: 0.0007 ms (castle) and 0.0006 ms (3_-2) beside a place, 0.0002 ms and 0.0004 ms away from every place. No drawing is in these numbers.
 
-## Judge's scores and open defects
+On the same `js/fest.js`, plain page, earlier tonight (from the builder's notes):
+- every pitch lands on the same city metre in each district that shows it;
+- a cue starts within 0.1 s, all are in it by 0.7 s, over at 2.9 s; the hat opens again after 12.0 s; slowing the player: the same at 30, 60 and 120 frames a second;
+- a `tick`, an `every` and a `say` that throw are each named once in the console and not called again.
 
-Not judged: nothing was built.
+In the game, on an EARLIER `js/fest.js` (01:54, castle, `?festmark`, from the builder's notes): a ring of twelve gathered at the Mound; the hat refused without a pound and took one with; nobody of ours left 300 m away; no page errors; with `?oldfringe` no festival file was requested and the High Street had the same 16 old acts as without it. The whole-game load check was clean at 01:45.
 
-## Questions for the PC session
+NOT done, because no game browser came free (one run was queued from 02:45 to 02:56 behind other teams, and one before it from 02:16 to 02:44):
+- the whole-game load check (`gb.py check`) on this form of `js/fest.js` and on the merged branch;
+- a run as a player in castle with the core on, one with `?oldfringe`, one as a phone;
+- the frame time with the core on against `?oldfringe`. The only speed numbers are the script times above.
 
-None.
+## Judges
+
+No independent judge has looked at this. Known and open:
+- all the game runs listed above as not done;
+- changed since the last game run and so never seen in the game: West Parliament Square counts as open ground, people beyond 124 m are let go, `?fest=` loads one package alone.
+
+## Questions for the lead
+
+None. Module names to list in `js/tonight.js`: none; `js/fringe.js` fetches the core itself.
