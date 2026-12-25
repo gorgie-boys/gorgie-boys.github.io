@@ -75,7 +75,7 @@ export function talk(key,id,lines,o={}){const n=o.npc||who(key);X.talk=W.room?nu
 export function radio(k,end){const[w,t]=ONCE[k];talk(w,'o_'+k,[{who:WHO[w]?WHO[w][0]:w,t,id:'o_'+k}],{far:1,end})}
 export function offer(j){if(BK.on)BK.v=0;talk(j.who,j.id+'_say',j.say,{yes:()=>start(j),yesText:did(j.id)?'Go again':'I\u2019m in',noText:'No the now'})}
 /* ---------- a job, from yes to paid ---------- */
-export function start(j,again){if(X.job)return;X.again=null;scatter();later(45);quiet(40);PL.heat=0;S.good();const J=X.job={g:j,t:[],time:999,line:'',st:0,size:0,again};X.boss=j.t==='boss'?1:0;X.nopolis=j.t!=='quietly'&&!j.noLift;HUD.did('job');resetWalls();TYPES[j.t].begin(J);if(!again)HUD.banner(j.title,j.pay?`\u00a3${did(j.id)?Math.ceil(j.pay/2):j.pay}`:'',2.6)}
+export function start(j,again){if(X.job)return;X.again=null;scatter();later(45);quiet(40);PL.heat=0;S.good();const J=X.job={g:j,t:[],time:999,line:'',st:0,size:0,again,see:2.5};X.boss=j.t==='boss'?1:0;X.nopolis=j.t!=='quietly'&&!j.noLift;HUD.did('job');resetWalls();TYPES[j.t].begin(J);if(!again)HUD.banner(j.title,j.pay?`\u00a3${did(j.id)?Math.ceil(j.pay/2):j.pay}`:'',2.6)}
 const wash=()=>{X.job=null;X.boss=0;X.nopolis=false;X.empty=false;X.ring=null;X.trespass=false;hookOff();for(const n of npcs)n.hide=false,n.wait=false};
 const hookOff=()=>setOut();
 export function win(){const J=X.job;if(!J)return;gT=6;const j=J.g;TYPES[j.t].end&&TYPES[j.t].end(J,true);const first=!did(j.id),pay=first?j.pay:Math.ceil(j.pay/2),big=j.t==='boss'||j.t==='derby'||j.t==='finale';wash();for(const f of[...fans])if(f.jobbed){f.jobbed=0;f.stay=0;if(f.team==='hearts'){f.gone=0;f.state='mate';f.leave=X.t+14}else if(f.state!=='down'&&f.state!=='sit')f.run()}
@@ -112,7 +112,10 @@ export function tick(dt,fr){if((gT-=dt)<0){gT=2.5;if(!X.job&&!X.stage){gather();
   const J=X.job;if(!J){if(!SV.once.flag&&did('shutter')&&!did('thief')&&TILE.k==='0_0'&&!X.talk&&X.on&&PL.down<=0){const n=who('isla');if(n&&n.d<55){SV.once.flag=1;radio('flag')}}return}
   // hold X for a second to give up on it
   if(keys.KeyX&&!X.talk&&!J.fixed){J.lv=(J.lv||0)+fr;X.ring=[J.lv,'#f3ead9','Leaving the job'];if(J.lv>=1){leaveJob();return}}else if(J.lv){J.lv=0;X.ring=null}
-  if(X.talk||PL.down>0||X.falling||X.shot&&!J.film)return;if(J.time<900&&!J.hold){J.time-=dt;if(J.time<=10&&Math.ceil(J.time)!==J.tk){J.tk=Math.ceil(J.time);S.tick()}if(J.time<=0){lose(J.late||'Out of time.');return}}
+  if(X.talk||PL.down>0||X.falling||X.shot&&!J.film)return;
+  // a job has just begun and what it wants is out of your sight: your eyes go round to it (not on the bike, and not once you walk or look about for yourself)
+  if(J.see>0){J.see-=fr;const t=J.t[0];if(t){const q=turn(Math.atan2(PL.x-t.x,PL.z-t.z),PL.yaw);if(BK.on||keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||X.stick||(J.sy===undefined?Math.abs(q)<.5:Math.abs(turn(PL.yaw,J.sy))>.003||Math.abs(q)<.03))J.see=0;else{PL.yaw+=q*Math.min(1,fr*3.2);J.sy=PL.yaw}}}
+  if(J.time<900&&!J.hold){J.time-=dt;if(J.time<=10&&Math.ceil(J.time)!==J.tk){J.tk=Math.ceil(J.time);S.tick()}if(J.time<=0){lose(J.late||'Out of time.');return}}
   TYPES[J.g.t].tick&&TYPES[J.g.t].tick(J,dt)}
 /* ---------- the title: the same shutter, painted and not painted ---------- */
 export function titleShot(){if(TILE.k!=='0_0'){const a=PL.yaw+2.6,x=PL.x+Math.sin(a)*5,z=PL.z+Math.cos(a)*5,y=footY(PL.x,PL.z);shot({from:[x,Math.max(y+2.4,H(x,z)+1.6),z],to:[x+Math.cos(a)*1.4,Math.max(y+2.4,H(x,z)+1.6)+.3,z-Math.sin(a)*1.4],look:[PL.x-Math.sin(PL.yaw)*8,y+1.6,PL.z-Math.cos(PL.yaw)*8],dur:40,fov:58});return}
