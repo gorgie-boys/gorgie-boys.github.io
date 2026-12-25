@@ -52,7 +52,7 @@ You learn to paint, ride and fight, and win Gorgie back street by street. *Heart
 
 The kebab shop is shut. HIBEES is sprayed across the shutter. Shug is beside it with a pie. You paint your first heart over the top. The game teaches you to spray here, and nothing attacks you until it is done.
 
-> **Big Shug:** *What’s that?* See that? On ma cousin’s shutter? In derby week?
+> **Big Shug:** *What’s that?* On ma cousin’s shutter? In derby week?
 >
 > **Big Shug:** In May there was a heart on every shutter fae here tae Haymarket.
 >
@@ -66,7 +66,7 @@ The kebab shop is shut. HIBEES is sprayed across the shutter. Shug is beside it 
 
 *After it:*
 
-> **Big Shug:** *Well, that’s right.* We were top two hunner and fifty days. A heart for every five.
+> **Big Shug:** We were top two hunner and fifty days. A heart for every five.
 >
 > **Big Shug:** That’s fifty hearts. Are ye up for it?
 
@@ -76,7 +76,7 @@ The kebab shop is shut. HIBEES is sprayed across the shutter. Shug is beside it 
 
 Six freezing Hearts fans are waving at you from six pavements. You ride past and throw a scarf to each one before kick-off.
 
-> **Big Shug:** *Well, there’s a couple of things there.* Six o’ the lads are oot wi’ nae scarf on, the dafties. Kick-off’s at three.
+> **Big Shug:** Six o’ the lads are oot wi’ nae scarf on, the dafties. Kick-off’s at three.
 >
 > **Big Shug:** *Well, hold on.* Take ma bike. The brakes are a bit shan, mind.
 >
@@ -94,7 +94,7 @@ Isla’s flag is running down the road on the back of a Hibs fan. You chase him 
 
 > **Wee Isla:** *Oh no!* Some Hibby’s away wi’ ma flag!
 >
-> **Wee Isla:** *Oh my God.* Ma gran sewed that. She’s ninety-one and she’s fumin’.
+> **Wee Isla:** Ma gran sewed that. She’s ninety-one and she’s fumin’.
 >
 > **Wee Isla:** Take the bike. He’ll no get far, he smokes.
 
@@ -102,7 +102,7 @@ Isla’s flag is running down the road on the back of a Hibs fan. You chase him 
 
 > **Wee Isla:** *That’s it.* Ye got it! Haud on. See this patch in the middle? That’s auld.
 >
-> **Wee Isla:** *Yeah, I’ve got that.* 1914. Ma gran’s gran’s stitching. And it’s been cut.
+> **Wee Isla:** 1914. Ma gran’s gran’s stitching. And it’s been cut.
 >
 > **Wee Isla:** *Hmm, not entirely sure.* Ask Tam. He’ll ken.
 
@@ -116,7 +116,7 @@ Three groups come to paint over the oldest heart in Gorgie. You stop them, and S
 >
 > **Auld Tam:** *Oh dear, oh dear, oh dear. Not so good.* They come for it every derby. Three lots o’ them.
 >
-> **Auld Tam:** *It’ll be fine.* Dinnae let them near it. I’ll hold yer jaiket.
+> **Auld Tam:** *It’ll be fine.* Dinnae let them near it. I’ll haud yer jaiket.
 
 *After it:*
 
@@ -154,7 +154,7 @@ No fighting and no paint. The can goes in your pocket and the traffic goes quiet
 
 *After it:*
 
-> **Auld Tam:** Seven o’ them never came hame. Celtic won the league by four points.
+> **Auld Tam:** Seven o’ them never came hame. Celtic won the league by fower points.
 >
 > **Auld Tam:** There were five pals had a flag. The night afore they left, they cut it in five.
 >
@@ -170,13 +170,13 @@ You paint the biggest heart so far while the street fills up behind you. Hibs fa
 >
 > **The Kitman:** *Plain and simple, no bells, no whistles.* Biggest heart in the toon, on that wall, afore the teams come oot.
 >
-> **The Kitman:** If anybody asks, I’m here about the socks.
+> **The Kitman:** If anybody asks, I’m here aboot the socks.
 
 *After it:*
 
 > **The Kitman:** *It’s actually been great.* The whole street’s singing. Nothing tae dae wi’ me, mind.
 >
-> **The Kitman:** *Yes, well, I can remember that.* Tam telt me about the flag. Three bits tae go. There’s yin up at the castle.
+> **The Kitman:** Tam telt me aboot the flag. Three bits tae go. There’s yin up at the castle.
 
 ## Act 2. Up the toon
 
@@ -244,7 +244,7 @@ You walk in over the drawbridge, between Bruce and Wallace, with Tam as the wors
 >
 > **Auld Tam:** We’ll go roon like tourists. Point at things. Look cauld.
 >
-> **Auld Tam:** *Yes indeed.* Bruce and Wallace. They’ve been on the door since 1929.
+> **Auld Tam:** Bruce and Wallace. They’ve been on the door since 1929.
 >
 > **Auld Tam:** *It’s incredible how things have changed.* Three sets o’ doors and a spiked gate, this had. Noo ye get in wi’ yer phone.
 >
@@ -288,7 +288,7 @@ The crowd gathers for the one o’clock gun. When it fires, everyone jumps and e
 
 Four big lads are after Tam. You draw them off down the Mile and through the doors of St Giles’, where nobody is allowed to fight.
 
-> **Auld Tam:** *Oh dear, oh dear, oh dear. Not so good.* See thae four? They’ve been following me since the castle.
+> **Auld Tam:** *Oh dear, oh dear, oh dear. Not so good.* See thae fower? They’ve been following me since the castle.
 >
 > **Auld Tam:** Get doon the Mile and intae St Giles’. Naebody fights in a kirk.
 >
@@ -308,7 +308,7 @@ You are barred at the front gate, so you go up the way Thomas Randolph took the 
 >
 > **Wee Isla:** *Oh, OK, sorry.* Ye’re barred at the front. So was Randolph, in 1314.
 >
-> **Wee Isla:** *I’m not very sure how to describe this very well.* He took thirty men up the back in the dark. The lad that kent the road used it tae see his lassie.
+> **Wee Isla:** He took thirty men up the back in the dark. The lad that kent the road used it tae see his lassie.
 >
 > **Wee Isla:** You’ve got daylight and a better jaiket.
 
@@ -338,7 +338,7 @@ A race against three Hibs fans on bikes, with Isla’s flag flying off your back
 >
 > **Wee Isla:** *Don’t think so, no.* They’ll no like it.
 >
-> **Wee Isla:** So dinnae hang about.
+> **Wee Isla:** So dinnae hang aboot.
 
 *During it:*
 
@@ -406,7 +406,7 @@ A race to the top with Jean, who is older than you and faster than you.
 
 *After it:*
 
-> **Hill Runner Jean:** *Honestly mate, I think this is what it’s really all about.* No bad. Ye’re an awfy colour, mind.
+> **Hill Runner Jean:** *So what have we got?* No bad. Ye’re an awfy colour, mind.
 >
 > **Hill Runner Jean:** Some laddies found seventeen wee coffins up here in 1836. Naebody kens why.
 >
@@ -452,7 +452,7 @@ Isla’s Gran sews the five pieces back together, a hundred and twelve years aft
 
 *After it:*
 
-> **Isla’s Gran:** *But the great affair is that it’s done with.* Cold wash. And dinnae tumble it.
+> **Isla’s Gran:** *Wheesht!* Cold wash. And dinnae tumble it.
 
 ### 21. The biggest yin
 
@@ -505,16 +505,16 @@ There is no painting on the castle, on churches or on war memorials. Try it and 
 
 | Where | What he says |
 |---|---|
-| **Tynecastle** | Hearts moved in here in 1886. *Oh dear, oh dear, oh dear. Not so good.* The new stand was late in 2017. Somebody forgot tae order the seats. |
+| **Tynecastle** | Hearts moved in here in 1886. The new stand was late in 2017. Somebody forgot tae order the seats. |
 | **The Diggers** | There’s a graveyard either side o’ this pub. *And it’s really very handy.* The gravediggers came in here when they were done. So it’s The Diggers. |
 | **Gorgie Farm** | *Oh, that’s a good idea.* Folk roon here cleared this yard theirsels and made a farm. It’s been shut mair than once. They keep fighting for it. |
 | **The clock** | Hearts were top when the team joined up. Soldiers a’ week, then a match on the Saturday. They came second. |
-| **Murrayfield** | 1975. Scotland against Wales. A hunner and four thousand folk. *It’s funny.* Ma uncle Jim never got his airms doon. |
+| **Murrayfield** | 1975. Scotland against Wales. A hunner and fower thousand folk. *It’s funny.* Ma uncle Jim never got his airms doon. |
 | **The Witches’ Well** | They burned folk for witches up here. Maistly women. Hunners o’ them. This wee well’s a’ they got. |
 | **A box in the castle** | The crown jewels were lost for a hunner and eleven years. *It’s funny.* They were in a box. In here. Walter Scott opened it. Same Scott that wrote The Heart of Midlothian. |
 | **The ball and the gun** | A ball draps here at one, so the ships can set their clocks. *Oh, that’s a good idea.* Naebody could see it for the haar. So they got a gun. |
-| **Half-hangit Maggie** | Maggie Dickson. Hanged here in 1724. *Well, there we go.* Woke up on the road hame. They let her aff. |
-| **Greyfriars** | A wee dug sat by his maister’s grave for fourteen year. And dinnae rub the statue’s nose. The council’s sick o’ fixing it. |
+| **Half-Hangit Maggie** | Maggie Dickson. Hanged here in 1724. *Well, there we go.* Woke up on the road hame. They let her aff. |
+| **Greyfriars** | A wee dug sat by his maister’s grave for fourteen year. And dinnae rub the statue’s nose. The cooncil’s sick o’ fixing it. |
 | **Deacon Brodie** | A cabinetmaker by day and a burglar at night. *No, no, it’s all behind the scenes.* He’d fit yer lock on the Monday and be back for yer silver. They hanged him in 1788. |
 | **The Nor’ Loch** | A’ this was a loch. The whole Old Town drained intae it. *It’s incredible how things have changed.* Noo folk sit on it and eat sandwiches. |
 | **The Scott Monument** | Two hunner and eighty-seven steps. For a writer. *Yes indeed.* But he wrote The Heart of Midlothian, so fair enough. |
@@ -526,7 +526,7 @@ There is no painting on the castle, on churches or on war memorials. Try it and 
 | **Persevere** | 1920. Leith voted against joining Edinburgh, six tae one. Edinburgh took them onywey. Persevere, that’s their motto. |
 | **The Parliament** | *Oh dear, oh dear, oh dear. Not so good.* They said forty million. It was fower hunner and fourteen. Nice ceilings, mind. |
 | **Hutton’s rocks** | *I’m just curious.* So was James Hutton. He looked at thae rocks and kent the world was far aulder than folk said. They say he got the quarrymen tae leave that bit alone. |
-| **Seventeen coffins** | 1836. Laddies after rabbits found seventeen wee coffins in a hole up here. Wee carved folk inside, dressed and a’. Naebody’s ever found oot why. |
+| **Seventeen coffins** | 1836. Laddies efter rabbits found seventeen wee coffins in a hole up here. Wee carved folk inside, dressed and a’. Naebody’s ever found oot why. |
 | **Oors** | The club near died in 2013. Folk paid in every month tae keep it. *Very good, very good, very good.* Since 2021 it’s belonged tae the folk in the seats. |
 | **Fower times** | 1965. Needed no tae lose by two. Lost by two. *Oh dear, oh dear, oh dear. Not so good.* 1986. Seven minutes left. 2026. Three. I’ve still got ma season ticket. |
 
@@ -534,23 +534,23 @@ There is no painting on the castle, on churches or on war memorials. Try it and 
 
 What anybody in the street says out loud was really said by somebody, somewhere in Scotland, and recorded. Nobody repeats anything for ten minutes. These are the sentences, by the moment they fit:
 
-**While you paint:** That’s a shame. / That’s amazing. / Absolutely stunning. / That’s great, that’s lovely there. / That’s amazing, really, isn’t it? / It’s lovely. / It’s very good. / I absolutely love it. / That’s quite interesting. / That’s pretty good. / That would be evil! / I know. Doesn’t look great, does it? / Seems a bit stupid. / Complete mess. / That’s different. / I don’t know what’s gone on there. / Man, I don’t know what that is. / All right, you done that? / Oh, I see. / That’s cool. / I still like it. / Ah, is that what that is? / Okay, that’s cool. / Looks pretty complicated. / I don’t know what that stuff is. / That’s gonna cost us money! / I don’t know what this is, but it’s really, really annoying. / Was that you? / Um, yeah, a three. / And that’s really irritating. / But I thought it was just completely pointless. / It doesn’t get much fancier. / I like it a lot. / If I were buying one, I’d go for purple. / Plus that’s a nice wee design touch. / Is it working? / And we don’t know how flexible the colour scheme is. / Uh, it looked a bit clunky. / Just remove them completely? / Are you sure? / Well done. / Is that someone’s? / Is that okay? / Oh, good grief. / I think it’s outstandingly good. / Excellent. / It’s not a vampire bat, honestly. / Should we be making notes of this? / I would give that a three. / Two and three quarters? / There are innovations in that that people don’t really want. / I don’t understand. / We’ll just call it fancy, then. / Oh no, we don’t need that, no. / Yeah, I don’t really think that’s gonna work. / It is quite quirky, I think. / Yeah, but it’s kind of pointless, isn’t it? / Are we all gonna draw a cat? / Look at, look at this one. / Them, they’re terrible. / That’s not a mousy, no. / Great. / That’s a good idea. / Someone’s been cruel! / Ach, it’s meant to be straight! / Oh, right. / I’m not very good at drawing. / So it’s just... slightly off the vertical. / Is that how you say it? / Not sure what that is, ehm... / I think that’s probably that.
+**While you paint:** That’s a shame. / That’s amazing. / Absolutely stunning. / That’s great, that’s lovely there. / That’s amazing, really, isn’t it? / It’s lovely. / It’s very good. / I absolutely love it. / That’s quite interesting. / That’s pretty good. / That would be evil! / I know. Doesn’t look great, does it? / Seems a bit stupid. / Complete mess. / That’s different. / I don’t know what’s gone on there. / Man, I don’t know what that is. / All right, you done that? / Oh, I see. / That’s cool. / I still like it. / Ah, is that what that is? / Okay, that’s cool. / Looks pretty complicated. / I don’t know what that stuff is. / That’s gonna cost us money! / I don’t know what this is, but it’s really, really annoying. / Was that you? / And that’s really irritating. / But I thought it was just completely pointless. / It doesn’t get much fancier. / I like it a lot. / If I were buying one, I’d go for purple. / Plus that’s a nice wee design touch. / Is it working? / And we don’t know how flexible the colour scheme is. / Uh, it looked a bit clunky. / Just remove them completely? / Easy to use? / Are you sure? / Well done. / Is that someone’s? / Is that okay? / Oh, good grief. / I think it’s outstandingly good. / Excellent. / It’s not a vampire bat, honestly. / Should we be making notes of this? / I would give that a three. / Two and three quarters? / I don’t understand. / We’ll just call it fancy, then. / Oh no, we don’t need that, no. / Yeah, I don’t really think that’s gonna work. / It is quite quirky, I think. / Yeah, but it’s kind of pointless, isn’t it? / Are we all gonna draw a cat? / Look at, look at this one. / Them, they’re terrible. / Great. / That’s a good idea. / Someone’s been cruel! / Ach, it’s meant to be straight! / Oh, right. / I’m not very good at drawing. / So it’s just... slightly off the vertical. / Is that how you say it? / Not sure what that is, ehm... / I think that’s probably that.
 
-**Two people talking as you pass:** Did you get a good deal? / Wouldn’t that be interesting? / It’s just down to common sense. / Edinburgh really is a lovely place. / We’ll get there, little by little, hopefully. / We’re really, really lucky. / I do really like Edinburgh. / It’s a tough one, though. / Just a wee bit too far away. / What a lovely place that was! / Yeah, I’ve certainly not seen one, though. / I love all parts of Scotland. / Hopefully they get it sorted soon. / You always get a good deal, too. / What about yourself? / Well, not yet, anyway. / A blip in the road. / I’ll let you know how I get on. / Personally, I prefer Edinburgh. / Do you remember we used to play football out there? / Edinburgh is absolutely lovely anyway. / Oh no, I forgot about that. / Do you think we’re gonna have time? / Yeah, I’m sure he had to deal with that last year. / Yeah, he did give us eight out of ten, though. / Yeah, we haven’t got that much to talk about, I don’t think. / I know, I was thinking that might be a problem. / Oh, for the beer, right, OK, yeah. / A goat, right, I do not have that. / And what do you want me to go to? / In fact, it’s like a saloon. / No, there’s no goat. / And that’s where I am. / We thought we were great. / He’s a tough cookie. / Whoops! It’s not working. / I dunno, fifteen pounds or so? / In which case, we are done. / OK, I might be wrong, though. / But I thought it was just completely pointless. / Programming them can be a right pain. / Is it working? / Where are we? / Easy to use? / Just a thought. / Is that what you’re saying? / I know, and it becomes ridiculous. Yes, I know. / Should we be making notes of this? / They don’t look at themselves? / Sorry, could you repeat that last part? / A kind of dog? / Do we really have to go for everyone right away? / Isn’t that your job? / Should I do it again? / Yeah, but it’s kind of pointless, isn’t it? / Let’s delegate. / But then, that’s complicated. / What else have we got? / Aye, you forgot to tell me! / Oh hell, back I go. / Is that how you say it? / I don’t have any goats, any goats at all. / I have no wheelbarrow. / Right, I have no bus. / Well, I assumed it was a cafe. / OK, so is your beer three pounds? / OK, give me one moment, if it’s all right. / It hasn’t got a name, it’s just bed and breakfast. / Can’t think of anything else. / I don’t have a sheep. / OK, and is your barbecue lit? / Yeah, I’m pretty sure we got them. / No goat. / Uh-huh. Well, I got lamb chop, actually. / And... beef soup, one ninety-five. / OK, and that’s it. / I think that’s probably that.
+**Two people talking as you pass:** Did you get a good deal? / Wouldn’t that be interesting? / It’s just down to common sense. / Edinburgh really is a lovely place. / We’ll get there, little by little, hopefully. / We’re really, really lucky. / I do really like Edinburgh. / It’s a tough one, though. / Just a wee bit too far away. / What a lovely place that was! / Yeah, I’ve certainly not seen one, though. / I love all parts of Scotland. / Hopefully they get it sorted soon. / You always get a good deal, too. / What about yourself? / Well, not yet, anyway. / A blip in the road. / I’ll let you know how I get on. / Personally, I prefer Edinburgh. / Do you remember we used to play football out there? / Edinburgh is absolutely lovely anyway. / Oh no, I forgot about that. / Do you think we’re gonna have time? / Yeah, I’m sure he had to deal with that last year. / Yeah, he did give us eight out of ten, though. / Yeah, we haven’t got that much to talk about, I don’t think. / I know, I was thinking that might be a problem. / Oh, for the beer, right, OK, yeah. / In fact, it’s like a saloon. / No, there’s no goat. / And that’s where I am. / We thought we were great. / He’s a tough cookie. / Whoops! It’s not working. / I dunno, fifteen pounds or so? / In which case, we are done. / OK, I might be wrong, though. / But I thought it was just completely pointless. / Programming them can be a right pain. / Is it working? / Where are we? / Just a thought. / Is that what you’re saying? / I know, and it becomes ridiculous. Yes, I know. / Should we be making notes of this? / They don’t look at themselves? / Sorry, could you repeat that last part? / A kind of dog? / Do we really have to go for everyone right away? / Isn’t that your job? / Should I do it again? / Yeah, but it’s kind of pointless, isn’t it? / Let’s delegate. / But then, that’s complicated. / What else have we got? / Aye, you forgot to tell me! / Oh hell, back I go. / Is that how you say it? / I don’t have any goats, any goats at all. / Right, I have no bus. / Well, I assumed it was a cafe. / OK, so is your beer three pounds? / OK, give me one moment, if it’s all right. / It hasn’t got a name, it’s just bed and breakfast. / Can’t think of anything else. / OK, and is your barbecue lit? / Yeah, I’m pretty sure we got them. / Uh-huh. Well, I got lamb chop, actually. / And... beef soup, one ninety-five. / OK, and that’s it. / I think that’s probably that.
 
 **To you, or to nobody:** Edinburgh really is a lovely place. / I do really like Edinburgh. / What about yourself? / Personally, I prefer Edinburgh. / Edinburgh is absolutely lovely anyway. / Oh no, I forgot about that. / Excuse me. / Where are we? / I’ll just go this way. / Oh hell, back I go. / All right. / Right, I have no bus.
 
-**Answering somebody:** This is true. / That’s a fair point, actually. / Absolutely, yeah. / Well, that sounds really nice. / I think you might be right. / It sounds very nice, actually. / That sounds good. / That could be good, yeah. / Yeah, that’s true, I think. / Yeah, that sounds like an idea. / Yeah, that’d probably be quite good. / No, I don’t think so. / Yeah, that’s no problem. / Depends how it’s gonna work. / Yes, we can do that. / Yeah, I guess. / Yeah, we could do that. / Yeah, that’s it. / Correct, yeah. / All right. / That’s handy. / We hope so. / Okay, that’s cool. / Oh, good point. / OK, I might be wrong, though. / You’re not kidding. / Aye, that’s wrong. / That sounds pretty good, yeah. / Uh, I don’t mind. / Just a thought. / That’s a super idea. / Right, okay, got you. / I know, and it becomes ridiculous. Yes, I know. / Does it matter? / I know. / All right, well, that’s fine then. / But then, that’s complicated. / I don’t think so. / Yeah, maybe. / That’s a good idea. / Yes, same here. / Nope, I don’t think so. / Yeah, I’ve got that as well. / That’s fine, yeah. / Same here. / Yeah, think that’s probably it, is it? / I do, yeah. / I don’t know. / Yeah, that’s the same. / Yeah, kind of. / OK, yeah, that’s what I have. / Maybe. / Yeah, he is.
+**Answering somebody:** This is true. / That’s a fair point, actually. / Absolutely, yeah. / Well, that sounds really nice. / I think you might be right. / It sounds very nice, actually. / That sounds good. / That could be good, yeah. / Yeah, that’s true, I think. / Yeah, that sounds like an idea. / Yeah, that’d probably be quite good. / No, I don’t think so. / Yeah, that’s no problem. / Depends how it’s gonna work. / Yes, we can do that. / Yeah, I guess. / Yeah, we could do that. / Yeah, that’s it. / Correct, yeah. / All right. / That’s handy. / We hope so. / Okay, that’s cool. / Oh, good point. / OK, I might be wrong, though. / You’re not kidding. / Aye, that’s wrong. / That sounds pretty good, yeah. / Uh, I don’t mind. / Just a thought. / That’s a super idea. / Right, okay, got you. / I know, and it becomes ridiculous. Yes, I know. / Does it matter? / I know. / All right, well, that’s fine then. / But then, that’s complicated. / I don’t think so. / Yeah, maybe. / That’s a good idea. / Yes, same here. / Nope, I don’t think so. / Yeah, I’ve got that as well. / That’s fine, yeah. / Same here. / Yeah, think that’s probably it, is it? / I do, yeah. / I don’t know. / Yeah, that’s the same. / Yeah, kind of. / OK, yeah, that’s what I have. / Maybe.
 
-**Fans, about the football:** We’ll get there, little by little, hopefully. / It’s a tough one, though. / A blip in the road. / Do you remember we used to play football out there? / Do you think we’re gonna have time? / Yeah, he did give us eight out of ten, though. / Oh no! Oh, we’re back. It’s all right, we’re back, yeah! / Eleven! Wow, we’re better than the thing. / Oh, for the beer, right, OK, yeah. / We hope so. / We thought we were great. / So just general thumbs up for all of us, then. / Champagne lunch, anyone? / You’re not kidding. / We’re not, we’re not bad. / I think we’ve got it! / Yeah, that’s us! Yeah, we’ve done it! / Aye, that’s wrong. / You should have said! / I’d say number one. / I’m seeing five, then. / Could it have been better, was it adequate? / Two and three quarters? / There are innovations in that that people don’t really want. / This is it, this is what we want! / Them, they’re terrible.
+**Fans, about the football:** We’ll get there, little by little, hopefully. / It’s a tough one, though. / A blip in the road. / Do you remember we used to play football out there? / Do you think we’re gonna have time? / Yeah, he did give us eight out of ten, though. / Oh no! Oh, we’re back. It’s all right, we’re back, yeah! / Oh, for the beer, right, OK, yeah. / We hope so. / We thought we were great. / So just general thumbs up for all of us, then. / Champagne lunch, anyone? / You’re not kidding. / We’re not, we’re not bad. / I think we’ve got it! / Yeah, that’s us! Yeah, we’ve done it! / Aye, that’s wrong. / You should have said! / I’d say number one. / I’m seeing five, then. / Could it’ve been better, was it adequate? / Two and three quarters? / This is it, this is what we want! / Them, they’re terrible.
 
 **Rivals:** Seems a bit stupid. / Complete mess. / You’re not kidding. / Whatever you like, it doesn’t matter. / This is... this is lousy! / Aye, that’s wrong. / You should have said! / Any further comments? / I’ll go first.
 
-**Your own lot, in a fight:** We’re not, we’re not bad. / I think we’ve got it! / Yeah, that’s us! Yeah, we’ve done it! / That’s what they’re getting! / Yeah, exactly. / Oh, is he back? / Skip it. / They have to bring it into play. / Well, presumably not. / I don’t think you’ll be twiddling your thumbs, no. / Well, hold on. / What’s that? / You get marks for artistic impression. / Sorry about that. / Come on.
+**Your own lot, in a fight:** We’re not, we’re not bad. / I think we’ve got it! / Yeah, that’s us! Yeah, we’ve done it! / That’s what they’re getting! / Yeah, exactly. / Oh, is he back? / Skip it. / I don’t think you’ll be twiddling your thumbs, no. / Well, hold on. / What’s that? / You get marks for artistic impression. / Sorry about that. / Come on.
 
 **Running away:** Sorry, I’ve done it wrong.
 
-**Nearly hit by your bike:** Going far too fast! / Genuinely didn’t hear it. / I just wasn’t expecting it. / People shouldn’t be on their bikes! / Cyclists aren’t really allowed on the pavement. / I actually got a fright. / Just a wee bit too far away. / You need to have eyes in the back of your head! / Oh dear. / Woah! / Wait a minute. / Sorry, man. / And that’s really irritating. / I’ll just go this way. / Oh, good grief. / That was quick. / No, wait a minute.
+**Nearly hit by your bike:** Going far too fast! / Genuinely didn’t hear it. / I just wasn’t expecting it. / People shouldn’t be on their bikes! / Cyclists aren’t really allowed on the pavement. / I actually got a fright. / Just a wee bit too far away. / You need to have eyes in the back of your head! / Oh dear. / Woah! / Wait a minute. / Sorry, man. / And that’s really irritating. / I’ll just go this way. / Oh, good grief. / No, wait a minute.
 
 **Walked into:** I just wasn’t expecting it. / I actually got a fright. / You need to have eyes in the back of your head! / Oh dear. / Yeah, that’s no problem. / Woah! / Wait a minute. / Excuse me. / Sorry, man. / Oh well, never mind. / Sorry, never mind. / I’ll just go this way. / Oh, good grief. / Sorry, could you repeat that last part? / This is where I realise how tiny I actually am. / Do we really have to go for everyone right away? / No, wait a minute. / That’s it, you’re finished! / OK, give me one moment, if it’s all right.
 
@@ -558,11 +558,11 @@ What anybody in the street says out loud was really said by somebody, somewhere 
 
 **After you have taken a kicking:** That’s a shame. / Hopefully they get it sorted soon. / Oh dear. / I don’t know what’s gone on there. / Oh well, never mind. / How was that, was that fun? / Oops! Oh dear, what happened there?
 
-**Caught a scarf:** That’s amazing. / That’s great, that’s lovely there. / It’s lovely. / I absolutely love it. / That’s pretty good. / There we go. / That’s handy. / That’s cool. / Okay, that’s cool. / I think we’ve got it! / Yeah, that’s us! Yeah, we’ve done it! / Oh wow! Oh, groovy! / I like it a lot. / There we go, oh. / Thank you. / Well done. / Excellent. / That was quick. / Great.
+**Caught a scarf:** That’s amazing. / That’s great, that’s lovely there. / It’s lovely. / I absolutely love it. / That’s pretty good. / There we go. / That’s handy. / That’s cool. / Okay, that’s cool. / I think we’ve got it! / Yeah, that’s us! Yeah, we’ve done it! / Oh wow! Oh, groovy! / I like it a lot. / There we go, oh. / Thank you. / Well done. / Excellent. / Great.
 
 **The scarf stall:** Yes, we can do that. / That’s handy. / I dunno, fifteen pounds or so? / That’s gonna cost us money! / Champagne lunch, anyone? / What else have we got? / And... beef soup, one ninety-five.
 
-**Stewards and police:** No, I don’t think so. / I know, I was thinking that might be a problem. / Wait a minute. / Just remove them completely? / Uh, give it about twenty seconds, or so.
+**Stewards and police:** No, I don’t think so. / I know, I was thinking that might be a problem. / Wait a minute. / Just remove them completely?
 
 And these are written. They are only read, when nobody near you has anything of his own left to say:
 
@@ -570,7 +570,7 @@ And these are written. They are only read, when nobody near you has anything of 
 
 **When you spit on the Heart:** Aye, that’s lucky, that. / I dae that every morning. / Did you just spit on that? / Good shot.
 
-**The guide on the open-top bus:** *Hello everybody.* On your left, the castle. On your right, somebody with a spray can. / *No, that was quite fun.* This castle’s been besieged twenty-six times. Now it’s coach parties. / *That’s lovely.* If you can see Fife, it’s going to rain. If you can’t, it’s raining. / *Strange.* People ask me what time the one o’clock gun goes off. / *No, we don’t step on anyone’s toes.* The trams were five years late. Don’t bring it up with the driver.
+**The guide on the open-top bus:** *Hello everybody.* On your left, the castle. On your right, somebody with a spray can. / *It’s madness.* This castle’s been besieged twenty-six times. Now it’s coach parties. / *That’s lovely.* If you can see Fife, it’s going to rain. If you can’t, it’s raining. / *Strange.* People ask me what time the one o’clock gun goes off. / *OK, that’s expensive.* The trams were five years late. Don’t bring it up with the driver.
 
 **Cab drivers:** *So there you are.* Where tae, pal? / *Not fast enough.* Twenty mile an hour. I’ve been overtaken by a pram. / Dinnae get me started on the trams. / *That’s just grand.* Nice heart, that. Keep it aff ma cab. / I went tae the Fringe once. The boy was a tree for an hour. / *That’s just grand.* Quiet the day. Quiet every day.
 
