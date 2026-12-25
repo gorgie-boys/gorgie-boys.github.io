@@ -6,9 +6,10 @@ import * as S from './sound.js';
 import {T as TILE,INDEX,best} from './tile.js';
 import * as TR from './trips.js';
 import * as HUD from './hud.js';
+import {dots} from './polis.js';
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),ease=t=>t*t*(3-2*t);
 let C,G,cam,el,box,tip,labs=[],T={x:0,z:0,d:520,y:0},goal={...T},fly=null,save=null,rib=null,drag=null,mouse=null,after=null,note=0,mode='',sel=null;
-export const M={on:false,moved:1};
+export const M={on:false,moved:1,v:()=>({T,goal,fly,sel,mode}),choose:(x,z,L,e)=>choose(x,z,L,e),bound:()=>bound(),unpick:()=>unpick()};
 export function initMap(ctx){C=ctx;G=C.G;cam=G.cam;el=document.createElement('div');el.id='big';el.innerHTML='<div class="lbs"></div><div class="tip"></div><div class="go"><b></b><button></button><button>Mark it</button></div><div class="top"><h2></h2><p></p></div><button>Back to the street</button><div class="cr">Map data © OpenStreetMap contributors</div>';document.querySelector('#ui').append(el);box=el.querySelector('.lbs');el.querySelector('h2').textContent=TILE.name;tip=el.querySelector('.tip');
   const names={};for(const r of W.map.roads){if(!r.n||/service|footway/.test(r.c))continue;for(let i=0;i<r.l.length-2;i+=2){const x=(r.l[i]+r.l[i+2])/2,z=(r.l[i+1]+r.l[i+3])/2,l=Math.hypot(r.l[i+2]-r.l[i],r.l[i+3]-r.l[i+1]);if(x<-400||x>460||z<-310||z>310)continue;const k=C.streetAt(x,z)||r.n,o=names[k]||(names[k]={l:0,s:[]});o.l+=l;o.s.push([x,z,l])}}
   for(const n in names){const o=names[n];if(o.l<55)continue;let a=0;const m=o.s.reduce((p,q)=>[p[0]+q[0]*q[2],p[1]+q[1]*q[2]],[0,0]).map(v=>v/o.l),b=o.s.reduce((p,q)=>Math.hypot(q[0]-m[0],q[1]-m[1])<Math.hypot(p[0]-m[0],p[1]-m[1])?q:p);add(n.replace(' Road West',' Road (west)').replace(' Road East',' Road (east)'),b[0],b[1],1,'',Math.min(o.l,900)/10,n)}
@@ -30,14 +31,14 @@ function pick(px,py){const r=V(px/innerWidth*2-1,1-py/innerHeight*2,.5).unprojec
 // where the camera sits for a view of the ground point T
 function pose(t){const tilt=.60+.32*cl((t.d-95)/900,0,1),y=G0(t.x,t.z)+Math.sin(tilt)*t.d,b=Math.cos(tilt)*t.d;return{p:V(t.x+Math.sin(t.y)*b,y,t.z+Math.cos(t.y)*b),r:[-tilt,t.y]}}
 // the marks for you, your job and your own pin
-function relabel(){for(let i=labs.length-1;i>=0;i--)if(labs[i].k==='job'||labs[i].k==='me'){labs[i].e.remove();labs.splice(i,1)}
-  for(const t of C.targets()){const l=add(t.label+(t.title&&!t.done?`: ${t.title}`:''),t.x,t.z,3,'job',t.done?700:800);if(t.done)l.e.classList.add('dn')}add('You',C.PL.x,C.PL.z,2,'me',2000)}
+function relabel(){G.loreMarks&&G.loreMarks(add,labs);for(let i=labs.length-1;i>=0;i--)if(labs[i].k==='job'||labs[i].k==='me'){labs[i].e.remove();labs.splice(i,1)}
+  for(const t of C.targets()){const l=add(t.label+(t.title&&!t.done?`: ${t.title}`:''),t.x,t.z,3,'job',t.done?700:800);if(t.done)l.e.classList.add('dn')}for(const[x,z,n]of dots()){const l=add(n,x,z,2,'job',1900);l.e.firstChild.style.cssText='background:#4b9dff;color:#000';l.e.style.pointerEvents='none'}add('You',C.PL.x,C.PL.z,2,'me',2000);G.pubMarks&&G.pubMarks(add,labs)}
 export function open(m=''){if(M.on)return;M.on=true;mode=m;unpick();const PL=C.PL;S.whoosh?.();goal={x:PL.x*.6+60,z:PL.z*.6,d:680,y:-1.15};bound();T={...goal};
   const cs=G.csm;save={fog:G.scene.fog.density,exp:G.fin.mf.uniforms.exposure.value,env:G.scene.environmentIntensity,near:cam.near,fov:cam.fov};
   fly={t:0,d:1.5,a:{p:cam.position.clone(),r:[cam.rotation.x,cam.rotation.y]},up:1};el.style.display='block';document.querySelector('#ui').classList.add('mapup');C.hud(false);roads();document.exitPointerLock?.();
   relabel();
   const cl2=C.claims();let won=0;for(const l of labs)if(l.st){const w=!!cl2[l.st];won+=w;l.e.classList.toggle('won',w);l.e.firstChild.textContent=l.t}
-  el.querySelector('h2').textContent=mode==='cab'?'Whaur tae, pal?':TILE.name;help()}
+  el.querySelector('h2').textContent=mode==='cab'?'Where tae, pal?':TILE.name;help()}
 function help(){const j=C.job();el.querySelector('p').textContent=j?'Finish the job first. Then a cab.':mode==='cab'?'Pick anywhere in Edinburgh.':HUD.touch()?'Pick a spot. Pinch to see the whole city.':'Pick a spot. Drag to move, scroll to see the whole city.'}
 function lens(up){const cs=G.csm;cam.near=up?12:save.near;cs.wide(up,null,1100);G.fin.mf.uniforms.lens.value=up?0:.09;G.scene.environmentIntensity=up?.95:save.env;G.scene.fog.density=up?.0002:save.fog;G.fin.mf.uniforms.exposure.value=up?1.68:save.exp;cam.updateProjectionMatrix();M.wide=up;M.moved=3}
 export const focus=()=>V(T.x,G0(T.x,T.z),T.z);

@@ -134,7 +134,7 @@ function materials(r){if(/^(-?[01]_-?[01]|murrayfield|easter-road)$/.test(TILE.k
   M.line=dress(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7,transparent:true,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-24}),{key:'line',color:'{float a=textureLod(sootMap,vWp.xz*1.7,1.-LV).g,b=textureLod(sootMap,vWp.xz*.31,2.-LV).r,c=texture2D(sootMap,vWp.xz*5.3).g;diffuseColor.a*=.93*smoothstep(.17,.30,a*.55+c*.45+(b-.33)*.5);diffuseColor.rgb*=.82+.4*b;}'});
   // windows. The whole number in the blue channel says which kind: 0 plate-glass sashes, 1 office, 2 New Town small panes, 3 two-over-two, 4 to 19 the sorts of shop
   M.glass=dress(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.05,metalness:0}),{key:'glass',across:1,
-    color:`vec2 sz=vColor.rg*8.;int kd=int(vColor.b);float sd=fract(vColor.b);vec2 p=vMapUvM*sz;vec3 vd=normalize(vWp-cameraPosition),tg=normalize(cross(vec3(0.,1.,0.),vWn));float ds=length(vWp-cameraPosition);
+    color:`vec2 sz=vColor.rg*8.;int kd=int(vKs.x+.5);float sd=(floor(vKs.y+.5)+.5)/256.;vec2 p=vMapUvM*sz;vec3 vd=normalize(vWp-cameraPosition),tg=normalize(cross(vec3(0.,1.,0.),vWn));float ds=length(vWp-cameraPosition);
      // a wide plain window belongs to an office or a hall; numbers from 4 up are shops, each with its own sort of inside
      bool shop=kd>=4,wide=kd==0&&sz.x>1.9;float ty=float(kd-4);vec2 fw=max(fwidth(p),vec2(.0004)),nb=vec2(1.,2.);
      // every bar is measured against the size of a pixel, so it thins out with distance and never crawls
@@ -170,7 +170,7 @@ function materials(r){if(/^(-?[01]_-?[01]|murrayfield|easter-road)$/.test(TILE.k
      diffuseColor.rgb=mix(cc*cu*.6+(shop?.010:.021)*(1.-cu),pn,fr);room*=1.-cu;
      // the lower sash slides behind the upper one and sits in its shade
      float sh=shop||kd==1?0.:.5*smoothstep(.09,0.,sz.y*.5-.024-p.y)*step(p.y,sz.y*.5-.024)+.45*smoothstep(.16,0.,sz.y-.05-p.y);`,
-    vpars:'varying vec2 vMapUvM;',vbegin:'vMapUvM=uv;',fpars:`varying vec2 vMapUvM;uniform sampler2D rooms,goods;float HA(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*4375.5);}
+    vpars:'varying vec2 vMapUvM,vKs;',vbegin:'vMapUvM=uv;vKs=vec2(floor(color.b),floor(fract(color.b)*256.));',fpars:`varying vec2 vMapUvM,vKs;uniform sampler2D rooms,goods;float HA(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*4375.5);}
       float BAR(float d,float w,float f){return clamp((min(d+w,.5*f)-max(d-w,-.5*f))/f,0.,1.);}float BOX(vec2 f,vec2 s,vec2 w){vec2 q=clamp((s-abs(f))/w+.5,0.,1.);return q.x*q.y;}`,
     rough:'roughnessFactor=mix(.045,.55,fr);',emissive:'totalEmissiveRadiance+=room*(1.-fr)*vec3(1.,.93,.82);',
     // each pane leans its own way by a degree or so, which is why no two in a real street show the same bit of sky
@@ -355,7 +355,7 @@ const offRing=(c,x,z)=>{let m=1e9;for(let n=c.length,u=0,j=n-2;u<n;j=u,u+=2){con
 export function round(b,x,z){let w=b.wl;if(!w){w=b.wl=[];const c=b.r[0].c;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let k=0;k<c.length;k+=2){x0=Math.min(x0,c[k]);x1=Math.max(x1,c[k]);z0=Math.min(z0,c[k+1]);z1=Math.max(z1,c[k+1])}const hit=new Set();for(let i=Math.floor((x0-2)/10);i<=(x1+2)/10;i++)for(let j=Math.floor((z0-2)/10);j<=(z1+2)/10;j++)for(const s of W.segs.get(i+','+j)||NO){if(hit.has(s))continue;hit.add(s);const X=s.ax+s.dx*s.L/2,Z=s.az+s.dz*s.L/2,f=footY(X,Z);if(s.y0>f+1.9||s.y1<f+.5)continue;if(s.b===b.bi||s.b===-1&&(inRing(c,X,Z)||offRing(c,X,Z)<1.2))w.push(s.ax,s.az,s.ax+s.dx*s.L,s.az+s.dz*s.L)}}
   let t=0;for(let k=0;k<w.length;k+=4){const a=w[k]-x,q=w[k+1]-z,e=w[k+2]-x,d=w[k+3]-z;t-=Math.atan2(a*d-q*e,a*e+q*d)}return t/6.28319}
 // the house a spot is in, if it is more than a hand's breadth inside
-export function inside(x,z,by=.12){if(room||!W.map)return null;if(HM!==W.map)houses();for(const b of HG.get(Math.floor(x/16)*4096+Math.floor(z/16))||NO){let k=false,d=1e9;for(const r of b.r)if(inRing(r.c,x,z))k=!k;if(!k)continue;for(const r of b.r)d=Math.min(d,offRing(r.c,x,z));if(d>by&&(!b.own||round(b,x,z)>.5))return b}return null}
+export function inside(x,z,by=.12){if(room||!W.map)return null;if(HM!==W.map)houses();for(const b of HG.get(Math.floor(x/16)*4096+Math.floor(z/16))||NO){let k=false,d=1e9;for(const r of b.r)if(inRing(r.c,x,z))k=!k;if(!k)continue;for(const r of b.r)d=Math.min(d,offRing(r.c,x,z));if(d>by&&(!b.own||round(b,x,z)>.5))return W.onDeck&&W.onDeck(x,z)?null:b}return null}
 // one move from (ox,oz) to where p says, taken in short steps: out of whatever is in the way, along a wall that is met at a slant, and never from the street into a house
 const _s={x:0,z:0};export function go(p,ox,oz,r){const dx=p.x-ox,dz=p.z-oz,n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.2)),a=dx/n,b=dz/n,free=!inside(ox,oz);let x=ox,z=oz;
   for(let i=0;i<n;i++){_s.x=x+a;_s.z=z+b;pushOut(_s,r);if(free&&inside(_s.x,_s.z)){_s.x=x+a;_s.z=z;pushOut(_s,r);if(inside(_s.x,_s.z)||Math.abs(a)<Math.abs(b)*.05){_s.x=x;_s.z=z+b;pushOut(_s,r);if(inside(_s.x,_s.z)){_s.x=x;_s.z=z}}}x=_s.x;z=_s.z}

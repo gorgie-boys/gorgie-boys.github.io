@@ -27,15 +27,21 @@ export class Veil{
   begin(r,cam){this.on=0;if(cam!==this.main||!this.ok)return;const gl=this.gl=r.getContext(),e=cam.matrixWorld.elements,d=Math.hypot(e[12]-this.eye.x,e[13]-this.eye.y,e[14]-this.eye.z);this.eye.set(e[12],e[13],e[14]);this.f++;this.turn+=Math.hypot(e[8]-this.fx,e[9]-this.fy,e[10]-this.fz);this.fx=e[8];this.fy=e[9];this.fz=e[10];
     if(!this.live()||!(d<4)){this.gen++;for(const s of[this.I,this.K]){s.hid.fill(0);s.at.fill(-1e9)}this.trip+=10;if(!this.live())return}
     this.trip+=d;this.a.length=this.b.length=this.c.length=0;this.no=0;this.on=1;const F=this.fly;let h=this.head;
-    while(h<F.length){const q=F[h];if(!gl.getQueryParameter(q.q,gl.QUERY_RESULT_AVAILABLE))break;const seen=gl.getQueryParameter(q.q,gl.QUERY_RESULT);h++;this.free.push(q.q);if(q.k>1){this.bad=seen?0:(this.bad||0)+1;continue}const s=q.k?this.K:this.I,i=q.i;s.pend[i]=0;if(q.gen!==this.gen)continue;s.at[i]=q.trip;s.cut[i]=q.cut;s.tu[i]=q.turn;
+    // In Safari and Firefox every word with the chip is a trip to another process and back. The answers come in the order of the questions (OpenGL ES 3.0,
+    // 6.1.7), so when the last one of a picture is there, all of them are
+    let z=h;for(let k=h;k<F.length;k++)if(F[k].end){if(!gl.getQueryParameter(F[k].q,gl.QUERY_RESULT_AVAILABLE))break;z=k+1}
+    while(h<z){const q=F[h],seen=gl.getQueryParameter(q.q,gl.QUERY_RESULT);h++;this.free.push(q.q);if(q.k>1){this.bad=seen?0:(this.bad||0)+1;continue}const s=q.k?this.K:this.I,i=q.i;s.pend[i]=0;if(q.gen!==this.gen)continue;s.at[i]=q.trip;s.cut[i]=q.cut;s.tu[i]=q.turn;
       if(!q.k)s.hid[i]=seen?0:1;else if(!seen)s.hid[i]=1;else if(s.hid[i]){this.show(i);s.at[i]=q.trip}}
     if(h>400){F.splice(0,h);h=0}this.head=h;
     // a chip whose answers cannot be trusted would make houses vanish: then nothing is left out at all
     if(this.bad>5){this.ok=this.on=0;this.I.hid.fill(0);this.K.hid.fill(0)}}
+  // can the answer be another one by now? The eye has moved, or only the part of it inside the picture was looked at.
+  // And one in 48 all the same, in case something in front has gone
+  old(s,i){return s.cut[i]||this.trip-s.at[i]>.02||(this.f+i)%48===0}
   // is it worth drawing this one?
   sees(i){const I=this.I,K=this.K,g=this.of[i];if(I.X[i*6]>1e8)return true;
-    if(g>=0){if(K.fr[g]!==this.f){K.fr[g]=this.f;const gone=this.trip-K.at[g];if(K.hid[g]&&(gone>LIM||K.cut[g]&&this.turn-K.tu[g]>TURN))this.show(g);if(!K.pend[g])(K.hid[g]?this.a:gone>.9?this.c:NIL).push(~g)}if(K.hid[g]){this.no++;return false}}
-    const gone=this.trip-I.at[i];if(I.hid[i]){if(gone<=LIM&&!(I.cut[i]&&this.turn-I.tu[i]>TURN)){if(!I.pend[i])this.b.push(i);this.no++;return false}I.hid[i]=0}
+    if(g>=0){if(K.fr[g]!==this.f){K.fr[g]=this.f;const gone=this.trip-K.at[g];if(K.hid[g]&&(gone>LIM||K.cut[g]&&this.turn-K.tu[g]>TURN))this.show(g);if(!K.pend[g])(K.hid[g]?this.old(K,g)?this.a:NIL:gone>.9?this.c:NIL).push(~g)}if(K.hid[g]){this.no++;return false}}
+    const gone=this.trip-I.at[i];if(I.hid[i]){if(gone<=LIM&&!(I.cut[i]&&this.turn-I.tu[i]>TURN)){if(!I.pend[i]&&this.old(I,i))this.b.push(i);this.no++;return false}I.hid[i]=0}
     if(gone>.9&&!I.pend[i])this.c.push(i);return true}
   // does a box reach over the edge of the picture? Only the part inside is looked at, so its answer does not hold once the head turns
   edge(x,y,z,a,b,c){const m=PV.elements;for(let k=0;k<8;k++){const X=x+(k&1?a:-a),Y=y+(k&2?b:-b),Z=z+(k&4?c:-c),w=m[3]*X+m[7]*Y+m[11]*Z+m[15];if(w<.05||Math.abs(m[0]*X+m[4]*Y+m[8]*Z+m[12])>w||Math.abs(m[1]*X+m[5]*Y+m[9]*Z+m[13])>w)return 1}return 0}
@@ -51,6 +57,6 @@ export class Veil{
         s.pend[i]=1;this.fly.push({q:w,k:kk,i,trip:this.trip,turn:this.turn,gen:this.gen,cut:this.edge((X[q]+X[q+1])/2,(X[q+2]+X[q+3])/2,(X[q+4]+X[q+5])/2,(X[q+1]-X[q])/2+m,(X[q+3]-X[q+2])/2+m,(X[q+5]-X[q+4])/2+m)});left--;this.asked++}}
     // every so often a small box in plain sight, an arm's length off, just to hear that it can be seen
     if(this.f%24===0){const e=this.main.matrixWorld.elements,w=this.free.pop()||gl.createQuery();gl.uniform3f(this.lc,E.x-e[8]*.45,E.y-e[9]*.45,E.z-e[10]*.45);gl.uniform3f(this.ls,.3,.3,.3);gl.beginQuery(gl.ANY_SAMPLES_PASSED_CONSERVATIVE,w);gl.drawElements(gl.TRIANGLES,36,gl.UNSIGNED_SHORT,0);gl.endQuery(gl.ANY_SAMPLES_PASSED_CONSERVATIVE);this.fly.push({q:w,k:2})}
-    gl.uniform3f(this.ls,0,0,0)}
+    if(this.fly.length)this.fly[this.fly.length-1].end=1;gl.uniform3f(this.ls,0,0,0)}
 }
 const NIL=[],T=new THREE.Box3(),PV=new THREE.Matrix4(),TURN=.02;
