@@ -30,7 +30,7 @@ const run=(p,o,w,c)=>{const q=bends(aside(p,o));ribbon(q,side(q),0,w,c)};
 function broken(p,on,off,o,w,c,s0=0){const q=aside(p,o),L=lens(q),T=L[L.length-1];for(let s=s0;s<T-.15;s+=on+off){const r=bends(cutout(q,L,s,Math.min(T,s+on)));ribbon(r,side(r),0,w,c)}}
 // for the tramway: a strip of any stuff laid along a path, its pattern running with it; e gives the height at each point
 export const grid=map=>{GS=map.hs;G0=map.b[0];G1=map.b[2]};
-export function lane(p,o,w,c,dy,m,sc=1){const q=bends(aside(p,o)),N=side(q);let u=0;for(let i=0;i<q.length-2;i+=2){const l=Math.hypot(q[i+2]-q[i],q[i+3]-q[i+1]);if(l<.01)continue;const at=(k,f)=>P3(q[k]+N[k]*f,q[k+1]+N[k+1]*f,dy),v0=(o-w/2)/sc,v1=(o+w/2)/sc,a=u/sc,b=(u+l)/sc;mb(m,q[i],q[i+1]).quad(at(i,-w/2),at(i+2,-w/2),at(i+2,w/2),at(i,w/2),[0,1,0],[a,v0,b,v0,b,v1,a,v1],c);u+=l}}
+export function lane(p,o,w,c,dy,m,sc=1){const q=bends(aside(p,o)),N=side(q);let u=0;for(let i=0;i<q.length-2;i+=2){const l=Math.hypot(q[i+2]-q[i],q[i+3]-q[i+1]);if(l<.01)continue;const at=(k,f)=>P3(q[k]+N[k]*f,q[k+1]+N[k+1]*f,m==='trk'?dy+.012:dy),v0=(o-w/2)/sc,v1=(o+w/2)/sc,a=u/sc,b=(u+l)/sc;mb(m,q[i],q[i+1]).quad(at(i,-w/2),at(i+2,-w/2),at(i+2,w/2),at(i,w/2),[0,1,0],[a,v0,b,v0,b,v1,a,v1],c);u+=l}}
 let words=null;
 function wordMat(){const c=document.createElement('canvas');c.width=512;c.height=512;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,512,512);x.fillStyle='#fff';x.strokeStyle='#fff';x.textAlign='center';x.textBaseline='middle';
   const t=(s,X,Y,W2,H2)=>{x.save();x.translate(X,Y);x.font='700 100px "Arial Narrow",Arial';const w=x.measureText(s).width;x.scale(W2/w,H2/74);x.fillText(s,0,4);x.restore()};

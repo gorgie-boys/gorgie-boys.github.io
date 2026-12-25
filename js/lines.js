@@ -21,17 +21,17 @@ export const JOBS=[
  {id:'guard',act:1,k:'0_0',who:'tam',at:[-190,165],t:'guard',title:'Hold the wall',pay:30,need:['shutter'],
   say:['I\u2019ve painted this wall every season since 1962.','They come for it every derby. Three lots o\u2019 them.','Dinnae let them near it. I\u2019ll haud yer jaiket.'],
   end:['No bad. No bad at a\u2019.','That patch o\u2019 Isla\u2019s? Come and see me at the clock.']},
- {id:'big',act:1,k:'0_0',who:'deek',at:[70,92],t:'big',title:'The big yin',pay:30,need:['shutter'],size:1.55,
+ {id:'big',act:1,k:'0_0',who:'deek',at:[70,92],t:'big',title:'The big yin',pay:30,need:['shutter'],size:1.7,
   say:['I want it big.','Big enough tae see fae Fife.','One go, mind. Folk can spot a join.'],
   end:['Look at the size o\u2019 that. That\u2019s barry, that.']},
  {id:'clock',act:1,k:'1_-1',who:'tam',on:['Haymarket Terrace',.02],t:'quiet',title:'The clock at Haymarket',pay:0,need:['guard','thief'],bit:2,
   say:['1914. We were top o\u2019 the league then, tae.','Then the team joined up, near the whole side. Five hunner o\u2019 the crowd went wi\u2019 them.','Nae paint here. Just stand a minute.'],
   end:['Seven o\u2019 them never came hame. Celtic won the league by fower points.','There were five pals had a flag. The night afore they left, they cut it in five.','Whoever got hame was tae sew it back. Naebody did. This bit was ma granda\u2019s.']},
- {id:'derby',act:1,k:'0_0',who:'kit',at:[60,60],t:'derby',title:'Derby day',pay:50,need:['scarves','clock','big'],size:1.75,
+ {id:'derby',act:1,k:'0_0',who:'kit',at:[60,60],t:'derby',title:'Derby day',pay:50,need:['scarves','clock','big'],size:2.25,
   say:['You\u2019re the yin wi\u2019 the can.','Biggest heart in the toon, on that wall, afore the teams come oot.','If anybody asks, I\u2019m here aboot the socks.'],
   end:['The whole street\u2019s singing. Nothing tae dae wi\u2019 me, mind.','Tam telt me aboot the flag. Three bits tae go. There\u2019s yin up at the castle.']},
  {id:'rugby',act:2,k:'murrayfield',who:'isla',on:['Roseburn Street',.45],t:'quietly',title:'Rugby folk',pay:30,need:['derby'],
-  say:['It\u2019s the rugby the day. A\u2019 wax jaikets and hip flasks.','Three hearts roon the ground, and naebody phones the polis.','If folk start staring, just walk away. Dinnae run.'],
+  say:['It\u2019s the rugby the day. A\u2019 wax jaikets and hip flasks. In August.','Three hearts roon the ground, and naebody phones the polis.','If folk start staring, just walk away. Dinnae run.'],
   end:['They thought it was sponsorship.']},
  {id:'tram',act:2,k:'2_-2',who:'isla',on:['Shandwick Place',.5],t:'cover',title:'Wrong tram',pay:30,need:['derby'],n:3,time:150,team:'hibs',
   say:['There\u2019s a Hibby on the tram, tagging every stop. He\u2019s done three already.','And the trams are never late noo. Typical.','Cover the lot afore he\u2019s back roon.'],
@@ -62,7 +62,7 @@ export const JOBS=[
   say:['Three walls. They want them a\u2019 back.','Shug and Deek\u2019ll stand wi\u2019 ye. Dinnae expect miracles.'],
   end:['A\u2019 three still maroon. That\u2019s you earned yer tea.','Leith Walk Eck wants a word. He\u2019s bringing the drum.']},
  {id:'hibs',act:3,k:'easter-road',who:'eck',t:'boss',title:'Easter Road, away day',pay:150,need:['walk','every'],hp:420,team:'hibs',bit:4,
-  say:['A jambo, on oor park? Are ye no well?','Seven\u2013nil. New Year\u2019s Day, 1973. Ma da had it on his van.','I\u2019ve had this drum since I was nine. Ye\u2019ll hear it in yer sleep.'],line:'Has never paid for a pie.',text:['Shug','SAY FIVE\u2013ONE. SAY 2012.'],
+  say:['A Jambo, on oor park? Are ye no well?','Seven\u2013nil. New Year\u2019s Day, 1973. Ma da had it on his van.','I\u2019ve had this drum since I was nine. Ye\u2019ll hear it in yer sleep.'],line:'Has never paid for a pie.',text:['Shug','SAY FIVE\u2013ONE. SAY 2012.'],
   end:['Awright, awright! One heart. A wee yin.','And take this. Ma great-granda\u2019s. He was Hibs. He stood next tae yours.','Noo get aff ma park.']},
  {id:'climb',act:4,k:'arthurs-seat',who:'jean',t:'climb',title:'Mind yer footing',pay:40,need:['hibs'],
   say:['Race ye tae the top.','I\u2019ve been up twice the day already, so I\u2019ll go easy on ye.','Mind yer footing.'],
@@ -81,14 +81,14 @@ export const JOBS=[
 // the last two lines of the whole thing
 export const LAST=[['shug','Can I watch the last ten minutes noo?'],['tam','Sit doon, son. It\u2019s only a game.']];
 // Written lines for the street. They are only ever read: somebody with a recorded sentence that fits says that instead (CLIPS, below)
-export const TALK={hibs:['Hibees! Come on then!','Away back tae Gorgie!','That\u2019s shan, that.','Get that jambo!','Hey! That was mine!','Seven\u2013nil! Mind that?'],celtic:['Haw, you! Get him!','Cheerio, cheerio, cheerio!','You\u2019re on your own, pal.','C\u2019mon the Hoops!','Eighty-seventh minute, by the way!'],police:['Oi! Put the can down!','Stop right there!','You\u2019re getting lifted!','I\u2019m Raith Rovers. I dinnae care.'],hearts:['C\u2019mon the Hearts!','Right behind ye, pal!','Leave him tae me!','Gorgie Boys!','Five\u2013one! 2012!'],
- flee:['Ma good trainers!','I\u2019m telling ma maw!','It\u2019s only a shutter!','No the coupon!','Ma pie\u2019s getting cauld!'],
- eck:['Ye\u2019re in Leith noo, pal!','Ma granny hits harder!','Away hame tae yer bed!','Get up, jambo!'],big:['Long way doon, pal!','Mind yer footing!','Enjoy the view!','Is that aw ye\u2019ve got?'],
+export const TALK={hibs:['Hibees! Come on then!','Away back tae Gorgie!','That\u2019s shan, that.','Get that Jambo!','Hey! That was mine!','Seven\u2013nil! Mind that?'],celtic:['Haw, you! Get him!','Cheerio, cheerio, cheerio!','You\u2019re on your own, pal.','C\u2019mon the Hoops!','Eighty-seventh minute, by the way!'],police:['Oi! Put the can down!','Stop right there!','You\u2019re getting lifted!','I\u2019m Raith Rovers. I dinnae care.'],hearts:['C\u2019mon the Hearts!','Right behind ye, pal!','Leave him tae me!','Gorgie Boys!','Five\u2013one! 2012!'],
+ flee:['Ma good trainers!','I\u2019m telling ma mum!','It\u2019s only a shutter!','No the coupon!','Ma pie\u2019s getting cauld!'],
+ eck:['Ye\u2019re in Leith noo, pal!','Ma granny hits harder!','Away hame tae yer bed!','Get up, Jambo!'],big:['Long way doon, pal!','Mind yer footing!','Enjoy the view!','Is that aw ye\u2019ve got?'],
  steward:['Hey! You! That\u2019s a scheduled monument!','Where\u2019s your ticket?','Stop! There\u2019s a queue!'],
  folk:['Is that allowed?','That\u2019s ma council tax, that.','C\u2019mon the Hearts!','Nice heart, pal.','I\u2019m phoning the polis.','That\u2019s ma mum\u2019s wall!','Bit squint, that, ken.'],bike:['Watch it!','Get aff the pavement!','Ya radge!'],shove:['Dinnae mind me!','Oot ma road!','Here, that\u2019s shan.'],
  catch:['Lovely! Cheers!','Aw, barry!','Maroon! Ma colour!','Good arm!','That\u2019ll dae!','Ye\u2019re a gem!'],wave:['Ower here!','Is that ma scarf?','Here! Scarf!'],down:['Whit happened tae you?','Are ye awright? Ye dinnae look it.','Up ye get.'],
  spit:['Aye, that\u2019s lucky, that.','I dae that every morning.','Did you just spit on that?','Good shot.'],
- tour:['On your left, the castle. On your right, somebody with a spray can.','This castle\u2019s been besieged twenty-six times. Now it\u2019s coach parties.','If you can see Fife, it\u2019s going to rain. If you can\u2019t, it\u2019s raining.','People ask me what time the one o\u2019clock gun goes off.','There are dozens of closes off the High Street. I\u2019ve lost folk down most of them.'],
+ tour:['On your left, the castle. On your right, somebody with a spray can.','This castle\u2019s been besieged twenty-six times. Now it\u2019s coach parties.','Four hundred years of history on your left. Four hundred years of potholes underneath.','People ask me what time the one o\u2019clock gun goes off.','There are dozens of closes off the High Street. I\u2019ve lost folk down most of them.'],
  cab:['Where tae, pal?','Twenty mile an hour. I\u2019ve been overtaken by a pram.','Dinnae get me started on the Sheriffhall roundabout.','Nice heart, that. Keep it aff ma cab.','I went tae the Fringe once. The boy was a tree for an hour.','Quiet the day. Quiet every day.']};
 // lines somebody says once, at a certain moment
 export const ONCE={mine:['hibs','Hey! That was mine!'],flag:['isla','Somebody\u2019s away wi\u2019 ma flag! Get ower here!'],kit:['kit','It\u2019s the kitman. Come and see me at Tynecastle. Bring the paint.'],toon:['isla','That\u2019s Gorgie done. Noo the rest o\u2019 the toon. Open the map.'],leith:['tam','Time we went doon Leith.'],hill:['jean','You wi\u2019 the paint. Fancy a hill?'],hame:['isla','That\u2019s the five. Come hame.'],
@@ -101,7 +101,7 @@ export const TALES=[
  ['fifteen','The clock',[55.94629,-3.21650],['Hearts were top when the team joined up.','Soldiers a\u2019 week, then a match on the Saturday. They came second.']],
  ['murray','Murrayfield',[55.9422,-3.2408],['1975. Scotland against Wales. A hunner and fower thousand folk.','Ma uncle Jim never got his airms doon.']],
  ['witch','The Witches\u2019 Well',[55.94884,-3.19615],['They burned folk for witches up here. Maistly women. Hunners o\u2019 them.','This wee well\u2019s a\u2019 they got.']],
- ['honours','A box in the castle',[55.94855,-3.19955],['The crown jewels were lost for a hunner and eleven years.','They were in a box. In here. Walter Scott opened it.','Same Scott that wrote The Heart of Midlothian.']],
+ ['honours','A box in the castle',[55.94855,-3.19955],['The crown jewels were lost for a hunner and eleven years.','They were in a box. In here. Walter Scott opened it.']],
  ['ball','The ball and the gun',[55.9546,-3.1826],['A ball draps here at one, so the ships can set their clocks.','Naebody could see it for the haar. So they got a gun.']],
  ['maggie','Half-Hangit Maggie',[55.94755,-3.19630],['Maggie Dickson. Hanged here in 1724.','Woke up on the road hame. They let her aff.']],
  ['bobby','Greyfriars',[55.94688,-3.19130],['A wee dug sat by his maister\u2019s grave for fourteen year.','And dinnae rub the statue\u2019s nose. The cooncil\u2019s sick o\u2019 fixing it.']],
@@ -113,7 +113,7 @@ export const TALES=[
  ['fringe','The Fringe',[55.94990,-3.19040],['1947. Eight theatre companies turned up that naebody had asked.','It\u2019s been like that ever since.']],
  ['tram','The trams',[55.95660,-3.18560],['They dug up half the toon for thae trams. Five years late.','Shug still willnae get on yin.']],
  ['boundary','The boundary',[55.96330,-3.17780],['Leith stopped here. The pubs shut later on the Leith side.','At closing time the whole bar shuffled six feet.']],
- ['vote','Persevere',[55.97070,-3.17190],['1920. Leith voted against joining Edinburgh, six tae one.','Edinburgh took them onywey. Persevere, that\u2019s their motto.']],
+ ['vote','Persevere',[55.97070,-3.17190],['1920. Leith voted against joining Edinburgh, six tae one.','Persevere, that\u2019s their motto. They\u2019re still at it.']],
  ['holyrood','The Parliament',[55.95215,-3.17470],['They said forty million. It was fower hunner and fourteen.','Nice ceilings, mind.']],
  ['hutton','Hutton\u2019s rocks',[55.94340,-3.16770],['James Hutton looked at thae rocks and kent the world was far aulder than folk said.','They say he got the quarrymen tae leave that bit alone.']],
  ['coffins','Seventeen coffins',[55.94660,-3.15760],['1836. Laddies efter rabbits found seventeen wee coffins in a hole up here.','Wee carved folk inside, dressed and a\u2019. Naebody\u2019s ever found oot why.']],
@@ -235,7 +235,7 @@ M12
 24 c In which case, we are done.
 25 f I don\u2019t know what this is, but it\u2019s really, really annoying.
 31 dp How was that, was that fun?
-36 h So just general thumbs up for all of us, then.
+36 - So just general thumbs up for all of us, then.
 41 ca OK, I might be wrong, though.
 43 qh Champagne lunch, anyone?
 44 - Oh, you wanna go back?
@@ -311,7 +311,7 @@ BM07
 27 r Any further comments?
 30 f If I were buying one, I\u2019d go for purple.
 31 f Plus that\u2019s a nice wee design touch.
-34 c Programming them can be a right pain.
+34 - Programming them can be a right pain.
 M17
 2 fc Is it working?
 4 r I\u2019ll go first.
@@ -344,10 +344,10 @@ F14
 18 ca I know, and it becomes ridiculous. Yes, I know.
 19 fg Excellent.
 20 f It\u2019s not a vampire bat, honestly.
-22 fc Should we be making notes of this?
-24 c They don\u2019t look at themselves?
+22 - Should we be making notes of this?
+24 - They don\u2019t look at themselves?
 25 cs Sorry, could you repeat that last part?
-26 c A kind of dog?
+26 - A kind of dog?
 31 a Does it matter?
 32 h Could it\u2019ve been better, was it adequate?
 33 s This is where I realise how tiny I actually am.
@@ -366,10 +366,10 @@ F09
 8 f Yeah, I don\u2019t really think that\u2019s gonna work.
 9 f It is quite quirky, I think.
 10 fc Yeah, but it\u2019s kind of pointless, isn\u2019t it?
-13 f Are we all gonna draw a cat?
+13 - Are we all gonna draw a cat?
 14 f Look at, look at this one.
 16 fh Them, they\u2019re terrible.
-18 c Let\u2019s delegate.
+18 - Let\u2019s delegate.
 20 ca But then, that\u2019s complicated.
 26 a I don\u2019t think so.
 27 a Yeah, maybe.
@@ -408,10 +408,10 @@ F05
 12 a I don\u2019t know.
 13 a Yeah, that\u2019s the same.
 F07
-1 c OK, and is your barbecue lit?
+1 - OK, and is your barbecue lit?
 2 c Yeah, I\u2019m pretty sure we got them.
 5 c Uh-huh. Well, I got lamb chop, actually.
-6 cq And... beef soup, one ninety-five.
+6 q And... beef soup, one ninety-five.
 7 c OK, and that\u2019s it.
 8 cf I think that\u2019s probably that.
 9 a Yeah, kind of.
@@ -509,7 +509,6 @@ sanctuary_say_2 M03.8
 sanctuary_end_0 M03.9
 every_say_0 M03.18
 every_say_1 M03.8
-every_end_0 M03.7
 every_end_1 M03.1
 last_0 M05.21
 last_1 M03.8
@@ -582,7 +581,6 @@ s_maggie_1 M03.13
 s_holyrood_0 M03.1
 s_fans_1 M03.7
 s_scores_1 M03.1
-sd_clues_offer0_1 M03.5
 sd_clues_offer1_0 M03.18 | Clever clogs. Three clues, three places.
 sd_clues_found0_0 M03.7
 sd_clues_found0_1 M03.4 | Ye can read. Next yin.
@@ -595,7 +593,6 @@ sd_photo_win0_0 M03.7
 sd_photo_win1_0 M03.15
 sd_photo_thumb_0 M03.1
 sd_sweep_cue0_0 M20.27
-sd_sweep_cue0_1 M20.8 | Get oot o\u2019 sight and stay oot o\u2019 sight.
 sd_sweep_win1_0 M20.24
 sd_tagger_cue0_0 F04.7
 sd_tagger_cue1_0 F04.8
@@ -616,7 +613,6 @@ sd_sprint_win0_0 M12.6
 sd_sprint_win1_0 M12.9
 sd_escort_offer0_1 M08.10
 sd_escort_offer1_0 M08.6
-sd_escort_win0_0 M08.6
 sd_escort_win1_0 M08.14
 sd_banner_offer0_0 M07.2
 sd_banner_offer1_0 M07.6

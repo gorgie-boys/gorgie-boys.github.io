@@ -50,7 +50,7 @@ let T=0,wt=0,want=0,px=1e9,pz=1e9,walks=null,fresh=1,since=0;let about=[],fight=
 export const day={share:0,goal:null,gate:null,from:null,rings:[]},more=[];
 export const isFresh=()=>fresh;
 export class Walker{
-  constructor(k,o={}){const t=this.team=o.team||'folk';this.x=k.x;this.z=k.z;take(this.name=o.name||face(k.x,k.z,o.from));const m=this.m=new Mob(this.name,{pop:!fresh&&gap(k,PL)>60&&ahead(k.x,k.z)>0,look:o.look||(o.own?undefined:unlike(this.name,k.x,k.z,t==='hearts'?fanLook:dressed))});if(o.style)m.style=o.style;else if(!o.own&&R()<(COAT.test(this.name)?.34:.12))m.style='walkpk';if(!o.look&&!o.own&&!o.bare)this.pack(o);
+  constructor(k,o={}){const t=this.team=o.team||'folk';this.x=k.x;this.z=k.z;take(this.name=o.name||face(k.x,k.z,o.from));const m=this.m=new Mob(this.name,{pop:!fresh&&gap(k,PL)>60&&ahead(k.x,k.z)>0,look:o.look||(o.own?undefined:unlike(this.name,k.x,k.z,t==='hearts'?fanLook:dressed))});if(o.style)m.style=o.style;else if(!o.own&&!m.f&&R()<(COAT.test(this.name)?.34:.12))m.style='walkpk';if(!o.look&&!o.own&&!o.bare)this.pack(o);
     this.yaw=this.ty=o.yaw??R()*6.28;this.sp=this.v=this.want=this.fear=this.wu=this.gawk=this.bump=this.hy=0;this.a={x:0,z:0};this.state='walk';this.net=o.net;this.pal=o.pal;this.i=o.i||0;this.side=R()<.5?1:-1;this.rest=o.rest||0;this.does=o.does||'idle';this.act=o.act;this.pace=o.pace||(m.f?1.06+R()*.3:m.style==='cool'?.95+R()*.2:1.2+R()*.3)*(o.slow||1);this.nosy=R()<.6;this.idle=8+R()*40;this.goal=o.goal;this.lift=o.lift||0;this.fixed=o.fixed;this.stay=o.stay;
     this.tall=m.sc;this.p=this.q={stag:0,stub:1,fall:0,g:{scale:{x:m.sc*.01}}};this.d=gap(this,PL);this.way=o.way||null;if(this.way)this.o=this.lane(this.way);folk.push(this)}
   say(k,i){speak(this,k,i)}
@@ -102,7 +102,7 @@ export class Walker{
     if(this.want>0&&d<46)this.dodge()}
   // what they make of you
   mind(dt){const d=this.d,dx=PL.x-this.x,dz=PL.z-this.z;
-    if(d<14&&!this.stay&&(PL.atk<1||fight&&fight.near))this.fear=Math.max(this.fear,4+R()*2);else if(this.fear<=0&&d>=14&&d<34&&(PL.atk<1||fight)&&!(this.g0>clk)&&!this.sat){this.g0=clk+20;if(cell(this.x,this.z)!==1&&R()<(this.goal?.4:.75)){this.gawk=5+R()*6;this.does=pick(['lookabout','wait','stand','photo','phone'])}}
+    if(d<5&&!this.stay&&(PL.atk<1||fight&&fight.near))this.fear=Math.max(this.fear,4+R()*2);else if(this.fear<=0&&d>=5&&d<34&&(PL.atk<1||fight)&&!(this.g0>clk)&&!this.sat){this.g0=clk+20;if(cell(this.x,this.z)!==1&&R()<(this.goal?.4:.75)){this.gawk=5+R()*6;this.does=pick(['lookabout','wait','stand','photo','phone'])}}
     // anybody who can really see what you are at says so, and may phone (polis.js)
     if(X.on&&d<24&&this.fear<=0&&!this.sat)notice(this,d,dt);
     if(X.on&&d<9&&this.fear<=0){if(PL.on){if(!(this.g1>clk)&&!this.sat){this.g1=clk+30;const r=R();if(r<.6&&!this.stay&&cell(this.x,this.z)!==1&&!keepOff(this.x,this.z)){this.gawk=4+R()*6;this.does=pick(['wait','lookabout','stand','photo','text'])}else if(r<.8)this.pace*=1.2}if(d<7&&!(this.tut>X.t)&&R()<dt*.25&&!busy(this)){this.tut=X.t+30;this.say('folk',mild());tut()}}else if(d<7&&X.spat>X.t-1.2&&!(this.tut>X.t)&&R()<.6&&!busy(this)){this.tut=X.t+20;this.say('spit')}}

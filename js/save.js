@@ -1,7 +1,7 @@
 // The save: money, kit, jobs done, tales heard, the hearts on the walls, and where you were standing.
 import {PLACES} from './lines.js';
 const KEY='gorgie-boys-1';
-const BASE=()=>({quid:0,ko:0,up:{can:0,legs:0,fists:0,tyres:0},own:{},wear:{paint:'maroon',top:'home',bike:'blue'},done:{},best:{},tales:{},lore:{},hint:{},pubs:{},pints:0,bits:{},once:{},met:{},rides:0,hearts:[],at:null,pin:null,barred:0,banner:0,polis:{esc:0,lift:0,long:0,since:0,run:0,n:0},
+const BASE=()=>({quid:0,ko:0,up:{can:0,legs:0,fists:0,tyres:0},own:{},wear:{paint:'maroon',top:'home',bike:'blue'},done:{},best:{},tales:{},lore:{},hint:{},pubs:{},pints:0,bits:{},once:{},met:{},rides:0,hearts:[],graf:[],kinds:null,at:null,pin:null,barred:0,banner:0,polis:{esc:0,lift:0,long:0,since:0,run:0,n:0},
   set:{vol:.8,sens:1,inv:0,q:'auto',pics:'auto',fov:64,lens:0,blur:1,shake:1,run:'hold',block:'hold',text:1,rival:'green',calm:0,street:1,hits:1,voice:1,music:1,bind:{}}});
 export const SV=BASE();let off=false,bad=0,tab=0;
 // true when this browser will not keep the game
@@ -19,7 +19,7 @@ export const total=()=>Object.entries(PLACES).reduce((a,[k,p])=>a+Math.min(p[1],
 export const FIFTY=Object.values(PLACES).reduce((a,p)=>a+p[1],0);
 /* ---------- the shop ---------- */
 const UP={can:['Bigger can','Paint lasts longer',[20,45,80]],legs:['Better trainers','More puff for running and fighting',[20,45,80]],fists:['Boxing lessons','Harder punches',[25,50,90]],tyres:['Racing tyres','Faster on the bike',[25,50,90]]};
-const THINGS=[['supper','Fish supper','Salt and sauce. Full health, right now',4],['white','White paint','For walls that are already maroon',15,'paint'],['gold','Gold paint','For the posh ones',40,'paint'],['away','Away top','White wi\u2019 a maroon collar',25,'top'],['old','Old top','Maroon and white stripes, like yer da had',35,'top'],['green','Racing bike, maroon','Shug says it goes faster. It doesn\u2019t',30,'bike']];
+export const THINGS=[['supper','Fish supper','Salt and sauce. Full health, right now',4],['white','White paint','For walls that are already maroon',15,'paint'],['gold','Gold paint','For the posh ones',40,'paint'],['away','Away top','White wi\u2019 a maroon collar',25,'top'],['old','Old top','Maroon and white stripes, like yer da had',35,'top'],['green','Racing bike, maroon','Shug says it goes faster. It doesn\u2019t',30,'bike']];
 const FREE={paint:'maroon',top:'home',bike:'blue'};
 // the better versions turn up in the shop as the story goes on
 const gate=l=>l===0?'':l===1?(SV.done.derby?'':'After the derby'):SV.done.hibs?'':'After Easter Road';

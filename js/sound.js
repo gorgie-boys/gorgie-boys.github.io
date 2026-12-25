@@ -18,8 +18,11 @@ const CLIPS=['crowd','shake','spray','punch','body','block','step1','step2','ste
 // on a phone the recordings are unpacked at half the rate and in one channel: a quarter of the memory
 // (on a computer at 32 kHz: there is nothing above 16 in these files)
 const dec=async a=>{if(!LITE){try{return await new OfflineAudioContext(2,1,32000).decodeAudioData(a.slice(0))}catch{return A.decodeAudioData(a)}}const b=await new OfflineAudioContext(1,1,24000).decodeAudioData(a);if(b.numberOfChannels<2)return b;const m=A.createBuffer(1,b.length,b.sampleRate),d=m.getChannelData(0),p=b.getChannelData(0),q=b.getChannelData(1);for(let i=0;i<d.length;i++)d[i]=(p[i]+q[i])*.5;return m};
-async function fetchAll(){await Promise.all(CLIPS.map(async n=>{try{const b=await dec(await(await read('snd/'+n+'.mp3')).arrayBuffer());let p=0;for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i+=7)p=Math.max(p,Math.abs(d[i]))}B[n]={b,k:.8/Math.max(.05,p)}}catch{}}));if(B.punch)B.punch.c=cut(B.punch.b);
-  loop('spray','sprayL','spray',4.3,6,.12);loop('ride','rideL','world',8,33,.3);loop('freewheel','freeL','world',3,12,.3);loop('crowd','crowdL','world',6.6,15.2);loop('street','streetL','world',.3,58.5);loop('tyres','tarL','car',.2,3.3);loop('tyres','settL','car',3.8,6.5);lv('streetL',on.street*on.near,.8)}
+// the parts that go round: each starts as soon as its own recording is here
+const ROUND={spray:[['sprayL','spray',4.3,6,.12]],ride:[['rideL','world',8,33,.3]],freewheel:[['freeL','world',3,12,.3]],crowd:[['crowdL','world',6.6,15.2]],street:[['streetL','world',.3,58.5]],tyres:[['tarL','car',.2,3.3],['settL','car',3.8,6.5]]};
+// the crowd comes first and by itself: the story opens on it, a moment after the first key is pressed
+async function fetchAll(){const one=async n=>{try{const b=await dec(await(await read('snd/'+n+'.mp3')).arrayBuffer());let p=0;for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i+=7)p=Math.max(p,Math.abs(d[i]))}B[n]={b,k:.8/Math.max(.05,p)};if(n==='punch')B.punch.c=cut(b);for(const l of ROUND[n]||[])loop(n,...l);if(n==='street')lv('streetL',on.street*on.near,.8)}catch{}};
+  await Promise.race([one('crowd'),new Promise(r=>setTimeout(r,2500))]);await Promise.all(CLIPS.filter(n=>n!=='crowd').map(one))}
 const on={street:.23,near:1};
 function loop(n,k,g,a=0,z=0,f=0){const q=B[n];if(!q)return;const s=A.createBufferSource();s.loop=true;let o=a;
   // of a recording that only ever goes round, just the part that goes round is kept
@@ -38,7 +41,8 @@ export function place(n,g,pan=0,a=.2,z=0){if(!A||g<.004&&!(PC[n]&&PC[n].s))retur
   o.v.gain.setTargetAtTime(g*q.k,now(),.35);o.w.pan.setTargetAtTime(pan,now(),.2);if(g<.004){if(++o.off>30){o.s.stop();o.s=null}}else o.off=0}
 // one of them played through, now and then: false while it is still on its way
 export const what=()=>({state:A&&A.state,files:VO.length,places:Object.fromEntries(Object.entries(PC).map(([k,o])=>[k,o.s?+o.v.gain.value.toFixed(3):B[k]?'here':'-']))});
-export const once=(n,g=.5,pan=0,rate=1,wet=.1)=>{if(!A)return false;bring(n);return play(n,g,rate,pan,0,0,'world',wet)};
+// (of the roar one swell of three seconds, and not the one the cheer beside it has: the whole of it is a stadium for a quarter of a minute, in any street)
+export const once=(n,g=.5,pan=0,rate=1,wet=.1)=>{if(!A)return false;bring(n);const u=n==='roar'?UPS[up===3?4:3]:[];return play(n,g,rate,pan,u[1]||0,u[2]||0,'world',wet)};
 const send=(n,k)=>{const w=A.createGain();w.gain.value=k;n.connect(w).connect(echoIn)};
 /* the space you are in: open street, a close between walls, or under a stone vault */
 let ir={};const impulse=(t,dark)=>{const k=t+'|'+dark;if(ir[k])return ir[k];const n=Math.floor(A.sampleRate*t),b=A.createBuffer(2,n,A.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);let y=0;for(let i=0;i<n;i++){const e=Math.pow(1-i/n,2.6),x=(R()*2-1)*e;y+=(x-y)*(dark+(1-dark)*(1-i/n));d[i]=y}}return ir[k]=b};
@@ -57,10 +61,12 @@ export const ready=()=>!!A;
 export const spray=(o,cap=1)=>{if(!A)return;const r=lv('sprayL',o?.9:0,o?.02:.06,[1.25,1,.8][cap]);hiss.gain.setTargetAtTime(o?(r?.05:.2):0,now(),.025)};
 // a can running dry: the hiss drops away over a good half second
 export const dry=()=>{if(!A)return;lv('sprayL',0,.18,.6);hiss.gain.setTargetAtTime(0,now(),.16)};
-const CW=1.9;let cw=0,tk=0;export const crowdAt=(v,floor=0)=>{if(!A)return;cw=Math.max(v,floor)*(now()<tk?.42:1);const r=lv('crowdL',cw*CW,.8);crowd.gain.setTargetAtTime(.008+cw*(r?.02:.08),now(),.6)};
+// floor: how much of the ground is heard from here. Where it is told, a handful of lads on a pavement are no crowd: only past four of them is there a murmur, and eight are a little over the street
+// (asked for every frame, so while a swell or a hush runs its course the loop is left to it: hd is when that ends)
+const CW=1.9;let cw=0,tk=0,hd=0;export const crowdAt=(v,floor)=>{if(!A)return;cw=(floor===undefined?v:Math.max(floor,v>.5?(v-.5)*.5:0))*(now()<tk?.42:1);if(now()>=hd)lv('crowdL',cw*CW,.8);crowd.gain.setTargetAtTime(.008+cw*(LP.crowdL?.02:.08),now(),.6)};
 // the ground reacts: a swell that rises and dies away
-export function swell(g=1,t=2.5){if(!A)return;const l=LP.crowdL;if(!l)return;const n=now();l.v.gain.cancelScheduledValues(n);l.v.gain.setTargetAtTime(Math.min(3.6,(cw+g)*CW*l.k),n,.12);l.v.gain.setTargetAtTime(cw*CW*l.k,n+t*.35,t*.3)}
-export const hush=(t=1.2)=>{const l=LP.crowdL;if(!l)return;const n=now();l.v.gain.setTargetAtTime(0,n,.05);l.v.gain.setTargetAtTime(cw*CW*l.k,n+t,.5)};
+export function swell(g=1,t=2.5){if(!A)return;const l=LP.crowdL;if(!l)return;const n=now();hd=n+t*1.2;l.v.gain.cancelScheduledValues(n);l.v.gain.setTargetAtTime(Math.min(3.6,(cw+g*.6)*CW*l.k),n,.12);l.v.gain.setTargetAtTime(cw*CW*l.k,n+t*.35,t*.3)}
+export const hush=(t=1.2)=>{const l=LP.crowdL;if(!l)return;const n=now();hd=n+t;l.v.gain.cancelScheduledValues(n);l.v.gain.setTargetAtTime(0,n,.05);l.v.gain.setTargetAtTime(cw*CW*l.k,n+t,.5)};
 // the street itself is a bed, not a performance: it stays well under whatever happens on it. Indoors there is none of it, and no car either
 export const street=v=>{on.street=v*.34;if(!A)return;lv('streetL',on.street*on.near,.4);if(!v)passBy(99,0)};
 // between the walls of a close the street is round the corner: a third of it, and half of any car
@@ -78,12 +84,14 @@ function burst(f,type,g,t,q=1,pan=0,dly=0,grp='hits',wet=0){if(!live())return;co
 function tone(f0,f1,g,t,type='sine',pan=0,dly=0,grp='hits',wet=0,att=0){if(!live())return;const o=A.createOscillator(),v=A.createGain(),n=now()+dly,p=A.createStereoPanner();o.type=type;p.pan.value=pan;o.frequency.setValueAtTime(f0,n);o.frequency.exponentialRampToValueAtTime(f1,n+t);v.gain.setValueAtTime(att?.0001:g,n);if(att)v.gain.linearRampToValueAtTime(g,n+att);v.gain.exponentialRampToValueAtTime(.0005,n+t);o.connect(v).connect(p).connect(G[grp]);if(wet)send(p,wet);o.start(n);o.stop(n+t)}
 /* feet: what you hear depends on what you tread on */
 const SURF={slab:[1,.30,0],road:[.86,.24,900],sett:[1.12,.34,0],grass:[.7,.12,520],wood:[.8,.4,1400],stone:[1.05,.45,0]};
-export function step(run,on='slab'){if(!live())return;const[r,g,f]=SURF[on]||SURF.slab,q=B['step'+(1+Math.floor(R()*3))],lv2=g*(run?1.7:1);if(!q){burst(700+R()*400,'lowpass',.18*(run?1.5:1),.09,1,0,0,'steps');return}const s=A.createBufferSource(),v=A.createGain(),p=A.createStereoPanner();s.buffer=q.b;s.playbackRate.value=r*(.93+R()*.14);v.gain.value=lv2*q.k;p.pan.value=(R()-.5)*.24;let n=s;if(f){const b=A.createBiquadFilter();b.type='lowpass';b.frequency.value=f*(run?1.5:1);n.connect(b);n=b}n.connect(v).connect(p).connect(G.steps);send(p,on==='stone'?.7:.22);s.start();if(on==='grass')burst(2600,'bandpass',.05*(run?1.6:1),.12,.6,0,.02,'steps')}
+// lawn: there is grass under you, whatever the street plan says
+let soft=0;export const lawn=o=>{soft=o};
+export function step(run,on='slab'){if(!live())return;if(soft&&on==='slab')on='grass';const[r,g,f]=SURF[on]||SURF.slab,q=B['step'+(1+Math.floor(R()*3))],lv2=g*(run?1.7:1);if(!q){burst(700+R()*400,'lowpass',.18*(run?1.5:1),.09,1,0,0,'steps');return}const s=A.createBufferSource(),v=A.createGain(),p=A.createStereoPanner();s.buffer=q.b;s.playbackRate.value=r*(.93+R()*.14);v.gain.value=lv2*q.k;p.pan.value=(R()-.5)*.24;let n=s;if(f){const b=A.createBiquadFilter();b.type='lowpass';b.frequency.value=f*(run?1.5:1);n.connect(b);n=b}n.connect(v).connect(p).connect(G.steps);send(p,on==='stone'?.7:.22);s.start();if(on==='grass')burst(2600,'bandpass',.05*(run?1.6:1),.12,.6,0,.02,'steps')}
 // somebody else's: which ear, how near he is (1 beside you, 0 out of earshot), what he runs on. At 1 it is as loud as your own at a run
 export const foot=(p=0,g=1,on='slab')=>{if(!(g>.1))return;const[r,k]=SURF[on]||SURF.slab;play('step'+(1+Math.floor(R()*3)),1.67*k*g*g,r*(.86+R()*.16),p,0,0,'steps',.2)};
-export const whoosh=()=>burst(900,'bandpass',.16,.16,1.2);
+export const whoosh=(p=0,g=1)=>burst(900,'bandpass',.16*g,.16,1.2,p);
 export const hit=(p=0,h=1)=>{const c=B.punch&&B.punch.c;if(c){play('punch',.75*h,.92+R()*.2,p,c[Math.floor(R()*c.length)],.5,'hits',.2);tone(95,45,.35*h,.12,'sine',p);return}burst(1500,'lowpass',.5*h,.09,1,p);tone(150,48,.6*h,.15,'sine',p)};
-export const fall=(p=0)=>play('body',.6,.9,p,0,0,'hits',.2);
+export const fall=(p=0,g=1)=>play('body',.6*g,.9,p,0,0,'hits',.2);
 export const block=()=>{if(play('block',.6,.9+R()*.2,0,0,0,'hits',.15))return;burst(500,'lowpass',.4,.1);tone(110,60,.3,.1)};
 export const tap=()=>{burst(420,'lowpass',.30,.07,1);tone(150,90,.14,.07)};
 export const rattle=()=>{if(play('shake',.8,1,0,0,.62,'spray'))return;for(let i=0;i<7;i++)burst(2600+R()*900,'bandpass',.12,.03,2,0,i*.075+R()*.02,'spray')};
@@ -93,10 +101,10 @@ export const splat=()=>{burst(1500,'bandpass',.20,.045,1.4,0,0,'hits',.1);burst(
 export const tick=()=>burst(1700,'bandpass',.08,.025,1.4,0,0,'ui');
 export const pick=()=>{tone(300,240,.10,.05,'triangle',0,0,'ui');burst(1800,'bandpass',.05,.03,1,0,0,'ui')};
 /* the drum and the claps you hear behind every goal: one two, one two three, one two three four, and a shout */
-const drum=(g,t)=>{tone(86,44,.95*g,.34,'sine',0,t,'music',.35);tone(170,70,.35*g,.10,'triangle',0,t,'music');tone(172,88,.35*g,.14,'sine',0,t,'music');tone(410,240,.16*g,.06,'triangle',0,t,'music');burst(260,'lowpass',.4*g,.10,1,0,t,'music',.2)};
+let dl=-9;const drum=(g,t)=>{if(!live())return;dl=Math.max(dl,now()+t);tone(86,44,.95*g,.34,'sine',0,t,'music',.35);tone(170,70,.35*g,.10,'triangle',0,t,'music');tone(172,88,.35*g,.14,'sine',0,t,'music');tone(410,240,.16*g,.06,'triangle',0,t,'music');burst(260,'lowpass',.4*g,.10,1,0,t,'music',.2)};
 export const beat=()=>{if(!A)return;drum(1,.02);drum(1,.42);drum(1.15,.82)};
-// a scene opens: one beat, a breath, and a softer one
-export const sting=(k=1)=>{if(!A)return;drum(.5*k,.02);drum(.28*k,1.45)};
+// a scene opens: one beat, a breath, and a softer one. Not on top of a drum that is already going
+export const sting=(k=1)=>{if(!live()||now()<dl+.4)return;drum(.5*k,.02);drum(.28*k,1.45)};
 // trouble: two quick ones on the same drum and, when it is a crowd of them, a mob bawling somewhere round the corner
 export const alert=(mob=0,p=0)=>{if(!A)return;drum(.5,.02);drum(.6,.30);if(mob)play('mob',.26*mob,.94+R()*.1,p,0,0,'world',.5)};
 const clap=(g,t)=>{for(let i=0;i<5;i++)burst(1100+R()*900,'bandpass',.20*g,.05+R()*.05,1.4,(R()-.5)*1.4,t+Math.max(0,(R()-.4)*.035),'music',.25)};
@@ -104,7 +112,7 @@ const roar=(g,t,d=.55)=>{if(!live()||!B.crowd)return;const s=A.createBufferSourc
 // bars of sixteen quavers at 120 a minute. x: drum and hands, o: the drum alone and softer, c: hands alone, R: a shout, .: nothing. The first is the terrace one; the last is the fill
 const BEAT=['xx.xxx.xxxx.R...','x..ox.x.x..ox.c.','x.cxx.c.x.cxx.R.','xo..xo.cxoo.x.c.','x.xxx.xxoxoxxxR.'];let bar=0,nb4=0;
 let mt=0,mi=0,ml=[0,0,0],mw=[0,0,0];export function music(a=0,b=0,c=0){mw=[a,b,c]}
-export function tickMusic(dt){if(!A||A.state!=='running')return;for(let i=0;i<3;i++)ml[i]+=(mw[i]-ml[i])*Math.min(1,dt*(mw[i]>ml[i]?2.5:.6));const t=now();if(ml[0]<.03&&ml[1]<.03){mt=mi=0;return}if(!mt||mt<t){mt=Math.max(mt||0,t+.05);if(mt<t)mt=t+.05}while(mt<t+.25){if(mi%16===0)bar=++nb4%4===0?4:(bar+1+Math.floor(R()*3))%4;const q=BEAT[bar][mi%16],h=(q==='o'?.6:1)*(.85+R()*.3);
+export function tickMusic(dt){if(!A||A.state!=='running')return;for(let i=0;i<3;i++)ml[i]+=(mw[i]-ml[i])*Math.min(1,dt*(mw[i]>ml[i]?2.5:.6));const t=now();if(ml[0]<.03&&ml[1]<.03){mt=mi=0;return}if(!mt||mt<t){mt=Math.max(mt||0,t+.05);if(mt<t)mt=t+.05}while(mt<t+.25){if(mi%16===0)bar=++nb4%4===0?4:(bar+1+Math.floor(R()*3))%4;const q=BEAT[bar][mi%16],h=(q==='o'?.6:1)*(.85+R()*.3)*(t<vend?.4:1);// under a voice, eight decibels down: what they shout at you is to be heard
   if((q==='x'||q==='o')&&ml[0]>.03)drum(.55*ml[0]*h,mt-t);if((q==='x'||q==='c')&&ml[1]>.03)clap(ml[1]*h,mt-t);if(q==='R'&&ml[1]>.3)roar(.35*ml[1],mt-t);mi++;mt+=.25}}
 // a flourish when a heart goes up, and a longer one for a street
 export function good(big){if(!A)return;const n=big?[0,.25,.5,.625,.75,1]:[0,.18,.36];n.forEach((t,i)=>{drum(i===n.length-1?.8:.5,t);clap(i===n.length-1?1:.55,t)});roar(big?.55:.3,n.at(-1)+.02,big?1.5:.8);const f=big?[110,139,165]:[110,165];f.forEach((q,i)=>tone(q,q,.09,big?.9:.5,'triangle',0,n.at(-1)+i*.05,'music',.4,.02))}

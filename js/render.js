@@ -129,7 +129,7 @@ const WHITE='.07';
 // how dark the corners of the picture go
 const CORNER='.26';
 // the film's balance out of doors: a touch cooler, so that dry tar in the sun is grey and not sand. vec3(1.) takes it back
-const COOL='vec3(.94,1.,1.07)';
+const COOL='vec3(.95,.995,1.045)';
 export class Finish{
   constructor(r){this.r=r;this.k=1;const flt=r.extensions.has('EXT_color_buffer_float'),o=flt?{type:THREE.HalfFloatType,format:THREE.RGBFormat,internalFormat:'R11F_G11F_B10F'}:{type:THREE.HalfFloatType},no={depthBuffer:false};this.o=o;
     const ask=new URLSearchParams(location.search).get('taa');this.st=(ask?ask==='1':!LITE)?new Steady(fs):null;this.movers=[];this.a=new THREE.WebGLRenderTarget(4,4,{...o,samples:this.st?0:LITE?2:4});this.a.depthTexture=new THREE.DepthTexture(4,4,THREE.UnsignedIntType);
@@ -194,11 +194,11 @@ export class Finish{
        c*=mix(1.,texture2D(ao,u).r,.92*(1.-hand));c+=texture2D(bl,u).rgb*.05;c*=exposure*(lens>0.?${COOL}:vec3(1.));vec2 q=v-.5;c*=1.-(lens>0.?${CORNER}*smoothstep(.35,1.25,r2):dot(q,q)*.4);c=agx(c);
        if(lens>0.){float l=dot(c,vec3(.25,.65,.1));c=mix(vec3(l),c,.95);c=mix(c,c*vec3(.995,1.,1.0),1.-l);c*=1.+${WHITE}*smoothstep(.88,.99,l);c=clamp((c-.010)*1.085,0.,1.);
         // deeper shade and mid tones, the lights left alone: measured against photographs of the same streets
-        c-=tone.x*c*(1.-c)*(1.-c)*(1.-c);l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,tone.y);c*=mix(vec3(.984,1.004,.990),vec3(1.),smoothstep(.35,.70,l));}
+        c-=tone.x*c*(1.-c)*(1.-c)*(1.-c);l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,tone.y);c*=mix(vec3(1.,1.,.99),vec3(1.),smoothstep(.35,.70,l));}
        c=mix(c,vec3(dot(c,vec3(.3,.6,.1)))*vec3(1.1,.7,.7),hurt*.5*smoothstep(.1,.7,length(q)));float gl=dot(c,vec3(.3,.6,.1));c+=(h(floor(gl_FragCoord.xy/1.5))-.5)*mix(.020,.007,smoothstep(0.,.6,gl))*(lens>0.?1.:.5)*grain;
        // black and white: hard film, blown skies, a bit of grain
        if(bw>0.){float l=dot(c,vec3(.34,.56,.10));l=clamp((l-.05)*1.16,0.,1.);l=mix(l,l*l*(3.-2.*l),.85);l+=(h(floor(gl_FragCoord.xy/1.7))-.5)*.11*(1.-l*.72);c=mix(c,vec3(clamp(l,0.,1.)),bw);}
-       gl_FragColor=vec4(c,1.);}`,{t:T(),ao:T(),bl:T(),time:{value:0},hurt:{value:0},exposure:{value:1.44},px:V2(),d:T(),lens:{value:.09},asp:{value:1},hands:{value:0},bw:{value:0},tone:{value:new THREE.Vector2(.62,.95)},vel:V2(),grain:{value:1},edge:{value:.1},df:T(),mk:T(),soft:{value:0}});
+       gl_FragColor=vec4(c,1.);}`,{t:T(),ao:T(),bl:T(),time:{value:0},hurt:{value:0},exposure:{value:1.44},px:V2(),d:T(),lens:{value:.09},asp:{value:1},hands:{value:0},bw:{value:0},tone:{value:new THREE.Vector2(.40,.95)},vel:V2(),grain:{value:1},edge:{value:.1},df:T(),mk:T(),soft:{value:0}});
     // When the picture is drawn smaller than the screen this blows it up along its edges instead of across them (after AMD's FSR 1, MIT):
     // twelve points round the pixel tell which way an edge runs, and the filter is stretched along it.
     this.mfs=fs(`varying vec2 v;uniform sampler2D t;uniform vec2 sz;uniform float time;

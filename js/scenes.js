@@ -8,8 +8,9 @@ import {shot} from './camera.js';
 import * as HUD from './hud.js';
 import {WHO,MET} from './lines.js';
 import {SV,save} from './save.js';
+import {over as heard} from './sound.js';
 import {BK} from './bike.js';
-import {Person,ready,need} from './people.js';
+import {Person,ready,need,HOLD} from './people.js';
 import {HEART} from './tram.js';
 import {top as hillTop} from './hill.js';
 import {T as TILE} from './tile.js';
@@ -30,7 +31,7 @@ const inCar=(k,x,z,r)=>{const dx=x-k.x,dz=z-k.z;if(Math.abs(dx)+Math.abs(dz)>k.l
 function inWay(f,x,y,z,ex,ez,sl,Dh,sk,th){if(f===sk||f.hide||f.state==='down'||f.x===undefined)return false;const ax=f.x-x,az=f.z-z;if(Math.abs(ax)>9||Math.abs(az)>9)return false;const r=.3*(f.tall||1)+.14,g=gy(f.x,f.z);
   if(ax*ax+az*az<(r+.22)*(r+.22)&&y>g-.2&&y<g+2.1)return true;const t=ax*ex+az*ez,w=Math.abs(ax*ez-az*ex);if(t<.15||t>Dh*.86)return false;
   // close to the lens and in the picture: he would fill it
-  if(th&&t<2.4&&t<Dh*.8&&w<t*th+r&&y+sl*t-t*th*.5<g+1.9*(f.tall||1))return true;return w<r&&y+sl*t<g+1.95*(f.tall||1)}
+  if(th&&t<(th>.5?5.5:2.4)&&t<Dh*.8&&w<t*th+r&&y+sl*t-t*th*.5<g+1.9*(f.tall||1))return true;return w<r&&y+sl*t<g+1.95*(f.tall||1)}
 function crowded(x,y,z,dx,dy,dz,D,sk,th){const hl=Math.hypot(dx,dz)||1e-3,ex=dx/hl,ez=dz/hl,sl=dy/hl,Dh=D*hl;for(const f of fans)if(inWay(f,x,y,z,ex,ez,sl,Dh,sk,th))return true;for(const f of folk)if(inWay(f,x,y,z,ex,ez,sl,Dh,sk,th))return true;
   const n=X.G.npcs;if(n)for(const f of n)if(inWay(f,x,y,z,ex,ez,sl,Dh,sk,th))return true;if(S)for(const f of S.extras)if(inWay(f,x,y,z,ex,ez,sl,Dh,sk,th))return true;ME.x=PL.x;ME.z=PL.z;return sk!==PL&&inWay(ME,x,y,z,ex,ez,sl,Dh,sk,th)}
 // how wide the picture is at a lens: the tangent of half of it, a little inside the edge
@@ -54,7 +55,7 @@ function list(kind,o={}){const s=S,A=s.A,P=mine(),L=[];let F=A?face(A.p,A.x,A.z,
   else if(kind==='cu')for(const[b,w,f]of[[1.3,.55],[1.1,.85],[.85,1],[1.6,.3],[2,.9],[2.9,.8,17],[3.5,.5,15],[4.3,1.3,13]])add([F[0]-ux*b+nx*w,F[1]-.06,F[2]-uz*b+nz*w],[F[0],F[1]-.05,F[2]],f||o.fov||27,.06,null,{fov2:(f||o.fov||27)-2});
   else if(kind==='me')for(const[b,w]of[[1.15,.5],[1,.8],[.8,.95],[1.6,.25],[2,.9],[.3,1.3],[.3,-1.3]])add([P[0]+ux*b+nx*w,P[1]-.05,P[2]+uz*b+nz*w],[P[0],P[1]-.03,P[2]],o.fov||28,.05);
   else if(kind==='low'){const g=gy(A.x,A.z);for(const[b,w,h]of[[1.35,.75,.62],[1.1,.9,.72],[1.7,.4,.85]])add([F[0]-ux*b+nx*w,g+h,F[2]-uz*b+nz*w],[F[0],F[1]-.2,F[2]],36,.06)}
-  else if(kind==='two'){const mx=(P[0]+F[0])/2,my=(P[1]+F[1])/2,mz=(P[2]+F[2])/2;for(const k of[1.7+d*.55,1.3+d*.5,2.5+d*.6])add([mx+nx*k-ux*.15,my-.24,mz+nz*k-uz*.15],[mx,my-.2,mz],40,.05)}
+  else if(kind==='two'){const mx=(P[0]+F[0])/2,my=(P[1]+F[1])/2,mz=(P[2]+F[2])/2;for(const k of[1.7+d*.55,1.3+d*.5,2.5+d*.6])add([mx+nx*k*.71-ux*k*.71,my-.14,mz+nz*k*.71-uz*k*.71],[mx,my-.16,mz],36,.05,PL)}
   else if(kind==='est'){const on=far?(A&&!o.me?F:P):[(P[0]+F[0])/2,0,(P[2]+F[2])/2],mx=on[0],mz=on[2],g=H(mx,mz);let ex=nx*.9-ux*.42,ez=nz*.9-uz*.42;if(o.bg){ex=mx-o.bg[0];ez=mz-o.bg[1];const l=Math.hypot(ex,ez)||1;ex/=l;ez/=l}
     for(const rm of[1,0])for(const[k,h]of[[10,3.3],[7.5,2.9],[5.5,2.5],[4,2.2],[3,2]])for(const w of[0,2.2,-2.2,4.4,-4.4])add([mx+ex*k-ez*w,g+h,mz+ez*k+ex*w],[mx,g+1.3,mz],o.fov||44,[nx*.5,.4,nz*.5],null,{room:rm})}
   else if(kind==='at'){const q=o.at;let ex=o.dir?o.dir[0]:(PL.x+(A&&!far?A.x:PL.x))/2-q[0],ez=o.dir?o.dir[1]:(PL.z+(A&&!far?A.z:PL.z))/2-q[2];const l=Math.hypot(ex,ez)||1,r=o.r||2.6,h=o.h===undefined?.25:o.h;ex/=l;ez/=l;
@@ -73,14 +74,14 @@ function frame(kind,o={}){const s=S;if(!s)return;const L=list(kind,o);let q=L.sl
 /* ---------- people and things that are only in the picture ---------- */
 const WEE='Delivery_Male_01',COAT={a:[.21,.31,.44],am:.92,b:[.21,.31,.44],bot:[.014,.014,.016],bm:.9,hair:[.3,.29,.28],hm:0,pat:0,sc:0};
 class Extra{constructor(body,x,z,yaw,act,sc=1,look=null){Object.assign(this,{x,z,yaw,act,tall:sc});this.p=new Person(body,null,X.scene,false,false,look);this.p.g.scale.setScalar(.01*sc);this.p.root.position.set(x,gy(x,z),z);this.p.root.rotation.y=yaw;this.p.play(act)}
-  tick(dt){const p=this.p;p.go(0,this.act);p.update(dt,X.me);const m=this.prop;if(m&&p.B.R_Finger2){p.B.R_Finger2.getWorldPosition(m.position);p.B.R_Finger0.getWorldPosition(v4);m.position.lerp(v4,.45);m.position.y+=.012}}
+  tick(dt){const p=this.p;p.go(0,this.act);p.update(dt,X.me);const m=this.prop;if(m&&p.B.R_Finger2){p.hold(HOLD.cup,1);p.B.R_Hand.localToWorld(m.position.set(7.6,4.8,0));m.position.y+=.015}}
   dispose(){this.p.dispose();if(this.prop){this.prop.removeFromParent();this.prop.geometry.dispose();this.prop.material.dispose()}}}
 const FOOD={pie:[()=>new THREE.CylinderGeometry(.047,.04,.03,14),0x9a6a34],roll:[()=>new THREE.SphereGeometry(.052,12,8).scale(1,.62,.8),0xc39a5c],chips:[()=>new THREE.BoxGeometry(.12,.035,.08),0xe6dfc8],bridie:[()=>new THREE.SphereGeometry(.06,12,8).scale(1,.4,.62),0xb5843f],piece:[()=>new THREE.BoxGeometry(.085,.032,.07),0xe8dfc9],sroll:[()=>new THREE.CapsuleGeometry(.021,.075,4,8).rotateZ(1.57),0xb07a3a],tray:[()=>new THREE.BoxGeometry(.11,.012,.08),0xb9bcc0],crisps:[()=>new THREE.BoxGeometry(.075,.1,.022),0x5f1326],
   ice:[()=>lump([[new THREE.ConeGeometry(.026,.1,10).rotateX(Math.PI),0xc99a56,0,0,0],[new THREE.SphereGeometry(.034,10,8),0xf4eee0,0,.07,0]]),0xffffff,1]};
 // the wee man: always somewhere at the back, always eating. He stands where the two-shot will find him, on open pavement
 function weeMan(s,food){if(!ready(WEE)){need(WEE);return null}const A=s.A&&s.A.d<16?s.A:null;let ux=A?A.x-PL.x:-Math.sin(PL.yaw),uz=A?A.z-PL.z:-Math.cos(PL.yaw);const d=Math.hypot(ux,uz)||1;ux/=d;uz/=d;const nx=-uz*s.side,nz=ux*s.side,mx=A?(A.x+PL.x)/2:PL.x+ux*1.6,mz=A?(A.z+PL.z)/2:PL.z+uz*1.6;
   for(const[a,b]of[[-5.5,0],[-4.5,.8],[-4.5,-.8],[-3.6,0],[-6.5,0],[-3,2.6],[-3,-2.6],[1.2,4.6],[4.5,1.5]]){const x=mx+nx*a+ux*b,z=mz+nz*a+uz*b;if(cell(x,z)!==0)continue;RO.x=mx;RO.y=gy(mx,mz)+1.2;RO.z=mz;const l=Math.hypot(x-mx,z-mz);RD.x=(x-mx)/l;RD.y=0;RD.z=(z-mz)/l;if(rayWall(RO,RD,l+.4))continue;
-    if(W.cars.some(k=>inCar(k,x,z,.5))||crowded(x,gy(x,z)+1,z,1,0,0,.5,null))continue;const e=new Extra(WEE,x,z,Math.atan2(mx-x,mz-z)+.5,'drink',.9,COAT),f=FOOD[food]||FOOD.pie,m=e.prop=new THREE.Mesh(f[0](),new THREE.MeshStandardMaterial({color:f[1],roughness:.85,vertexColors:!!f[2]}));m.castShadow=true;m.userData.dyn=1;X.scene.add(m);s.extras.push(e);return e}return null}
+    if(W.cars.some(k=>inCar(k,x,z,.5))||crowded(x,gy(x,z)+1,z,1,0,0,.5,null))continue;const e=new Extra(WEE,x,z,Math.atan2(mx-x,mz-z)+.5,'cup',.9,COAT),f=FOOD[food]||FOOD.pie,m=e.prop=new THREE.Mesh(f[0](),new THREE.MeshStandardMaterial({color:f[1],roughness:.85,vertexColors:!!f[2]}));m.castShadow=true;m.userData.dyn=1;X.scene.add(m);s.extras.push(e);return e}return null}
 // several small shapes as one mesh, coloured by the corner: one draw call
 function lump(parts){const P=[],N=[],C=[],k=new THREE.Color();for(const[g0,c,x,y,z]of parts){const g=g0.toNonIndexed(),p=g.attributes.position,n=g.attributes.normal;k.set(c);for(let i=0;i<p.count;i++){P.push(p.getX(i)+x,p.getY(i)+y,p.getZ(i)+z);N.push(n.getX(i),n.getY(i),n.getZ(i));C.push(k.r,k.g,k.b)}g.dispose();g0.dispose()}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));return g}
@@ -244,7 +245,8 @@ function cut(i){const s=S;if(!s)return;const b=s.beats[i],T=HUD.talking();s.i=i;
   if(b.s==='man'&&!s.man){if(T)T.t=T.len=.01;return}
   if(b.s)try{frame(b.s,b.o||{})}catch(e){console.warn('shot',s.name,e)}if(b.do&&!b.did){b.did=1;b.do(s)}
   // whose mouth moves: the giver's, or somebody else's who is in the picture
-  if(b.say){const n=npc(b.say);if(n&&n.p)n.p.tk=s.len}else if(A){if(b.who&&A.p)A.p.tk=s.len}if(A&&b.act){A.mum=1;A.act=b.act}}
+  /* the lips go with the voice that is heard and rest when it stops; a line there is only to read gets a little of it at the start, and after that the eyes, the head and the hands carry it */
+  {const n=b.say?npc(b.say):b.who?A:null,p=n&&n.p,v=heard();if(p){p.tk=v>0?Math.min(s.len,v+.15):(s.len-(b.tail||0))/3;p.lip=v>0?1:.45}}if(A&&b.act){A.mum=1;A.act=b.act}}
 const TICK={tick(dt){const s=S;if(!s)return;s.t+=dt;s.bt+=dt;s.rf-=dt;
   // back at the title, or the words are somebody else's now (a radio line came in): let go, and let what the scene was for still happen
   if(X.title||!X.on){stop(1);HUD.hush();return}{const T=HUD.talking();if(s.on&&(!T||T.lines!==s.beats)){const o=s.o,f=o.yes?o.no:o.end;stop();f&&f();return}}if(BK.on&&BK.v)BK.v*=.8;
@@ -255,8 +257,8 @@ const TICK={tick(dt){const s=S;if(!s)return;s.t+=dt;s.bt+=dt;s.rf-=dt;
   /* (with nobody to turn to, your body still turns the way you are looking: the camera is put in front of that) */const A=s.A;if(s.t<1.2){if(A&&PL.tp)PL.yaw+=turn(Math.atan2(-(A.x-PL.x),-(A.z-PL.z)),PL.yaw)*Math.min(1,dt*7);if(!BK.on)setSeen()}
   for(const e of s.extras)e.tick(dt);
   // nobody walks into the picture while it lasts: a passer-by who is coming this way stops a few strides short and waits till it is over (those already going by go on)
-  if((s.hb-=dt)<0){s.hb=.25;const B=A&&A.d<16?A:PL;for(const f of folk){if(f.gone||f.sat||f.fixed||f.stay||f.rest>0||f.fear>0||f.x===undefined||cell(f.x,f.z)===1)continue;const o=Math.hypot(f.x-PL.x,f.z-PL.z)<Math.hypot(f.x-B.x,f.z-B.z)?PL:B,dx=o.x-f.x,dz=o.z-f.z,d=Math.hypot(dx,dz);if(d<3||d>8)continue;
-    if(f.hb>X.t||dx*Math.sin(f.yaw)+dz*Math.cos(f.yaw)>0&&Math.abs(dx*Math.cos(f.yaw)-dz*Math.sin(f.yaw))<2.6){if(!(f.hb>X.t))f.does='wait';f.hb=X.t+1;f.gawk=Math.max(f.gawk||0,.6)}}}
+  if((s.hb-=dt)<0){s.hb=.25;const B=A&&A.d<16?A:PL;for(const f of folk){if(f.gone||f.sat||f.fixed||f.stay||f.rest>0&&!(f.hb>X.t)||f.fear>0||f.x===undefined||cell(f.x,f.z)===1)continue;const o=Math.hypot(f.x-PL.x,f.z-PL.z)<Math.hypot(f.x-B.x,f.z-B.z)?PL:B,dx=o.x-f.x,dz=o.z-f.z,d=Math.hypot(dx,dz);if(d<3||d>11)continue;
+    if(f.hb>X.t||dx*Math.sin(f.yaw)+dz*Math.cos(f.yaw)>0&&Math.abs(dx*Math.cos(f.yaw)-dz*Math.sin(f.yaw))<2.6){if(!(f.hb>X.t)){f.does=['lookabout','stand','text','wait'][Math.floor(Math.random()*4)];f.ty=f.yaw+f.side*(1+Math.random())}f.hb=X.t+1;f.rest=Math.max(f.rest||0,.6)}}}
   const T=HUD.talking(),b=s.beats[s.i];if(!b)return;
   if(b.cut&&!s.sub&&T&&s.bt>=b.cut[0]*T.len){s.sub=1;/* (a thing that moves is looked for at the cut, not when the scene was written) */const q=typeof b.cut[2]==='function'?b.cut[2]():b.cut[2];if(q!==null&&q!==false)try{frame(b.cut[1],q||{})}catch(e){console.warn('shot',s.name,e)}if(q!==null&&b.cut[3])HUD.sub(b.cut[3])}
   // somebody has walked into the lens: take it from somewhere else

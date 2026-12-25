@@ -1,0 +1,614 @@
+// Kinds of graffiti: the heart, the tag and whatever else is registered. Which one the can makes, where it fits, how it goes on while the key is held, and how it comes back after a reload.
+// ?oneheart in the address switches all of it off: the can then makes hearts and nothing else, as it always did.
+import * as THREE from 'three';
+import {PL, X, folk} from './state.js';
+import {SV, save, THINGS} from './save.js';
+import * as P from './paint.js';
+import {hook} from './act.js';
+import {refuse} from './claims.js';
+import {near, H} from './world.js';
+import {T as TILE} from './tile.js';
+import {LITE} from './pix.js';
+import {ticks, always} from './plug.js';
+import {toast, nag, flashRing, M, talking, touch, did, known, KEYS, keyName} from './hud.js';
+import {BK} from './bike.js';
+import * as S from './sound.js';
+import {write, pace, rng} from './strokefont.js';
+
+const OFF = new URLSearchParams(location.search).has('oneheart');
+const SZ = 2.6, N = LITE ? 512 : 768, K = N / SZ, HALF = SZ / 2, CAP = LITE ? 20 : 40, MAROON = [57, 13, 32];
+const HEART = '<path d="M12 21.6C5 16.2 1.8 12.6 1.8 8.3 1.8 5 4.3 2.7 7.2 2.7c2 0 3.7 1 4.8 2.8 1.1-1.8 2.8-2.8 4.8-2.8 2.9 0 5.4 2.3 5.4 5.6 0 4.3-3.2 7.9-10.2 13.3z"/>';
+const LOCK = '<path d="M7 10V7.5a5 5 0 0 1 10 0V10h1.5v11h-13V10zm2.4 0h5.2V7.5a2.6 2.6 0 0 0-5.2 0z"/>';
+
+/* ---------- the kinds ---------- */
+export const KINDS = [];
+const ORDER = ['heart', 'tag', 'throw', 'stencil', 'roller', 'piece'], place = k => { const i = ORDER.indexOf(k.id); return i < 0 ? 9 : i; };
+// the colours a plan may ask for besides the can's own
+export const COLS = {ink: [18, 14, 16], white: P.COL.white, gold: P.COL.gold, chalk: [205, 200, 188], maroon: MAROON};
+const byId = id => KINDS.find(k => k.id === id);
+const many = k => Math.max(1, Array.isArray(k.variants) ? k.variants.length : k.variants | 0);
+const of = (v, i) => Array.isArray(v) ? v[Math.min(i, v.length - 1)] : v;
+const graf = () => Array.isArray(SV.graf) ? SV.graf : (SV.graf = []);
+export function register(kind) {
+  if (OFF || !kind || !kind.id) return;
+  const k = {name: kind.id, icon: HEART, w: 1.5, h: .6, T: 3, cost: 10, pay: 1, heat: 4, price: 0, where: 'low', variants: 1, ...kind};
+  if (!k.lock) k.lock = k.price > 0 ? () => SV.own[k.id] ? '' : `In the Kit, \u00a3${k.price}` : () => '';
+  const i = KINDS.findIndex(q => q.id === k.id);
+  if (i >= 0) KINDS[i] = k; else KINDS.push(k);
+  KINDS.sort((a, b) => place(a) - place(b));     // the modules arrive in any order; on the card a kind is always in the same place
+  if (k.price > 0 && !THINGS.some(t => t[0] === k.id)) THINGS.push([k.id, k.name, k.words || 'Another thing the can does', k.price, 'kind']);
+  next = null; drawn = '';
+}
+// the kind the can makes now: the one picked, as long as you have it
+export const chosen = () => { const k = byId(SV.wear && SV.wear.kind); return k && !k.lock() ? k : KINDS[0]; };
+
+/* ---------- a work: planned once, the same for the same seed ---------- */
+const count = {};
+let next = null;
+function makePlan(k, v, seed, team, c) {
+  const own = team ? P.COL[team] : c ? (c === 'white' ? P.COL.white : c === 'gold' ? P.COL.gold : MAROON) : P.COL.hearts;
+  const p = k.plan({v, seed, rnd: rng(seed), team: team || 'hearts', lite: LITE, cols: {own, ink: COLS.ink, white: COLS.white, gold: COLS.gold, chalk: COLS.chalk}});
+  // as big as its dabs really reach, whatever it says of itself: paint past the last sheet would be cut off in a straight line
+  let ex = p.w / 2, ey = p.h / 2;
+  for (const s of p.stages) for (const d of s.dabs) { ex = Math.max(ex, Math.abs(d[0]) + d[2]); ey = Math.max(ey, Math.abs(d[1]) + d[2]); }
+  p.w = ex * 2; p.h = ey * 2;
+  return p;
+}
+// the next one of this kind: its guide is on the wall before you start, and it is what you get
+function upcoming(k) {
+  const paint = SV.wear.paint;
+  if (next && next.kind === k && next.paint === paint) return next;
+  count[k.id] ??= graf().filter(g => g.kd === k.id).length;
+  const v = count[k.id] % many(k), seed = Math.floor(Math.random() * 2147483647);
+  return next = {kind: k, v, seed, paint, plan: makePlan(k, v, seed)};
+}
+
+/* ---------- where it fits ---------- */
+const ground = h => H(h.s.ax + h.s.dx * h.u + h.s.nx * .6, h.s.az + h.s.dz * h.u + h.s.nz * .6);
+const areaAt = (s, u, y) => {
+  if (!s.ar || !s.ar.length) return u > 0 && u < s.L && y > s.y0 && y < s.y1 ? [0, s.L, s.y0, s.y1, 0, 'rubble'] : null;
+  let b = null;
+  for (const a of s.ar) if (u >= a[0] && u <= a[1] && y >= a[2] && y <= a[3] && (!b || a[4] > b[4])) b = a;
+  return b;
+};
+// a flat w by h of wall near where you aim: no door, no sign, nothing sticking out. low: within reach. high: above heads, for the roller.
+// blank: one material, no glass. Gives {s, u, y, off} (off: how far the stone stands out there) or nothing
+// Never over your own work: neither a heart nor anything put up before (up). why says so when that was the reason
+let why = '';
+const up = [];
+const mine = (s, u, y, w, hh) => up.some(q => q.s === s && Math.abs(q.u - u) < (q.w + w) / 2 - .08 && Math.abs(q.y - y) < (q.h + hh) / 2 - .06)
+  || P.patches.some(p => p.team === 'hearts' && p.s === s && p.box && Math.abs(p.box.u - u) < (p.box.size + w) / 2 && Math.abs(p.box.y - y) < (p.box.size + hh) / 2);
+function room(h, w, hh, where, g) {
+  why = '';
+  const s = h.s, W2 = w / 2 + .04, H2 = hh / 2 + .04, lowest = g + H2 + .2;
+  const c = Math.max(lowest, Math.min(h.y, Math.max(lowest, g + 2.45 - H2)));
+  const ys = where === 'high' ? [g + 2.85 + H2 - .4, g + 2.6 + H2 - .4, g + 3.1 + H2 - .4] : [c, c - .25, c + .25, c + .5];
+  const us = where === 'blank' || w > 2.4 ? [0, .4, -.4, .8, -.8, 1.2, -1.2, 1.6, -1.6, 2, -2] : [0, .3, -.3, .6, -.6, .9, -.9];
+  const ni = Math.max(5, Math.ceil(w / .28) + 1), nj = Math.max(4, Math.ceil(hh / .28) + 1);
+  let best = null;
+  for (const du of us) for (const y of ys) {
+    const u = h.u + du;
+    if (y - H2 < g + .12) continue;
+    let lo = 9, hi = -9, bad = 0, gl = 0; const mats = new Set();
+    for (let j = 0; j < nj && !bad; j++) for (let i = 0; i < ni; i++) {
+      const a = areaAt(s, u - W2 + W2 * 2 * i / (ni - 1), y - H2 + H2 * 2 * j / (nj - 1));
+      if (!a || /door|sign/.test(a[5])) { bad = 1; break; }
+      lo = Math.min(lo, a[4]); hi = Math.max(hi, a[4]); if (a[5] === 'glass') gl++; mats.add(a[5]);
+    }
+    if (bad || hi - lo > .17) continue;
+    if (mine(s, u, y, w, hh)) { why = 'mine'; continue; }
+    if (where === 'blank' && (gl || mats.size > 1 || hi - lo > .03)) continue;
+    const cost = Math.abs(du) * .8 + Math.abs(y - ys[0]) + (hi - lo > .03 ? 1.1 : 0) + gl / (ni * nj) * 1.4 + (mats.size > 1 ? .5 : 0);
+    if (!best || cost < best.cost) best = {cost, u, y, hi};
+  }
+  return best && {s, u: best.u, y: best.y, off: best.hi};
+}
+
+const proud = (s, u, y) => { let o = 0; for (let i = -2; i < 3; i++) { const a = areaAt(s, u + i * .3, y); if (a) o = Math.max(o, a[4]); } return o; };
+
+/* ---------- the sheets of paint under a work, and the dab ---------- */
+// A trimmed sheet (see below) shows less of the wall than it covers: what lies beyond its trimmed edge is on the sheet next to it, or on none
+const shows = (p, a, b) => { const k = p.cut.box; return a > k[0] - .006 && a < k[1] + .006 && b > k[2] - .006 && b < k[3] + .006; };
+function sheetOn(s, u, y) {
+  const o = P.patchAt({s, u, y});
+  if (!o || !o.cut || shows(o, u, y)) return o;
+  for (let i = P.patches.length - 1; i >= 0; i--) { const p = P.patches[i]; if (p.s === s && (p.cut ? shows(p, u, y) : Math.abs(u - p.u) < HALF - .12 && Math.abs(y - p.y) < HALF - .12)) return p; }
+  return null;
+}
+const newSheet = (s, u, y) => { const o = P.patchAt({s, u, y}); return o ? new o.constructor(s, u, y) : P.patchAt({s, u, y}, true); };
+// one: make no more than one new sheet this time (the answer then has .more: ask again next frame)
+function layout(s, u, y, w, hh, one) {
+  let fresh = 0;
+  const sheets = [], take = (a, b) => { if (one && fresh) return; const o = sheetOn(s, a, b), p = o || newSheet(s, a, b); if (!o) fresh = 1; p.wetT = Math.max(p.wetT, .5); if (!sheets.includes(p)) sheets.push(p); };
+  const has = (a, b) => sheets.some(p => p.cut ? shows(p, a, b) : Math.abs(a - p.u) <= HALF - .02 && Math.abs(b - p.y) <= HALF - .02);
+  const n = Math.max(1, Math.ceil((w - .06) / 2.3)), m = Math.max(1, Math.ceil((hh - .06) / 2.3));       // 2.3 apart, a hand of overlap
+  for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) take(u + (i - (n - 1) / 2) * 2.3, y + (j - (m - 1) / 2) * 2.3);
+  // a sheet that was already on this wall sits where it sits: fill in whatever it leaves bare
+  const W2 = w / 2 + .1, H2 = hh / 2 + .1, a = Math.max(2, Math.ceil(W2 * 2 / .15) + 1), b = Math.max(2, Math.ceil(H2 * 2 / .3) + 1);
+  for (let j = 0; j < b; j++) for (let i = 0; i < a; i++) { const q = u - W2 + W2 * 2 * i / (a - 1), r = y - H2 + H2 * 2 * j / (b - 1); if (!has(q, r)) take(q, m < 2 ? y : r); if (!has(q, r)) take(q, r); }
+  const l = sheets.filter(p => P.patches.includes(p)); l.more = !!one && !!fresh; if (!l.more && l.length > 1) { trim(l, u, y, w, hh); join(l); } return l;
+}
+// Two sheets overlap by a hand, and paint seen through twice is a denser stripe with an edge to it. So new sheets under one work are trimmed
+// to meet at a line, and a new one stops where an old one starts. The marks are on both all the same, so nothing is missing at the line
+let ours = false;
+function trim(l, u, y, w, hh) {
+  const fresh = l.filter(p => !p.used && !p.cut), box = new Map(l.map(p => [p, p.cut ? p.cut.box : [p.u - HALF, p.u + HALF, p.y - HALF, p.y + HALF]])), todo = [], lap = .002;
+  for (const p of fresh) {
+    const b = box.get(p).slice();
+    for (const q of l) {
+      if (q === p) continue;
+      const du = q.u - p.u, dv = q.y - p.y, o = box.get(q);
+      if (fresh.includes(q)) {
+        if (Math.abs(dv) < .2 && Math.abs(du) > .5) { if (du > 0) b[1] = Math.min(b[1], p.u + du / 2 + lap); else b[0] = Math.max(b[0], p.u + du / 2 - lap); }
+        else if (Math.abs(du) < .2 && Math.abs(dv) > .5) { if (dv > 0) b[3] = Math.min(b[3], p.y + dv / 2 + lap); else b[2] = Math.max(b[2], p.y + dv / 2 - lap); }
+      } else if (Math.abs(du) >= Math.abs(dv)) {   // an old one must reach as high and as low as the work does here
+        if (o[2] > Math.max(p.y - HALF, y - hh / 2) || o[3] < Math.min(p.y + HALF, y + hh / 2)) continue;
+        if (du > 0) b[1] = Math.min(b[1], o[0] + .012); else b[0] = Math.max(b[0], o[1] - .012);
+      } else {
+        if (o[0] > Math.max(p.u - HALF, u - w / 2) || o[1] < Math.min(p.u + HALF, u + w / 2)) continue;
+        if (dv > 0) b[3] = Math.min(b[3], o[2] + .012); else b[2] = Math.max(b[2], o[3] - .012);
+      }
+    }
+    if (b[1] - b[0] > .05 && b[3] - b[2] > .05) todo.push([p, b]);
+  }
+  for (const [p, b] of todo) cut(p, b);
+}
+function cut(p, box) {
+  const g = p.m.geometry, A = ['position', 'uv', 'uv1'].map(n => g.attributes[n]), keep = A.map(a => a.array.slice()), U = keep[1];
+  for (let i = 0; i < A[0].count; i += 4) {        // a quad: its corners go left low, right low, right high, left high
+    const s0 = p.x0 + U[i * 2] * SZ, s1 = p.x0 + U[i * 2 + 2] * SZ, y0 = p.y0 + U[i * 2 + 1] * SZ, y1 = p.y0 + U[i * 2 + 5] * SZ;
+    const f = (v, a, b, lo, hi) => (Math.min(hi, Math.max(lo, v)) - a) / (b - a), in01 = v => Math.min(1, Math.max(0, v));
+    const l = in01(f(s0, s0, s1, box[0], box[1])), r = in01(f(s1, s0, s1, box[0], box[1])), d = in01(f(y0, y0, y1, box[2], box[3])), h = in01(f(y1, y0, y1, box[2], box[3]));
+    [[l, d], [r, d], [r, h], [l, h]].forEach(([a, b], c) => A.forEach((t, k) => { const n = t.itemSize, K0 = keep[k]; for (let j = 0; j < n; j++) { const o = K0[i * n + j]; t.array[(i + c) * n + j] = o + (K0[(i + 1) * n + j] - o) * a + (K0[(i + 3) * n + j] - o) * b; } }));
+  }
+  for (const a of A) a.needsUpdate = true;
+  p.cut = {box};
+}
+// The heart, the bare can and the rivals' scribbles put each puff on one sheet, the nearest. Over a work on several, half a heart would be
+// lost under the sheet next door: so sheets that share a work hand every puff on to each other, wherever it reaches
+function join(l) {
+  for (const p of l) {
+    p.kin = (p.kin || []).filter(r => P.patches.includes(r.deref()));
+    for (const q of l) if (q !== p && !p.kin.some(r => r.deref() === q)) p.kin.push(new WeakRef(q));
+    if (Object.hasOwn(p, 'jet')) continue;
+    const jet = p.jet;                             // (u, y, spread, strength, colour, ax, ay, stretch), as paint.js has it
+    p.jet = function (u, y, sg, ...k) {
+      if (!ours) for (const r of this.kin) { const q = r.deref(), m = HALF + sg * 2.9 * (k[4] || 1); if (q && Math.abs(u - q.u) < m && Math.abs(y - q.y) < m && P.patches.includes(q)) jet.call(q, u, y, sg, ...k); }
+      return jet.call(this, u, y, sg, ...k);
+    };
+  }
+}
+// the sheets a mark at x,y (metres from the middle of the work), reaching R, is to be written on: every one it touches, whole. The shader
+// wears thin paint away, so half a coat on each of two sheets shows as a bare stripe; and a wide fill that went further onto the upper
+// sheet than the thin line round it would hide that line
+export function sheetsAt(job, x, y, R) {
+  const u = job.h.u + x, v = job.h.y + y, m = HALF + R;
+  return job.sheets.filter(p => Math.abs(u - p.u) < m && Math.abs(v - p.y) < m);
+}
+export const px = (p, job, x, y) => [(job.h.u + x - p.x0) * K, (job.h.y + y - p.y0) * K];
+export const sheetInfo = () => ({N, K, SZ});
+// the heart is judged on a small grid every puff of maroon adds to: other kinds write theirs on a spare one
+const SPARE = new Float32Array(96 * 96);
+// one dab of sprayed paint, r across at its heart, in colour ci of the plan
+export function spray(job, x, y, r, ci, flow) {
+  if (!(flow > 0)) return;
+  const c = job.cols[ci] || job.cols[0];
+  for (const p of sheetsAt(job, x, y, r * 1.34)) { const sk = p.sk; p.sk = SPARE; ours = true; try { p.dot(job.h.u + x, job.h.y + y, r, c, flow); } finally { p.sk = sk; ours = false; } p.last = job.team || 'hearts'; }
+}
+function lay(job, stage, i0, i1) {
+  if (job.kind.paint) { job.kind.paint(job, stage, i0, i1); return; }
+  const D = job.plan.stages[stage].dabs;
+  for (let i = i0; i < i1; i++) { const d = D[i]; spray(job, d[0], d[1], d[2], d[4], d[3]); }
+}
+const at = (h, x = 0, y = 0) => new THREE.Vector3(h.s.ax + h.s.dx * (h.u + x) + h.s.nx * .02, h.y + y, h.s.az + h.s.dz * (h.u + x) + h.s.nz * .02);
+
+/* ---------- holding the key ---------- */
+const open = [];                                   // works begun and not finished: the next hold carries on from where the hand stopped
+// the unfinished work of this kind you are standing at. One whose paint has weathered away is forgotten, or read back from the save
+function resume(k, h) {
+  for (let i = open.length - 1; i >= 0; i--) if (open[i].sheets.some(p => !P.patches.includes(p))) { const [j] = open.splice(i, 1); if (j.rec) todo.push(j.rec); }
+  return open.find(j => j.kind === k && j.h.s === h.s && Math.abs(h.u - j.h.u) < j.plan.w / 2 + .4 && Math.abs(h.y - j.h.y) < j.plan.h / 2 + .9);
+}
+// may a half-done one still in the hand be carried on? Only if it is what the can makes now, and the card is not on something else
+const shut = () => cardT > 0 && view && view.lock() ? view : null;
+const same = s => (s.job ? s.job.kind : KINDS[0]) === (X.job ? KINDS[0] : chosen()) && !(shut() && !X.job);
+function begin(h) {
+  if (X.job) return false;                         // a job always gets the heart
+  const no = shut();
+  if (no) { flashRing(); S.tap(); nag(`${no.name} is locked. ${no.lock()}.`); cardT = 2.5; return true; }
+  const k = chosen();
+  if (!k || !k.plan) return false;
+  let job = resume(k, h);
+  if (!job) {
+    const nx = upcoming(k), ft = room(h, nx.plan.w, nx.plan.h, k.where, ground(h));
+    if (!ft) {
+      flashRing(); X.nofit = X.t + .6; S.tap();
+      nag(why === 'mine' ? 'You\u2019ve done this bit. Move along the wall.' : k.where === 'high' ? 'No room up there. Try a longer wall.' : k.where === 'blank' ? 'It wants a bare wall, nothing on it.' : 'No room here. Try a flatter bit.');
+      return true;
+    }
+    const sheets = layout(ft.s, ft.u, ft.y, nx.plan.w, nx.plan.h);
+    if (!sheets.length) return false;
+    job = {kind: k, h: {s: ft.s, u: ft.u, y: ft.y}, plan: nx.plan, sheets, cols: nx.plan.cols, v: nx.v, seed: nx.seed, st: 0, i: 0, off: ft.off, rec: null, c: nx.paint};
+    open.push(job); if (open.length > 6) open.shift();
+  }
+  const D = job.plan.stages[job.st].dabs, d0 = D[Math.min(job.i, D.length - 1)] || [0, 0];
+  X.sten = {h: job.h, t: D.length ? job.i / D.length : 0, size: Math.max(job.plan.w, job.plan.h), g: .2, c: at(job.h), at: at(job.h, d0[0], d0[1]), T: of(k.T, job.st), p: null, run, done, cost: of(k.cost, job.st), job};
+  return true;
+}
+// the dabs for the progress made since the last frame; the paint never falls behind the hand, the hand waits for it
+// heat, for a kind: 4 is a tag, which nobody minds more than another; at 14 whoever is already watching you makes up their mind half as fast again
+function run(s, was) {
+  const more = (of(s.job.kind.heat, s.job.st) - 4) * .05 * (s.t - was) * s.T;
+  if (more > 0) for (const f of folk) if (f.pw > 0) f.pw += more;
+  const J = s.job, D = J.plan.stages[J.st].dabs, n = D.length;
+  let i1 = s.t >= 1 ? n : Math.min(n, Math.floor(s.t * n));
+  if (i1 - J.i > CAP) { i1 = J.i + CAP; s.t = Math.min(s.t, i1 / n); }
+  if (i1 <= J.i) return;
+  lay(J, J.st, J.i, i1);
+  const q = D[i1 - 1]; s.at = at(J.h, q[0], q[1]); s.p = J.sheets[0]; J.i = i1;
+}
+function done(s) {
+  const J = s.job, k = J.kind, st = J.plan.stages[J.st], last = J.st >= J.plan.stages.length - 1;
+  for (const p of J.sheets) p.kind = k.id;
+  P.newStroke();
+  J.st++; J.i = 0; did('heart'); did('kind');
+  const G = graf(), sg = J.h.s;
+  if (!J.rec) {
+    J.rec = {k: TILE.k, kd: k.id, v: J.v, sd: J.seed, x: +(sg.ax + sg.dx * J.h.u).toFixed(2), z: +(sg.az + sg.dz * J.h.u).toFixed(2), y: +J.h.y.toFixed(2), nx: +sg.nx.toFixed(3), nz: +sg.nz.toFixed(3), c: J.c || 'maroon'};
+    G.push(J.rec);
+    // no more than 14 in one part of town and 60 in all: the oldest weather away
+    const here = G.filter(g => g.k === TILE.k);
+    if (here.length > 14) G.splice(G.indexOf(here[0]), 1);
+    while (G.length > 60) G.shift();
+  }
+  if (last) up.push({s: sg, u: J.h.u, y: J.h.y, w: J.plan.w, h: J.plan.h});
+  if (last) { delete J.rec.st; const i = open.indexOf(J); if (i >= 0) open.splice(i, 1); } else J.rec.st = J.st;
+  if (last) {
+    SV.quid += k.pay; S.coin(); if (k.pay >= 6) S.good();
+    count[k.id] = (count[k.id] || 0) + 1; next = null;
+    toast(`+\u00a3${k.pay}  ${k.done && k.done(J) || k.name + ' up.'}`);
+  } else toast(`${st.name || 'That bit'} done. ${J.plan.stages.length - J.st} to go.`);
+  save();
+}
+
+/* ---------- the chalk guide: one quad, shown where the work would go ---------- */
+let guide = null, gcv = null, gT = 0, gFit = null, gFor = null, told = 0;
+let gritty = null;
+function grit(c) {
+  if (gritty) return gritty;
+  const t = document.createElement('canvas'), n = t.width = t.height = 256, x = t.getContext('2d'), I = x.createImageData(n, n), R = rng(7);
+  for (let i = 0; i < n * n; i++) { const v = R(), u = R(); I.data[i * 4 + 3] = v < .20 ? 225 : v < .50 ? 130 * u : 25 * u; }
+  x.putImageData(I, 0, 0); return gritty = c.createPattern(t, 'repeat');
+}
+function drawGuide(nx) {
+  const pl = nx.plan, w = pl.w > 2.4 ? LITE ? 768 : 1024 : 512, h = Math.max(32, Math.min(w, Math.round(w * pl.h / pl.w))), q = w / pl.w;
+  if (!gcv) gcv = document.createElement('canvas');
+  const resize = gcv.width !== w || gcv.height !== h;
+  if (resize) { gcv.width = w; gcv.height = h; }
+  const c = gcv.getContext('2d');
+  c.clearRect(0, 0, w, h); c.lineCap = c.lineJoin = 'round';
+  // chalk with a dark edge under it: it has to read on pale sandstone and on black soot alike
+  for (const s of pl.guide || []) {
+    if (s.length < 2) continue;
+    const [a, b] = [s[0], s[s.length - 1]], ring = s.length > 7 && Math.hypot(a[0] - b[0], a[1] - b[1]) < .03;
+    c.beginPath(); s.forEach(([x, y], i) => { const X0 = (x / pl.w + .5) * w, Y0 = (.5 - y / pl.h) * h; i ? c.lineTo(X0, Y0) : c.moveTo(X0, Y0); });
+    // a letter that stands in front of the last one hides that part of it, as it will in paint
+    if (ring) { c.closePath(); c.globalCompositeOperation = 'destination-out'; c.fill(); c.globalCompositeOperation = 'source-over'; }
+    for (const [wide, ink] of [[.036, 'rgba(24,18,20,.42)'], [.021, 'rgba(255,253,244,1)']]) { c.lineWidth = Math.max(1.5, wide * q); c.strokeStyle = ink; c.stroke(); }
+  }
+  // chalk catches on the high points of the stone and skips the rest
+  c.globalCompositeOperation = 'destination-out'; c.fillStyle = grit(c); c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'source-over';
+  if (!guide) {
+    const t = new THREE.CanvasTexture(gcv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    guide = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshLambertMaterial({map: t, emissive: 0x6a6862, emissiveMap: t, transparent: true, opacity: .72, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4}));
+    guide.matrixAutoUpdate = false; guide.frustumCulled = false; guide.renderOrder = 4; guide.visible = false; X.scene.add(guide);
+  } else { if (resize) guide.material.map.dispose(); guide.material.map.needsUpdate = true; }
+  gFor = nx;
+}
+function tickGuide(dt) {
+  // can away, or busy: two looks and out
+  if (PL.mode !== 'can' || X.sten || !PL.wall || PL.wall.t >= 3.2 || X.job || BK.on || PL.on || PL.down > 0) { if (guide && guide.visible) guide.visible = false; gT = 0; return; }
+  if ((gT -= dt) <= 0) {
+    gT = .2; gFit = null;
+    const k = chosen(), w = PL.wall;
+    // the T key is news to somebody who has only ever made hearts: said once a visit, until a kind has been used
+    if (!told && !k.plan && SV.hearts.length && !known('kind', 1)) { told = 1; toast(touch() ? 'Tap Design for more than hearts.' : `Press ${keyWord()} for other designs.`); }
+    if (k.plan && !refuse(w.s)) {
+      const on = resume(k, w), nx = on || upcoming(k);
+      gFit = on ? {s: on.h.s, u: on.h.u, y: on.h.y, off: on.off} : room(w, nx.plan.w, nx.plan.h, k.where, ground(w));
+      if (gFit) {
+        if (gFor !== nx) drawGuide(nx);
+        const s = gFit.s, o = gFit.off + .014, pl = nx.plan;
+        guide.matrix.makeBasis(new THREE.Vector3(s.dx * pl.w, 0, s.dz * pl.w), new THREE.Vector3(0, pl.h, 0), new THREE.Vector3(s.nx, 0, s.nz)).setPosition(s.ax + s.dx * gFit.u + s.nx * o, gFit.y, s.az + s.dz * gFit.u + s.nz * o);
+        guide.matrixWorldNeedsUpdate = true;
+      }
+    }
+  }
+  if (guide) guide.visible = !!gFit;
+}
+
+/* ---------- picking a kind: T, or the small button on a phone ---------- */
+let card = null, cardT = 0, view = null, drawn = '', tbtn = null, hbtn = null, hWas = '', tc = null, tcT = 0;
+const CSS = `#gk{position:fixed;left:50%;bottom:calc(172*var(--u));transform:translateX(-50%);z-index:6;display:none;text-align:center;pointer-events:none;color:#fff;font-family:var(--f)}#gk.on{display:block}
+#gk div{display:flex;justify-content:center;gap:calc(3*var(--u))}#gk i{position:relative;width:calc(60*var(--u));height:calc(60*var(--u));display:grid;place-items:center;background:#0a0a0ad9}
+#gk i svg{width:58%;height:58%;fill:currentColor}#gk i.on{background:var(--m)}#gk i.no>svg:first-child{opacity:.38}#gk i.no>svg+svg{position:absolute;right:6%;bottom:6%;width:34%;height:34%}
+#gk p{display:inline-block;margin:calc(3*var(--u)) 0 0;padding:calc(6*var(--u)) calc(14*var(--u)) calc(7*var(--u));background:var(--k);font:700 calc(22*var(--u))/1.15 var(--f)}#gk p small{display:block;font:400 calc(16*var(--u))/1.2 var(--f);opacity:.85}
+.touch #gk{bottom:calc(96*var(--t))}.touch #gk i{width:calc(40*var(--t));height:calc(40*var(--t))}.touch #gk p{font-size:calc(15*var(--t))}.touch #gk p small{font-size:calc(11.5*var(--t))}
+.mapup #gk{display:none}`;
+function showCard() {
+  if (!card) {
+    const st = document.createElement('style'); st.textContent = CSS; document.head.append(st);
+    card = document.createElement('div'); card.id = 'gk'; card.innerHTML = '<div></div><p></p>'; (document.getElementById('ui') || document.body).append(card);
+  }
+  const v = view || chosen(), key = KINDS.map(k => k.id + (k.lock() ? '!' : '')).join() + '|' + v.id;
+  if (key !== drawn) {
+    drawn = key;
+    card.firstChild.innerHTML = KINDS.map(k => `<i class="${k === v ? 'on' : ''}${k.lock() ? ' no' : ''}"><svg viewBox="0 0 24 24">${k.icon}</svg>${k.lock() ? `<svg viewBox="0 0 24 24">${LOCK}</svg>` : ''}</i>`).join('');
+    const l = v.lock(); card.lastChild.innerHTML = '';
+    card.lastChild.append(v.name); if (l) { const s = document.createElement('small'); s.textContent = l; card.lastChild.append(s); }
+  }
+  card.className = 'on'; cardT = 2.5;
+}
+function cycle() {
+  if (!X.on || M.on || X.shot || X.intro || talking() || document.querySelector('#ui.mapup') || PL.mode === 'none' || PL.down > 0 || X.sten && !X.sten.off || KINDS.length < 2) return;
+  if (X.job) { nag('A job wants a heart. Other designs after it.'); return; }
+  const i = KINDS.indexOf(view || chosen());
+  view = KINDS[(i + 1) % KINDS.length];
+  if (!view.lock()) { if (view.id === 'heart') delete SV.wear.kind; else SV.wear.kind = view.id; save(); gT = 0; }
+  if (X.sten && (X.sten.job ? X.sten.job.kind : KINDS[0]) !== chosen()) X.sten = null;     // let go half done, and now something else: go back to its kind and it carries on
+  // somebody who has made a heart knows the key: the line that offers them a heart would now be wrong
+  if (chosen().plan && SV.hearts.length) (SV.hint || (SV.hint = {})).heart = Math.max(SV.hint.heart || 0, 3);
+  did('kind'); S.pick(); showCard();
+}
+// its key: in the list of controls like any other, and free to be changed there. Whoever had already given T to something else gets the next free one
+const keyOf = () => (SV.set.bind && SV.set.bind.kind) || 'KeyT';
+function ownKey() {
+  const b = SV.set.bind || (SV.set.bind = {}); if (b.kind) return;
+  const used = new Set(KEYS.filter(k => k[0] !== 'kind').map(k => b[k[0]] || k[1]));
+  b.kind = ['KeyT', 'KeyU', 'KeyY', 'KeyJ', 'KeyK', 'KeyL'].find(c => !used.has(c)) || 'KeyT';
+}
+const keyWord = () => { ownKey(); const n = keyName('kind'); return n === 'kind' ? 'the right stick' : n; };
+let all = 0, nT = 0, stick = 0;
+// a design you could not make a minute ago: say so, once. What an older save already had is not news
+function tickNew() {
+  ownKey();
+  if (!all || !X.on || M.on || X.job || X.shot || X.intro || X.talk || talking()) return;
+  const got = KINDS.filter(k => k.plan && !k.lock());
+  if (!SV.kinds) { SV.kinds = Object.fromEntries(got.map(k => [k.id, 1])); return; }
+  const k = got.find(q => !SV.kinds[q.id]);
+  if (k) { SV.kinds[k.id] = 1; toast(`New design: ${k.name}. ${touch() ? 'Tap Design to choose it.' : `Press ${keyWord()} to choose it.`}`, 1); S.good(); save(); }
+}
+function tickCard(dt) {
+  if ((nT -= dt) <= 0) { nT = 1; tickNew(); }
+  if (keyName('fwd') === 'fwd') {                    // a game pad is in use: its right stick, pressed
+    const g = [...navigator.getGamepads()].find(q => q && q.connected && q.mapping === 'standard'), b = g && g.buttons[11] && g.buttons[11].pressed ? 1 : 0;
+    if (b && !stick) cycle(); stick = b;
+  }
+  if (cardT > 0 && ((cardT -= dt) <= 0 || M.on)) { cardT = 0; view = null; if (card) card.className = ''; }
+  // on a phone: the button that changes the kind, and the big button says what it will make
+  if (!tc) { if ((tcT -= dt) > 0) return; tcT = 1; tc = document.getElementById('tc'); if (!tc) return; }
+  if (!tbtn) {
+    tbtn = document.createElement('b'); tbtn.dataset.k = 'kind';
+    tbtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 7h11.2L12.6 4.4 14 3l5 5-5 5-1.4-1.4L15.2 9H4zM20 17H8.8l2.6 2.6L10 21l-5-5 5-5 1.4 1.4L8.8 15H20z"/></svg><span>Design</span>';
+    for (const [a, b] of [['--r', 200], ['--b', 88], ['--s', 50]]) tbtn.style.setProperty(a, b);
+    tbtn.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); cycle(); });
+    tc.append(tbtn); hbtn = tc.querySelector('b[data-k=heart]');
+  }
+  const on = X.on && !X.job && PL.mode === 'can' && !BK.on && !(PL.down > 0) && !talking() && KINDS.length > 1 ? '' : 'none';
+  if (tbtn.style.display !== on) tbtn.style.display = on;
+  const k = X.job ? KINDS[0] : chosen();
+  if (hbtn && hWas !== k.id) { hWas = k.id; hbtn.firstChild.innerHTML = k.icon; hbtn.lastChild.textContent = k.name; }
+}
+
+/* ---------- what you put up before, back on the walls ---------- */
+let tile = null, todo = [], rj = null, rT = 1;
+function wallOf(g) {
+  let b = null;
+  for (const s of near(g.x, g.z)) {
+    const a = (g.x - s.ax) * s.dx + (g.z - s.az) * s.dz, o = (g.x - s.ax) * s.nx + (g.z - s.az) * s.nz;
+    if (s.nx * g.nx + s.nz * g.nz < .9 || a < -.2 || a > s.L + .2 || Math.abs(o) > .5) continue;
+    if (!b || Math.abs(o) < b.o) b = {s, u: a, o: Math.abs(o)};
+  }
+  return b;
+}
+// your own work comes before their old scribbles: with the walls nearly full, the furthest of those (well out of sight, dry, and no job on) goes
+const FULL = LITE ? 20 : 41;
+function makeRoom() {
+  if (P.patches.length < FULL) return true;
+  if (X.job) return false;
+  let b = null, bd = 3600;
+  for (const p of P.patches) { if (p.team === 'hearts' || p.kind && p.last === 'hearts' || p.dr.length || p.wetT > 0) continue; const d = (p.px - PL.x) ** 2 + (p.pz - PL.z) ** 2; if (d > bd) { bd = d; b = p; } }
+  if (!b) return false;
+  P.patches.splice(P.patches.indexOf(b), 1); b.m.removeFromParent(); b.m.geometry.dispose(); b.m.material.dispose(); b.ta.dispose(); b.tb.dispose();
+  return P.patches.length < FULL;
+}
+// dry at once, sending only the part of the sheet that has paint on it. until: when this frame's time is up. True when it is done
+function dry(p, until = Infinity) {
+  for (p.dn = p.dn || 0; p.dr.length && p.dn < 500; p.dn++) { if (performance.now() > until) return false; p.flow(.05); }
+  p.dn = 0; p.dr = []; p.wetT = 0;
+  if (p.wet) { p.wet.fill(0); if (p.bb[2] >= p.bb[0]) p.wide(p.d, ...p.bb); p.tick(0); }
+  p.m.visible = true;
+  return true;
+}
+function tickBack(dt) {
+  if (tile !== TILE.k) { tile = TILE.k; todo = graf().filter(g => g.k === tile); open.length = up.length = theirs.length = 0; rj = null; rT = 1; next = null; }
+  if (!todo.length && !theirs.length && !rj) return;
+  if (PL.on || PL.was || X.sten) { for (const j of rj ? [rj, ...theirs] : theirs) for (const p of j.sheets) p.m.visible = true; return; }    // never while you are painting
+  const until = performance.now() + Math.min(4, dt * 240);     // four thousandths of a second a frame at 60 a second, two at 120
+  if (!rj) {
+    if ((rT -= dt) > 0) return; rT = .5;
+    let g = null, bd = 6400;
+    for (const q of todo) { const d = (q.x - PL.x) ** 2 + (q.z - PL.z) ** 2; if (d < bd && byId(q.kd)) { bd = d; g = q; } }
+    if (!g && theirs.length) {                     // yours first, then theirs
+      const j = theirs.shift(); j.sheets = j.sheets.filter(p => P.patches.includes(p)); if (!j.sheets.length) return;
+      j.plan = makePlan(j.kind, j.v, j.seed, j.team); j.cols = j.plan.cols; j.upto = j.plan.stages.length; j.more = 1; rj = j;
+      return;
+    }
+    if (!g || !makeRoom()) return;
+    todo.splice(todo.indexOf(g), 1);
+    const k = byId(g.kd), w = wallOf(g);
+    if (!w || !k.plan) return;
+    const plan = makePlan(k, g.v | 0, g.sd | 0, null, g.c || 'maroon');
+    rj = {kind: k, h: {s: w.s, u: w.u, y: g.y}, plan, sheets: [], cols: plan.cols, v: g.v | 0, seed: g.sd | 0, st: 0, rec: g, c: g.c, i: 0, off: proud(w.s, w.u, g.y), left: null, more: 1, upto: g.st === undefined ? plan.stages.length : Math.min(plan.stages.length, g.st)};
+    return;                                        // planning was this frame's share
+  }
+  if (rj.more) {                                   // a sheet a frame, out of sight until the work on it is whole: nobody sees it being written
+    const l = layout(rj.h.s, rj.h.u, rj.h.y, rj.plan.w, rj.plan.h, 1);
+    for (const p of l) if (!p.used && !p.dr.length) p.m.visible = false;
+    rj.sheets = l; rj.more = l.more;
+    if (!l.length) rj = null;
+    return;
+  }
+  while (performance.now() < until) {
+    if (rj.st >= rj.upto) {
+      rj.left ||= rj.sheets.slice();
+      if (rj.left.length) { const p = rj.left[0]; if (!dry(p, until)) return; p.kind = rj.kind.id; rj.left.shift(); return; }
+      if (rj.team) { for (const p of rj.sheets) sign(p, rj); rj = null; rT = .1; return; }
+      if (rj.st < rj.plan.stages.length) open.push(rj); else up.push({s: rj.h.s, u: rj.h.u, y: rj.h.y, w: rj.plan.w, h: rj.plan.h});
+      rj = null; rT = .1; return;
+    }
+    const D = rj.plan.stages[rj.st].dabs, i1 = Math.min(D.length, rj.i + 2);
+    lay(rj, rj.st, rj.i, i1); rj.i = i1;
+    if (i1 >= D.length) { rj.st++; rj.i = 0; }
+  }
+}
+
+/* ---------- theirs: a whole work at once in a rival's colour ---------- */
+// The sheet comes back at once, with its team and its size; the paint goes on over the next frames, out of sight until it is whole
+const theirs = [], sign = (p, j) => { if (p.team !== 'hearts') { p.team = p.last = j.team; p.tag = Math.min(2.3, j.kind.w); p.kind = j.kind.id; } };
+export function rival(h, team, id, v = 0, seed = 1) {
+  const k = byId(id);
+  if (OFF || !k || !k.plan || !P.COL[team]) return null;
+  const sheets = layout(h.s, h.u, h.y, k.w, k.h);
+  if (!sheets.length) return null;
+  let best = sheets[0];
+  for (const p of sheets) {
+    sign(p, {kind: k, team});
+    if (!p.used) p.m.visible = false;
+    if (Math.abs(p.u - h.u) + Math.abs(p.y - h.y) < Math.abs(best.u - h.u) + Math.abs(best.y - h.y)) best = p;
+  }
+  theirs.push({kind: k, h: {s: h.s, u: h.u, y: h.y}, plan: null, sheets, cols: null, v, seed, st: 0, i: 0, team, rec: null, left: null, more: 0});
+  return best;
+}
+
+/* ---------- the tag: a name written fast, underlined, with a flick ---------- */
+const WORDS = {hearts: ['JAMBOS', 'GORGIE', 'GBOYS'], hibs: ['HIBEES', 'LEITH', 'HFC'], celtic: ['HOOPS', 'BHOYS']};
+// corners cut once, as a quick hand cuts them
+const loose = s => { if (s.length < 3) return s; const o = [s[0]]; for (let i = 0; i < s.length - 1; i++) { const [a, b] = s[i], [c, d] = s[i + 1]; if (i) o.push([a + (c - a) * .22, b + (d - b) * .22]); if (i < s.length - 2) o.push([a + (c - a) * .78, b + (d - b) * .78]); } o.push(s[s.length - 1]); return o; };
+const ROOM = {JA: .06, AM: .17, MB: .15, BO: .07, OS: .05, OR: .07, RG: .06};       // letters that lean into each other, in heights
+function tagPlan(o) {
+  const list = WORDS[o.team] || WORDS.hearts, word = list[o.v % list.length], R = o.rnd;
+  const hh = .33 + R() * .04, slant = .22 + R() * .1; let L = [], x = 0;
+  for (let n = 0; n < word.length; n++) {
+    const ch = word[n];
+    const k = (x ? .88 : 1.12) + R() * .16, g = write(ch, {h: hh * k, slant}), body = g.w - slant * hh * k, dy = (R() - .5) * .03 + (hh * k - hh) / 2;
+    for (const s of g.strokes) L.push(loose(s.map(([a, b]) => [x + body / 2 + a, b + dy])));
+    x += body + hh * (R() * .05 - .02 + (ROOM[ch + word[n + 1]] || .03));
+  }
+  // middle it, tip it up a little to the right, and keep it inside a metre and a third
+  const tilt = .03 + R() * .05, f = Math.min(1, 1.36 / x), cs = Math.cos(tilt) * f, sn = Math.sin(tilt) * f, turn = ([a, b]) => { a -= x / 2; return [a * cs - b * sn, a * sn + b * cs + .05]; };
+  L = L.map(s => s.map(turn));
+  const under = [turn([-.03, -hh / 2 - .085]), turn([x * .55, -hh / 2 - .075]), turn([x * .96, -hh / 2 - .068]), turn([x + .03, -hh / 2 - .045]), turn([x + .07, -hh / 2]), turn([x + .09, -hh / 2 + .06])].map(([a, b]) => [a, b - .05]);
+  const dabs = [], r = (.036 + R() * .008) * (LITE ? .78 : .92);
+  pace(L, {r, flow: .8, ci: 0, speed: 1.6, ends: .5, wob: .006, rnd: R, dwell: 1}, dabs);
+  pace([under], {r: r * 1.12, flow: .92, ci: 0, speed: 1.9, ends: .55, wob: .008, taper: .72, rnd: R, dwell: 1}, dabs);
+  return {w: 1.5, h: .62, cols: [o.cols.own], stages: [{name: 'Tag', dabs}], guide: [...L, under]};
+}
+
+/* ---------- the wall under the paint ---------- */
+// paint.js lays every coat over the relief of one kind of stone, whatever wall it is on. Under a dark heart nobody sees that; under a pale fill the
+// courses are plainly those of another house. So each sheet has a picture taken, once, square on, of the wall it really lies on: its own blocks,
+// joints, bricks and grain, just where they are. Kept from it is only how much darker each spot is than the stone round it (128: the same).
+const WN = LITE ? 384 : 512, NEAR = 14;
+const EVEN = new THREE.DataTexture(new Uint8Array([128]), 1, 1, THREE.RedFormat); EVEN.needsUpdate = true;
+// what is changed in the paint's own shader. If paint.js ever reads differently, it is left as it is
+const SWAP = [
+  ['uniform sampler2D film,wn;', 'uniform sampler2D film,wn,wd;float wD=1.;'],
+  ['pN=texture2D(wn,vU1).xyz*2.-1.;', `{const float e=${(1 / WN).toFixed(6)};wD=texture2D(wd,vMapUv).r*1.9922;
+    vec2 dg=vec2(texture2D(wd,vMapUv+vec2(e,0.)).r-texture2D(wd,vMapUv-vec2(e,0.)).r,texture2D(wd,vMapUv+vec2(0.,e)).r-texture2D(wd,vMapUv-vec2(0.,e)).r);
+    pN=hug>.5?texture2D(wn,vU1).xyz*2.-1.:normalize(vec3(-dg*1.5,1.));wD=mix(1.,wD,min(1.,vCav*10.)*(hug>.5?.35:1.));}`],
+  ['(1.-pN.z)*1.9+', '(hug>.5?(1.-pN.z)*1.9:max(0.,1.-wD)*1.5/max(vCav,.1))+'],
+  // a joint is darker through the paint too, and the grain never quite goes: spray is thin
+  ['diffuseColor.rgb*=mix(1.,.80,pW)*', 'diffuseColor.rgb*=mix(1.,clamp(wD,.3,1.16),.92*exp(-pF*.16))*mix(1.,.80,pW)*'],
+  ['mix(vCav*.75*exp(-pF*.5),1.,hug)', 'mix(min(1.,vCav*10.)*exp(-pF*.2)*(1.-.65*pW),1.,hug)'],
+  // wet, but not a mirror: a shine narrower than a point of the screen is a white spark that comes and goes
+  [',.07,smoothstep(.05,.7,pW)', ',.24,smoothstep(.05,.7,pW)'],
+  ['normal=normalize((viewMatrix*vec4(n,0.)).xyz);}', 'normal=normalize((viewMatrix*vec4(n,0.)).xyz);vec3 fn=fwidth(normal);roughnessFactor=max(roughnessFactor,min(.6,length(fn)*.9));}'],
+];
+let gl9 = null, wallCam = null, seenRT = null, cutQ = null, mixed = 0;       // mixed: 1 the new shader is being made, 2 it is ready
+function skin(m, wd) {
+  const was = m.onBeforeCompile, key = m.customProgramCacheKey();
+  m.onBeforeCompile = (s, r) => {
+    was.call(m, s, r); s.uniforms.wd = wd;
+    if (SWAP.every(([a]) => s.fragmentShader.includes(a))) for (const [a, b] of SWAP) s.fragmentShader = s.fragmentShader.replace(a, b);
+    else console.warn('paint: the shader has changed, the wall does not show through');
+  };
+  m.customProgramCacheKey = () => key + 'w'; m.needsUpdate = true;
+}
+const rt9 = (n, o) => new THREE.WebGLRenderTarget(n, n, {depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, ...o});
+function ready9() {
+  if (mixed || !gl9 || !P.patches.length) return;
+  mixed = 1;
+  seenRT = rt9(WN, {type: THREE.HalfFloatType, depthBuffer: true});
+  wallCam = new THREE.OrthographicCamera(-HALF, HALF, HALF, -HALF, .001, .7);
+  cutQ = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({depthTest: false, depthWrite: false, uniforms: {t: {value: seenRT.texture}},
+    vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+    // red less some green: mortar is as light as brick but never as red, and it has to come out as the joint it is
+    fragmentShader: `uniform sampler2D t;varying vec2 v;float f(vec3 c){return max(c.r-.45*c.g,.05*c.r);}
+      void main(){vec4 a=texture2D(t,v),m=vec4(0.);for(int i=0;i<8;i++){float q=float(i)*.7854;m+=textureLod(t,v+vec2(cos(q),sin(q))*(i%2==0?.022:.012),3.);}
+      float d=a.a<.5||m.a<1.?1.:f(a.rgb)/max(f(m.rgb/m.a),1e-5);gl_FragColor=vec4(clamp(d,.12,1.6)*.50196,0.,0.,1.);}`}));
+  cutQ.frustumCulled = false;
+  // the shader is made on the side: made at the moment it is wanted, it would stop the game
+  const p = P.patches[0], m = p.m.material.clone(), q = new THREE.Mesh(p.m.geometry, m), go = () => { mixed = 2; m.dispose(); };
+  m.onBeforeCompile = p.m.material.onBeforeCompile; m.customProgramCacheKey = p.m.material.customProgramCacheKey; q.receiveShadow = true;
+  skin(m, {value: EVEN});
+  const rt = gl9.getRenderTarget();
+  try { gl9.setRenderTarget(seenRT); gl9.compileAsync(q, X.cam, X.scene).then(go, go); } catch (e) { go(); } finally { gl9.setRenderTarget(rt); }
+}
+const CC = new THREE.Color();
+function lookAt(p) {
+  const r = gl9, s = p.s, sc = X.scene, sm = r.shadowMap, c = wallCam, D = .3;
+  c.position.set(p.px + s.nx * D, p.y, p.pz + s.nz * D); c.lookAt(p.px, p.y, p.pz); c.updateMatrixWorld(true);
+  const w = p.wdT || (p.wdT = rt9(WN, {format: THREE.RedFormat, anisotropy: 4}));
+  const was = [sc.background, sm.autoUpdate, sm.needsUpdate, r.getRenderTarget(), r.getClearAlpha(), r.autoClear, sc.matrixWorldAutoUpdate], hid = [];
+  r.getClearColor(CC);
+  for (const o of [guide, ...P.patches.map(q => q.m)]) if (o && o.visible) { o.visible = false; hid.push(o); }
+  sc.background = null; sm.autoUpdate = sm.needsUpdate = false; sc.matrixWorldAutoUpdate = false; r.autoClear = true;
+  try {
+    r.setRenderTarget(seenRT); r.setClearColor(0, 0); r.render(sc, c);
+    r.setRenderTarget(w); r.render(cutQ, c);
+    p.wd.value = w.texture;
+  } finally {
+    [sc.background, sm.autoUpdate, sm.needsUpdate] = was; r.setRenderTarget(was[3]); r.setClearColor(CC, was[4]); r.autoClear = was[5]; sc.matrixWorldAutoUpdate = was[6];
+    for (const o of hid) o.visible = true;
+  }
+}
+function tickWall() {
+  if (mixed < 2) { gl9 ||= X.G && X.G.r; if (!gl9 && P.patches.length) { const q = P.patches[P.patches.length - 1].m; if (!q.gl9) { q.gl9 = 1; q.onBeforeRender = r => { gl9 = r; }; } } ready9(); return; }
+  let b = null, bd = NEAR;
+  for (const p of P.patches) {
+    if (!p.wd) { p.wd = {value: EVEN}; skin(p.m.material, p.wd); p.m.material.addEventListener('dispose', () => { if (p.wdT) p.wdT.dispose(); p.wdT = null; }); }
+    if (p.wdN > 1) continue;
+    // once from as far as it can be made out, and once more from close by, in case something stood in the way
+    const dx = PL.x - p.px, dz = PL.z - p.pz, d = Math.hypot(dx, dz);
+    if (d < (p.wdN ? 3.4 : bd) && d < bd && dx * p.s.nx + dz * p.s.nz > .1) { bd = d; b = p; }
+  }
+  if (!b) return;
+  b.wdN = bd < 3.4 ? 2 : 1;
+  lookAt(b);
+}
+
+/* ---------- on ---------- */
+if (!OFF) {
+  KINDS.push({id: 'heart', name: 'Heart', icon: HEART, lock: () => '', where: 'low', variants: 1});
+  register({id: 'tag', name: 'Tag', w: 1.5, h: .62, T: 2, cost: 6, pay: 1, heat: 4, where: 'low', bike: 1, variants: 3, rival: 1, plan: tagPlan,
+    icon: '<path d="M2.5 14.5c2.6-8 4.6-8 4.6-1.8 0 4.4 2.6 3.6 4.4-3 .9 6.2 2.9 6.2 4.6.4.9 4.8 2.7 4.8 5.4 1.6M3 20.2h15.5l2.6-3" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>'});
+  hook.begin = begin; hook.same = same;
+  if (!KEYS.some(k => k[0] === 'kind')) KEYS.splice(KEYS.findIndex(k => k[0] === 'shake') + 1, 0, ['kind', 'KeyT', 'Change the design']);
+  ticks.push(function designs(dt) { tickGuide(dt); tickBack(dt); });
+  ticks.push(function wallUnderPaint() { tickWall(); });
+  always.push(function designCard(dt) { tickCard(dt); });
+  addEventListener('keydown', e => { if (e.code === keyOf() && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) cycle(); });
+  Promise.all(['g_letters', 'g_stencil', 'g_piece'].map(m => import(`./${m}.js`).catch(() => 0))).then(() => { all = 1; });
+  if (new URLSearchParams(location.search).has('test')) window.DES = {KINDS, chosen, room, upcoming, open, up, rival, graf, cycle, state: () => ({todo: todo.length, theirs: theirs.length, rj: !!rj, tile})};
+}

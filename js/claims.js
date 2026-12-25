@@ -1,11 +1,12 @@
 // Whose street is it? One good heart claims it; they will try to take it back.
 import {PL,X,fans,cl,R,pick} from './state.js';
 import {W,H,near,houseOf} from './world.js';
-import {T as TILE} from './tile.js';
+import {T as TILE,INDEX} from './tile.js';
+import {BK} from './bike.js';
 import * as P from './paint.js';
 import * as S from './sound.js';
 import {SV,save,inPlace,total,FIFTY} from './save.js';
-import {PLACES,ONCE} from './lines.js';
+import {PLACES,ONCE,JOBS} from './lines.js';
 import {banner,toast,nag,talking} from './hud.js';
 import {Fan,Flow,streetAt,clear,on,pan} from './crew.js';
 export const listen={heart(){return false},done(){},first(){},fifty(){}};
@@ -20,7 +21,7 @@ export function finish(p,quick){if(!p)return 1;const q=p.heart();
   if(listen.heart(p,q,quick)){/* one that counts already and gets another coat stays as it is written down */if(!was||quick)forJob(p,q,quick);P.newStroke();return q}if(p.team==='hearts')return 1;
   if(q<(quick?.45:PASS)){if(quick||q<.02)return q;if(p.small)nag('Too wee. Go bigger.',1,10);else nag(q>=.4?'Nearly. Bring the point down.':'That\u2019s no a heart, pal.',1,6);return q}
   const cover=p.team&&p.team!=='hearts',st=streetAt(p.px,p.pz),box=p.box;p.team='hearts';const k=quick?null:P.keep(box);P.newStroke();if(!X.job)PL.heat=Math.min(100,PL.heat+16);S.good();const first=!SV.hearts.length;
-  /* the mark is for what is on the wall: a thin coat is worth less */const so=quick?1:P.solid(p.s),m=Math.min(100,Math.round(q*100*(.6+.4*Math.min(1,so/.75))));let pay=(cover?8:5)*(quick?1:m>=BELTER?3:m>=FINE?2:1);if(st&&!X.claims[st]){X.claims[st]=p;const had=kept(st),n=count(),w=X.win;put(p,st,k);banner(`${st} is Hearts`,n<=w?`${n} of ${w} street${w===1?'':'s'}`:'Another one',2.8,1);if(n>=w&&!X.over)X.job?full():whole();if(had)pay=Math.ceil(pay/2)}else pay=Math.ceil(pay/2);
+  /* the mark is for what is on the wall: a thin coat is worth less */const so=quick?1:P.solid(p.s),m=Math.min(100,Math.round(q*100*(.6+.4*Math.min(1,so/.75))));let pay=(cover?8:5)*(quick?1:m>=BELTER?3:m>=FINE?2:1);if(st&&!X.claims[st]){X.claims[st]=p;const had=kept(st),n=count(),w=X.win;put(p,st,k);banner(`${st} is Hearts`,n<=w?`${n} of ${w} street${w===1?'':'s'}`:'Another one',2.8,1);if(n>=w&&!X.over)X.job?full():whole();if(had)pay=Math.ceil(pay/2)}else{/* a street that is yours already: the held one is worth a pound, or one key along one wall would be the best paid work in town. Covering theirs, or a good one by hand, pays as before */pay=quick&&!cover?1:Math.ceil(pay/2);if(pay===1&&st&&!X.job)nag(`${st} is yours already. New streets pay better.`,0,90)}
   SV.quid+=pay;S.coin();toast(`+\u00a3${pay}  ${quick?'':m+' out of 100. '}${quick&&cover?'Painted over them.':m>=BELTER?'Belter of a heart.':m>=FINE?'Nice heart.':cover?'Painted over them.':'Heart up.'}`);if(so<.75)nag('You can see the wall through it. Another coat.',0,12);save();if(first)listen.first(p);listen.done(p,q,st);return Math.max(q,.6)}   // act.js takes less than .6 to mean that it did not count
 // what is written down of a heart: the street, the district, the place on its wall, the size, and (k) the dabs of one drawn by hand. The held one is
 // always the same heart, so its size will do: the middle and the size here are the ones wholeHeart() in paint.js wants to lay the very same heart again
@@ -56,6 +57,12 @@ function fifty(){once().fifty=1;save();word=9;S.good(1);S.cheer(1);S.swell(1,9);
   import('./jobs.js').then(j=>j.confetti(600)).catch(()=>{});listen.fifty&&listen.fifty()}
 const SHUG=['Fifty. A heart for every five days, like I said.','I asked ye if ye were up for it. Daft question.'];
 function shug(){import('./jobs.js').then(j=>j.talk('shug','fifty',SHUG.map((t,i)=>({who:'Big Shug',t,id:'fifty_'+i})),{far:1})).catch(()=>{})}
+// Every job done and the fifty not: the nearest place with streets still bare gets your mark on it (SV.pin, as if you had set it on the map), once for each
+// place and never over a mark of your own. Rub it out and it stays out. SV.once.onward is the place it was last put on
+function onward(){const o=once();if(o.onward&&o.onward===TILE.k){if(SV.pin&&SV.pin[2]===PLACES[TILE.k][0])SV.pin=null;o.onward='';save()}
+  if(o.onward||SV.pin||!INDEX||!JOBS.every(j=>SV.done[j.id])||PLACES[TILE.k]&&inPlace(TILE.k)<PLACES[TILE.k][1])return;
+  let b='',bd=1e9;for(const k in PLACES){const c=INDEX[k];if(!c||k===TILE.k||inPlace(k)>=PLACES[k][1])continue;const d=Math.hypot(c.o[0]-TILE.o[0]-PL.x,c.o[1]-TILE.o[1]-PL.z);if(d<bd){bd=d;b=k}}if(!b)return;
+  const[nm]=PLACES[b],n=PLACES[b][1]-inPlace(b);o.onward=b;SV.pin=[INDEX[b].o[0],INDEX[b].o[1],nm];save();toast(`${nm} still want${/ and /.test(nm)?'':'s'} ${n} heart${n===1?'':'s'}. It\u2019s on your map.`)}
 function tell(dt){hold-=dt;if(X.job||X.again||X.quiet||X.talk||X.shot||X.stage||X.intro||X.chased||X.leaving||X.sten||PL.on||PL.down>0||!X.on||talking()){calm=0;return}
   calm+=dt;if((look-=dt)>0)return;look=.5;tops();
   // the last street can also come in a job, or back off the Painter when you catch him (rivals.js): neither says that the district is whole
@@ -63,6 +70,7 @@ function tell(dt){hold-=dt;if(X.job||X.again||X.quiet||X.talk||X.shot||X.stage||
   if(word&&(word-=.5)<=0){word=0;if(calm>2)shug();else word=2;return}
   // a save that had its ten or twenty before anybody was counting is not told so now; fifty it is told, for nobody ever was
   const n=total();if(n>=FIFTY){if(!o.fifty&&calm>3&&hold<0)fifty();return}
+  if(calm>3&&hold<0)onward();
   const m=Math.floor(n/10)*10;if(m&&!o['n'+m]&&(!seen||hold<0)){for(let i=10;i<=m;i+=10)o['n'+i]=1;save();if(seen)toast(TENS[m])}seen=1}
 // how many streets this part of town is worth
 export function wanted(roads,core){const f=PLACES[TILE.k];if(TILE.k==='arthurs-seat')return 0;/* its one heart is the big one on the grass */if(f)return f[1];const nm=new Set();for(const r of roads)if(r.n&&!/service|motorway/.test(r.c)){const i=(r.l.length>>2)*2;if(r.l[i]>core[0]&&r.l[i]<core[1]&&r.l[i+1]>core[2]&&r.l[i+1]<core[3])nm.add(r.n)}return Math.max(1,Math.min(6,Math.round(nm.size*.5)))}
@@ -79,7 +87,10 @@ let at=150,lastA=-999;
 export const quiet=s=>{at=Math.max(at,s)};
 on.scrubbed=(p,f)=>{const k=Object.keys(X.claims).find(k=>X.claims[k]===p);if(X.G.alert&&X.G.alert.p===p)X.G.alert=null;{const l=spares(),i=l.findIndex(h=>here(h)&&by(h,{x:p.px,z:p.pz,y:p.y}));if(i>=0){l.splice(i,1);save()}}if(!k)return;const o=P.patches.find(q=>q!==p&&q.team==='hearts'&&streetAt(q.px,q.pz)===k);if(o)X.claims[k]=o;else{delete X.claims[k];const i=line(k);if(i>=0)SV.hearts.splice(i,1);X.over=false;delete once()['due_'+TILE.k];save();S.bad();banner(k+' is lost','They painted over your heart. Get it back.',3,X.job?1:0)}};
 export function tickClaims(dt){tell(dt);const A=X.G.alert;if(!A)for(const q of fans)if(q.stay===1&&/^raid/.test(q.crew))q.stay=0;
-  if(A){A.t-=dt;const f=A.f;if(!fans.includes(f)||f.state!=='spray'){X.G.alert=null;const l=fans.filter(q=>q.crew===A.crew&&q.state!=='down'&&q.state!=='flee');if(A.p.team==='hearts'&&PL.down<=0){SV.quid+=5;S.coin();save();toast(`+\u00a35  Saved ${A.k}.`)}void l}else if(f.d<6)f.alert();return}
+  if(A){A.t-=dt;const f=A.f;/* the number on the marker is the truth: he is done when it says nought and not before. However soon he gets there, he paints at the pace that ends with it (crew.js: past 5 it is gone) */
+    if(A.t>0&&f.state==='spray'&&f.jt>0){A.c=A.c||A.t;f.jt=Math.min(4.8,5*(1-A.t/A.c))}
+    if(!fans.includes(f)||f.state!=='spray'){X.G.alert=null;const l=fans.filter(q=>q.crew===A.crew&&q.state!=='down'&&q.state!=='flee');if(A.p.team==='hearts'&&PL.down<=0){SV.quid+=5;S.coin();save();toast(`+\u00a35  Saved ${A.k}.`)}void l}else if(f.d<6)f.alert();return}
   if(X.job||X.quiet||X.talk||!X.on||PL.down>0||PL.heat>40)return;if((at-=dt)>0||X.t<300&&!X.test||count()<3||X.t-lastA<150)return;at=25;
-  const l=Object.entries(X.claims).filter(([,p])=>{const d=Math.hypot(p.px-PL.x,p.pz-PL.z);return d>30&&d<230});if(!l.length||fans.length>5)return;const[k,p]=pick(l);raid(k,p)}
-export function raid(k,p){const c=X.nodes.filter(q=>{const d=Math.hypot(q.x-p.px,q.z-p.pz);return d>18&&d<55&&Math.hypot(q.x-PL.x,q.z-PL.z)>30&&!clear(q.x,q.z,PL.x,PL.z)});if(!c.length)return false;const s=pick(c),t=R()<.65?'hibs':'celtic',fl=new Flow(),id='raid'+Math.round(X.t);fl.to(p.px+p.s.nx*1.2,p.pz+p.s.nz*1.2,60);let f0=null;for(let i=0;i<2;i++){const f=new Fan(t,s.x+i*.8,s.z,id);f.stay=1;if(!i){f0=f;f.state='spray';f.job=p;f.fl=fl}else{f.state='spray2';f.pal=f0}}lastA=X.t;X.G.alert={p,k,t:40,f:f0,crew:id};S.alert(1,pan({x:p.px,z:p.pz}));toast(`${t==='hibs'?'Hibs':'Celtic'} fans are after your heart on ${k}.`,1);return true}
+  /* only one you could get to in the time: forty seconds is some 230 m by bike and 130 m on foot, corners and all */const far=BK.on||Math.hypot(BK.x-PL.x,BK.z-PL.z)<25?230:130,l=Object.entries(X.claims).filter(([,p])=>{const d=Math.hypot(p.px-PL.x,p.pz-PL.z);return d>30&&d<far});if(!l.length||fans.length>5)return;const[k,p]=pick(l);raid(k,p)}
+/* the way to the wall is worked out first, and they start only from a corner that has one: a rival who never turns up is no raid */
+export function raid(k,p){const fl=new Flow();fl.to(p.px+p.s.nx*1.2,p.pz+p.s.nz*1.2,60);const c=X.nodes.filter(q=>{const d=Math.hypot(q.x-p.px,q.z-p.pz),i=fl.id(q.x,q.z);return i>=0&&fl.d[i]<40&&d>18&&d<55&&Math.hypot(q.x-PL.x,q.z-PL.z)>30&&!clear(q.x,q.z,PL.x,PL.z)});if(!c.length)return false;const s=pick(c),t=R()<.65?'hibs':'celtic',id='raid'+Math.round(X.t);let f0=null;for(let i=0;i<2;i++){const f=new Fan(t,s.x+i*.8,s.z,id);f.stay=1;if(!i){f0=f;f.state='spray';f.job=p;f.fl=fl}else{f.state='spray2';f.pal=f0}}lastA=X.t;X.G.alert={p,k,t:40,f:f0,crew:id};S.alert(1,pan({x:p.px,z:p.pz}));toast(`${t==='hibs'?'Hibs':'Celtic'} fans are after your heart on ${k}.`,1);return true}

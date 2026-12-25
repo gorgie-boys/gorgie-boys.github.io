@@ -35,6 +35,8 @@ export class Flow{constructor(){this.g=grid();this.w=this.g.w>>1;this.h=this.g.h
 // the nearest bit of open ground to a point
 export function openAt(x,z,far=14){const q={x,z};for(let r=0;r<=far;r+=.7)for(let i=0,n=r?Math.ceil(r*5):1;i<n;i++){const a=i/n*6.283,X1=x+Math.cos(a)*r,Z1=z+Math.sin(a)*r;if(cell(X1,Z1)!==0)continue;q.x=X1;q.z=Z1;pushOut(q,.4);if(Math.hypot(q.x-X1,q.z-Z1)<.05)return[X1,Z1]}return[x,z]}
 const gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+// how loud a blow or a fall is from where he is: all of it at your elbow, nothing from forty metres on
+const loud=f=>Math.max(0,1-f.d/40);
 // somebody says something: words over their head, and a voice if there is one
 /* ---------- rivals, polis, stewards and mates ---------- */
 const CR=['Male_Adult_06','Male_Adult_16','Male_Adult_09','Male_Adult_11','Male_Adult_17','Male_Adult_20','Male_Adult_01','Male_Adult_08'],LAW={police:1,steward:1},RIV={hibs:1,celtic:1};
@@ -53,24 +55,24 @@ export class Fan{
   hit(dmg,dx,dz,push,from=PL,kind='punch'){if(this.state==='down'||this.state==='sit')return'none';const me=from===PL;if(this.kd){const r=RV.struck(this,dmg,dx,dz,from,kind);if(r)return r;if(this.kd.firm)push*=.3}
     if(me&&kind==='punch'&&!(this.open>0)&&!this.law){this.q=X.t-this.qt<1.4?this.q+1:1;this.qt=X.t;if(this.cv>0||this.q>=3&&R()<.45){this.cv=.55;this.q=0;S.block();this.kx+=dx*1.2;this.kz+=dz*1.2;return'cover'}}
     if(this.big){push*=.35;/* step out of his way first: he only really feels it when he is reeling */if(this.mv!=='daze')dmg*=.62}if(me)dmg*=1+(SV.up.fists||0)*.14;if(this.open>0)dmg*=1.35;this.hp-=dmg;this.p.stag=Math.min(1,this.big?.18+dmg/60:.5+dmg/30);this.p.p.side=(R()-.5)*.7;this.kx+=dx*push;this.kz+=dz*push;this.cd=Math.max(this.cd,.55+R()*.4);
-    if(!this.mv||this.mv==='daze')this.wu=0;S.hit(pan(this),me?1:.45);this.hurtAt=X.t;if(this.state!=='chase'&&this.state!=='flee')this.alert();if(this.law&&me)PO.struck(this,kind);
+    if(!this.mv||this.mv==='daze')this.wu=0;if(me||this.d<40)S.hit(pan(this),me?1:.45*loud(this));this.hurtAt=X.t;if(this.state!=='chase'&&this.state!=='flee')this.alert();if(this.law&&me)PO.struck(this,kind);
     if(this.hp<=0){if(this.boss||this.stay==='alive'){this.hp=0;this.state='sit';this.mv=null;this.t=0;this.wu=0;on.ko(this,from);return'ko'}
-      this.state='down';this.t=0;this.wu=0;this.mv=null;this.p.fallT=1;this.p.fs=dx*Math.sin(this.yaw)+dz*Math.cos(this.yaw)>.3?1:-1;this.p.fr=pick([0,0,0,1,-1])*(.9+R()*.35);this.p.fq=R()<.5?1:-1;setTimeout(()=>S.fall(pan(this)),620);S.shout(pan(this),.15,.8,this.d);on.ko(this,from);if(this.kd)RV.fell(this,from);
+      this.state='down';this.t=0;this.wu=0;this.mv=null;this.p.fallT=1;this.p.fs=dx*Math.sin(this.yaw)+dz*Math.cos(this.yaw)>.3?1:-1;this.p.fr=pick([0,0,0,1,-1])*(.9+R()*.35);this.p.fq=R()<.5?1:-1;setTimeout(()=>{if(this.d<40)S.fall(pan(this),loud(this))},620);S.shout(pan(this),.15,.8,this.d);on.ko(this,from);if(this.kd)RV.fell(this,from);
       const m2=fans.filter(f=>f.crew===this.crew&&f!==this&&f.state!=='down');for(const m of m2)if(rival(m)&&!m.boss&&(R()<.3||m2.length<2&&R()<.6)&&m.hp<m.max*.8)m.run();return'ko'}
     if(rival(this)&&!this.boss&&!this.hard&&this.hp<this.max*this.brave&&R()<.35)this.run();return'hit'}
   run(){if(this.state==='down'||this.state==='sit')return;this.state='flee';this.t=0;this.node=null;this.wu=0;this.tok=0;if(R()<.6)speak(this,'flee')}
   alert(){if(this.kd&&RV.shy(this))return;if(this.state==='flee'||this.state==='down'||this.state==='sit'||this.team==='hearts'&&this.state==='chase')return;if(this.state!=='chase'){this.state='chase';this.t=0;this.lost=0;if(R()<.7)this.say();for(const f of fans)if(f.crew===this.crew&&f!==this&&(f.state==='wander'||f.state==='spray'||f.state==='spray2'||f.state==='watch')&&gap(f,this)<30){f.state='chase';f.lost=0;f.t=-R()*.6}}}
   // who is he after? you, unless one of your pals is in his face
   foe(){if(this.law||this.pin>X.t)return PL;let b=null,bd=1e9;
-    if(this.team==='hearts'){for(const f of fans)if(rival(f)&&f.state!=='down'&&f.state!=='flee'&&f.state!=='sit'&&(f.state==='chase'||f.state==='spray')){const d=gap(f,this)+(f.d>14?20:0);if(d<bd&&(d<6||clear(this.x,this.z,f.x,f.z))){bd=d;b=f}}return bd<14?b:null}
+    if(this.team==='hearts'){for(const f of fans)if(rival(f)&&f.state!=='down'&&f.state!=='flee'&&f.state!=='sit'&&(f.state==='chase'||f.state==='spray'&&!f.yours)){const d=gap(f,this)+(f.d>14?20:0);if(d<bd&&(d<6||clear(this.x,this.z,f.x,f.z))){bd=d;b=f}}return bd<14?b:null}
     b=PL;bd=this.d;if(!this.boss||bd>6)for(const f of fans)if(f.team==='hearts'&&f.state!=='down'){const d=gap(f,this)+(f.tg===this?-1.2:.8);if(d<bd&&(d<6||clear(this.x,this.z,f.x,f.z))){bd=d;b=f}}return b}
   land(T,ux,uz,d,heavy){if(T===PL)return on.hurt(d,this,ux,uz,heavy);T.hit(d*.8,ux,uz,3,this);return'hit'}
   // the big ones: a haymaker nobody can block, and a charge that leaves him seeing stars if you step out of it
   heavy(dt,T,dx,dz,d,los){this.nx-=dt;const ux=dx/d,uz=dz/d;
     if(this.mv==='daze'){this.mt-=dt;this.open=Math.max(this.open,this.mt);this.sp*=.8;this.p.stag=Math.max(this.p.stag,.22+.1*Math.sin(this.t*9));if(this.mt<=0)this.mv=null;return'idle'}
-    if(this.mv==='hay'){const b=this.mt;this.mt-=dt;this.wu=Math.max(.01,this.mt);this.face(Math.atan2(dx,dz),dt);if(d>1.2)this.go2(dx,dz,1.1,dt);if(b>.28&&this.mt<=.28){this.p.punch(R()<.5?1:-1);S.whoosh()}if(this.mt<=0){this.wu=0;this.mv=null;this.nx=2.4+R()*1.6;const r=d<1.95?this.land(T,ux,uz,22+R()*5,1):'miss';if(r==='miss'){this.mv='daze';this.mt=1.4}}return'angry'}
+    if(this.mv==='hay'){const b=this.mt;this.mt-=dt;this.wu=Math.max(.01,this.mt);this.face(Math.atan2(dx,dz),dt);if(d>1.2)this.go2(dx,dz,1.1,dt);if(b>.28&&this.mt<=.28){this.p.punch(R()<.5?1:-1);if(this.d<40)S.whoosh(pan(this),loud(this))}if(this.mt<=0){this.wu=0;this.mv=null;this.nx=2.4+R()*1.6;const r=d<1.95?this.land(T,ux,uz,22+R()*5,1):'miss';if(r==='miss'){this.mv='daze';this.mt=1.4}}return'angry'}
     if(this.mv==='charge'){this.mt-=dt;this.wu=Math.max(.01,this.mt*.6);this.face(Math.atan2(dx,dz),dt);if(this.mt<=0){this.mv='run';this.mt=1.6;this.rx=ux;this.rz=uz;this.wu=0}return'taunt'}
-    if(this.mv==='run'){this.mt-=dt;this.sp=7;this.x+=this.rx*7*dt;this.z+=this.rz*7*dt;this.face(Math.atan2(this.rx,this.rz),dt);if(d<1.2){this.mv=null;this.nx=3+R()*1.5;const r=this.land(T,this.rx,this.rz,24,1);if(r==='miss'){this.mv='daze';this.mt=2}}else if(this.mt<=0||this.mt<1.2&&this.v<2.5){this.mv='daze';this.mt=2;S.fall(pan(this))}return'run'}
+    if(this.mv==='run'){this.mt-=dt;this.sp=7;this.x+=this.rx*7*dt;this.z+=this.rz*7*dt;this.face(Math.atan2(this.rx,this.rz),dt);if(d<1.2){this.mv=null;this.nx=3+R()*1.5;const r=this.land(T,this.rx,this.rz,24,1);if(r==='miss'){this.mv='daze';this.mt=2}}else if(this.mt<=0||this.mt<1.2&&this.v<2.5){this.mv='daze';this.mt=2;if(this.d<40)S.fall(pan(this),loud(this))}return'run'}
     if(this.nx<=0&&!(this.p.stag>.3)){if(d>5&&d<17&&los){this.mv='charge';this.mt=1;this.say()}else if(d<2.8){this.mv='hay';this.mt=.9}}return null}
   chase(dt,o){const T=this.tg=(this.ft=(this.ft||0)-dt)<0||!this.tg||this.tg.state==='down'?(this.ft=.35,this.foe()):this.tg;if(!T){this.state=this.team==='hearts'?'mate':'wander';this.wu=0;return}
     const dx=T.x-this.x,dz=T.z-this.z,d=Math.hypot(dx,dz)||.01,me=T===PL,los=me?this.los:true;
@@ -79,7 +81,7 @@ export class Fan{
     const K=this.kd;if(K&&RV.fight(this,dt,T,dx,dz,d,los,o))return;if(this.big){const a=this.heavy(dt,T,dx,dz,d,los);if(a){o.anim=a;o.guard=a==='angry'?1:0;return}}
     const fast=this.team==='police'?PO.pace(this):this.team==='steward'?4.45:this.team==='hearts'?5:this.kd?this.kd.sp:4.35;
     if(this.wu>0){const b=this.wu;this.wu-=dt;o.guard=1;this.face(Math.atan2(dx,dz),dt);if(d>1)this.go2(dx,dz,.68,dt);if(this.p.stag>.3||d>3.4){this.wu=0;this.tok=0;this.cd=.5+R()*.4;return}
-      if(b>.28&&this.wu<=.28){this.p.punch(R()<.5?1:-1);S.whoosh()}if(this.wu<=0){this.wu=0;this.tok=0;this.cd=(this.big?1.4-(this.rage||0)*.35:1.05)+R()*1.1;if(K)this.cd*=K.rec;if(d<(K?K.reach:1.7))this.land(T,dx/d,dz/d,K?RV.hit(this):(this.big?14:8)+R()*5,K&&K.heavy)}return}
+      if(b>.28&&this.wu<=.28){this.p.punch(R()<.5?1:-1);if(this.d<40)S.whoosh(pan(this),loud(this))}if(this.wu<=0){this.wu=0;this.tok=0;this.cd=(this.big?1.4-(this.rage||0)*.35:1.05)+R()*1.1;if(K)this.cd*=K.rec;if(d<(K?K.reach:1.7))this.land(T,dx/d,dz/d,K?RV.hit(this):(this.big?14:8)+R()*5,K&&K.heavy)}return}
     if(d>4.2){const v=this.a;/* pin: he has been up against something, so by the way round and not straight at you */if((me?los&&d<14&&!(this.pin>X.t):d<6||clear(this.x,this.z,T.x,T.z))||!flow.dir(this.x,this.z,v)){v.x=dx;v.z=dz}this.go(v.x,v.z,this.law||d>9||!me?fast:3.1,dt);this.jam(dt);return}
     if(this.p.stag>.25){this.sp*=.85;return}
     o.guard=1;this.face(Math.atan2(dx,dz),dt);const n=fans.filter(f=>f!==this&&f.tok&&f.tg===T).length;if(!this.tok&&n<(this.law?4:2)&&this.cd<.35)this.tok=1;

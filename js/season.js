@@ -39,6 +39,7 @@ function says(f,esc){const o=[];let n=0;const say=(t,k=1)=>{if(n+k<=10){o.push(t
     say('<b>'+(named?`${esc(Cap(mid(w[0])))} ${be(w[0])} maroon.`+(d===2?` So ${be(w[1])} ${esc(mid(w[1]))}.`:d===3?` So are ${esc(mid(w[1]))} and ${esc(mid(w[2]))}.`:''):`${Cap(words(d))} district${s(d)} ${d===1?'is':'are'} maroon.`)+'</b>',named&&d>1?2:1)}
   if(f.q){const nm=INDEX&&INDEX[f.qk]&&INDEX[f.qk].n;say(`Best heart: ${f.q} out of a hundred${f.qs?', on '+esc(mid(f.qs)):nm?', in '+esc(mid(nm)):''}.`)}
   if(a)say(`Fastest: ${a[1]} mph down ${esc(mid(a[0]))}${c?`, then ${c[1]} down ${esc(mid(c[0]))}`:''}.`);
+  const lw=num(obj(SV.best).walk);if(lw)say(`Leith Walk, end to end, in ${words(lw)} seconds.`);
   const sw=seek('swag'),sc=sum(sw),kinds=sw&&typeof sw==='object'?many(sw):0;if(sc)say(`${Cap(words(sc))} scar${sc===1?'f':'ves'} taken${kinds>1?', '+words(kinds)+' kinds':''}.`);
   const pt=num(seek('pints')),pubs=Object.values(obj(seek('pubs'))).filter(v=>num(v)>1).length;if(pt)say(`${Cap(words(pt))} pint${s(pt)}${pubs?' in '+words(pubs)+' pub'+s(pubs):''}.`);
   const po=obj(seek('polis')),lift=num(po.lift)||num(seek('lifted')),slip=num(po.esc)||num(seek('escapes','escaped')),long=num(po.long);

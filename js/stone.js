@@ -93,7 +93,7 @@ let ready;export function wallMat(r){const N=SMALL?512:1024;
       al*=1.-(.12+.24*S)*rm*smoothstep(.40,.62,run)*smoothstep(.8,4.,h);
       al=mix(al,vec3(.047,.052,.032),.34*smoothstep(1.1,0.,h+run*.8-.25)*smoothstep(.25,.5,a2+S*.12));
       // splashed and trodden-up dirt along the foot of every wall
-      al*=1.-.25*smoothstep(.34,.02,h+run*.12-.05);diffuseColor.rgb=al;}`,
+      al*=1.-.25*smoothstep(.34,.02,h+run*.12-.05);al*=vec3(1.035,.99,.945);diffuseColor.rgb=al;}`,
     rough:'roughnessFactor=mix(.55,1.,wn_.b);',
     // a front with its back to the sun is lit by the bright street before it. The more open the street the more of it there is: at the foot of a close there is hardly any.
     // No wall gets more than an open street's share: the Castle on its rock keeps its dark weight
