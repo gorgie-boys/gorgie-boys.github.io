@@ -2,7 +2,7 @@ NOT READY: the first job plays from talk to pay on the Mac with no page error, b
 
 # HANDOVER: mac/real (light, faces, shops, new flats, hearts, sound, words)
 
-On `main` f1a1590, merged word by word from the common ground ee08a42 with no clash. Played: 25 December, 08:21 to 08:29, one browser, `work/real/cam/run3.py`.
+On `main` f1a1590, merged word by word from the common ground ee08a42 with no clash. Played: 25 December, 08:21 to 08:29, one browser, `work/real/cam/run3.py`. The pictures are of 384904b; two small commits after it (ui.css, js/hud.js) were only loaded, in the last speed pass.
 `files.json`, `sw.js` and the version stamp in `index.html` are main's own and out of date for this tree: stamp before it goes online.
 
 ## Why not ready
@@ -32,11 +32,11 @@ On `main` f1a1590, merged word by word from the common ground ee08a42 with no cl
 
 ## What the judges said, and what became of it
 Judge 1: better overall, not to ship as it stood. Judge 2: pass, no blocker. Judge 3: no proven blocker, merge and stamp first.
-- Burnt film shots: mended. White points on the hero's sunlit forehead: 65 per cent then, 11 now (aim was 5). Key Man board in the talk: 63 then, 0 now; close up 60 then, 7 now. "Salvation Shop" reads again.
+- Burnt film shots: mended. White points on the hero's sunlit forehead: 65 per cent then, 11 now (aim was 5). Key Man board in the talk: 63 then, 0 now; close up about 60 then, 7 now (the pieces measured are not quite the same). The Salvation Shop board is still 43 per cent white, but it is a white board and its letters read again.
 - Soft street with stepped edges: mended, seen.
 - Merge with f1a1590: done, played on the Mac.
 - Strangers in the first film, a second Big Shug: mended, seen.
-- Second coat spoiling a kept heart, letter V taken for a heart in a job, passers-by without a box, two boxes on top of each other, the opening line that went too fast, lamp shop with keys: mended, read only.
+- Second coat spoiling a kept heart, letter V taken for a heart in a job, passers-by without a box, two boxes on top of each other, the opening line that went too fast, lamp shop with keys: mended, read only. No ordinary passer-by spoke in the pictures, so the plain words without a box have not been seen.
 - Phone pause sheet, numbers under the menu: mended, seen on a plain page only.
 - Found in this run and mended: a new speech box stood for one picture in the corner over the street's name. Read only; the last speed pass loaded the mended file without an error.
 
@@ -54,7 +54,7 @@ All but the last three: `python3 -u work/real/cam/run3.py` (one browser, about 8
 ## Left
 - The hero's hair is one smooth cap with corners in its outline, and his eyes are nearly shut in his close-up.
 - A faint second wheel hung behind a passing bus in the earlier pictures, in main too. Not mended.
-- Six fans walk about behind the pie man, more than 6 m off.
+- A group of supporters stands in the street behind the pie man, more than 6 m off.
 - mac/fixes held the same block in js/scenes.js ("nobody walks into the picture"); it was copied word for word.
 
 ## Pictures (handover/)
