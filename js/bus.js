@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import {dress,SIDE} from './render.js';
 import {SPEC,AXES,common,shineU} from './shine.js';
+import {blinds} from './blinds.js';
 const L=5.25,W=1.25,TOP=4.3,PX=4096/26,CH=640,VH=512,AX=[-2.75,2.5];
 const oX=x=>(W+L-x)*PX,fX=z=>(W+2*L+W+z)*PX,nX=x=>(3*W+2*L+x+L)*PX,Y=y=>VH-y/TOP*VH;
 function strip(tour){const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]},[c,x]=mk(4096,CH),[d,m]=mk(2048,CH/2);m.scale(.5,.5);m.fillStyle='#000';m.fillRect(0,0,4096,CH);
@@ -43,7 +44,7 @@ function strip(tour){const mk=(w,h)=>{const c=document.createElement('canvas');c
     // upstairs: the back window with its red emergency handle, vents either side and the high brake lamp
     if(!tour){R2(-1.0,1.0,2.94,3.84,'#08090a','#00f');R2(-.95,.95,2.98,3.80,'#14181a','#f00');R2(-.16,.16,3.86,3.90,'#7c1014','#020');for(const q of[-1,1])for(let k=0;k<4;k++)R2(q<0?-1.19:1.05,q<0?-1.05:1.19,3.10+k*.07,3.13+k*.07,'#8f8d86');T('EMERGENCY EXIT',0,2.90,9,'#5a1424',120)}
     // the route number, left of the middle
-    if(!tour){R2(-.98,-.40,2.44,2.72,'#050505','#0f0');T('22',-.69,2.575,30,'#ffc36a',70,'800')}T(tour?'CITY TOUR':'Gorgie · Princes Street · Leith',tour?0:.36,2.60,tour?30:14,tour?'#f3e3b8':'#e6cf9a',tour?240:200,'600');
+    if(!tour){R2(-.98,-.40,2.44,2.72,'#050505','#0f0');T('22',-.69,2.575,30,'#ffc36a',70,'800')}T(tour?'CITY TOUR':'Exact fare, please',tour?0:.36,2.60,tour?30:14,tour?'#f3e3b8':'#e6cf9a',tour?240:200,'600');
     // the advert that every bus carries here
     R2(-.98,.98,1.72,2.38,'#c9c6bd');{const c=tour?'#17405e':'#1d5a50';R2(-.96,.96,1.74,2.36,c);const gr=g.createLinearGradient(0,Y(2.36),0,Y(1.74));gr.addColorStop(0,'rgba(255,255,255,.10)');gr.addColorStop(1,'rgba(0,0,0,.18)');g.fillStyle=gr;g.fillRect(X(-.96),Y(2.36),1.92*PX,Y(1.74)-Y(2.36));
       T(tour?'STOVIES.':'WET AGAIN?',-.14,2.15,tour?40:38,'#f6e7b6',230,'800');T(tour?'Auld Reekie Kitchen, Grassmarket':'Dalry Umbrella Works, since 1874',-.14,1.90,14,'#eef3ee',240,'600');
@@ -116,11 +117,13 @@ vec3 cabin(vec3 p,vec3 d,vec3 w,float op,float id){d+=(step(vec3(0.),d)*2.-1.)*1
   vec3 a=vec3(.42,.908,0.),o=vec3(-4.62,1.38,-.62);float g=dot(o-p,a)/dot(d,a);vec3 r=p+d*g-o;float l=length(r);if(g>0.)c=mix(c,vec3(.02)*li*2.,smoothstep(.034,.020,abs(l-.23)));float h=(1.20-p.y)/d.y;if(d.y<0.&&h>0.&&p.x+d.x*h<-4.55)c=vec3(.03)*li*2.;}
  return c*.8;}
 `;
+// where the three blinds are on the wrapped strip, and in a cell of the sheet: [x, y, width, height, x in the cell, y in the cell]
+const f1=v=>v.toFixed(1),ROLL=[[fX(-1.05),Y(2.97),2.1*PX,Y(2.60)-Y(2.97),0,0],[nX(-3.4),Y(2.62),150,26,0,46],[4096-W*PX+(W-.98)*PX,Y(2.72),.58*PX,Y(2.44)-Y(2.72),154,46.6]].map(r=>r.map(f1));
 // tour: the open-top one
 export function bus(tour){const[t,k]=strip(tour),g=body(tour);
-  const m=dress(new THREE.MeshPhysicalMaterial({map:t,roughness:.32,metalness:0,clearcoat:1,clearcoatRoughness:.04}),{key:'bus',nocolor:true,uniforms:shineU({busM:{value:k}}),vpars:SIDE.v+'varying vec3 vO;varying float vPl;',vbegin:SIDE.b+'vO=position;vPl=0.;\n#ifdef USE_INSTANCING\nvPl=fract(instanceMatrix[3].y*.13);\n#endif\n',fpars:SIDE.v+common+'uniform sampler2D busM;varying float vPl;float cEm=0.,cMt=0.;float cId(){return .37;}\n'+INSIDE,
+  const m=dress(new THREE.MeshPhysicalMaterial({map:t,roughness:.32,metalness:0,clearcoat:1,clearcoatRoughness:.04}),{key:'bus',nocolor:true,uniforms:shineU({busM:{value:k},blT:blinds()}),vpars:SIDE.v+'varying vec3 vO;varying float vPl,vBl;',vbegin:SIDE.b+'vO=position;vPl=0.;vBl=-1.;\n#ifdef USE_INSTANCING_COLOR\nvBl=floor(instanceColor.r-1.5);\n#endif\n#ifdef USE_INSTANCING\nvPl=fract(instanceMatrix[3].y*.13);\n#endif\n',fpars:SIDE.v+common+'uniform sampler2D busM,blT;varying float vPl,vBl;float cEm=0.,cMt=0.;float cId(){return .37;}\n'+INSIDE,
     color:`{${AXES}if(abs(vO.z)>1.2&&vO.y<1.16){vec2 a=vec2(min(abs(vO.x+2.75),abs(vO.x-2.5)),vO.y-.50);if(length(a)<.625||a.x<.625&&a.y<0.)discard;}
-      vec3 q=texture2D(busM,vMapUv).rgb;cMt=step(1.3,q.r+q.b);q=mix(q,vec3(0.,0.,1.),cMt);cGl=smoothstep(.4,.6,q.r);cEm=q.g;float du=smoothstep(.4,.6,q.b);cPt=(1.-cGl)*(1.-du)*(1.-step(.5,cEm));float n=texture2D(sootMap,vO.xy*.5+vO.z*.7).g;cDt=clamp(smoothstep(1.1,.2,vO.y)*(.1+n)*.35+smoothstep(5.1,5.2,vO.x)*smoothstep(3.2,.6,vO.y)*(.05+.35*n),0.,.34)*(1.-cGl);diffuseColor.rgb=mix(texture2D(map,vMapUv).rgb,vec3(.13,.112,.092),cDt);diffuseColor.rgb*=1.-.9*cGl;}`,
+      vec3 q=texture2D(busM,vMapUv).rgb;cMt=step(1.3,q.r+q.b);q=mix(q,vec3(0.,0.,1.),cMt);cGl=smoothstep(.4,.6,q.r);cEm=q.g;float du=smoothstep(.4,.6,q.b);cPt=(1.-cGl)*(1.-du)*(1.-step(.5,cEm));float n=texture2D(sootMap,vO.xy*.5+vO.z*.7).g;cDt=clamp(smoothstep(1.1,.2,vO.y)*(.1+n)*.35+smoothstep(5.1,5.2,vO.x)*smoothstep(3.2,.6,vO.y)*(.05+.35*n),0.,.34)*(1.-cGl);vec3 pc=texture2D(map,vMapUv).rgb;/* the three blinds, off the sheet they share (blinds.js) */if(vBl>-.5){vec2 bp=vec2(fract(vMapUv.x)*4096.,(1.-vMapUv.y)*640.),bo=vec2(-1.);${ROLL.map(([x,y,w,h,X,Y])=>`if(bp.x>${x}&&bp.x<${x}+${w}&&bp.y>${y}&&bp.y<${y}+${h})bo=bp-vec2(${x},${y})+vec2(${X},${Y});`).join('')}if(bo.x>=0.){float bc=mod(vBl,3.);vec2 bs=vec2(1./1024.,-1./512.),bu=vec2(bc*336.+2.,floor(vBl/3.)*84.+2.)+bo;pc=textureGrad(blT,vec2(0.,1.)+bu*bs,dFdx(vMapUv)*vec2(4.,1.25),dFdy(vMapUv)*vec2(4.,1.25)).rgb;}}diffuseColor.rgb=mix(pc,vec3(.13,.112,.092),cDt);diffuseColor.rgb*=1.-.9*cGl;}`,
     rough:'roughnessFactor=mix(mix(.75,.30,cPt),.05,cGl);',normal:`{float sd=smoothstep(.5,.85,abs(dot(vWn,cZ)));vec3 b=cX*sd*(.016*sin(vO.x*2.1+vO.y)+.10*cGl*(fract((vO.x-.55)/1.4)-.5))+vec3(0.,1.,0.)*sd*.012*sin(vO.y*3.+vO.x*.7);normal=normalize(normal+(viewMatrix*vec4(b,0.)).xyz);nonPerturbedNormal=normal;}`,
     emissive:'totalEmissiveRadiance+=diffuseColor.rgb*(cEm>.5?1.6:cEm*4.);',spec:SPEC+'if(cMt>.5){clearcoatSpecularDirect=vec3(0.);clearcoatSpecularIndirect=vec3(0.);reflectedLight.directSpecular*=.2;reflectedLight.indirectSpecular*=.1;}'});
   return{g,m,hb:1.25,hw:1.25,size:[10.5,tour?3.9:4.3,2.5]}}

@@ -30,6 +30,7 @@ import * as JB from './jobs.js';
 import * as MI from './missions.js';
 import * as HI from './history.js';
 import * as TR from './trips.js';
+import * as BACK from './back.js';
 import * as PB from './pubs.js';
 import * as PLUG from './plug.js';import './tonight.js';
 export {PL};
@@ -53,7 +54,7 @@ export function leave(k,x,z,yaw,extra){A.drop();keep();save();X.leaving=1;if(G.t
   const say=LINES[Math.floor(R()*LINES.length)];still();LD.next(extra&&extra.n||INDEX[k].n,say,extra&&extra.line);S.whoosh();S.duck(0);setTimeout(()=>travel(k,x,z,yaw,{bike:BK.on,play:1,tp:PL.tp,hp:PL.hp,heat:PL.heat,n:INDEX[k].n,say,...extra}),70)}
 // the next district is fetched before you get there
 const got={};function ahead(){if(X.test)return;const o=160,x=PL.x+TILE.o[0]-Math.sin(PL.yaw)*o,z=PL.z+TILE.o[1]-Math.cos(PL.yaw)*o;if(PL.x-Math.sin(PL.yaw)*o>CORE[0]&&PL.x-Math.sin(PL.yaw)*o<CORE[1]&&PL.z-Math.cos(PL.yaw)*o>CORE[2]&&PL.z-Math.cos(PL.yaw)*o<CORE[3])return;const k=best(x,z,TILE.k);if(!k||got[k])return;got[k]=1;for(const f of['json','land'])fetch(`data/t/${k}.${f}.gz`,{priority:'low'}).then(r=>r.blob()).catch(()=>{})}
-const keep=()=>{if(!X.test&&PL.down<=0&&!W.room)SV.at={k:TILE.k,x:+PL.x.toFixed(1),z:+PL.z.toFixed(1),yaw:+PL.yaw.toFixed(2),bike:BK.on?1:0,tp:PL.tp}};
+const keep=()=>{if(!X.test&&PL.down<=0&&!W.room)SV.at={k:TILE.k,x:+PL.x.toFixed(1),z:+PL.z.toFixed(1),yaw:+PL.yaw.toFixed(2),bike:BK.on?1:0,tp:PL.tp,st:place,t:Date.now()}};
 /* ---------- in and out of St Giles' ---------- */
 function kirk(k){if(k==='out'){KK.leave();X.quiet=false;room='';return}if(BK.on||X.job&&!X.job.kirk)return HUD.toast(X.job?'Finish the job first.':'Leave the bike outside.');scatter(true);for(const f of[...folk])f.remove();S.siren(false);A.drop();PL.mode='none';S.crowdAt(0);X.quiet=true;PL.heat=0;KK.enter(G);HUD.banner('St Giles\u2019','No fighting and no paint in here.',3);JB.entered&&JB.entered('kirk')}
 /* ---------- playing, pausing ---------- */
@@ -73,7 +74,7 @@ function hint(){const n=!BK.on||X.job?near():null;if(n&&!(BK.on&&!n[2]))return H
   if(PL.mode==='can'){if(PL.can<=2)return`${key('shake')}Shake the can`;if(PL.wall&&PL.wall.t<3&&!known('heart')&&!CL.refuse(PL.wall.s))return HUD.touch()?'Hold Heart to paint one':`${key('heart')}Hold to paint a heart`}return''}
 /* ---------- set up ---------- */
 export async function init(g){G=g;X.G=g;scene=X.scene=g.scene;cam=X.cam=g.cam;X.test=g.test;X.home=home;X.open=open;const map=W.map;if(g.test)noSave();else loadSave();
-  X.win=CL.wanted(map.roads,CORE);initCrew(scene,cam,map);arrive();HUD.init({G,PL,BK,SV,touch:isTouch(),pad:usingPad,save,applySet,fans,folk,playing:()=>X.on,targets:()=>JB.targets(),facing:A.facing,aim,noCross:()=>!!(X.sten||HUD.talking()||X.shot||BK.on||PL.mode==='none'||PL.down>0),street:()=>place,count:CL.count,win:()=>TILE.k==='easter-road'&&SV.done.hibs?0:X.win,claims:()=>X.claims,job:()=>JB.panel(),hint,saved,sight,city:()=>[total(),FIFTY],kit:()=>kit().map(k=>k.id==='supper'&&(PL.hp>=100||scrap())?{...k,can:false,d:scrap()?'No in the middle of a fight':'You\u2019re no hungry'}:k),jobs:JB.list,done:JB.doneJobs,busy:()=>X.job&&!X.job.fixed,drop:JB.leaveJob,buy,carry,fresh,map:()=>openMap(),quit});TR.init({halt,go:begin,open,leave,targets:()=>JB.targets(),traffic:()=>G.traffic,cab:()=>openMap('cab'),moved:settle});
+  X.win=CL.wanted(map.roads,CORE);initCrew(scene,cam,map);arrive();HUD.init({G,PL,BK,SV,touch:isTouch(),pad:usingPad,save,applySet,fans,folk,playing:()=>X.on,targets:()=>JB.targets(),facing:A.facing,aim,noCross:()=>!!(X.sten||HUD.talking()||X.shot||BK.on||PL.mode==='none'||PL.down>0),street:()=>place,count:CL.count,win:()=>TILE.k==='easter-road'&&SV.done.hibs?0:X.win,claims:()=>X.claims,job:()=>JB.panel(),hint,saved,left:BACK.line,warn:BACK.warn,sight,city:()=>[total(),FIFTY],kit:()=>kit().map(k=>k.id==='supper'&&(PL.hp>=100||scrap())?{...k,can:false,d:scrap()?'No in the middle of a fight':'You\u2019re no hungry'}:k),jobs:JB.list,done:JB.doneJobs,busy:()=>X.job&&!X.job.fixed,drop:JB.leaveJob,buy,carry,fresh,map:()=>openMap(),quit});TR.init({halt,go:begin,open,leave,targets:()=>JB.targets(),traffic:()=>G.traffic,cab:()=>openMap('cab'),moved:settle});
   G.traffic=initTraffic(scene);P.initPaint(scene,G.r);P.initAir(scene);initBody(G);
   // what the others have already sprayed
   const rn=rng(11),words=[['hibs','HIBEES'],['hibs','LEITH'],['celtic','HOOPS'],['hibs','HFC'],['celtic','BHOYS'],['hibs','EASTER RD']];let k=0;const all=[...new Set([...W.segs.values()].flat())].filter(s=>(s.fr&&s.L>5||s.b===-1&&s.hy&&!s.keep&&s.L>3&&s.y1-s.y0>2)&&Math.abs(s.ax-30)<330&&Math.abs(s.az)<260&&!CL.refuse(s));
@@ -108,7 +109,7 @@ export function tick(dt){pollPad(dt);if(tch)tch(dt);const fr=dt;PLUG.idle(dt);if
   if(X.intro){const q=X.intro;if(q.on){q.t-=dt;HUD.tick(dt);if(q.t<=0){X.intro=null;X.hold=0;HUD.unmeet();wake();q.go()}return}if((q.t-=dt)<=0){q.on=1;q.t=1.7;HUD.meet(...q.is);S.beat();still()}}
   if(BM.M.on){X.t+=dt;BM.tick(dt);return}
   if(X.slow>0){X.slow-=dt;dt*=X.slowK||.15;if(X.slow<=0)X.slowK=0}X.t+=dt;if(W.room){mouse.l=0;PL.buf=0;KK.tickKirk(dt,cam)}
-  if((st-=dt)<0){st=.25;place=W.room?'St Giles\u2019':BOWL[TILE.k]&&W.bowlAt?.(PL.x,PL.z)?BOWL[TILE.k]:streetAt(PL.x,PL.z)||'';X.inCastle=TILE.k!=='x'&&inCastle(PL.x,PL.z)>0;X.hill=onHill()&&inPark(PL.x,PL.z);if(X.on)ahead();air()}
+  if((st-=dt)<0){st=.25;place=W.room?'St Giles\u2019':BOWL[TILE.k]&&W.bowlAt?.(PL.x,PL.z)?BOWL[TILE.k]:streetAt(PL.x,PL.z)||'';X.inCastle=TILE.k!=='x'&&inCastle(PL.x,PL.z)>0;X.hill=onHill()&&inPark(PL.x,PL.z);if(X.on)ahead();air();BACK.watch()}
   if(X.on&&(sat-=dt)<0){sat=6;keep();save()}PLUG.run(dt);
   if(X.on||PL.down>0){player(dt);if(!W.room){FR.tickFringe(dt);JB.tick(dt,fr);TR.tick(dt);CL.tickClaims(dt)}}
   if(!W.room){tickTram(dt,PL,()=>S.gong(.6));tickCrew(dt);const b=roadTick(dt);if(b)S.passBy(b.d,b.v,b.b);JB.tickConfetti(dt)}P.tickPaint(dt,X.test?null:cam.position);X.shake=Math.max(0,X.shake-dt*1.8);
