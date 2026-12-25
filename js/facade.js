@@ -56,7 +56,7 @@ export function wall(b,e){const{L,bx,bz,dx,dz,nx,nz,mx,mz,uo,trim,R,seg,top,fr,t
   // rain pipes, from the gutter to the pavement: one near the end of a front and one every eleven metres or so, always on a pier between two windows, and between two shops only where they meet
   const pipes=(o,c)=>{const n=Math.max(1,Math.round(L/11)),y0=gl+.06;for(let i=0;i<(shopf?L>16?2:1:n);i++){const s=shopf?i?L-.11:.11:i?pairs?Math.round(L*i/n/pitch/2)*2*pitch:Math.round(L*i/n/pitch)*pitch:Math.min(pairs?.34:.42,L*.1);if(!shopf&&i&&(s<1.5||s>L-1.5))continue;ledge('dress',s-.12,s+.12,top-.62,top-.40,o+.08,c);if(LITE){ledge('dress',s-.05,s+.05,y0,top-.45,o,c);continue}tube(s,y0,top-.45,o-.052,.052,c);for(let y=y0+1.3;y<top-1;y+=2.1){ledge('dress',s-.105,s+.105,y+.015,y+.06,.035,c);tube(s,y-.02,y+.09,o-.052,.066,c)}}};
   // long and short stones up the corners
-  const quoins=y0=>{const qh=.34;for(let y=y0,k=0;y<top-.98;y+=qh,k++)for(const a of[0,1]){if(ext[a]<.3)continue;const w=k%2?.52:.32;ledge('trim',a?L-w:-.035*ext[0],a?L+.035*ext[1]:w,y+.007,y+qh-.007,.035,trim)}};
+  const quoins=y0=>{const qh=.34;for(let y=y0,k=0;y<top-.98;y+=qh,k++)for(const a of[0,1]){if(ext[a]<.3)continue;const w=k%2?.52:.32;ledge('trim',a?L-w:-.035*ext[0],a?L+.035*ext[1]:w,y+.012,y+qh-.012,.035,trim)}};
   const per=geo?3:oldt?4:5,isDoor=k=>fr&&bays>0&&(b.all?L>10&&k===bays>>1:bays<=per?k===Math.floor(bays/2):k%per===per>>1);
   for(let f=0;f<floors;f++){const lo=f?at(i0+f-1):at(i0-1),yt=f===nUp?top:at(i0+f),ybot=f?lo:low,cl0=f||!low0?col:low0;
     if(!f&&shopf)shops(b,e,{K,yb,yt,low,gAt,ww,kind});
