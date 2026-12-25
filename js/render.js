@@ -112,6 +112,8 @@ const fs=(f,u)=>new THREE.ShaderMaterial({vertexShader:V,fragmentShader:f,unifor
 // The hands are drawn first, into the nearest sliver of depth (0 to .02, which the street only reaches 8 cm from the eye):
 // the picture's samples are then merged once a frame and not twice, and the street behind the hands is never shaded.
 const HAND='.02';
+// how the eye and the film behave, one number for each: how far the eye opens in the shade (how eagerly, and at most how many times)
+const SHADE=[.9,3.2];
 export class Finish{
   constructor(r){this.r=r;this.k=1;const flt=r.extensions.has('EXT_color_buffer_float'),o=flt?{type:THREE.HalfFloatType,format:THREE.RGBFormat,internalFormat:'R11F_G11F_B10F'}:{type:THREE.HalfFloatType},no={depthBuffer:false};this.o=o;
     const ask=new URLSearchParams(location.search).get('taa');this.st=(ask?ask==='1':!LITE)?new Steady(fs):null;this.movers=[];this.a=new THREE.WebGLRenderTarget(4,4,{...o,samples:this.st?0:LITE?2:4});this.a.depthTexture=new THREE.DepthTexture(4,4,THREE.UnsignedIntType);
@@ -186,7 +188,7 @@ export class Finish{
   size(W,H,k=1){this.W=W;this.H=H;if(this.st)this.st.size(W,H);const w=Math.max(8,Math.round(W*k)),h=Math.max(8,Math.round(H*k));this.k=w<W?k:1;if(w===this.w&&h===this.h)return;this.w=w;this.h=h;this.a.setSize(w,h);if(this.k<1&&!this.st)this.f.setSize(w,h);this.ao.setSize(w>>1,h>>1);this.ao2.setSize(w>>1,h>>1);this.bl.forEach((b,i)=>b.setSize(Math.max(2,w>>(i+1)),Math.max(2,h>>(i+1))));this.bu.forEach((b,i)=>b.setSize(Math.max(2,w>>(i+1)),Math.max(2,h>>(i+1))))}
   // How bright the street is, not the sky over it. The number comes back from the chip a few pictures late, so nothing ever waits for it.
   // In the shade the eye opens up and the sky is held back by as much, the way a photographer's graduated filter does it.
-  meter(el){const r=this.r,street=this.mf.uniforms.lens.value>0,got=()=>{const v=THREE.DataUtils.fromHalfFloat(this.px4[0]);if(v>0)this.E=v},want=()=>street?Math.max(.74,Math.min(2.4,Math.pow(this.K/this.E,.8))):1;
+  meter(el){const r=this.r,street=this.mf.uniforms.lens.value>0,got=()=>{const v=THREE.DataUtils.fromHalfFloat(this.px4[0]);if(v>0)this.E=v},want=()=>street?Math.max(.74,Math.min(SHADE[1],Math.pow(this.K/this.E,SHADE[0]))):1;
     if(this.hot){this.hot=0;this.cuts=(this.cuts||0)+1;r.readRenderTargetPixels(this.ev[0],0,0,1,1,this.px4);got();this.A=want()}
     else{if(!this.fence&&(this.nth=(this.nth||0)+1)%8===0){const gl=r.getContext();r.setRenderTarget(this.ev[0]);if(!this.pbo){this.pbo=gl.createBuffer();gl.bindBuffer(gl.PIXEL_PACK_BUFFER,this.pbo);gl.bufferData(gl.PIXEL_PACK_BUFFER,16,gl.STREAM_READ)}else gl.bindBuffer(gl.PIXEL_PACK_BUFFER,this.pbo);gl.readPixels(0,0,1,1,gl.RGBA,gl.FLOAT,0);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);this.fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);this.fcut=this.cuts;this.fn=0}this.A+=(want()-this.A)*(1-Math.exp(-el*7))}
     U.held.value=Math.pow(Math.max(this.A,1),-.75)}
