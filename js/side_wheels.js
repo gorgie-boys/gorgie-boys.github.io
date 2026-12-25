@@ -72,22 +72,26 @@ function rolls(n){
   for(let i=0;i<n;i++)m.setMatrixAt(i,o.matrix);return m}
 
 /* ---------- the paper round ---------- */
-const REACH=10,FAST=7,O=new THREE.Object3D();
+// (what a job of ours keeps is in J.rd: J.q is the money in your pocket, written by jobs.js every frame)
+const REACH=12,FAST=7,O=new THREE.Object3D();
 const DOORS=()=>PHN?6:8;
+// two doors with houses between them, and a long way round: not one after the other
+const open2=(a,b)=>{const n=Math.ceil(gap(a.x,a.z,b.x,b.z)/1.5)||1;for(let i=1;i<n;i++)if(cell(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n)===2)return false;return true};
+const wayTo=(a,b)=>{const d=gap(a.x,a.z,b.x,b.z)*1.15;return open2(a,b)?d:Math.max(d,SD.reach([a.x,a.z],[b.x,b.z],700))};
 // the doors of one street in the order you come to them, at least so far apart, starting from the end nearest to a point
 function row(l,from,want,rnd){
   let A=l[0],B=l[0],m=-1;for(const a of l)for(const b of l){const d=gap(a.x,a.z,b.x,b.z);if(d>m){m=d;A=a;B=b}}
   if(gap(B.x,B.z,...from)<gap(A.x,A.z,...from))[A,B]=[B,A];
   const L=m||1,ux=(B.x-A.x)/L,uz=(B.z-A.z)/L,s=l.map(q=>({q,t:(q.x-A.x)*ux+(q.z-A.z)*uz})).sort((a,b)=>a.t-b.t);
   let best=[];
-  for(const g of[14+rnd()*12,12]){const o=[];let t=-99;for(const e of s)if(e.t-t>=g*.8&&(!o.length||gap(e.q.x,e.q.z,o[o.length-1].x,o[o.length-1].z)>=g)){o.push(e.q);t=e.t;if(o.length===want)break}
+  for(const g of[14+rnd()*12,12]){const o=[];let t=-99;for(const e of s)if(e.t-t>=g*.8&&(!o.length||gap(e.q.x,e.q.z,o[o.length-1].x,o[o.length-1].z)>=g&&wayTo(o[o.length-1],e.q)<gap(e.q.x,e.q.z,o[o.length-1].x,o[o.length-1].z)*1.6+12)){o.push(e.q);t=e.t;if(o.length===want)break}
     if(o.length>best.length)best=o;if(best.length>=want)break}
   return best}
 function round(d,rnd,spot){
   const from=[spot.x,spot.z],want=DOORS(),road=new Map(d.streets.map(s=>[s.n,s])),by=new Map();
   for(const q of d.doors()){const s=road.get(q.street);if(!s||gap(q.x,q.z,...from)>270||!SD.inIN(q.x,q.z))continue;
     // near enough to the road that it can be reached from the bike
-    let e=1e9;for(const p of s.p)e=Math.min(e,gap(p[0],p[1],q.x,q.z));if(e>13)continue;
+    let e=1e9;for(const p of s.p)e=Math.min(e,gap(p[0],p[1],q.x,q.z));if(e>10.5)continue;
     let l=by.get(q.street);if(!l)by.set(q.street,l=[]);l.push(q)}
   let c=[...by].map(([n,l])=>({n,l,k:rnd()+(d.main&&n===d.main.n?.7:0)+Math.min(...l.map(q=>gap(q.x,q.z,...from)))/320})).filter(o=>o.l.length>2);
   // no doors on the street: the end of each path will do
@@ -102,13 +106,13 @@ function round(d,rnd,spot){
     if(l.length<(out.length?2:4)||out.length&&SD.reach(at,[l[0].x,l[0].z],700)>260)continue;out=out.concat(l);names.push(o.n);at=[l[l.length-1].x,l[l.length-1].z]}
   if(out.length<5)return null;
   // as you would really go: a wynd or a bridge can make two doors side by side a long way apart
-  let len=0,on='';at=from;for(const q of out){const p=[q.x,q.z],d=gap(q.x,q.z,...at);len+=q.street===on&&d<80?d*1.15:Math.max(d*1.15,SD.reach(at,p,700));at=p;on=q.street}
+  let len=0,a={x:from[0],z:from[1]};for(const q of out){len+=wayTo(a,q);a=q}
   if(!(len<800))return null;
   return{doors:out.map(q=>({x:q.x,z:q.z,nx:q.nx,nz:q.nz,wx:q.wx??q.x,wz:q.wz??q.z,path:q.path||0})),street:names[0],other:names[1]||'',len,time:Math.round(len/5.5+3*out.length+18)}}
 const mat=q=>[q.wx+q.nx*.5,q.wz+q.nz*.5];
 // a paper leaves your hand
 function lob(J){
-  const q=J.q;if(!q||q.bag<=0||q.air.length>2||PL.down>0)return;
+  const q=J.rd;if(!q||q.bag<=0||q.air.length>2||PL.down>0)return;
   let p=null,b=1e9;q.doors.forEach((o,i)=>{if(o.done||o.air)return;const d=you(o.x,o.z);if(d<REACH&&d-(i===q.next?6:0)<b){b=d-(i===q.next?6:0);p=o}});
   const v=BK.on?Math.abs(BK.v):0,hit=p&&v<=FAST;let to;
   if(hit)to=mat(p);
@@ -119,20 +123,20 @@ function lob(J){
   const D=you(to[0],to[1]);q.air.push({i,p:hit?p:null,fx:PL.x,fy:y,fz:PL.z,x:to[0],z:to[1],y:footY(to[0],to[1])+.044,t:0,T:.34+D*.028,h:.5+D*.07,a:Math.random()*6});
   S.whoosh();if(!hit)q.miss=p?'fast':'wide'}
 function fly(J,dt){
-  const q=J.q;if(!q.air.length)return;
+  const q=J.rd;if(!q.air.length)return;
   for(let n=q.air.length-1;n>=0;n--){const a=q.air[n];a.t+=dt/a.T;const k=Math.min(1,a.t);
     O.position.set(a.fx+(a.x-a.fx)*k,a.fy+(a.y-a.fy)*k+Math.sin(k*Math.PI)*a.h,a.fz+(a.z-a.fz)*k);
     if(k<1)O.rotation.set(k*13,a.a+k*5,k*3);else O.rotation.set(0,a.a,0);O.scale.setScalar(1);O.updateMatrix();q.mesh.setMatrixAt(a.i,O.matrix);
     if(k<1)continue;q.air.splice(n,1);S.tap();if(a.p)landed(J,a.p);else lost(J)}
   q.mesh.instanceMatrix.needsUpdate=true}
 function landed(J,p){
-  const q=J.q;p.done=1;p.air=0;q.n++;S.pick();q.last=p;
+  const q=J.rd;p.done=1;p.air=0;q.n++;S.pick();q.last=p;
   // whoever is behind the door has something to say about it, now and then
   if(q.n%2&&q.n<q.doors.length){const l=SD.L('paper','door',null,q.say++%8);if(l)SD.bark({x:p.x,z:p.z,tall:1,stay:1,d:you(p.x,p.z)},l.t,2.6)}
   marks(J)}
-function lost(J){J.q.hedge++;S.splat();HUD.nag(J.q.miss==='fast'?'Too fast. That one\u2019s in the hedge.':'That one\u2019s in the hedge.',1,2)}
+function lost(J){J.rd.hedge++;S.splat();HUD.nag(J.rd.miss==='fast'?'Too fast. That one\u2019s in the hedge.':'That one\u2019s in the hedge.',1,2)}
 function marks(J){
-  const q=J.q;q.next=q.doors.findIndex(p=>!p.done);J.t.length=0;if(q.next<0)return;let n=0;
+  const q=J.rd;q.next=q.doors.findIndex(p=>!p.done);J.t.length=0;if(q.next<0)return;let n=0;
   for(let i=q.next;i<q.doors.length&&n<3;i++){const p=q.doors[i];if(p.done)continue;SD.mark(J,p.x,p.z,n?'':`Door ${i+1}`,{y:2.5,main:n?0:1,r:1.6});n++}}
 
 SD.person('sd_papers',{n:'The Paper Wifie',no:13,met:'Reads it a\u2019 afore ye do.',g:'f',
@@ -155,16 +159,16 @@ SD.kind('paper',{
     if(v===2)return[c.L(0,'low'),c.L(1,'ots',{cut:[.45,'at',door(q)]}),c.L(2,'cu',{cut:heap&&[.5,'at',heap,'[It said rain yesterday as well.]'],tail:.5})];
     return[c.L(0,'ots',{cut:heap&&[.55,'at',heap,'[The Daily Haver. All of it true, she says.]'],tail:.6}),c.L(1,'cu',{cut:[.42,'at',door(p)]}),c.L(2,'two',{cut:[.6,'me']})]},
   // the last word goes over the last paper, lying where it landed
-  close(plan,J){const p=J&&J.q&&J.q.last||plan.doors[plan.doors.length-1],m=mat(p);return SD.at(m[0],m[1],{y:.12,r:2.3,h:1.05,fov:36,dir:[p.nx,p.nz]})},
+  close(plan,J){const p=J&&J.rd&&J.rd.last||plan.doors[plan.doors.length-1],m=mat(p);return SD.at(m[0],m[1],{y:.12,r:2.3,h:1.05,fov:36,dir:[p.nx,p.nz]})},
   begin(J,plan){
     SD.lend();const n=plan.doors.length;
-    J.q={doors:plan.doors.map(p=>({...p})),bag:n+3,used:0,n:0,air:[],next:0,say:Math.floor(Math.random()*8),hedge:0,miss:'',mesh:rolls(n+3),last:null};
-    SD.prop(J,J.q.mesh);J.time=plan.time;J.late='Too late. They\u2019ve read it on their phones.';J.lob=()=>lob(J);marks(J);
+    J.rd={doors:plan.doors.map(p=>({...p})),bag:n+3,used:0,n:0,air:[],next:0,say:Math.floor(Math.random()*8),hedge:0,miss:'',mesh:rolls(n+3),last:null};
+    SD.prop(J,J.rd.mesh);J.time=plan.time;J.late='Too late. They\u2019ve read it on their phones.';J.lob=()=>lob(J);marks(J);
     // the button the thumb throws with, there only when a throw would land (the other one stays the bell); on foot, the letterbox
-    J.near=()=>{const q=J.q;if(q.next<0||q.bag<=0)return null;const p=q.doors.find(o=>!o.done&&!o.air&&you(o.x,o.z)<(BK.on?REACH:4));
+    J.near=()=>{const q=J.rd;if(q.next<0||q.bag<=0)return null;const p=q.doors.find(o=>!o.done&&!o.air&&you(o.x,o.z)<(BK.on?REACH:4));
       return!p?null:BK.on?HUD.touch()&&Math.abs(BK.v)<=FAST?['Throw',J.lob,1]:null:['Through the letterbox',J.lob]}},
   tick(J,dt){
-    const q=J.q,N=q.doors.length;hook.throw=HUD.touch()?null:J.lob;fly(J,dt);J.part=q.n/N;J.line=`${q.n} of ${N} doors, ${q.bag} paper${q.bag===1?'':'s'} left`;
+    const q=J.rd,N=q.doors.length;hook.throw=HUD.touch()?null:J.lob;fly(J,dt);J.part=q.n/N;J.line=`${q.n} of ${N} doors, ${q.bag} paper${q.bag===1?'':'s'} left`;
     if(q.n>=N){hook.throw=null;const sp=J.time,key=q.hedge>1?'hedge':sp>38?'fast':'win'+wins('paper')%2;
       SD.done(J,{pay:Math.min(14,8+Math.floor(Math.max(0,sp)/8)),line:SD.L('paper',key),who:'sd_papers',banner:'Every door'});return}
     if(!q.air.length&&q.bag<N-q.n){SD.fail(J,'Nae papers left. The hedges have got them.');return}
@@ -251,39 +255,57 @@ function barred(P){const o={x:0,y:0,z:0},d={x:0,y:0,z:0};
   return false}
 // metres of it along a tram line: a wheel that meets a rail at a narrow angle is thrown (bump.js), so another way round is better
 let TRAM=null;
-function tracks(P){
-  if(!TRAM||TRAM.map!==W.map){TRAM={map:W.map,l:[]};for(const r of W.map.rails||[])if(r.k==='tram')for(let i=0;i+3<r.l.length;i+=2){const[ax,az,bx,bz]=r.l.slice(i,i+4),l=gap(ax,az,bx,bz);if(l>.1)TRAM.l.push([ax,az,(bx-ax)/l,(bz-az)/l,l])}}
-  if(!TRAM.l.length)return 0;let n=0;
-  for(let i=1;i<P.length;i++){const[x,z]=P[i],[fx,fz]=head(P,i);
-    if(TRAM.l.some(([ax,az,ux,uz,l])=>{const k=(x-ax)*ux+(z-az)*uz;return k>-2&&k<l+2&&Math.abs((z-az)*ux-(x-ax)*uz)<1.7&&Math.abs(fx*uz-fz*ux)<.45}))n+=STEP}
+// (looked up by squares of sixteen metres: a line is asked about at every point, for nine places across the road)
+function tram(){
+  if(TRAM&&TRAM.map===W.map)return TRAM;TRAM={map:W.map,n:0,at:new Map()};
+  for(const r of W.map.rails||[])if(r.k==='tram')for(let i=0;i+3<r.l.length;i+=2){const[ax,az,bx,bz]=r.l.slice(i,i+4),l=gap(ax,az,bx,bz);if(l<=.1)continue;TRAM.n++;
+    const o=[ax,az,(bx-ax)/l,(bz-az)/l,l],seen=new Set();for(let t=0;t<=l+8;t+=8){const q=Math.min(t,l),x=ax+o[2]*q,z=az+o[3]*q;for(const dx of[-3,3])for(const dz of[-3,3])seen.add(Math.floor((x+dx)/16)+','+Math.floor((z+dz)/16))}
+    for(const k of seen)TRAM.at.has(k)?TRAM.at.get(k).push(o):TRAM.at.set(k,[o])}
+  return TRAM}
+// is somebody going this way here riding along between the rails, or about to drift over one?
+function onTrack(x,z,fx,fz){
+  const l=tram().at.get(Math.floor(x/16)+','+Math.floor(z/16));
+  return!!l&&l.some(([ax,az,ux,uz,n])=>{const k=(x-ax)*ux+(z-az)*uz;return k>-2&&k<n+2&&Math.abs((z-az)*ux-(x-ax)*uz)<1.7&&Math.abs(fx*uz-fz*ux)<.45})}
+function tracks(P,off){
+  if(!tram().n)return 0;let n=0;for(let i=1;i<P.length;i++)if(onTrack(...side(P,off,i),...head(P,i)))n+=STEP;
   return n}
 // how steep it is going up, over a few lengths of a bike; and the worst of it
 const climb=(P,i)=>{const a=P[Math.max(0,i-2)],b=P[Math.min(P.length-1,i+2)];return(footY(b[0],b[1])-footY(a[0],a[1]))/(gap(a[0],a[1],b[0],b[1])||1)};
 const steep=P=>{let m=0;for(let i=0;i<P.length;i+=2)m=Math.max(m,climb(P,i));return m};
+// kerbs met on the way (from the road up on to something): each is a bump that costs nearly half your speed, and at a sprint you are over the bars
+const side=(P,off,i)=>{const[x,z]=P[i],[ux,uz]=head(P,i);return[x+uz*off[i],z-ux*off[i]]};
+function kerbs(P,off){const o=[];let was=1,S=0,last=-9;
+  for(let i=1;i<P.length;i++){const a=side(P,off,i-1),b=side(P,off,i);for(let k=1;k<=6;k++){const c=cell(a[0]+(b[0]-a[0])*k/6,a[1]+(b[1]-a[1])*k/6);S+=STEP/6;if(c===0&&was===1&&S-last>1.5){o.push(i);last=S}was=c}}
+  return o}
+// the line to take: on the road, on the left where there is room, clear of walls and railings and of the cars at the kerb
+function lineOf(P){
+  const off=P.map((p,i)=>{const[ux,uz]=head(P,i),at=o=>[p[0]+uz*o,p[1]-ux*o],free=o=>{const[x,z]=at(o);return!solid(x,z,.6)&&!onTrack(x,z,ux,uz)&&!W.cars.some(q=>!q.dyn&&inCar(q,x,z,.5))},L=[1.3,.8,.3,-.3,-.9,2,2.7,-1.6,-2.3,3.4,4.2];
+    const on=L.find(o=>cell(...at(o))===1&&cell(...at(o+.5))===1&&cell(...at(o-.5))===1&&free(o));return on??L.slice(0,5).find(free)??0});
+  for(let t=0;t<3;t++)for(let i=1;i<off.length-1;i++)off[i]=(off[i-1]+off[i]*2+off[i+1])/4;
+  return off}
 function trial(d,rnd,spot){
   const N=net().N;let s=null,sd=16;for(const n of N){if(!n.e.some(e=>d.main&&e[3].n===d.main.n))continue;const q=gap(n.x,n.z,spot.x,spot.z);if(q<sd){sd=q;s=n}}
   if(!s)for(const n of N){const q=gap(n.x,n.z,spot.x,spot.z);if(q<sd&&n.e.length){sd=q;s=n}}
   if(!s)return null;
   const m=d.main&&d.main.n;
   // (where no street in the district goes round in a ring, out to the end of one and back)
-  let P=null,worst=1e9,rail=0;
+  let P=null,worst=1e9,rail=0,off=null,kb=null;
   for(let i=0;i<6&&worst>.1;i++){const c=circuit(s,rnd,520,900,m)||circuit(s,rnd,400,1000,m)||circuit(s,rnd,400,900,m,1);if(!c)break;
-    const R=ridden(c.l);if(R.some(p=>cell(p[0],p[1])===2)||barred(R))continue;const n=tracks(R),k=steep(R)+n*.01;if(k<worst){worst=k;P=R;rail=n}}
+    const R=ridden(c.l);if(R.some(p=>cell(p[0],p[1])===2)||barred(R))continue;const l=lineOf(R),n=tracks(R,l),b=kerbs(R,l),t=R.filter((p,i)=>solid(...side(R,l,i),.45)).length,k=steep(R)+n*.01+b.length*.03+t*.05;if(k<worst){worst=k;P=R;rail=n;off=l;kb=b}}
   if(!P)return null;
   // a gate just after a bend where there is one near, so that the next one always shows you the way
   const B=bends(P),L=P.length-1,g=[];
   for(let k=1;k<GATES;k++){const w=L*k/GATES,b=B.map(i=>i+5).filter(i=>Math.abs(i-w)<L/11&&i<L-14&&(!g.length||i-g[g.length-1]>12)).sort((a,b)=>Math.abs(a-w)-Math.abs(b-w))[0];g.push(Math.round(b??w))}
   g.push(L);
-  // clear of the cars at the kerb, on the left where there is room
-  const off=P.map((p,i)=>{const[ux,uz]=head(P,i);for(const o of[1.3,.8,.3,-.3,-.9]){const x=p[0]+uz*o,z=p[1]-ux*o;if(!W.cars.some(q=>!q.dyn&&inCar(q,x,z,.5)))return o}return 0});
-  for(let t=0;t<3;t++)for(let i=1;i<off.length-1;i++)off[i]=(off[i-1]+off[i]*2+off[i+1])/4;
-  return{P,off,g,rail,len:Math.round(L*STEP),start:P[0],street:d.main&&d.main.n||''}}
+  return{P,off,g,rail,kb,len:Math.round(L*STEP),start:P[0],street:d.main&&d.main.n||''}}
 // when he passes each point: a pace he can keep up on the straight, less of it round a bend and up a hill
 const LEGS=4.2;
-function clock(P,v){
+function clock(P,v,kb=[]){
   const n=P.length,m=new Float32Array(n),t=new Float32Array(n);
   for(let i=0;i<n;i++){const a=head(P,Math.max(1,i-1),1),b=head(P,Math.min(n-2,i+1),1),w=Math.acos(cl(a[0]*b[0]+a[1]*b[1],-1,1));m[i]=Math.min(v,Math.max(2.6,Math.sqrt(2.2*2*STEP/Math.max(w,.02))));
     const g=climb(P,i);if(g>.02){let u=m[i];for(let k=0;k<6;k++)u=(u+LEGS/(.08+.004*u*u+9.8*g))/2;m[i]=Math.min(m[i],Math.max(2.2,u))}}
+  // over a kerb at a jog, as you have to
+  for(const i of kb)m[i]=Math.min(m[i],3.2);
   m[0]=.8;for(let i=1;i<n;i++)m[i]=Math.min(m[i],Math.sqrt(m[i-1]*m[i-1]+2*1.1*STEP));for(let i=n-2;i>=0;i--)m[i]=Math.min(m[i],Math.sqrt(m[i+1]*m[i+1]+2*2.4*STEP));
   for(let i=1;i<n;i++)t[i]=t[i-1]+STEP*2/(m[i]+m[i-1]);return{t,m}}
 
@@ -378,7 +400,7 @@ function rollOut(dt){
   const n=giver('sd_courier');if(n){if(!o.ok)n.hide=true;if(n.p)n.p.g.visible=false}
   const d=you(r.x,r.z),ahead=((r.x-PL.x)*-Math.sin(PL.yaw)+(r.z-PL.z)*-Math.cos(PL.yaw))/(d||1);
   if(o.ok?o.t>1.25:X.job||X.talk||X.shot||d>(PHN?45:70)||o.t>.6&&ahead<.2||o.t>12){getOff();return}
-  if(o.time>.05){o.time-=dt;o.v=r.v;drive({q,time:Math.max(0,o.time)},dt);return}
+  if(o.time>.05){o.time-=dt;o.v=r.v;drive({rd:q,time:Math.max(0,o.time)},dt);return}
   // over the line, straight on, as far as there is road
   o.v=Math.max(0,o.v-2.8*dt);const fx=-Math.sin(r.yaw),fz=-Math.cos(r.yaw);
   if(cell(r.x+fx*1.6,r.z+fz*1.6)===2||solid(r.x+fx*1.2,r.z+fz*1.2,.3))o.v=0;
@@ -398,17 +420,18 @@ if(SD.LIVE!==false)ticks.push(stands);
 /* ---------- the time trial ---------- */
 SD.person('sd_courier',{n:'Skid',no:14,met:'Nae brakes. Nae regrets.',g:'m',
   b:['Male_Adult_12','Male_Adult_07','Male_Adult_02','Male_Adult_13','Male_Adult_06'],s:1});
-const paceNow=()=>6*Math.min(1.3,Math.pow(1.04,wins('sprint')));
+// (a rider who only holds W beats the first pace by about a quarter of the time, and the last one, falls and all, by a tenth)
+const paceNow=()=>6*Math.min(1.18,Math.pow(1.03,wins('sprint')));
 // he rides: where he should be by now, a body on a bike, out round whatever is coming
 function drive(J,dt){
-  const q=J.q,s=SETS.sprint,P=q.P,e=q.go?q.T-Math.max(0,J.time):0,t=q.c.t;while(q.i<P.length-2&&t[q.i+1]<=e)q.i++;
+  const q=J.rd,s=SETS.sprint,P=q.P,e=q.go?q.T-Math.max(0,J.time):0,t=q.c.t;while(q.i<P.length-2&&t[q.i+1]<=e)q.i++;
   const i=q.i,k=cl((e-t[i])/Math.max(.01,t[i+1]-t[i]),0,1);q.s=(i+k)*STEP;const v=q.go?q.c.m[i]+(q.c.m[i+1]-q.c.m[i])*k:0;
   const a=P[i],b=P[i+1],h0=head(P,i),h1=head(P,i+1);let fx=h0[0]+(h1[0]-h0[0])*k,fz=h0[1]+(h1[1]-h0[1])*k;const l=Math.hypot(fx,fz)||1;fx/=l;fz/=l;
   const cx=a[0]+(b[0]-a[0])*k,cz=a[1]+(b[1]-a[1])*k;let want=q.off[i]+(q.off[i+1]-q.off[i])*k;
   const r=q.r;if(you(cx,cz)>(PHN?80:125)){r.x=cx;r.z=cz;q.p.root.visible=s.bike.g.visible=s.bag.visible=false;return}
   for(const c of X.G.traffic||[]){const o=c.on&&c.box;if(!o||Math.abs(o.x-cx)>14||Math.abs(o.z-cz)>14)continue;const dx=o.x-cx,dz=o.z-cz,f=dx*fx+dz*fz,sd=dx*fz-dz*fx;if(f>-3&&f<12&&Math.abs(sd-want)<1.7)want=sd>0?sd-2:sd+2}
   if(!q.go)want=q.off[0];else{const dx=PL.x-cx,dz=PL.z-cz,f=dx*fx+dz*fz,sd=dx*fz-dz*fx;if(f>-1&&f<5&&Math.abs(sd-q.lat)<.9)want=sd>q.lat?sd-1.2:sd+1.2}
-  q.lat+=(cl(want,-3,3)-q.lat)*Math.min(1,dt*2.2);
+  q.lat+=(cl(want,-4.5,4.5)-q.lat)*Math.min(1,dt*2.2);
   const x=cx+fz*q.lat,z=cz-fx*q.lat,yaw=Math.atan2(-fx,-fz),om=q.go?turn(yaw,r.yaw)/Math.max(dt,.004):0;
   r.om+=(cl(om,-2,2)-r.om)*Math.min(1,dt*5);r.x=x;r.z=z;r.yaw=yaw;r.v=v;r.ped=q.go;const yf=footY(x+fx*.5,z+fz*.5),yb=footY(x-fx*.5,z-fz*.5),y=(yf+yb)/2;
   r.y=r.y===undefined||Math.abs(y-r.y)>1?y:r.y+(y-r.y)*Math.min(1,dt*18);r.pitch+=(Math.atan2(yf-yb,1)-r.pitch)*Math.min(1,dt*12);
@@ -421,7 +444,7 @@ function round2(q){
   let b=q.at,m=1e9;for(let i=Math.max(0,q.at-4);i<Math.min(q.P.length,q.at+26);i++){const d=you(q.P[i][0],q.P[i][1]);if(d<26&&d+Math.abs(i-q.at)*.7<m){m=d+Math.abs(i-q.at)*.7;b=i}}
   q.at=b;const last=q.n?q.g[q.n-1]:0;if(q.at<last)q.at=last;if(q.n<q.g.length&&q.at>q.g[q.n]+4)q.at=q.g[q.n]+4;return q.at*STEP}
 function gates(J){
-  const q=J.q;J.t.length=0;const n=q.g.length;
+  const q=J.rd;J.t.length=0;const n=q.g.length;
   for(let i=q.n;i<Math.min(n,q.n+2);i++){const p=q.P[q.g[i]];SD.mark(J,p[0],p[1],i>q.n?'':i===n-1?'The line':`Gate ${i+1}`,{y:2.6,main:i>q.n?0:1,r:6})}
   q.him=SD.mark(J,q.r.x,q.r.z,'Skid',{y:2.3,main:0,r:3})}
 // a gate as you come to it: the arrows, then the line. The one asked for if the way up to it is straight, else the straightest
@@ -437,7 +460,7 @@ SD.kind('sprint',{
     m.p.forEach((p,i)=>{if(i%5===2&&mid(p[0],p[1])){const k=SD.kerb(m,i,rnd()<.5?1:-1);if(k&&own(...k))l.push(k)}});
     if(!l.length)m.p.forEach((p,i)=>{if(i%4===1){const k=SD.kerb(m,i,1)||SD.kerb(m,i,-1);if(k)l.push(k)}});
     let b=null,low=1e9;
-    for(let i=0;i<6&&l.length&&low>0;i++){const q=pickOf(l,rnd),s={x:q[0],z:q[1]},p=trial(d,rnd,s);if(p&&p.rail<low){low=p.rail;b=s}}
+    for(let i=0;i<6&&l.length&&low>6;i++){const q=pickOf(l,rnd),s={x:q[0],z:q[1]},p=trial(d,rnd,s);if(p&&p.rail<low){low=p.rail;b=s}}
     return b},
   plan:trial,
   say(){return SD.LL('sprint','offer'+(wins('sprint')%3))},
@@ -452,8 +475,8 @@ SD.kind('sprint',{
     return[c.L(0,'low',{cut:bike&&[.45,'at',bike,note],tail:.6}),c.L(1,'ots',{cut:[.42,'at',road(0)]}),c.L(2,'cu',{cut:[.6,'me']})]},
   close(){const s=SETS.sprint;return s?SD.at(s.x,s.z,{y:.5,r:2.8,h:.3,fov:38,dir:sideOn(s)}):null},
   begin(J,plan){
-    getOff();SD.lend();dressUp('sprint');const s=SETS.sprint,n=giver('sd_courier'),P=plan.P,c=clock(P,paceNow()),h=head(P,0);
-    const q=J.q={P,off:plan.off,g:plan.g,c,T:c.t[P.length-1],i:0,s:0,lat:plan.off[0],n:0,at:0,st:0,w:0,go:0,split:'',
+    getOff();SD.lend();dressUp('sprint');const s=SETS.sprint,n=giver('sd_courier'),P=plan.P,c=clock(P,paceNow(),plan.kb),h=head(P,0);
+    const q=J.rd={P,off:plan.off,g:plan.g,c,T:c.t[P.length-1],i:0,s:0,lat:plan.off[0],n:0,at:0,st:0,w:0,go:0,split:'',
       r:{x:P[0][0],z:P[0][1],yaw:Math.atan2(-h[0],-h[1]),v:0,om:0,lean:0,steer:0,crank:1,roll:0,pitch:0},p:null,him:null};
     J.time=q.T;J.hold=1;J.late='He\u2019s in. He\u2019s already telling folk.';J.line='Get on the bike';
     const had=LAID&&LAID.plan===plan&&LAID.m;if(had){LAID=null;chalkM.opacity=CHALK}else lift();SD.prop(J,had||chalk(P,plan.g)).castShadow=false;
@@ -462,7 +485,7 @@ SD.kind('sprint',{
     // turned to look along the way you are going, not at where he was standing
     if(!BK.on)PL.yaw=Math.atan2(-(P[3][0]-PL.x),-(P[3][1]-PL.z))},
   tick(J,dt){
-    const q=J.q;if(q.p&&SETS.sprint)drive(J,dt);else if(q.go){const e=q.T-J.time;while(q.i<q.P.length-2&&q.c.t[q.i+1]<=e)q.i++;q.s=q.i*STEP;q.r.x=q.P[q.i][0];q.r.z=q.P[q.i][1]}
+    const q=J.rd;if(q.p&&SETS.sprint)drive(J,dt);else if(q.go){const e=q.T-J.time;while(q.i<q.P.length-2&&q.c.t[q.i+1]<=e)q.i++;q.s=q.i*STEP;q.r.x=q.P[q.i][0];q.r.z=q.P[q.i][1]}
     if(q.him){q.him.x=q.r.x;q.him.z=q.r.z}
     if(q.st===0){q.w+=dt;J.part=.5;J.line='On the bike. On his bell';J.hint=BK.on?'':SD.K('bike','Get on the bike');if(BK.on||q.w>16){q.st=1;q.w=3.2;q.k=9;J.hint=''}return}
     if(q.st===1){q.w-=dt;const k=Math.ceil(q.w);if(k!==q.k&&k>0&&k<4){q.k=k;S.tick()}J.line=['','One','Two','Three'][cl(k,1,3)];
@@ -474,12 +497,12 @@ SD.kind('sprint',{
     if(BK.on&&!keys.ShiftLeft&&PL.st>35&&(q.T-J.time<9||lead<-6))J.hint=HUD.touch()?'Push right up to go harder':SD.K('run','Go harder');
     // a word as one of you goes by the other
     const up=lead>0;if(q.up!==undefined&&up!==q.up&&q.p&&you(q.r.x,q.r.z)<14&&!(q.hush>X.t)){q.hush=X.t+9;say(q.r,SD.L('sprint',up?'passed':'passing'))}q.up=up;
-    const g=q.P[q.g[q.n]];if(you(g[0],g[1])>9)return;
+    const g=q.P[q.g[q.n]];if(you(g[0],g[1])>11)return;
     const e=q.T-J.time,d=q.c.t[q.g[q.n]]-e;q.n++;q.split=`, ${Math.abs(d).toFixed(1)} s ${d>=0?'up':'down'}`;
     if(q.n<n){S.pick();gates(J);return}
     SD.done(J,{pay:Math.min(14,8+Math.floor(Math.max(0,d)/3)),line:SD.L('sprint',d<1.5?'close':'win'+wins('sprint')%2),who:'sd_courier',best:+Math.max(.1,d).toFixed(1),banner:'First tae the line'})},
   end(J,ok){
-    const q=J.q,n=giver('sd_courier');
+    const q=J.rd,n=giver('sd_courier');
     // beaten, he is there at the line to say why; he goes back to his spot by himself
     if(n&&ok&&q){const l=q.P.length-1,e=q.P[l],h=head(q.P,l),a=you(n.x,n.z)>9&&SD.safe(e[0]+h[0]*3,e[1]+h[1]*3,12),s=SETS.sprint;
       // (where the line is right by his stand he is beside his bike already, and must not be put through its front wheel)
