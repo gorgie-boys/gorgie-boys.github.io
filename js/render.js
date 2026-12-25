@@ -4,6 +4,7 @@ import {Sun,SU} from './sun.js';
 import {GLH} from './tile.js';
 import {Steady} from './steady.js';
 import {DIR,LITE,LV,bitmap,load} from './pix.js';
+import {X} from './state.js';
 // one haze for street and skyline: thin close up, blue-grey by the castle, nearly gone by the Pentlands
 THREE.ShaderChunk.fog_fragment=`#ifdef USE_FOG
  float fd_=max(vFogDepth,0.);float fogFactor=.90*(fogDensity<.0004?.2:mix(.42,1.,smoothstep(.0007,.0015,fogDensity)))*(1.-exp(-fd_/4300.))+.26*min(1.,fogDensity/.0017)*(1.-exp(-fd_/900.))*exp(-fd_/2500.);gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor*mix(vec3(1.),vec3(.88,.97,1.12),smoothstep(600.,4000.,fd_)*.7),fogFactor);
@@ -118,6 +119,11 @@ const fs=(f,u)=>new THREE.ShaderMaterial({vertexShader:V,fragmentShader:f,unifor
 const HAND='.02';
 // how the eye and the film behave, one number for each: how far the eye opens in the shade (how eagerly, and at most how many times)
 const SHADE=[.9,3.2];
+// film shots through a long lens: the street behind whoever is speaking goes soft. The width of the lens in metres (.018 is f/2.8 on a 50 mm);
+// 0 takes it back. Nothing nearer than BEHIND metres past the one it is set on is touched, so a head is sharp from nose to nape.
+const LENS=.018,BEHIND=.35;
+// how far off a point is, from its depth; and how wide it is smeared, in parts of the picture's height
+const FAR_=`uniform vec4 foc;uniform vec2 zz;float Zv(float d){return zz.x*zz.y/(zz.y-d*(zz.y-zz.x));}float coc(float d){float z=Zv(d);return min(foc.z,foc.y*max(0.,z-foc.x)/z);}`;
 // the brightest things (cloud, a white van in the sun) go up to white: .07 more, from .76 of white on, so that a sunlit face is left alone
 const WHITE='.07';
 // how dark the corners of the picture go
@@ -156,7 +162,15 @@ export class Finish{
     // the camera meters the scene the way a body-worn one does: slowly, and mostly from the middle
     this.mev=fs(`varying vec2 v;uniform sampler2D t,p;uniform highp sampler2D d;uniform float k;void main(){float s=0.,w=0.;for(int i=0;i<8;i++)for(int j=0;j<8;j++){vec2 u=(vec2(i,j)+.5)/8.;vec2 q=u-.5;float z=texture2D(d,u).x,g=(1.-1.5*dot(q,q))*(1.1-.5*u.y)*step(${HAND},z)*(z<1.?1.:.10);vec3 c=clamp(texture2D(t,u).rgb,0.,6.);s+=log(dot(c,vec3(.25,.65,.1))+.01)*g;w+=g;}gl_FragColor=vec4(mix(texture2D(p,vec2(.5)).r,exp(s/max(w,.001)),k),0.,0.,1.);}`,{t:T(),p:T(),d:T(),k:{value:1}});
     this.E=.3;this.A=1;this.K=.31;this.px4=new Uint16Array(4);this.asked=0;this.ev=[0,1].map(()=>new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,...near}));this.fwd=new THREE.Vector3();this.hot=1;
-    this.mf=fs(`varying vec2 v;uniform sampler2D t,ao,bl;uniform highp sampler2D d;uniform float time,hurt,exposure,lens,asp,hands,bw,grain,edge;uniform vec2 px,vel,tone;
+    // the street behind a face, at half size: first what lies behind the face and nothing else, then that, smeared
+    this.mfa=fs(`varying vec2 v;uniform sampler2D t;uniform highp sampler2D d;uniform vec2 sz,px,jt;${FAR_}
+      void main(){vec3 c=vec3(0.);float w=0.,m=0.;ivec2 mx=ivec2(sz)-1;for(int i=0;i<4;i++){vec2 q=v+(vec2(i&1,i>>1)-.5)*px;float k=coc(texelFetch(d,clamp(ivec2(q*sz+jt),ivec2(0),mx),0).x),s=step(.0004,k);c+=clamp(textureLod(t,q,0.).rgb,0.,12.)*s;w+=s;m+=k*s;}
+       gl_FragColor=w>0.?vec4(c/w,m/w*64.):vec4(0.);}`,{t:T(),d:T(),sz:V2(),px:V2(),jt:V2(),foc:{value:new THREE.Vector4()},zz:V2()});
+    this.mfb=fs(`varying vec2 v;uniform sampler2D t;uniform vec4 foc;uniform float asp;
+      void main(){vec4 c=textureLod(t,v,0.);float R=c.a>0.?c.a/64.:foc.z,w=0.;vec3 s=vec3(0.);
+       for(int i=0;i<${LITE?10:22};i++){float r=sqrt((float(i)+.5)/${LITE?10:22}.)*R,a=float(i)*2.39996;vec4 q=textureLod(t,v+vec2(cos(a)/asp,sin(a))*r,0.);float k=q.a>0.?clamp((q.a/64.-r)/max(foc.w,1e-5)+1.,0.,1.):0.;s+=q.rgb*k;w+=k;}
+       gl_FragColor=w>0.?vec4(s/w,1.):vec4(0.);}`,{t:T(),foc:{value:new THREE.Vector4()},asp:{value:1.6}});
+    this.mf=fs(`varying vec2 v;uniform sampler2D t,ao,bl,df;uniform vec2 sz,jt;${FAR_}uniform highp sampler2D d;uniform float time,hurt,exposure,lens,asp,hands,bw,grain,edge;uniform vec2 px,vel,tone;
       vec3 agx(vec3 c){const mat3 m=mat3(.842479062253094,.0423282422610123,.0423756549057051,.0784335999999992,.878468636469772,.0784336,.0792237451477643,.0791661274605434,.879142973793104);
        c=m*c;c=clamp((log2(max(c,1e-10))+12.47393)/(4.026069+12.47393),0.,1.);vec3 x2=c*c,x4=x2*x2;
        c=15.5*x4*x2-40.14*x4*c+31.96*x4-6.868*x2*c+.4298*x2+.1191*c-.00232;
@@ -170,6 +184,8 @@ export class Finish{
        // turning quickly: a short, even smear, nine looks close together, so an upright edge goes soft and not ragged
        float mb=smoothstep(.0006,.0035,length(vel));if(mb>0.&&hand<.5){vec3 s=c;float w=1.;float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;for(int i=-4;i<=4;i++){vec2 q=u+vel*(float(i)+j)/9.;float k=hands>.5?1.-step(texture2D(d,q).x,${HAND}):1.;s+=min(texture2D(t,q).rgb,vec3(12.))*k;w+=k;}c=mix(c,s/w,mb);}else mb=0.;
        vec3 nb=(texture2D(t,u+vec2(px.x,0.)).rgb+texture2D(t,u-vec2(px.x,0.)).rgb+texture2D(t,u+vec2(0.,px.y)).rgb+texture2D(t,u-vec2(0.,px.y)).rgb)*.25;c=max(c+clamp((c0-nb)*edge*(1.-mb),-.2*(c0+nb),.2*(c0+nb)),0.);
+       // a point is as soft as the points round it say, so that the outline of a head is never cut out
+       if(foc.y>0.){vec4 b=texture2D(df,u);if(b.a>0.){ivec2 i=ivec2(u*sz+jt),mx=ivec2(sz)-1;float k=0.,W=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){float w=(x==0?2.:1.)*(y==0?2.:1.);k+=w*smoothstep(.0006,.0026,coc(texelFetch(d,clamp(i+ivec2(x,y),ivec2(0),mx),0).x));W+=w;}c=mix(c,b.rgb/b.a,k/W);}}
        // the wall's corner shading belongs to the wall, never to the hand in front of it
        c*=mix(1.,texture2D(ao,u).r,.92*(1.-hand));c+=texture2D(bl,u).rgb*.05;c*=exposure*(lens>0.?${COOL}:vec3(1.));vec2 q=v-.5;c*=1.-(lens>0.?${CORNER}*smoothstep(.35,1.25,r2):dot(q,q)*.4);c=agx(c);
        if(lens>0.){float l=dot(c,vec3(.25,.65,.1));c=mix(vec3(l),c,.95);c=mix(c,c*vec3(.995,1.,1.0),1.-l);c*=1.+${WHITE}*smoothstep(.76,.96,l);c=clamp((c-.010)*1.085,0.,1.);
@@ -178,7 +194,7 @@ export class Finish{
        c=mix(c,vec3(dot(c,vec3(.3,.6,.1)))*vec3(1.1,.7,.7),hurt*.5*smoothstep(.1,.7,length(q)));float gl=dot(c,vec3(.3,.6,.1));c+=(h(floor(gl_FragCoord.xy/1.5))-.5)*mix(.020,.007,smoothstep(0.,.6,gl))*(lens>0.?1.:.5)*grain;
        // black and white: hard film, blown skies, a bit of grain
        if(bw>0.){float l=dot(c,vec3(.34,.56,.10));l=clamp((l-.05)*1.16,0.,1.);l=mix(l,l*l*(3.-2.*l),.85);l+=(h(floor(gl_FragCoord.xy/1.7))-.5)*.11*(1.-l*.72);c=mix(c,vec3(clamp(l,0.,1.)),bw);}
-       gl_FragColor=vec4(c,1.);}`,{t:T(),ao:T(),bl:T(),time:{value:0},hurt:{value:0},exposure:{value:1.44},px:V2(),d:T(),lens:{value:.09},asp:{value:1},hands:{value:0},bw:{value:0},tone:{value:new THREE.Vector2(.62,.95)},vel:V2(),grain:{value:1},edge:{value:.1}});
+       gl_FragColor=vec4(c,1.);}`,{t:T(),ao:T(),bl:T(),time:{value:0},hurt:{value:0},exposure:{value:1.44},px:V2(),d:T(),lens:{value:.09},asp:{value:1},hands:{value:0},bw:{value:0},tone:{value:new THREE.Vector2(.62,.95)},vel:V2(),grain:{value:1},edge:{value:.1},df:T(),sz:V2(),jt:V2(),foc:{value:new THREE.Vector4()},zz:V2()});
     // When the picture is drawn smaller than the screen this blows it up along its edges instead of across them (after AMD's FSR 1, MIT):
     // twelve points round the pixel tell which way an edge runs, and the filter is stretched along it.
     this.mfs=fs(`varying vec2 v;uniform sampler2D t;uniform vec2 sz;uniform float time;
@@ -207,6 +223,12 @@ export class Finish{
   // the light version leaves the corner shading out and takes two samples a point
   light(on){this.lite=on;const n=this.st?0:on||LITE?2:4;if(this.a.samples!==n){this.a.samples=n;this.a.dispose()}}
   go(m,t){this.q.material=m;this.r.setRenderTarget(t);this.r.render(this.q,this.c)}
+  // film shots: what is behind the one the lens is set on. True when there is something to blur
+  behind(cam,pic,d){const s=X.shot,f=this.mf.uniforms.foc.value;f.set(0,0,0,0);if(!LENS||!s||!s.look||this.lite||cam.fov>=44||this.mf.uniforms.lens.value<=0)return;
+    let l=s.look;if(typeof l==='function'){const k=Math.max(0,Math.min(1,s.k?s.k():s.t/s.dur));l=l(k*k*(3-2*k))}if(!l||l.length<3)return;const F=Math.max(.4,Math.hypot(l[0]-cam.position.x,l[1]-cam.position.y,l[2]-cam.position.z)),e=Math.max(0,Math.min(1,(44-cam.fov)/12));
+    const y=LENS*e/(4*F*Math.tan(cam.fov*Math.PI/360));if(y<.0012)return;const w=this.w>>1,h=this.h>>1;if(!this.fa)this.fa=[0,1].map(()=>new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,depthBuffer:false}));for(const t of this.fa)t.setSize(w,h);
+    f.set(F+BEHIND,y,.0125,1/h);const j=this.st?[this.st.jx,this.st.jy]:[0,0],a=this.mfa.uniforms,b=this.mfb.uniforms,m=this.mf.uniforms;for(const u of[a,m]){u.sz.value.set(this.w,this.h);u.jt.value.set(...j);u.zz.value.set(cam.near,cam.far)}
+    a.foc.value.copy(f);b.foc.value.copy(f);a.t.value=pic;a.d.value=d;a.px.value.set(1/this.w,1/this.h);this.go(this.mfa,this.fa[0]);b.t.value=this.fa[0].texture;b.asp.value=this.w/this.h;this.go(this.mfb,this.fa[1]);m.df.value=this.fa[1].texture}
   render(scene,cam,vs,vc){this.fetch();const r=this.r,A=this.a,fc=scene.fog&&scene.fog.color;if(fc){if(!this.haze)this.haze=fc.clone();fc.copy(this.haze).multiplyScalar(U.held.value)}const gl=r.getContext(),now=performance.now(),el=Math.min(.2,(now-(this.lt||now))/1e3);this.lt=now;const st=this.st;if(st)st.nudge(this.w,this.h,this.k,cam,vs&&vc);r.setRenderTarget(A);r.clear();
     if(vs){const n=A.samples;gl.depthRange(0,.02);A.samples=0;r.render(vs,vc);A.samples=n;gl.depthRange(0,1)}
     r.render(scene,cam);let u;
@@ -214,7 +236,7 @@ export class Finish{
       u=this.mbl.uniforms;u.t.value=this.ao.texture;u.px.value.set(1/(this.w>>1),1/(this.h>>1));this.go(this.mbl,this.ao2)}
     {const m=this.mev.uniforms;m.t.value=A.texture;m.d.value=A.depthTexture;m.p.value=this.ev[0].texture;m.k.value=this.hot?1:1-Math.exp(-el*1.7);this.go(this.mev,this.ev[1]);this.ev.reverse();this.meter(el)}
     let pic=A.texture;if(st){st.back();pic=st.add((m,t)=>this.go(m,t),this.w,this.h,A,this.lite?this.white:this.ao2.texture,cam,this.movers,this.lite?0:.92)}
-    let src=pic;this.bl.forEach((b,i)=>{const n=this.mdn.uniforms;n.t.value=src;n.px.value.set(.5/b.width,.5/b.height);n.th.value=i?0:1.6;this.go(this.mdn,b);src=b.texture});
+    this.behind(cam,pic,A.depthTexture);let src=pic;this.bl.forEach((b,i)=>{const n=this.mdn.uniforms;n.t.value=src;n.px.value.set(.5/b.width,.5/b.height);n.th.value=i?0:1.6;this.go(this.mdn,b);src=b.texture});
     for(let i=3;i>=0;i--){const n=this.mup.uniforms;n.t.value=src;n.b.value=this.bl[i].texture;n.px.value.set(1/this.bl[i].width,1/this.bl[i].height);this.go(this.mup,this.bu[i]);src=this.bu[i].texture}
     const small=this.k<1&&!st,ow=st?this.W:this.w,oh=st?this.H:this.h;u=this.mf.uniforms;u.d.value=A.depthTexture;u.asp.value=this.w/this.h;u.hands.value=vs?1:0;u.grain.value=small?0:1;u.edge.value=st?.55:small?.24:.1;{const p=this.fwd.clone().add(cam.position).project(cam);if(p.z<1&&Math.hypot(p.x,p.y)<.6&&this.fwd.lengthSq()>0&&u.lens.value>0)u.vel.value.set(p.x*.2,p.y*.2).clampLength(0,.012*(this.blur??1));else u.vel.value.set(0,0);cam.getWorldDirection(this.fwd);this.fwd.multiplyScalar(50)}u.t.value=pic;u.ao.value=this.lite||st?this.white:this.ao2.texture;u.bl.value=src;u.px.value.set(1/ow,1/oh);u.time.value=(performance.now()%1e4)/1e3;{const e=u.exposure,x=e.value;e.value=x*this.A;this.go(this.mf,small?this.f:null);e.value=x}
     if(small){u=this.mfs.uniforms;u.t.value=this.f.texture;u.sz.value.set(this.w,this.h);u.time.value=(performance.now()%1e4)/1e3;this.go(this.mfs,null)}}
