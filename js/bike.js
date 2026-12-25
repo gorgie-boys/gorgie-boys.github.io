@@ -44,7 +44,7 @@ export function ride(dt,keys,look,st){const b=BK,up=keys.KeyW||keys.ArrowUp,br=k
     if(into>0){b.yaw+=sd*Math.min(Math.asin(Math.min(1,into)),4*dt)*(into>.2?.5:1)*Math.sign(b.v||1);b.om*=.6}if(into>.2){bump=Math.abs(b.v)*into;b.v*=Math.pow(1-into*.75,dt*30)}else b.v*=1-Math.min(.3,.5*dt)}
   {const x0=b.x,z0=b.z;scale(b,ox,oz);if(Math.hypot(b.x-x0,b.z-z0)>.004){b.v*=.55;bump=Math.max(bump,.5)}}
   // the ground under both wheels; a hop is on top of that, and comes down at the rate everything does
-  const f=k=>footY(b.x-Math.sin(b.yaw)*k,b.z-Math.cos(b.yaw)*k),yf=f(.5),yb=f(-.5),ny=(yf+yb)/2;let g=b.y-(b.jy||0),land=0;const jolt=Math.abs(ny-g)>.03&&!air?1:0;g+=(ny-g)*Math.min(1,dt*22);
+  const f=k=>footY(b.x-Math.sin(b.yaw)*k,b.z-Math.cos(b.yaw)*k),yf=f(.5),yb=f(-.5),ny=(yf+yb)/2;let g=b.y-(b.jy||0),land=0;const kq=yf+yb-2*f(0),ks=Math.abs(kq)>.045&&!air?Math.sign(kq):0,jolt=ks&&ks!==b.ks?1:0;b.ks=ks;g+=(ny-g)*Math.min(1,dt*22);
   if(air){b.jy+=b.jv*dt-4.905*dt*dt;b.jv-=9.81*dt;if(b.jy<=0){b.jy=0;b.jv=0;land=1}}const rat=b.sett&&av>1.5&&!air?Math.min(1,av/6):0;b.y=g+(b.jy||0)+(rat?Math.sin(b.roll*9.1)*.003*rat:0);
   b.pitch+=(Math.atan2(yf-yb,1)+(air?cl(b.jv*.05,-.1,.14):0)-b.pitch)*Math.min(1,dt*14);b.roll+=b.v*dt/.35;b.rr=(b.rr||0)+(b.skid?0:b.v*dt/.35);b.ped=up&&b.v<max+.5&&!air;if(b.ped)b.crank+=Math.max(1.2,b.v)*dt/.35*.36;
   // A or D turns you as well as the bike, so it stays turned when you let go; hands off, it steers to where you look
