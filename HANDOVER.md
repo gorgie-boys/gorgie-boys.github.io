@@ -1,4 +1,4 @@
-NOT READY: this state of the branch (main release 5 with the round 2 mends on top) has not been played: no game browser came free. No defect is known that stops it; the list is under "TO BE PLAYED".
+NOT READY: this state of the branch (main release 5 with the round 2 mends on top) has not been played: no game browser came free in 25 minutes. No defect is known that stops it; the list is under "TO BE PLAYED".
 
 # HANDOVER: mac/graffiti, several kinds of graffiti (round 2)
 
@@ -46,7 +46,7 @@ New files: none that main does not have. Names for `js/tonight.js`: none to add 
 On this merged state:
 - Plain page: five kinds register, nothing in `PLUG.dead`; seven tags, three stencils and one bubble writing sprayed on stone, brick, harl and shutter; a heart over the bubble writing goes on (+£1); saved, reloaded; no page errors.
 - By reading: the eight places in `paint.js` that `designs.js` changes are each there exactly once; every name the five modules import exists in main's files.
-- NOT run: `gb.py check`, a player run in Gorgie, `?oneheart`, the phone, and the frame time against `?oneheart` (limit 0.5 ms). All five are in one script that stood in the queue for the browser (below).
+- NOT run: `gb.py check`, a player run in Gorgie, `?oneheart`, the phone, and the frame time against `?oneheart` (limit 0.5 ms). All five are in one script that waited 25 minutes for the browser and did not get it (below).
 
 Before release 5 was merged in:
 - Real game, Gorgie, 11:08, one commit or two before the last code: 17 rivals' marks all by hand, no page errors, a tag (2.7 s, +£1), bubble writing (9.8 s, +£6), a heart over it (+£5). `PLUG.dead` empty.
@@ -67,7 +67,7 @@ Open:
 
 ## TO BE PLAYED (one browser, about ten minutes)
 
-`work/graffiti/ship3/run.py` in the team's folder does 1 to 5 and prints as it goes. By hand:
+`work/graffiti/ship3/run.py` in the team's folder does 1 to 5 (but not Murieston Crescent in 3) and prints as it goes; the script itself has never run. By hand:
 1. `?test&d=0_0`: no page errors, `PLUG.dead` empty. The rivals' marks are by hand and can be read.
 2. Unlock: `for(let i=0;i<3;i++)G.SV.hearts.push({st:'T'+i,k:'zz',x:9e3,z:9e3,y:1.5,nx:0,nz:1,sz:1.5});G.SV.own.stencil=1;G.SV.done.derby=1`. Tag, stencil and bubble writing on Wheatfield Terrace.
 3. Piece: `G.look(-265.99,-46.53,.5066,0)`, can out: no chalk plan, and F says it wants a bare wall. Hold D until a plan shows; four holds of F; step back 8 m: it must read HEARTS.
