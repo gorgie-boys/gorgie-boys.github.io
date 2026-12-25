@@ -55,6 +55,8 @@ def pack():
     for f in os.listdir(D):
         if f.endswith('.mp3'):os.remove(D+'/'+f)
     for who,c in G['clips'].items():
+        c=[k for k in c if J['clips'][f'{who}.{k}'].get('file',1)<2]# the others are in the .m4a files of tools/voices_mac.py
+        if not c:continue
         n=int(PIP*SR);p=np.arange(90)/SR;x=[np.zeros(n-45),.6*np.sin(2*np.pi*1800*(p-45/SR)+np.pi/2)*np.hanning(90),np.zeros(int(.3*SR))];at=sum(map(len,x));m=[None]*max(map(int,c));t=0
         for k in c:
             y,sr=sf.read(f'{KIT}/clips/{who}.{k}.wav');assert sr==SR and y.ndim==1;y=finish(y);m[int(k)-1]=[round(at/SR-.015,3),round(len(y)/SR+.03,3)];x+=[y,np.zeros(int(GAP*SR))];at+=len(y)+int(GAP*SR);t+=len(y)/SR
@@ -74,7 +76,7 @@ def pack():
             la,lo=tales[o.split('_')[1]];X=(lo+3.2335)*62370;Z=-(la-55.9385)*110574
             for k,d in I.items():
                 if abs(X-d['o'][0]-30)<=445 and abs(Z-d['o'][1])<=325:add(k,who1(o))
-    json.dump({'rate':SR,'pip':PIP,'packs':packs,'at':A,'after':AFTER},open(D+'/map.json','w'),separators=(',',':'));print('together',whole,'bytes; districts',A)
+    more=json.load(open(D+'/map.json')).get('more') if os.path.exists(D+'/map.json') else None;json.dump({'rate':SR,'pip':PIP,'packs':packs,**({'more':more} if more else {}),'at':A,'after':AFTER},open(D+'/map.json','w'),separators=(',',':'));print('together',whole,'bytes; districts',A)
     q=D+'/CREDITS.md';s=open(q,encoding='utf-8').read();a,b='<!-- speakers: written by tools/voices.py -->\n','<!-- end of speakers -->'
     if a in s:
         l=['| In `snd/voice/` | Who speaks | Clips | Recording | Licence |','|---|---|---|---|---|']+[f"| {f} | {P['who']} | {n}, {t:.0f} s | [{P['source']}]({P['url']}) | {P['licence']} |" for f,n,t,P in rows]

@@ -74,8 +74,13 @@ function post(tx,tz){for(const[back,rm,sl]of[[1,14,.3],[0,R,.3],[0,R,.62],[0,70,
 // and a door, the other before the iron gate of a tomb. These two are put by hand: a post on this spot, facing this way (city metres, then the way it faces).
 // Gladstone's Land: against the plain front of its forestair, beside the arcade. Old Calton: on the grass at the corner of the soldiers' memorial, clear of the tomb's gate
 const HAND={'gladstones-land':[2481.84,-1201.68,.3746,.9272],'old-calton':[2951.58,-1657.81,-.55,-.835]};
+// The Hearts memorial at Haymarket has a bronze tablet of its own on two of its sides. Nothing is put up in front of it: those two are what you read.
+// The middle of the memorial and the way the first tablet faces (city metres, from memorial.js), how far out from the middle they are, and how high up the words are
+const OWN={'hearts-memorial':[1060.48,-860.82,.7771,-.6293,.97,1.8]};
 function place(){try{for(const n of G.JB.npcs)if(isFinite(n.x)&&isFinite(n.z))STAND.push(n)}catch(e){}
-  for(const q of LORE){const tx=q[4]-TILE.o[0],tz=q[5]-TILE.o[1];if(!inCore(tx,tz,-12)||TILE.k!=='castle'&&inCastle(tx,tz)>0)continue;let p=null;const h=HAND[q[0]];if(h){const x=h[0]-TILE.o[0],z=h[1]-TILE.o[1];if(level(x,z,.62)&&!busy(x,z)){const g=footY(x,z);p={x,y:g+1.3,z,nx:h[2],nz:h[3],F:{o:[x,g+1.3,z],r:[h[3],0,-h[2]],u:[0,1,0],n:[h[2],0,h[3]]},post:1,g}}}
+  for(const q of LORE){const tx=q[4]-TILE.o[0],tz=q[5]-TILE.o[1];if(!inCore(tx,tz,-12)||TILE.k!=='castle'&&inCastle(tx,tz)>0)continue;
+    const w=OWN[q[0]];if(w){for(const k of[1,-1]){const nx=w[2]*k,nz=w[3]*k,x=w[0]-TILE.o[0]+nx*w[4],z=w[1]-TILE.o[1]+nz*w[4];PQ.push({x,y:footY(x+nx*1.2,z+nz*1.2)+w[5],z,nx,nz,post:0,own:k,q,id:q[0],moved:w[4]})}continue}
+    let p=null;const h=HAND[q[0]];if(h){const x=h[0]-TILE.o[0],z=h[1]-TILE.o[1];if(level(x,z,.62)&&!busy(x,z)){const g=footY(x,z);p={x,y:g+1.3,z,nx:h[2],nz:h[3],F:{o:[x,g+1.3,z],r:[h[3],0,-h[2]],u:[0,1,0],n:[h[2],0,h[3]]},post:1,g}}}
     // what would be drawn if you stood there: the near copy of everything, not its far stand-in
     try{lod(V3.set(tx,footY(tx,tz)+1.7,tz),false,true)}catch(e){}aim(tx,tz,R+5);
     if(!p&&q[6][0]==='w'){const no=[];let n=0;for(const c of walls(tx,tz)){if(n>15||looks>300)break;if(no.some(o=>o.s===c.s&&Math.abs(o.u-c.u)<.75)||parked(c.x+c.s.nx,c.z+c.s.nz))continue;n++;const k=eye?wallOK(c):null;
@@ -104,9 +109,11 @@ function oval(F,rn,rx,ry,col,dbl){const n=18,t=.014,ix=rx-.017,iy=ry-.017,d=col.
 function shape(p,i){let s=i*7919+13;const rn=()=>(s=(s*16807)%2147483647)/2147483647,F=p.F,k=p.q[6][1];
   if(p.post){const y0=p.g-p.y-.3;edge(F,-.03,.03,y0,.07,-.075,-.012,IRON);face(F,-.03,.03,y0,.07,-.012,IRON);back(F,-.03,.03,y0,.07,-.075,IRON)}
   if(k==='b')tablet(F,rn,p.post,BRONZE,WORN);else if(p.post)tablet(F,rn,1,k==='m'?MAROON:BLUE,CREAM);else oval(F,rn,.225,k==='m'?.17:.225,k==='m'?MAROON:BLUE,0)}
-function build(){if(!PQ.length)return;PQ.forEach(shape);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(VP,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(VN,3));g.setAttribute('color',new THREE.Float32BufferAttribute(VC,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(VP.length/3*2),2));g.setIndex(VI);g.computeBoundingSphere();g.computeBoundingBox();
+function build(){if(!PQ.length)return;PQ.forEach((p,i)=>p.own||shape(p,i));const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(VP,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(VN,3));g.setAttribute('color',new THREE.Float32BufferAttribute(VC,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(VP.length/3*2),2));g.setIndex(VI);g.computeBoundingSphere();g.computeBoundingBox();
   const m=new THREE.Mesh(g,MAT.paint);m.name='lore';m.receiveShadow=true;m.castShadow=false;m.matrixAutoUpdate=false;m.userData.noocc=1;G.scene.add(m);G.loreMesh=m;VP.length=VN.length=VC.length=VI.length=0}
 /* ---------- reading one ---------- */
+// lore.js is typed with a plain apostrophe and a hyphen in scores and dates; on the plaque they are printed like every other word of the game
+const neat=s=>s.replace(/'/g,'\u2019').replace(/(\d)-(\d)/g,'$1\u2013$2');
 const CSS=`#lore{position:absolute;left:50%;bottom:calc(150*var(--u));width:min(88vw,calc(660*var(--u)));transform:translateX(-50%);display:none}#lore.on{display:block}
 #lore b{display:block;width:max-content;max-width:100%;background:var(--o);color:#fff;font-size:calc(42*var(--u));line-height:.95;letter-spacing:-.045em;padding:calc(8*var(--u)) calc(18*var(--u)) calc(12*var(--u))}
 #lore span{display:flex;width:max-content;max-width:100%}#lore i,#lore em{font-style:normal;font-size:calc(17*var(--u));padding:calc(4*var(--u)) calc(18*var(--u)) calc(5*var(--u));background:var(--k);color:#fff1cf}#lore em{background:#fff;color:#000}#lore em:empty{display:none}
@@ -120,7 +127,7 @@ function card(){const s=document.createElement('style');s.textContent=CSS;docume
   const stop=(e,all)=>{if(!on||performance.now()-tOn<250)return;shut();if(all||e.target.closest&&e.target.closest('b[data-k]')){e.stopImmediatePropagation();e.preventDefault()}};addEventListener('mousedown',e=>stop(e,1),true);addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')stop(e)},true)}
 // the first reading of each counts: a pound, as a thank-you
 function read(p){const t=performance.now();if(on){if(t-tOn>250)shut();return}if(t-tOff<250||!el)return;const q=p.q,L=read9(),first=!L[q[0]];on=p;tOn=t;sx=PL.x;sz=PL.z;if(first){L[q[0]]=1;SV.quid+=1;save();S.coin()}else S.pick();
-  el.children[0].textContent=q[1];const r=el.children[1].children;r[0].textContent=q[2];r[1].textContent=(first?'+\u00a31  ':'')+tally();el.children[2].textContent=q[3];el.className='';void el.offsetWidth;el.className='on'}
+  el.children[0].textContent=neat(q[1]);const r=el.children[1].children;r[0].textContent=neat(q[2]);r[1].textContent=(first?'+\u00a31  ':'')+tally();el.children[2].textContent=neat(q[3]);el.className='';void el.offsetWidth;el.className='on'}
 export function shut(){if(!on)return;on=null;tOff=performance.now();el.className=''}
 // the one you are standing in front of and looking at
 function facing(){if(on||W.room||BK.on||PL.down>0||X.shot||X.talk||X.intro||!PQ.length||fans.some(f=>f.state==='chase'&&f.tg===PL&&f.d<9))return null;const e=X.cam.matrixWorld.elements;let best=null,bd=1e9;
@@ -131,6 +138,6 @@ export function pick(o){if(on)return AWAY;const p=facing();return p&&(!o||p.d<2.
 export function tick(){if(on&&(!X.on||PL.down>0||HUD.talking()||X.shot||X.intro||W.room||Math.hypot(PL.x-on.x,PL.z-on.z)>7||Math.hypot(PL.x-sx,PL.z-sz)>2.5||performance.now()-tOn>45000))shut()}
 /* ---------- the big map: the ones you have read by name, the ones you have not as a faint mark when you are within 150 m ---------- */
 function marks(add,labs){for(let i=labs.length-1;i>=0;i--)if(/^lore/.test(labs[i].k)){labs[i].e.remove();labs.splice(i,1)}const L=read9();
-  for(const p of PQ){const f=L[p.id];if(!f&&Math.hypot(p.x-PL.x,p.z-PL.z)>150)continue;const l=add(f?p.q[1]:'?',p.x,p.z,2.2,f?'lore':'lore un',f?96:60);if(!f)l.e.style.pointerEvents='none'}}
+  for(const p of PQ){if(p.own<0)continue;const f=L[p.id];if(!f&&Math.hypot(p.x-PL.x,p.z-PL.z)>150)continue;const l=add(f?neat(p.q[1]):'?',p.x,p.z,2.2,f?'lore':'lore un',f?96:60);if(!f)l.e.style.pointerEvents='none'}}
 export function init(g){G=g;const hid=[],t0=performance.now();try{G.scene.traverse(o=>{if((o.isSkinnedMesh||o.userData.dyn)&&o.visible){o.visible=false;hid.push(o)}});eyes();place();RT.dispose();DM.dispose()}catch(e){console.error(e)}aim(0,0,0);ALL.length=0;for(const o of hid)o.visible=true;build();card();G.loreStat={ms:Math.round(performance.now()-t0),looks,eye};G.lore=()=>tally()+'. ';G.loreMarks=marks;
   G.loreList=()=>PQ.map(p=>({id:p.id,x:+p.x.toFixed(2),y:+p.y.toFixed(2),z:+p.z.toFixed(2),nx:+p.nx.toFixed(3),nz:+p.nz.toFixed(3),post:p.post,moved:+p.moved.toFixed(1)}));G.loreMiss=MISS;G.loreRead=i=>read(PQ[i]);G.loreShut=shut;G.loreOpen=()=>on&&on.id}
