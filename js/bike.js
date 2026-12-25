@@ -37,7 +37,7 @@ export function ride(dt,keys,look,st){const b=BK,up=(keys.KeyW||keys.ArrowUp)&&!
   b.bk=(b.bk||0)+((br&&!air?1:0)-(b.bk||0))*Math.min(1,dt*10);if(br&&!air)a-=b.v>.3?BRK*b.bk:(b.hs>.35&&b.v>-1.4?2:0);b.v+=a*dt;if(br&&!air&&b.hs<=.35&&Math.abs(b.v)<=.3)b.v=0;if(!br&&b.v<0)b.v=Math.min(0,b.v+4*dt);if(!up&&!br&&Math.abs(b.v)<.15)b.v=0;b.v=cl(b.v,-1.6,17);b.skid=b.bk>.8&&b.v>4.5?1:0;b.brk=br?1:0;
   b.ac=(b.ac||0)+((b.v-v0)/Math.max(dt,.001)-(b.ac||0))*Math.min(1,dt*4);
   let d=(look-b.yaw+Math.PI*9)%(Math.PI*2)-Math.PI;const key=keys.ax??((keys.KeyA?1:0)-(keys.KeyD?1:0)),av=Math.abs(b.v),lim=Math.min(av/RMIN,GRIP*(1-.3*(b.bk||0))/Math.max(av,.1));
-  const want=air?b.om||0:cl(key?key*lim:Math.abs(d)<.02?0:d*3.4,-lim,lim)*(b.v<-.1?-1:1);b.om=(b.om||0)+(want-(b.om||0))*Math.min(1,dt*9/(1+av*.12));b.yaw+=b.om*dt*(b.skid?1.35:1);
+  const want=air?b.om||0:cl(key?key*lim:Math.abs(d)<.02||b.v<-.1?0:d*3.4,-lim,lim)*(b.v<-.1?-1:1);b.om=(b.om||0)+(want-(b.om||0))*Math.min(1,dt*9/(1+av*.12));b.yaw+=b.om*dt*(b.skid?1.35:1);
   const L=-Math.atan((b.om+want)*.5*b.v/9.8)*.92;b.lean+=(L-b.lean)*Math.min(1,dt*8);b.steer+=((av<.3?cl(key?key*.45:d*.5,-.45,.45):cl(Math.atan(1.05*b.om/Math.max(av,.3)),-.7,.7))+(b.sett&&av>1.5?Math.sin(b.roll*7.3)*.012:0)-b.steer)*Math.min(1,dt*9);
   if(inside(b.x,b.z)){const o=outOf(b.x,b.z,.5);if(o){b.x=o.x;b.z=o.z;b.v=0}}const ox=b.x,oz=b.z,sy=Math.sin(b.yaw),cy=Math.cos(b.yaw),nose=inside(ox-sy*.62,oz-cy*.62),N=Math.max(1,Math.ceil(Math.abs(b.v)*dt/.2)),st_=b.v*dt/N;let px=0,pz=0;
   // in short steps, both wheels out of whatever is in the way, and neither of them into a house
