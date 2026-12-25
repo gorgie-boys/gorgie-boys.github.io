@@ -32,7 +32,9 @@ function pick(px,py){const r=V(px/innerWidth*2-1,1-py/innerHeight*2,.5).unprojec
 function pose(t){const tilt=.60+.32*cl((t.d-95)/900,0,1),y=G0(t.x,t.z)+Math.sin(tilt)*t.d,b=Math.cos(tilt)*t.d;return{p:V(t.x+Math.sin(t.y)*b,y,t.z+Math.cos(t.y)*b),r:[-tilt,t.y]}}
 // the marks for you, your job and your own pin
 function relabel(){G.loreMarks&&G.loreMarks(add,labs);for(let i=labs.length-1;i>=0;i--)if(labs[i].k==='job'||labs[i].k==='me'){labs[i].e.remove();labs.splice(i,1)}
-  for(const t of C.targets()){const l=add(t.label+(t.title&&!t.done?`: ${t.title}`:''),t.x,t.z,3,'job',t.done?700:800);if(t.done)l.e.classList.add('dn')}for(const[x,z,n]of dots()){const l=add(n,x,z,2,'job',1900);l.e.firstChild.style.cssText='background:#4b9dff;color:#000';l.e.style.pointerEvents='none'}add('You',C.PL.x,C.PL.z,2,'me',2000);G.pubMarks&&G.pubMarks(add,labs)}
+  for(const t of C.targets()){const l=add(t.label+(t.title&&!t.done?`: ${t.title}`:''),t.x,t.z,3,'job',t.done?700:800);if(t.done)l.e.classList.add('dn')}for(const[x,z,n]of dots()){const l=add(n,x,z,2,'job',1900);l.e.firstChild.style.cssText='background:#4b9dff;color:#000';l.e.style.pointerEvents='none'}add('You',C.PL.x,C.PL.z,2,'me',2000);G.pubMarks&&G.pubMarks(add,labs);
+  // every pub with a door that opens, been in or not; a press on one gives its name
+  if(G.pubList)for(const p of G.pubList()){if(p.shut)continue;const o=labs.find(l=>/^pub/.test(l.k)&&Math.abs(l.x-p.x)+Math.abs(l.z-p.z)<1)||add('',p.x,p.z,1,'pub by',140);o.t=p.name}}
 export function open(m=''){if(M.on)return;M.on=true;mode=m;unpick();const PL=C.PL;S.whoosh?.();goal={x:PL.x*.6+60,z:PL.z*.6,d:680,y:-1.15};bound();T={...goal};
   const cs=G.csm;save={fog:G.scene.fog.density,exp:G.fin.mf.uniforms.exposure.value,env:G.scene.environmentIntensity,near:cam.near,fov:cam.fov};
   fly={t:0,d:1.5,a:{p:cam.position.clone(),r:[cam.rotation.x,cam.rotation.y]},up:1};el.style.display='block';document.querySelector('#ui').classList.add('mapup');C.hud(false);roads();document.exitPointerLock?.();
