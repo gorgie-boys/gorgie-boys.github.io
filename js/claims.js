@@ -8,7 +8,7 @@ import {SV,save,inPlace,total,FIFTY} from './save.js';
 import {PLACES,ONCE} from './lines.js';
 import {banner,toast,nag,talking} from './hud.js';
 import {Fan,Flow,streetAt,clear,on,pan} from './crew.js';
-export const listen={heart(){return false},done(){},first(){}};
+export const listen={heart(){return false},done(){},first(){},fifty(){}};
 export const count=()=>Object.keys(X.claims).length;
 // walls nobody with any sense would paint
 export function refuse(s){if(s.keep)return ONCE[s.keep]?ONCE[s.keep][1]:null;const b=houseOf(s);if(!b)return null;if(b.t==='cathedral'||/church|chapel|kirk/i.test((b.t||'')+' '+(b.n||'')))return ONCE.kirk[1];return null}
@@ -45,10 +45,20 @@ function whole(){const f=PLACES[TILE.k],o=once(),a='whole_'+TILE.k,again=o[a];X.
 const TOPS=[['hibs','easter-road','The pitch'],['celtic','arthurs-seat','The top of the hill']];
 function tops(){for(const[j,k,st]of TOPS)if(SV.done[j]&&!SV.hearts.some(h=>h.k===k&&h.top)){SV.hearts.push({st,k,x:0,z:0,y:-99,nx:0,nz:0,top:1});save()}}
 // nobody talking, no film, no job, no can in your hand: a second or two of peace, and then what there is to say about the count is said
-let look=0;
+let look=0,seen=0,word=0;
+const TENS={10:'Ten hearts. Forty tae go.',20:'Twenty hearts. Thirty tae go.',30:'Thirty hearts. Twenty tae go.',40:'Forty hearts. Ten tae go.'};
+// the end of what Shug asked for in the first scene. Seen once (SV.once.fifty); listen.fifty is there for a film to hang on
+function fifty(){once().fifty=1;save();word=9;S.good(1);S.cheer(1);S.swell(1,9);banner('Fifty hearts','Two hunner and fifty days. That\u2019s every yin.',6);
+  import('./jobs.js').then(j=>j.confetti(600)).catch(()=>{});listen.fifty&&listen.fifty()}
+const SHUG=['Fifty. A heart for every five days, like I said.','I asked ye if ye were up for it. Daft question.'];
+function shug(){import('./jobs.js').then(j=>j.talk('shug','fifty',SHUG.map((t,i)=>({who:'Big Shug',t,id:'fifty_'+i})),{far:1})).catch(()=>{})}
 function tell(dt){hold-=dt;if(X.job||X.again||X.quiet||X.talk||X.shot||X.stage||X.intro||X.chased||X.leaving||X.sten||PL.on||PL.down>0||!X.on||talking()){calm=0;return}
   calm+=dt;if((look-=dt)>0)return;look=.5;tops();
-  if(once()['due_'+TILE.k]&&calm>2.6&&count()>=X.win)whole()}
+  const o=once();if(o['due_'+TILE.k]&&calm>2.6&&count()>=X.win){whole();return}
+  if(word&&(word-=.5)<=0){word=0;if(calm>2)shug();else word=2;return}
+  // a save that had its ten or twenty before anybody was counting is not told so now; fifty it is told, for nobody ever was
+  const n=total();if(n>=FIFTY){if(!o.fifty&&calm>3&&hold<0)fifty();return}
+  const m=Math.floor(n/10)*10;if(m&&!o['n'+m]&&(!seen||hold<0)){for(let i=10;i<=m;i+=10)o['n'+i]=1;save();if(seen)toast(TENS[m])}seen=1}
 // how many streets this part of town is worth
 export function wanted(roads,core){const f=PLACES[TILE.k];if(TILE.k==='arthurs-seat')return 0;/* its one heart is the big one on the grass */if(f)return f[1];const nm=new Set();for(const r of roads)if(r.n&&!/service|motorway/.test(r.c)){const i=(r.l.length>>2)*2;if(r.l[i]>core[0]&&r.l[i]<core[1]&&r.l[i+1]>core[2]&&r.l[i+1]<core[3])nm.add(r.n)}return Math.max(1,Math.min(6,Math.round(nm.size*.5)))}
 // A drawn heart is kept as 160 dabs at most. On a big one those lie so far apart that it came back as rows of spots: here are the dabs in between,
