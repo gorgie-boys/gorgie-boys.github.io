@@ -14,10 +14,10 @@ import {still} from './cull.js';
 import * as S from './sound.js';
 import * as SELF from './fest.js';
 
-// The packages that are switched on. It starts empty; only whoever puts the festival together adds an id to it.
+// The packages that are switched on.
 // ids: 'acts1', 'acts2', 'dress', 'flyer', 'play'. To try one before it is on: ?packs=flyer,dress or ?packs=all in the address.
 // ?fest=flyer loads that one and nothing else, whatever is switched on: that is how to see what one of them costs.
-export const ON = [];
+export const ON = ['acts1', 'acts2', 'dress', 'flyer', 'play'];
 const PACKS = {acts1: 'festacts1', acts2: 'festacts2', dress: 'festdress', flyer: 'festflyer', play: 'festplay'};
 const QS = new URLSearchParams(location.search), TEST = QS.has('test'), MARK = QS.has('festmark');
 const names = k => (QS.get(k) || '').split(',').filter(Boolean), asked = names('packs'), only = QS.has('fest') ? names('fest') : null;
@@ -452,6 +452,25 @@ function build(q) {
     if (def.hat && !q.bare) { const t = a.yaw + .75, e = Math.max(.5, a.r - .6); a.hat = hat(a, a.x + Math.sin(t) * e, a.z + Math.cos(t) * e); }
   } catch (e) { warn('the ring of ' + q.kind, e); }
   call(def, 'make', a);
+  if (a.ring) aside(a);
+}
+// nobody in a ring stands in a table or an easel that the act has put down: they move round a little, or are left out
+function aside(a) {
+  const box = (x, z) => W.cars.some(c => { if (c.dyn) return false; const dx = x - c.x, dz = z - c.z; return Math.abs(dx * c.ux + dz * c.uz) < c.l + .14 && Math.abs(dz * c.ux - dx * c.uz) < c.w + .14; });
+  const q = a.ring.q;
+  for (let i = q.length - 1; i >= 0; i--) {
+    const s = q[i];
+    if (!box(s.x, s.z)) continue;
+    const t = Math.atan2(s.x - a.x, s.z - a.z), d = Math.hypot(s.x - a.x, s.z - a.z);
+    const k = [.2, -.2, .4, -.4, .6, -.6].find(k => {
+      const x = a.x + Math.sin(t + k) * d, z = a.z + Math.cos(t + k) * d;
+      return !box(x, z) && okCell(x, z) && !keepOff(x, z) && unmoved(x, z, .24) && !q.some(o => o !== s && Math.hypot(o.x - x, o.z - z) < .55);
+    });
+    if (k !== undefined) { s.x = a.x + Math.sin(t + k) * d; s.z = a.z + Math.cos(t + k) * d; s.yaw = t + k + Math.PI; continue; }
+    q.splice(i, 1);
+    const l = a.place && a.place.spots, j = l ? l.indexOf(s) : -1;
+    if (j >= 0) l.splice(j, 1);
+  }
 }
 // the nearest thing of ours that can be used from where the player stands
 function reach() {
