@@ -1,4 +1,4 @@
-NOT READY: nothing to merge. All five changes of round 1 were taken out again, because nobody has seen them in the game; the game files here are the same as main's (69ec5fc).
+NOT READY: nothing to merge. All five changes of round 1 were taken out again, because nobody has seen them in the game; the game files here are the same as main's (f1a1590).
 
 # HANDOVER: mac/qa, the look of the city (round 1, 25 December)
 
@@ -18,12 +18,12 @@ Verdict on each: NOT PROVEN. That is not "proved wrong": each was seen on a plai
 | river-water: dark green-brown, no mirrored clouds | a4a08ff | 94c2e1e | js/world.js | Clouds and navy blue gone | The likeliest to be wrong. With the sun behind you it reads as mossy ground. The open sea uses the same material |
 | tram-glass: seats, passengers and the street through the windows | 1a9b846 | 97d2215 | js/tram.js | Plainly better than the black stripe | Passengers near the eye are plain ovals. Cost 0.27 to 0.83 ms a picture on the computer: the limit of 0.5 is not settled |
 
-To bring one back: `git revert <the commit in "taken out by">`. Each of the five goes onto this branch by itself (tried with `git apply --check`).
+To bring one back: `git revert <the commit in "taken out by">`. Tried on top of main f1a1590: each of the five comes back by itself without a conflict, and so do all five together in the order of the table.
 
 ## Checked for this push
 
-- The branch holds the latest main (69ec5fc). `git diff origin/main` shows only this file and `handover/qa/`.
-- NOT run for this push: the load check of the game, a player in 0_0, the phone build. The one game browser was taken and eight other runs stood ahead in the queue; stopped after 6 minutes. No file the game uses differs from main, so such a run would test main, not this branch.
+- The branch holds the latest main (f1a1590, put online at 06:22). `git diff origin/main` shows only this file and `handover/qa/`.
+- NOT run for this push: the load check of the game, a player in 0_0, the phone build. The one game browser was taken and eight other runs stood ahead in the queue; the wait was ended after 6 minutes. No file the game uses differs from main, so such a run would test main, not this branch.
 - No before and after pictures are here: no change is left to show, and no picture of any of the five in the game exists.
 
 ## TO BE PLAYED (before any of the five comes back)
@@ -52,4 +52,4 @@ The team's scripts for all this are written but have never run: `verify1_run.py`
 
 Found besides, already in main: a building near a district's edge can wear another stone when the next district is loaded (its seed is its place in that district's list). Worked out from the data, not seen in the game.
 
-Speed of main in the twelve districts: `handover/qa/SPEED.md`. Mean 9.3 ms to draw a picture; the slowest view is George Square, 18.1.
+Speed in the twelve districts: `handover/qa/SPEED.md` (main as it was at 01:30, 960 by 600). Mean 9.3 ms to draw a picture; the slowest view is George Square, 18.1. Later in the night Princes Street at 1280 by 800, on a very busy Mac, took 23 to 35 ms.

@@ -1,10 +1,12 @@
 # Speed of the twelve districts
 
 Taken from the scan of main at commit 25c80a3 (25 December, 01:28 to 01:33 Eastern), 960 by 600, full build, on a Mac's own graphics chip.
-The game files of this branch are the same as main's today (main has since changed only credits.html, files.json and a note), so these are also its numbers. Nothing was timed again this round.
+Main has changed since (f1a1590, 34 mends in 25 modules, among them js/world.js, js/tram.js and js/traffic.js), and this team has not timed it again. The lead compared old and new main on Princes Street and found the new one not slower.
 
 **What a number is.** Milliseconds to DRAW one picture: the better of two readings of eight pictures each, the game standing still. It leaves out moving the people and traffic (the game step), so a real frame costs more.
-60 pictures a second allows 16.7 ms for both together. Each number is one visit, on a Mac that was doing other work: differences of 2 to 4 ms between two views may be chance. A larger screen costs more than 960 by 600. No phone was timed.
+60 pictures a second allows 16.7 ms for both together. Each number is one visit, on a Mac that was doing other work: differences of 2 to 4 ms between two views may be chance. No phone was timed.
+
+**A larger picture on a busy Mac is far slower.** The lead's readings on Princes Street later the same night, at 1280 by 800 with many other jobs running: 23 to 35 ms to draw and mostly 4 to 8 ms for the game step, old main and new alike. So the figures below rank the views; they do not prove 60 pictures a second.
 
 ## The four timed views of each district
 
