@@ -10,6 +10,7 @@ import {unseen} from './folk.js';
 import * as RV from './rivals.js';
 import {ready} from './people.js';
 import {who,npcs} from './jobs.js';
+import {WHO} from './lines.js';
 import {playing} from './scenes.js';
 import * as P from './paint.js';
 import * as S from './sound.js';
@@ -104,8 +105,8 @@ function pavement(a,b){
 /* ---------- a mate, cornered ---------- */
 SD.person('sd_gav',{n:'Wee Gav',no:20,met:'Quick mooth. Slow feet.',g:'m',s:.95,b:['Male_Adult_02','Male_Adult_07','Male_Adult_12','Male_Adult_09']});
 const GAV=['Male_Adult_02','Male_Adult_07','Male_Adult_12','Male_Adult_09','Male_Adult_16','Male_Adult_01'];
-// not Rab's face, and from now on nobody's in the street
-const gavFace=()=>{const a=(who('sd_scarf')||{}).body,b=GAV.find(b=>ready(b)&&b!==a)||GAV.find(ready);if(b)mine(b);return b};
+// not Rab's face, the same one every time you meet him, and from now on nobody's in the street
+const gavFace=()=>{const w=WHO.sd_gav,a=WHO.sd_scarf&&WHO.sd_scarf[1];let b=w[1];if(!b||!ready(b)){b=GAV.find(b=>ready(b)&&b!==a)||GAV.find(ready);if(b)w[1]=b}if(b)mine(b);return b};
 // Gav against the wall, the rest round him in an open half ring with room for a camera in it
 function corner(p){
   const g=new Fan('hearts',p.x,p.z,'sd_gav',{name:gavFace(),scale:.95,state:'hold',shirt:true});g.calm=1;g.look=p.yaw;g.yaw=p.yaw;g.act='wait';
@@ -306,7 +307,9 @@ SD.kind('tagger',{
   cue(p){p.cast=crewAt(p);stage(p,p.cast);return SD.LL('tagger','cue'+laps('tagger')%2)},
   look:p=>{const s=p.w.s,l=-.42*p.wide;return[SD.at(p.x,p.z,{y:1.35,r:6.6,h:.5,fov:44,dir:[s.nx-s.dx*.55,s.nz-s.dz*.55]}),SD.at(p.x+s.dx*l*.7,p.z+s.dz*l*.7,{y:1.5,r:3.4,h:.1,fov:36,dir:[s.nx-s.dx*.9,s.nz-s.dz*.9]})]},
   close:p=>SD.at(p.x,p.z,{y:1.45,r:4.6,h:.1,fov:42,push:.04,dir:[p.w.s.nx,p.w.s.nz]}),
-  scene(c,p,l){if(!p.cast||!p.cast.length)return null;const[a,b]=this.look(p);return[c.Q('at',1.6,{o:{...a,push:.12}}),c.L(0,'at',{o:b,cut:[.62,'me']}),c.C('n','at','[Half way. They have spelt it right so far.]',{o:{...b,push:.02}}),c.L(1,'at',{o:a,cut:[.6,'me']})]},
+  // the wall, then Isla on the phone, what she is looking at, and back to her for the answer: her words are never under your face
+  scene(c,p,l){if(!p.cast||!p.cast.length)return null;const[a,b]=this.look(p),i=!!c.A;
+    return[c.Q('at',1.6,{o:{...a,push:.12}}),i?c.L(0,'cu',{cut:[.55,'at',{...b,push:.04}]}):c.L(0,'at',{o:b}),c.C('n','at','[Half way. They have spelt it right so far.]',{o:{...b,push:.02}}),i?c.L(1,'cu',{o:{fov:24}}):c.L(1,'at',{o:a})]},
   begin(J,p){
     if(!p.cast||!p.cast.some(f=>fans.includes(f)))p.cast=crewAt(p);adopt(J,p.cast,[]);J.l=p.cast;{const a=p.cast[0];if(a&&a.state==='wander'){a.state='spray';a.job=p.can}}J.q=.5;J.st=0;J.T=max(38,p.far/2.8+16);J.away=0;p.fl=null;
     J.m=SD.mark(J,p.x,p.z,'Wet paint',{y:2.8});PL.can=max(PL.can,70)},

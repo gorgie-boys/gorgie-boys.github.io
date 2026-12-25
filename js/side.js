@@ -19,7 +19,7 @@ import {shot} from './camera.js';
 import * as S from './sound.js';
 import * as HUD from './hud.js';
 import * as JB from './jobs.js';
-import {ticks,dead} from './plug.js';
+import {ticks,always,dead} from './plug.js';
 
 /* ---------- what is switched on ---------- */
 export const ON=['quiet','feet','eye'];                        // packages in the game: filled by whoever joins them up, nobody else
@@ -40,12 +40,19 @@ if(LIVE)Object.defineProperty(SV,'side',{get:mine,enumerable:false,configurable:
 const PEOPLE={},KINDS={};
 export function person(key,o){if(!LIVE)return;PEOPLE[key]=o;WHO[key]=[o.n,'',o.s||1];if(o.no)MET[key]=[o.no,o.met||'']}
 export function kind(id,def){if(!LIVE||LATER.includes(id)&&!Q.has('packs'))return;KINDS[id]={words:{},...def,id};fresh=1}
-// the body for one of ours: one that is loaded, of the right sex, that nobody in the story and nobody else here is wearing
-function body(key){
-  const p=PEOPLE[key];if(!p)return!!WHO[key];const own=WHO[key];if(own[1]&&ready(own[1]))return true;
-  const taken=new Set(Object.entries(WHO).filter(([k])=>k!==key).map(([,w])=>w[1])),fem=p.g==='f'?1:0;
-  const l=[...(p.b||[]),...locals()].filter(n=>ready(n)&&isFem(n)===fem);
-  const n=l.find(n=>!taken.has(n))||l.find(n=>!JB.npcs.some(q=>q.body===n));if(!n)return false;own[1]=n;return true}
+// Is the body there for somebody? Whoever is in the story has one of their own, and is waited for: nobody stands in for them. One of ours has
+// the first of their own list that has come, of the right sex, that nobody in the story and nobody else here is wearing, and keeps it for the
+// whole visit. When none of the list is here one is sent for, and only after a while (now: at once) is it somebody from the street.
+const OLD=/^(Male_Adult_03|Business_Female_02|Female_Adult_12)$/,BODYT={},
+  ANY={m:['Male_Adult_12','Male_Adult_07','Business_Male_07','Male_Adult_02','Male_Adult_09'],f:['Female_Adult_05','Female_Adult_01','Female_Adult_08','Female_Adult_14']}; // for one of ours with no list
+function body(key,now){
+  const p=PEOPLE[key],own=WHO[key];if(!own)return false;if(own[1]){if(ready(own[1]))return true;need(own[1]);return false}if(!p)return false;
+  const taken=new Set(Object.entries(WHO).filter(([k])=>k!==key).map(([,w])=>w[1])),fem=p.g==='f'?1:0,mine=(p.b||ANY[p.g]||[]).filter(n=>isFem(n)===fem);
+  let n=mine.find(n=>ready(n)&&!taken.has(n));
+  if(!n){const w=mine.find(n=>!taken.has(n)),t0=BODYT[key]===undefined?BODYT[key]=X.t:BODYT[key],l=locals().filter(n=>ready(n)&&isFem(n)===fem&&!OLD.test(n));
+    if(w&&(!PHN||!l.length)){need(w);if(!now&&X.t-t0<40)return false}
+    n=l.find(n=>!taken.has(n))||l.find(n=>!JB.npcs.some(q=>q.body===n))}
+  if(!n)return false;own[1]=n;return true}
 
 /* ---------- talk and police: the only two doors to them ---------- */
 let doors={scene:null,wanted:null};
@@ -143,18 +150,20 @@ export function at(x,z,o={}){
   return{at:p,r,h,fov,push,...(dir?{dir}:{}),note}}
 const cutTo=(t,k=.45)=>t&&[k,'at',t,t.note];
 const hash=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))%9973;return h};
+const WIDE={me:1,fov:50};                                      // you in the street, from a way off
 // the beats of a scene: lines, what the job is about (one target or a few), the wee man's food, and whether it is the closing one
 export function film({lines=[],see,food,close,far,way=0}={}){
   return c=>{
     const T=[].concat(see||[]).filter(Boolean),n=lines.length,B=[],near=c.A&&c.A.d<5.5;if(food)c.back(food);
     if(close){ // the last word: their face, then the thing itself, and hold on it
-      for(let i=0;i<n;i++){const last=i===n-1;B.push(c.L(i,!c.A?(T[0]?'at':'me'):last?'cu':i%2?'two':'ots',{o:!c.A&&T[0]?T[0]:{},cut:last?(c.A?cutTo(T[0],.5)||[.6,'me']:[.55,'me']):null,tail:last?.9:0}))}return B}
+      for(let i=0;i<n;i++){const last=i===n-1;B.push(c.L(i,!c.A?(T[0]?'at':'est'):last?'cu':i%2?'two':'ots',{o:!c.A?T[0]||WIDE:{},cut:last&&c.A?cutTo(T[0],.5)||[.6,'me']:null,tail:last?.9:0}))}return B}
     if(n===1&&T[0])B.push(c.Q('at',1.7,{o:T[0]}));
     // three ways of cutting it, so that no two givers are filmed alike
     const W3=far?[['cu','ots','two']]:[['est','cu','two'],['low','ots','two'],['at','two','cu']],w=W3[way%W3.length];let k=0;
     for(let i=0;i<n;i++){const last=i===n-1&&n>1;let s=i<2?w[i]:last?'cu':w[2],x={};
       if(s==='at'){if(T[0]&&n>1){x={o:T[0],cut:[.5,c.A?'cu':'me']};if(T[0].note)B.push(c.C('n','at',T[0].note,{o:{...T[0],push:.1},d:1.7}));k=1}else s=near?'two':'cu'}
       else if(s==='est')x={cut:[.5,'cu']};
+      if(!c.A&&s!=='at'){s='est';x={o:WIDE}}
       if(!last&&s!=='est'&&s!=='at'&&T[k])x={cut:cutTo(T[k++])};else if(last)x={cut:far?[.5,'me']:near?[.62,'me']:null};
       B.push(c.L(i,s,x))}
     if(!k&&T[0]&&n>1&&w[0]==='est')B[0]=c.L(0,'est',{cut:cutTo(T[0],.5)});
@@ -168,13 +177,15 @@ export function cut(J,o,end){J.film=1;const e=()=>{if(!J.film)return;J.film=0;X.
 /* ---------- somebody on the phone has to be somewhere: out of your sight, on a pavement, with a body ---------- */
 const EXTRA=[];
 function caller(key){
-  let n=JB.who(key);if(n&&n.p&&!n.hide&&n.d<110)return n;if(PEOPLE[key]&&!body(key))return null;if(!WHO[key])return null;
+  let n=JB.who(key);if(n&&n.p&&!n.hide&&n.d<110)return n;body(key);if(!WHO[key]||!WHO[key][1])return null;
   const d=D(),l=[...d.stops,...d.shops,...d.benches].filter(p=>{const q=dist(p.x,p.z);return q>22&&q<100}).sort((a,b)=>dist(a.x,a.z)-dist(b.x,b.z)).map(p=>[p.x,p.z]);
   for(let i=0;i<16;i++){const a=i*2.4,q=safe(PL.x+Math.cos(a)*(30+i*3),PL.z+Math.sin(a)*(30+i*3),6);if(q)l.push(q)}
   const roomy=p=>{const y=footY(p[0],p[1])+1.6,D0=dist(p[0],p[1])||1;return!rayWall({x:p[0],y,z:p[1]},{x:(PL.x-p[0])/D0,y:0,z:(PL.z-p[1])/D0},3.2)};
   const p=l.find(p=>!clear(p[0],p[1],PL.x,PL.z)&&roomy(p))||l.find(roomy)||l[0];if(!p)return null;
   n=new JB.Npc(key,p[0],p[1],Math.atan2(PL.x-p[0],PL.z-p[1]));n.keep=1;n.act='phone';n.extra=1;if(!ready(n.body))need(n.body);EXTRA.push(n);return n}
-function shoo(n){const i=EXTRA.indexOf(n);if(i>=0){EXTRA.splice(i,1);n.remove()}}
+function shoo(n){bare(n,false);const i=EXTRA.indexOf(n);if(i>=0){EXTRA.splice(i,1);n.remove()}}
+// a scarf tied round the wrist stands on end beside the face of somebody with a phone at their ear: off while they talk
+function bare(n,on){if(n&&n.p&&n.p.kind===3)n.p.cold=on}
 
 /* ---------- a run ---------- */
 let RUN=null,LATE=null,OUT=null;
@@ -185,7 +196,7 @@ function sweep(J){const k=kit(J);for(const m of k.props){m.removeFromParent();m.
 const late=()=>{if(LATE){sweep(LATE);LATE=null}};
 const call=(J,f,...a)=>{const K=KINDS[J.g.kind];return K&&K[f]?K[f](J,...a):undefined};
 if(LIVE)TYPES.side={
-  begin(J){late();OUT=null;RUN=J;J.plan=J.g.plan;kit(J);J.time=J.g.time||999;try{call(J,'begin',J.plan)}catch(e){oops('begin '+J.g.kind,e);J.dud=1}},
+  begin(J){late();OUT=null;RUN=J;J.plan=J.g.plan;kit(J);J.time=J.g.time||999;body(J.g.who);try{call(J,'begin',J.plan)}catch(e){oops('begin '+J.g.kind,e);J.dud=1}},
   tick(J,dt){if(J.dud){JB.leaveJob();return}try{call(J,'tick',dt)}catch(e){oops('tick '+J.g.kind,e);J.dud=1}},
   end(J,ok){if(J.over)return;J.over=1;RUN=null;try{call(J,'end',ok)}catch(e){oops('end '+J.g.kind,e)}
     // won: what is standing in the street stays for the closing shot
@@ -207,10 +218,10 @@ function outro(){
   let n=o.npc;if(n&&!(n.p&&dist(n.x,n.z)<16))n=null;if(!n){n=ph||JB.who(key);if(n&&!(n.p&&!n.hide))n=null}
   let see=o.see;if(!see&&K.close)try{see=K.close(J.plan,J)}catch(e){oops('close '+K.id,e)}
   const near=n&&dist(n.x,n.z)<16,end=()=>{late();shoo(ph)};
-  if(near)n.d=dist(n.x,n.z);say(key,`sd_${K.id}_end`,l,{npc:n||undefined,...(near?{}:{far:1}),beats:film({lines:l,see,close:1}),end})}
+  if(near)n.d=dist(n.x,n.z);else bare(n,true);say(key,`sd_${K.id}_end`,l,{npc:n||undefined,...(near?{}:{far:1}),beats:film({lines:l,see,close:1}),end})}
 export function mark(J,x,z,label,o){const m={x,z,y:2.2,label,...o};J.t.push(m);return m}
 export function prop(J,m){m.traverse(o=>{o.castShadow=!!o.isMesh;o.userData.dyn=1});X.scene.add(m);kit(J).props.push(m);return m}
-export function npc(J,key,x,z,yaw=0){body(key);if(!WHO[key][1])WHO[key][1]=(locals().find(ready))||WHO.shug[1];const n=new JB.Npc(key,x,z,yaw);n.keep=1;kit(J).npcs.push(n);return n}
+export function npc(J,key,x,z,yaw=0){body(key,1);if(!WHO[key][1]){const f=PEOPLE[key]&&PEOPLE[key].g==='f'?1:0,l=locals().filter(n=>isFem(n)===f);WHO[key][1]=l.find(ready)||l[0]||(f?'Female_Adult_05':'Male_Adult_06')}const n=new JB.Npc(key,x,z,yaw);n.keep=1;kit(J).npcs.push(n);return n}
 export const foes=J=>kit(J).gang.filter(f=>fans.includes(f)&&!/down|flee|sit/.test(f.state));
 // a place for them to come from: a walk away, with a way to you, and out of your sight if there is one
 function lair(at,min,max){
@@ -255,41 +266,55 @@ const stand=(K,s,p)=>{const f=safe(s.x+1.2,s.z+1,3)||[s.x+1.2,s.z+1],j=desc(K,p,
 // roaming, with nothing going on
 const calm=()=>X.on&&!X.title&&!X.job&&!X.again&&!X.talk&&!X.shot&&!X.intro&&!W.room&&PL.down<=0&&!X.falling&&!X.leaving&&!X.quiet&&!X.chased&&!X.inCastle&&!X.hill&&!X.sten&&!X.trespass&&(PL.heat||0)<25&&!wanted()
   &&!playing()&&!HUD.talking()&&!OUT&&!fans.some(f=>rival(f)&&(f.state==='chase'&&f.d<40||f.state==='spray'));
+// How long since anything was going on: a job, a film, words on the screen, a pub or a kirk. Nothing starts within a minute of the end of it, or
+// within twenty seconds of a chase, or while you are walking up to somebody who has a job for you
+let since=0;const PEACE=60,busy=()=>!!(X.title||!X.on||X.job||X.again||X.talk||X.shot||X.intro||X.skip||X.leaving||W.room||OUT||playing()||HUD.talking());
+function peace(dt){if(busy())since=0;else if(!HUD.M.on){since+=dt;if(X.chased||PL.down>0||fans.some(f=>f.state==='chase'&&f.d<40&&rival(f)))since=Math.min(since,PEACE-20)}}
+const free=()=>since>=PEACE&&calm()&&!JB.npcs.some(n=>!n.extra&&!n.hide&&n.d<6);
+// somebody in the story who has a word for you while something happens in the street is on the phone, and is seen
+const phoned=K=>K.form==='call'||K.form==='event'&&!PEOPLE[K.who]&&!!WHO[K.who];
 // the phone, or something happening in the street
 function ringUp(K,seed){
   const plan=planFor(K,{x:PL.x,z:PL.z},seed);if(!plan)return false;const from=safe(PL.x,PL.z,6)||[PL.x,PL.z],j=desc(K,plan,null,from);
-  Object.defineProperty(j,'xz',{enumerable:true,get(){const n=JB.who(j.who);return n&&!n.extra?[n.x,n.z]:j.from}});wait={K,j,t:0,n:K.form==='call'?caller(K.who):null};last=K.id;return true}
-function connect(){const{K,j,n}=wait;wait=null;
+  Object.defineProperty(j,'xz',{enumerable:true,get(){const n=JB.who(j.who);return n&&!n.extra?[n.x,n.z]:j.from}});wait={K,j,t:0,n:phoned(K)?caller(K.who):null};last=K.id;return true}
+function connect(){const{K,j,n}=wait;wait=null;bare(n,true);
   if(K.form==='call'){S.alert();const end=()=>shoo(n),no=()=>{end();refused()};
-    say(j.who,j.id+'_say',j.say,{far:1,npc:n&&n.p?n:undefined,beats:j.beats,yes:()=>{end();nos=0;JB.start(j)},no,yesText:'I\u2019m in',noText:'No the now'});return}
+    say(j.who,j.id+'_say',j.say,{far:1,npc:n&&n.p?n:undefined,beats:j.beats,yes:()=>{end();nos=0;JB.start(j)},no,yesText:(K.ask||ASK.any)[0],noText:(K.ask||ASK.any)[1]});return}
+  const off=()=>shoo(n),A=n&&n.p?n:undefined;
   // something happening in the street is yours to walk past, too: it is filmed, and then you are asked
   const c=K.cue?K.cue(j.plan):null,lines=Array.isArray(c)?c:c?[{who:'',t:c,id:`sd_${K.id}_cue`}]:[],see=seeOf(K,j.plan),[yesText,noText]=K.ask||ASK[K.id]||ASK.any;S.alert();
-  const beats=c0=>{if(K.scene)try{const b=K.scene(c0,j.plan,lines);if(b)return b}catch(e){oops('scene '+K.id,e)}
-    const T=[].concat(see||[]).filter(Boolean);return[c0.Q('me',.7,{}),...lines.map((l,i)=>c0.L(i,T[i%(T.length||1)]?'at':'me',{o:T[i%(T.length||1)]||{},cut:i===lines.length-1?[.72,'me']:null}))]};
-  if(!scene(j.id+'_say',{who:'',lines,beats,far:1,yes:()=>{nos=0;JB.start(j)},no:refused,yesText,noText}))refused()}
+  const beats=c0=>{if(K.scene)try{const b=K.scene(c0,j.plan,lines);if(b)return A?heard(b):b}catch(e){oops('scene '+K.id,e)}
+    const T=[].concat(see||[]).filter(Boolean);const b=[c0.Q('me',.7,{}),...lines.map((l,i)=>c0.L(i,T[i%(T.length||1)]?'at':'me',{o:T[i%(T.length||1)]||{},cut:i===lines.length-1?[.72,'me']:null}))];return A?heard(b):b};
+  if(!scene(j.id+'_say',{who:A?j.who:'',npc:A,lines,beats,far:1,yes:()=>{off();nos=0;JB.start(j)},no:()=>{off();refused()},yesText,noText})){off();refused()}}
+// a scene that forgets to show whoever is on the phone: their face for the first words, then what it was going to show, and never yours under their words
+function heard(B){
+  const l=B.filter(b=>b&&b.li!==undefined);if(!l.length||l.some(b=>/^(cu|low|ots|two)$/.test(b.s)||b.cut&&b.cut[1]==='cu'))return B;
+  l.forEach((b,i)=>{if(!i){b.cut=b.s==='me'?null:[.45,b.s,b.o||{},b.cut&&b.cut[3]];b.s='cu';b.o={}}else if(b.s==='me'){b.s='cu';b.o={}}else if(b.cut&&b.cut[1]==='me')b.cut=[b.cut[0],'cu']});return B}
 const ASK={sweep:['Get oot o\u2019 sight','Ma hands are clean'],mate:['On my way','No the now'],tagger:['On my way','No the now'],any:['I\u2019m in','No the now']};
 // no means no: nothing starts, and whoever says it is left in peace, longer every time
 let nos=0;const refused=()=>{nos=Math.min(nos+1,4);quiet=Math.max(quiet,180+nos*90)};
 export function tick(dt){
-  if(OUT&&!X.talk&&!X.intro&&!HUD.talking()&&X.on&&(OUT.t-=dt)<=0&&(!OUT.n||OUT.n.p||OUT.t<-2.5)){if(X.job)OUT=null;else outro()}
+  if(OUT&&!X.talk&&!X.intro&&!HUD.talking()&&X.on&&(OUT.t-=dt)<=0&&(!OUT.n||OUT.n.p||OUT.t<-8)){if(X.job)OUT=null;else outro()}
   if(X.again&&X.again.j.form==='event')X.again=null;
-  if(wait){wait.t+=dt;if(!calm())wait.t>8&&(shoo(wait.n),wait=null);else if(!wait.n||wait.n.p&&wait.t>.4||wait.t>5)connect()}
+  // whoever is ringing is waited for, face and all; if anything else begins first, or they never come, it was a wrong number
+  if(wait){wait.t+=dt;if(!calm()||phoned(wait.K)&&wait.t>12){shoo(wait.n);wait=null;quiet=Math.max(quiet,30)}else if(phoned(wait.K)?wait.n&&wait.n.p&&wait.t>.4:!wait.n||wait.t>.4)connect()}
   if((T1+=dt)<1)return;T1=0;
   if(LATE&&!OUT&&!playing()&&(X.t>LATE.gone))late();if(RUN&&RUN===X.job&&!playing())chaseUp(RUN);if(RUN&&RUN!==X.job)RUN=null;
   for(const n of[...EXTRA])if((!wait||wait.n!==n)&&!playing()&&!HUD.talking()&&!OUT)shoo(n);
   if(W.room||!(X.test||SV.done.shutter))return;if(fresh||todo)setStands();
-  if(!auto||wait||!calm())return;if(--quiet>0)return;quiet=150+Math.random()*120;
+  if(!auto||wait||!calm())return;if(quiet>0)quiet--;if(quiet>0||!free())return;quiet=150+Math.random()*120;let soon=0;
   // every one of them has its turn before any comes again; one with no place for it here goes to the back for a while
   const l=Object.values(KINDS).filter(K=>K.form!=='stand'&&K.id!==last).map(K=>[(rung[K.id]||0)+Math.random()*.9,K]).sort((a,b)=>a[0]-b[0]).slice(0,3);
-  for(const[,K]of l){const ok=ringUp(K,Math.floor(Math.random()*1e6));rung[K.id]=(rung[K.id]||0)+(ok?1:.5);if(ok)return}}
+  for(const[,K]of l){if(!body(K.who)){soon=1;continue}const ok=ringUp(K,Math.floor(Math.random()*1e6));rung[K.id]=(rung[K.id]||0)+(ok?1:.5);if(ok)return}
+  if(soon)quiet=5}                                             // somebody's body is on its way: ask again in a moment
 
 /* ---------- handles for a test page ---------- */
 if(LIVE&&Q.has('test'))queueMicrotask(function put(){if(!X.G||!X.G.JB){setTimeout(put,200);return}X.G.SD={
   kinds:()=>Object.keys(KINDS),D,safe,reach,trail,voiceList,auto:v=>{auto=!!v;if(v)quiet=2},plan:(id,seed=0)=>{const K=KINDS[id],s=K.spot?K.spot(D(),rng('t'+seed)):{x:PL.x,z:PL.z};return s&&planFor(K,s,'t'+seed)},
   show(id,seed=0){const K=KINDS[id];if(!body(K.who))return'no body yet';const s=K.spot(D(),rng('t'+seed));if(!s)return null;const p=planFor(K,s,'t'+seed);if(!p)return null;const was=PEOPLE[K.who]&&JB.who(K.who);if(was)was.remove();X.side=(X.side||[]).filter(j=>j.kind!==id);X.side.push(stand(K,s,p));JB.arrived();return[s.x,s.z]},
-  ring:(id,seed=0)=>ringUp(KINDS[id],'t'+seed),state:()=>({on:want,side:(X.side||[]).map(j=>j.kind),wait:wait&&wait.K.id,run:RUN&&RUN.g.kind,out:!!OUT,late:!!LATE,extra:EXTRA.length,quiet}),
+  ring:(id,seed=0)=>ringUp(KINDS[id],'t'+seed),state:()=>({on:want,side:(X.side||[]).map(j=>j.kind),wait:wait&&wait.K.id,run:RUN&&RUN.g.kind,out:!!OUT,late:!!LATE,extra:EXTRA.length,quiet,since}),
   force(id,seed=0){const K=KINDS[id],s=K.spot?K.spot(D(),rng('t'+seed)):{x:PL.x,z:PL.z},p=s&&planFor(K,s,'t'+seed);if(!p)return null;JB.start(desc(K,p,K.form==='stand'?[s.x,s.z]:[PL.x,PL.z],safe(PL.x,PL.z,6)||[PL.x,PL.z]));return p}}});
 
 /* ---------- the core's own kinds, and the packages ---------- */
-if(LIVE){ticks.push(tick);import('./sidelines.js').catch(e=>{dead.push('sidelines');oops('sidelines',e)});
+if(LIVE){ticks.push(tick);always.push(peace);import('./sidelines.js').catch(e=>{dead.push('sidelines');oops('sidelines',e)});
   for(const p of want)import(`./side_${p}.js`).catch(e=>{dead.push('side_'+p);oops('package '+p,e)})}
