@@ -3,9 +3,10 @@
 import * as THREE from 'three';
 import * as FE from './fest.js';
 import {W, rng} from './world.js';
-import {PL, X} from './state.js';
+import {PL, X, folk} from './state.js';
 import {Walker, day, unseen, isFresh, faces, ground} from './folk.js';
 import {ready, isFem} from './people.js';
+import {FEW} from './few.js';
 import {dress} from './render.js';
 import {boneAt, BONE} from './crowd.js';
 import {BK} from './bike.js';
@@ -147,12 +148,39 @@ const busy = () => !X.on || X.talk || X.shot || X.stage || X.quiet || W.room || 
 const LEASH = 10, FAR = 108, UP = new THREE.Vector3(0, 1, 0);
 const AT_YOU = /^(step|pitch|follow|join)$/;
 
+// somebody has a whole body, and (shown) the flyer is held out to you
+const whole = f => !!f.w && !f.w.gone && !f.w.p.stub, shown = f => whole(f) && f.out > .8;
+// nobody opens a conversation as the far-off figure with its arms at its sides: the first word needs a whole body
 function say(f, t, hold) {
-  if (!f.w || f.w.gone || !t) return;
+  if (!f.w || f.w.gone || !t || !f.said && !whole(f)) return;
   f.mute = X.t + 3.5;
   try {FE.bubble(f.w, t, hold)} catch (e) {}
 }
 function go(f, st) {f.st = st; f.t = 0}
+// Whole bodies are few: ten at a time, three on a phone. js/folk.js lends them to whoever is nearest without one, but never takes one back for somebody
+// nearer: beside an audience all of them are gone, and the person who walks up to you with a flyer stays the far-off figure. So whoever of ours is on the
+// way to you, or stands right in front of you, asks for one: for one step of the crowd the furthest who has a body counts as shy (theirs is taken back),
+// and so does everybody without one who stands nearer than ours (or it would go to them).
+const NEAR_YOU = /^(step|pitch|follow|join|give|thanks|clear)$/, asked = [];
+// (js/fest.js keeps the same mark for its audiences: whatever it has put down since stands)
+function unask() {for (const [w, s] of asked) if (w.shy) w.shy = s; asked.length = 0}
+function bodies() {
+  unask();
+  const fx = -Math.sin(PL.yaw), fz = -Math.cos(PL.yaw); let f = null, fk = 0, n = 0, far = null;
+  for (const q of all) {
+    const w = q.w; if (!w || w.gone || !w.p.stub || w.shy || !(q.d < 11.5) || !(q.d < 6 || NEAR_YOU.test(q.st)) || !ready(w.name)) continue;
+    // where folk.js would not give one either: well behind your back
+    if (q.d > 3 && (w.x - PL.x) * fx + (w.z - PL.z) * fz < -1.4) continue;
+    // whoever does the talking first
+    const k = q.d + (q.st === 'step' || q.st === 'pitch' ? -20 : NEAR_YOU.test(q.st) ? -10 : 0);
+    if (!f || k < fk) {f = q; fk = k}
+  }
+  if (!f) return;
+  const ask = w => {asked.push([w, w.shy]); w.shy = 1};
+  for (const w of folk) if (!w.gone && !w.p.stub) {n++; if (!(w.fly && NEAR_YOU.test(w.fly.st)) && (!far || w.d > far.d)) far = w}
+  if (n >= FEW.near) {if (!far || far.d < f.d + 1.5) return; ask(far)}
+  for (const w of folk) if (w !== f.w && !w.gone && w.p.stub && !w.shy && w.d <= f.w.d + .01) ask(w);
+}
 
 /* ---------- making them ---------- */
 function plan() {
@@ -251,7 +279,7 @@ const OFFER = {l: {w: [8, 31, 53], e: [.6, -.8, -.2], d: [-.34, .34, .88], p: [-
 const ease = k => k * k * (3 - 2 * k);
 // called by folk.js when their full body has been moved for this picture
 function pose(p, dt) {
-  const f = this.fly, st = f.st, near = f.d < 3.6 && this.fear <= 0;
+  const f = this.fly, st = f.st, near = f.d < (st === 'step' || st === 'pitch' ? 5.4 : 3.6) && this.fear <= 0;
   const want = near && (st === 'pitch' || st === 'join' || st === 'follow' || st === 'step' || st === 'post' && f.cool < 60) ? 1 : 0;
   f.out += Math.max(-dt * 2.6, Math.min(dt * 3.2, want - f.out));
   if (f.out < .02) return;
@@ -268,13 +296,14 @@ function mind(dt) {
   Walker.prototype.mind.call(this, dt);
 }
 // not two things at once over one head
-function talk(k, i) {if (this.fly.mute > X.t) return; Walker.prototype.say.call(this, k, i)}
+function talk(k, i) {if (this.fly.mute > X.t || this.p.stub) return; Walker.prototype.say.call(this, k, i)}
 
 // one of ours is taken off the street: out of sight, or when the player has gone
 function drop(f) {const w = f.w; f.w = null; if (w && !w.gone) try {w.remove()} catch (e) {w.gone = 1}}
 // the core stops calling us when the player is far from every place. A jump across town leaves people behind: they go too.
 function sweep() {
   if (X.t < seen + 1 && X.t >= seen) return;
+  if (asked.length) unask();
   if (paper) paper.visible = false;
   for (const f of all) if (f.w && !f.old && f.d < 1e9 && Math.hypot(PL.x - f.w.x, PL.z - f.w.z) > FAR) drop(f);
 }
@@ -293,7 +322,7 @@ function tick(dt) {
   let hot = false; try {hot = on && !!FE.chased()} catch (e) {}
   still = on && !mv && !BK.on && !X.job ? still + dt : 0;
   let after = 0; for (const f of all) if (f.w && !f.w.gone && f.st !== 'join' && AT_YOU.test(f.st)) after++;
-  for (let i = later.length - 1; i >= 0; i--) if (X.t >= later[i].t) {const l = later.splice(i, 1)[0]; if (X.t < l.t + 1.5) say(l.f, l.text)}
+  for (let i = later.length - 1; i >= 0; i--) if (X.t >= later[i].t) {const l = later.splice(i, 1)[0]; if (X.t < l.t + 1.5) say(whole(l.f) ? l.f : l.by, l.text)}
   seen = X.t;
   for (const f of all) {
     if (f.old) {const w = f.old.w; f.old.done = f.old.done2 = 1; if (w && !w.gone) {if (w.fly !== f) adopt(f, swap(f, w))} else f.w = null}
@@ -347,7 +376,8 @@ function tick(dt) {
         const nx = w.x + Math.sin(w.ty) * .5, nz = w.z + Math.cos(w.ty) * .5;
         if (!on || BK.on || d > (f.chase ? 17 : 13)) {f.cool = Math.max(f.cool, 8); go(f, 'back'); break}
         // you were too quick for them: a shout after you instead
-        if (f.t > .4 && front < -.8 && !f.chase) {if (d < 8) chase(f, w); else give(f, w); break}
+        // (nobody has seen a flyer yet: then they let you go without a word)
+        if (f.t > .4 && front < -.8 && !f.chase) {if (shown(f)) chase(f, w); else quit(f); break}
         if (g < .45 || d < 1.5 && front > 0 || f.t > 3.2 || !ok(tx, tz) || !ok(nx, nz) || home > LEASH) {
           w.want = 0; if (d >= 5) f.cool = Math.max(f.cool, 8); go(f, d < 5 ? 'pitch' : 'back');
         }
@@ -367,7 +397,8 @@ function tick(dt) {
       }
       case 'pitch': {
         w.want = 0; w.ty = toP; w.does = 'talk';
-        if (!f.said) {f.said = 1; pitch(f, f.chase)}
+        // the first word when there is a whole body with a flyer held out, and not before; if that cannot be had they let you go by
+        if (!f.said) {if (shown(f)) {f.said = 1; f.t = 0; pitch(f, f.chase)} else if (f.t > 1.3 || d > 5.4) {quit(f); break}}
         // in the way: they go backwards in front of you, still talking, and you lose half a pace; a second at most, then they are brushed aside.
         // (never nearer than a step and a half: folk.js does not draw anybody closer to your eyes than that)
         if (d < 1.6 && front > 0 && v > .3 && f.blk < 1.2 && !BK.on) {
@@ -381,7 +412,7 @@ function tick(dt) {
           if (ok(bx, bz)) {w.x = bx; w.z = bz}
         }
         if (!on || BK.on) {f.cool = Math.max(f.cool, 8); go(f, 'back'); break}
-        if (f.t > (f.grp && !f.chase ? 2.9 : 1.4) && (front < -.4 || d > 2.9)) {
+        if (f.said && f.t > (f.grp && !f.chase ? 2.9 : 1.4) && (front < -.4 || d > 2.9)) {
           if (f.chase) {f.chase = 0; go(f, 'back')}
           else if (d > 6.5) give(f, w);
           else chase(f, w);
@@ -415,7 +446,7 @@ function tick(dt) {
       }
     }
   }
-  sheets();
+  bodies(); sheets();
 }
 function pitch(f, hot) {
   const L = SAY[f.cast], sh = shows()[f.k % shows().length];
@@ -427,7 +458,12 @@ function pitch(f, hot) {
   const g = (f.grp || []).filter(m => m !== f && m.w && !m.w.gone && (m.st === 'post' || m.st === 'join'));
   if (g.length < 2) return say(f, p.join(' '), 5);
   say(f, p[0], 2.6);
-  g.slice(0, 2).forEach((m, i) => later.push({t: X.t + 1.25 * (i + 1), f: m, text: p[i + 1]}));
+  g.slice(0, 2).forEach((m, i) => later.push({t: X.t + 1.25 * (i + 1), f: m, by: f, text: p[i + 1]}));
+}
+// away again without a word, the other two as well
+function quit(f) {
+  f.chase = 0; f.cool = Math.max(f.cool, 7); go(f, 'back');
+  if (f.grp) for (const m of f.grp) if (m.st === 'join') go(m, 'back');
 }
 const chase = (f, w) => {go(f, 'follow'); f.fx = w.x; f.fz = w.z; say(f, deal(SAY[f.cast].follow))};
 function give(f, w) {
@@ -632,7 +668,9 @@ function litter() {
 }
 const pickBy = (R, a) => a[Math.floor(R() * a.length)];
 
-export function init() {
+export async function init() {
+  // the stalls, box offices and boards first (js/festdress.js, when it is on): they stand at fixed spots, we find room between them
+  for (let k = 0; k < 40 && W.festLaid !== TILE.k; k++) await new Promise(q => setTimeout(q, 50));
   plan();
   if (!all.length) return;
   try {hands()} catch (e) {paper = null; console.warn('festflyer: no paper in the hand', e)}

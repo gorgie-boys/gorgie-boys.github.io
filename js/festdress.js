@@ -405,7 +405,7 @@ function shop(x, z, yaw, i) {
   const [what, price, line] = SOLD[i], [px, pz] = local(x, z, yaw, 0, 1.9);
   let until = 0;
   FE.thing({x: px, z: pz, r: 1.7, on: () => performance.now() > until, say: () => `Buy ${what}, \u00a3${price}`, use() {
-    if (!(FE.SV.quid >= price)) { FE.toast(`That is \u00a3${price}. You have \u00a3${Math.floor(FE.SV.quid || 0)}.`); return; }
+    if (!(FE.SV.quid >= price)) { const have = Math.floor(FE.SV.quid || 0); FE.toast(`That\u2019s \u00a3${price}, pal. ${have > 0 ? 'You\u2019ve \u00a3' + have + ' on you.' : 'You\u2019ve not a penny on you.'}`); return; }
     FE.SV.quid -= price; until = performance.now() + 6000; coin();
     if (i === 3) { const m = FE.mem(); m.badges = (m.badges || 0) + 1; } else { PL.hp = Math.min(100, PL.hp + 10 + price * 5); PL.st = Math.min(100, (PL.st || 0) + 30); }
     FE.keep(); FE.toast(line);
@@ -415,7 +415,7 @@ function shop(x, z, yaw, i) {
 let asked = 0;
 function clerk(x, z, yaw, d) {
   const [px, pz] = local(x, z, yaw, .75, d);
-  FE.thing({x: px, z: pz, r: 1.7, say: () => 'Ask what is on', use() {
+  FE.thing({x: px, z: pz, r: 1.7, say: () => 'Ask what\u2019s on', use() {
     const s = SH[(asked++ * 7 + Math.floor(Math.random() * 5)) % SH.length], left = 1 + Math.floor(Math.random() * 9);
     FE.toast(`${s.a} ${s.b}. ${s.time}, ${s.venue}, venue ${s.no}. ${asked % 3 ? left + (left > 1 ? ' tickets left.' : ' ticket left.') : 'Sold out. Come back tomorrow.'}`);
   }});
@@ -642,6 +642,14 @@ function fence(b, x, z, yaw, r) {
     solid((q[0] + w[0]) / 2, (q[2] + w[2]) / 2, Math.hypot(w[0] - q[0], w[2] - q[2]) / 2, .06, Math.atan2(-(w[2] - q[2]), w[0] - q[0]));
   }
 }
+// is this one board of a railing clear of walls and traffic, both ends of it, with somebody able to stand and read it
+function clearRail(x, z, yaw, s) {
+  for (const e of [-.32, 0, .32]) for (const d of [-.3, .25, .75]) {
+    const [a, c] = local(x, z, yaw, e, d * s), k = cell(a, c);
+    if (k === 2 || k === 1 && !shut(a, c) && !FE.openAt(a, c)) return false;
+  }
+  return true;
+}
 // posters tied to the town's own railings, edge to edge, with a gap here and there, printed on both faces
 function railings(b, p, most, along) {
   const h = heart(p), far = along ? p.r + 10 : Math.min(p.r, 42) + 18, off = r => Math.hypot((r[0] + r[3]) / 2 - p.x, (r[2] + r[5]) / 2 - p.z);
@@ -655,8 +663,11 @@ function railings(b, p, most, along) {
     if (!open(s)) { s = -s; if (!open(s)) continue; }
     const m = Math.floor(L / .53), H = Math.min(.74, (r[6] || .88) - .1);
     if (Math.floor((mx + mz * 1.3) / 7) % 3 === 0) continue;
-    for (let k = 0; k < m && n < most; k++, n++) {
+    for (let k = 0; k < m && n < most; k++) {
       const t = (k + .5) / m, x = r[0] + dx * t + Math.sin(yaw) * s * .045, z = r[2] + dz * t + Math.cos(yaw) * s * .045, y = r[1] + (r[4] - r[1]) * t;
+      // each board by itself: the last ones of a row may be in a wall or out over the traffic, though its middle stands on open ground
+      if (!clearRail(x, z, yaw, s)) continue;
+      n++;
       const g = plane(H * .73, H, 0, H / 2 + .05, 0).rotateZ(((n * 7) % 5 - 2) * .012);
       const M = at(x, y, z, s > 0 ? yaw : yaw + Math.PI);
       // a sheet on each face of the board: the street reads one, the square the other
@@ -823,15 +834,38 @@ function sitters() {
 /* ---------- a recipe for each place ---------- */
 // [towers, runs, bunting, huts, stalls, extra]
 const RECIPE = {
-  wps: [2, 1, 1, 0, 0], hunter: [1, 1, 1, 0, 0], mound: [3, 2, 1, 1, 4], grass: [3, 2, 1, 0, 5], bristo: [4, 2, 1, 2, 3],
+  wps: [2, 1, 1, 0, 0], hunter: [1, 1, 1, 0, 0], mound: [3, 2, 1, 1, 4], grass: [3, 1, 1, 0, 5], bristo: [4, 2, 1, 2, 3],
   gsq: [2, 1, 1, 1, 0], meadow: [2, 1, 1, 0, 0, 'tents'], band: [2, 1, 1, 0, 0, 'banner'], sas: [2, 1, 0, 0, 0], asm: [2, 1, 0, 1, 0]};
 const ORDER = ['mile', 'wps', 'hunter', 'mound', 'grass', 'bristo', 'gsq', 'meadow', 'band', 'sas', 'asm'];
 // where the stalls stand, in city metres: the same in every district that can see them. If parked cars have most of them, the row looks for ground of its own.
 const ROWS = {mound: [[2361, -1461.5], [2361, -1457.2], [2361, -1452.8], [2361, -1448.5]],
   grass: [[2349.8, -994], [2345.2, -992.1], [2340.6, -990.1], [2335.1, -987.7], [2330.5, -985.7]],
   bristo: [[2780.7, -749], [2785, -749], [2789.3, -749]]};
+// and the box offices, boards and towers likewise (the middle of the ground each one wants), so that nothing jumps a few metres when you ride from one
+// district into the next. Where something of the town's own is in the way they look for other ground, as before.
+const STAND = {
+  wps: {sign: [[2606.9, -1214.2]], tower: [[2605.9, -1210.1], [2597.6, -1195.6]], run: [[2599.9, -1192]]},
+  mound: {hut: [[2361.2, -1431.2]], sign: [[2343.7, -1478]], tower: [[2374.1, -1462.7], [2347.7, -1469.4], [2352.1, -1438]], run: [[2354.6, -1424.4], [2353.1, -1479.9]]},
+  grass: {sign: [[2349.9, -1002.4]], tower: [[2319.4, -977.1], [2353, -997.2], [2309, -986.2]], run: [[2299.1, -979.3]], far: [[2300.8, -973.9], [2284.8, -976.2]]},
+  bristo: {hut: [[2797.8, -778.7], [2766.9, -765.3]], sign: [[2799.4, -748.1]], tower: [[2782.4, -776.8], [2772.2, -758.7], [2782.9, -745.1], [2799.9, -763]],
+    run: [[2782.7, -782.3], [2783.2, -738.5]]}
+};
+const set = (p, what, k) => p.laid && p.laid[what] && p.laid[what][k] || null;
+// All of that ground is taken at once, before anything is built: the people with flyers and the knots of friends look for room at the same time, and
+// whoever came first used to push the stalls about.
+function lay(p) {
+  if (!ROWS[p.id] && !STAND[p.id]) return;
+  gather(p, p.r + 40); p.laid = {};
+  const here = ([x, z]) => [x - TILE.o[0], z - TILE.o[1]], take = (l, r, o) => l.map(([x, z]) => ask(p, r, x, z, {...o, reach: 0}));
+  const row = (ROWS[p.id] || []).map(here).filter(([x, z]) => FE.clearAt(x, z, 2.1) && free(x, z, 1.6, 1));
+  if (row.length > RECIPE[p.id][4] / 2) p.laid.stall = take(row, 2.1);
+  for (const [what, r] of [['hut', 5], ['sign', 1.3], ['tower', 1], ['run', 2.7], ['far', 1]]) {
+    const l = (STAND[p.id] || {})[what];
+    if (l) p.laid[what] = take(l.map(here), r, what === 'far' ? {any: 1} : {});
+  }
+}
 // how far the dressing of a long street runs, in metres either way from its anchor
-const LONG = {grass: {runs: [-46, -30, 24, 38, 52], towers: [-40, 34, 48], flags: [-56, 60, 14], readers: 0},
+const LONG = {grass: {runs: [-46, -30, 24, 38, 52], towers: [34, 48], flags: [-56, 60, 14], readers: 0},
   asm: {runs: [-24, -11, 13, 26], towers: [-18, 20], flags: [-42, 42, 14], readers: 1}};
 const toward = (p, x, z) => Math.atan2(p.x - x, p.z - z);
 
@@ -848,8 +882,8 @@ async function dressPlace(p, b, f, lite) {
   if (rc[4]) {
     const n = rc[4], side = p.id === 'mound' ? 1 : -1, off = Math.min(rr * .5, 13), h = heart(p);
     let best = null;
-    const set = ROWS[p.id].map(([x, z]) => [x - TILE.o[0], z - TILE.o[1]]).filter(([x, z]) => FE.clearAt(x, z, 2.1) && free(x, z, 1.6, 1));
-    if (set.length > n / 2) best = {row: set, v: (set[0][0] - p.x) * nx + (set[0][1] - p.z) * nz};
+    const laid = p.laid && p.laid.stall, l0 = laid && laid.find(s => s);
+    if (l0) best = {row: laid, v: (l0.x - p.x) * nx + (l0.z - p.z) * nz};
     else look: for (const v of [off * side, -off * side, off * .7 * side, -off * .7 * side, 6, -6, 4, -4, 2, -2, 0]) for (const w of [0, 6, -6, 12, -12, 18, -18]) {
       const row = [];
       for (let k = 0; k < n; k++) {
@@ -859,15 +893,15 @@ async function dressPlace(p, b, f, lite) {
       if (row.length && (!best || row.length > best.row.length)) best = {row, v};
       if (row.length === n) break look;
     }
-    if (best) best.row.forEach(([x, z], k) => {
-      const s = ask(p, 2.1, x, z, {reach: 0});
+    if (best) best.row.forEach((q, k) => {
+      const s = l0 ? q : ask(p, 2.1, q[0], q[1], {reach: 0});
       if (s) stall(b, p, s.x, s.z, best.v > .5 ? Math.atan2(-nx, -nz) : Math.atan2(nx, nz), idx * 3 + k);
     });
   }
   await rest();
   // the box office and its queue: the hut backs away from the middle so the line runs in towards it
   for (let k = 0; k < rc[3]; k++) {
-    const a = 2.2 + k * 2.4 + idx, s = first(p, 5, [polar(a, rr * .62), polar(a + 1.2, rr * .5), polar(a - 1.2, rr * .7)], {reach: 12});
+    const a = 2.2 + k * 2.4 + idx, s = set(p, 'hut', k) || first(p, 5, [polar(a, rr * .62), polar(a + 1.2, rr * .5), polar(a - 1.2, rr * .7)], {reach: 12});
     if (!s) { if (p.id === 'asm') wallHut(p, b, idx * 5 + k, lite ? 3 : 8); continue; }
     const yaw = toward(p, s.x, s.z), [bx, bz] = local(s.x, s.z, yaw, 0, -3.3);
     if (!ground(bx, bz)) continue;
@@ -884,16 +918,16 @@ async function dressPlace(p, b, f, lite) {
   }
   await rest();
   // the venue board, by the way in
-  const sg = HOST[p.id] && first(p, 1.3, [...(p.id === 'meadow' ? [[p.x + 5, p.z - 9], [p.x - 4, p.z + 9]] : []), polar(.6 + idx, rr * .8), polar(1.6 + idx, rr * .7), polar(-.4 + idx, rr * .6)], {plain: 1});
+  const sg = HOST[p.id] && (set(p, 'sign', 0) || first(p, 1.3, [...(p.id === 'meadow' ? [[p.x + 5, p.z - 9], [p.x - 4, p.z + 9]] : []), polar(.6 + idx, rr * .8), polar(1.6 + idx, rr * .7), polar(-.4 + idx, rr * .6)], {plain: 1}));
   if (sg) sign(b, sg.x, sg.z, toward(p, sg.x, sg.z), HOST[p.id]);
   await rest();
   // poster towers round the middle, poster runs against the edge
   for (let k = 0; k < rc[0]; k++) {
-    const a = k / rc[0] * 6.283 + 1.1 + R() * .8, d = rr * (.42 + R() * .2), s = first(p, 1.0, [polar(a, d), polar(a + .8, d * .8), polar(a - .8, d * 1.15)]);
+    const a = k / rc[0] * 6.283 + 1.1 + R() * .8, d = rr * (.42 + R() * .2), s = set(p, 'tower', k) || first(p, 1.0, [polar(a, d), polar(a + .8, d * .8), polar(a - .8, d * 1.15)]);
     if (s) tower(b, s.x, s.z, R() * 1.5, idx * 4 + k);
   }
   for (let k = 0; k < rc[1]; k++) {
-    const a = k * 3.3 + 4.1 + idx * .7, s = first(p, 2.7, [polar(a, rr * .78), polar(a + .9, rr * .7), polar(a - .9, rr * .6)], {wall: 1, reach: 12});
+    const a = k * 3.3 + 4.1 + idx * .7, s = set(p, 'run', k) || first(p, 2.7, [polar(a, rr * .78), polar(a + .9, rr * .7), polar(a - .9, rr * .6)], {wall: 1, reach: 12});
     const yaw = s && turned(s.x, s.z, toward(p, s.x, s.z), 2.6);
     if (s && yaw !== null) run(b, s.x, s.z, yaw, 4.9, idx * 3 + k);
   }
@@ -905,7 +939,7 @@ async function dressPlace(p, b, f, lite) {
     await rest();
     long.runs.forEach((u, k) => { if (!lite || k % 2) for (const side of k % 2 ? [1] : [-1, 1]) against(p, b, u, side, idx * 6 + k * 3 + side, long.readers && !lite ? 1 + k % 2 : 0); });
     await rest();
-    long.towers.forEach((u, k) => { const s = ask(p, 1.0, p.x + ax * u + nx * (k % 2 ? 5 : -5), p.z + az * u + nz * (k % 2 ? 5 : -5), {reach: 7, any: 1}); if (s) tower(b, s.x, s.z, dir + .3, 60 + idx * 3 + k); });
+    long.towers.forEach((u, k) => { const s = set(p, 'far', k) || ask(p, 1.0, p.x + ax * u + nx * (k % 2 ? 5 : -5), p.z + az * u + nz * (k % 2 ? 5 : -5), {reach: 7, any: 1}); if (s) tower(b, s.x, s.z, dir + .3, 60 + idx * 3 + k); });
     await rest();
     across(p, f, long.flags[0], long.flags[1], lite ? long.flags[2] * 1.5 : long.flags[2], lite);
   }
@@ -1021,6 +1055,8 @@ export async function init() {
   if (W.room) return;
   const lite = !!FE.LITE;
   if (FE.SHOWS && FE.SHOWS.length >= 4) SH = FE.SHOWS;
+  for (const p of FE.places) try { lay(p); } catch (e) { console.warn('festdress: no ground laid out in ' + p.id, e); }
+  W.festLaid = TILE.k;
   const seen = new Set();
   for (const s of SH) if (s.venue && !seen.has(s.venue)) { seen.add(s.venue); VEN.push([s.venue, s.no || VEN.length + 3]); }
   if (!VEN.length) VEN.push(['The Wee Shed', 3]);

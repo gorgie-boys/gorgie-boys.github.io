@@ -36,7 +36,18 @@ function mat(b, a, g, dx, dz) {
   for (let i = 0; i < p.count; i++) p.setY(i, footY(p.getX(i), p.getZ(i)) + .016);
   b.add(g, MAROON);
 }
-const pick = l => l[Math.floor(Math.random() * l.length)];
+// what is said: every list is shuffled and gone through before any of it is heard again, and never the same line twice running, not from one show to the next either
+const decks = new Map();
+function deal(l) {
+  const k = l.join('|'); let d = decks.get(k);
+  if (!d) decks.set(k, d = {left: [], last: null});
+  if (!d.left.length) {
+    d.left = l.slice();
+    for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d.left[i], d.left[j]] = [d.left[j], d.left[i]]; }
+    if (l.length > 1 && d.left[l.length - 1] === d.last) d.left.unshift(d.left.pop());
+  }
+  return d.last = d.left.pop();
+}
 const still = (a, b) => { const m = FE.put(b.mesh()); FE.hideFar(a.place, m); return m; };
 const cue = (a, kind, secs) => { if (a.ring) a.ring.cue(kind, secs); };
 // the beats of a show: [second, cue for the crowd (or something to do), how long]. Each comes once, on the frame the show's clock passes it
@@ -48,7 +59,7 @@ function beats(a, u, list) {
 // a thing said at its own moment of the show, if somebody is near enough to hear it: not every time round, and not while another act file holds his tongue
 const line = (...l) => a => {
   if (a.sayT > 0) { a.sayT = 0; return; }
-  if (X.on && a.d < 16 && !(a.stopped > 0) && Math.random() < .75) FE.bubble(a, pick(l));
+  if (X.on && a.d < 16 && !(a.stopped > 0) && Math.random() < .75) FE.bubble(a, deal(l));
 };
 // where a bone is, in the body's own space
 const bone = (p, n, out) => p.root.worldToLocal(p.B[n].getWorldPosition(out));
@@ -183,9 +194,11 @@ function torch() {
 const flame = () => FE.live(new THREE.Mesh(new THREE.PlaneGeometry(.2, .42).translate(0, .17, 0), flameMat()));
 const RIDE = [[10, 'gasp', 2.4], [17, 'clap', 2.4], [23.5, 'clap', 2.4], [28.7, 'gasp', 1.5], [30.5, 'clap', 1.6], [33.1, 'cheer', 3.2],
   [37.4, 'cheer', 2.4],
-  [2.5, line('My mother wanted a dentist. She got this.', 'I learned this off a leaflet. Half a leaflet.', 'In a minute: up there, on fire, with no insurance.')],
-  [12.4, line('Two metres up and no insurance. Stand close.', 'It only looks dangerous because it is.', 'You at the front: you are the crash mat.')],
-  [19.8, line('Clap now. It carries better up here.', 'If I come off, catch the torches first.', 'Do not look at the fire. That is my job.')]];
+  [2.5, line('My mother wanted a dentist. She got this.', 'I learned this off a leaflet. Half a leaflet.', 'Any minute now: up there, on fire, no insurance.',
+    'Budge in, folks. If I fall, I want something soft.')],
+  [12.4, line('I can see the queue for the ladies from here. Bring a book.', 'It only looks dangerous because it is.', 'You lot at the front: you\u2019re the crash mat.',
+    'Don\u2019t tell me the wheel\u2019s wobbling. I know it\u2019s wobbling.')],
+  [19.8, line('Clap now. I\u2019ve no hands free to remind you.', 'If I come off, catch the torches first.', 'Don\u2019t look at the fire. That\u2019s my job.', 'Is that burning smell me? Somebody be honest.')]];
 const unicycle = {
   r: 4, ring: {n: 40, rows: 2}, hat: 1, bodies: ['Male_Adult_05'],
   make(a) {
@@ -330,7 +343,7 @@ const unicycle = {
     return r < -3.1416 ? r + SPIN : r;
   },
   far(a) { show(a.clubs, false); show(a.fire, false); a.uni.visible = false; },
-  tip(a) { FE.bubble(a, pick(['A pound! That is the tyre paid for.', 'Ta. Notes burn better, mind.', 'Somebody has seen a unicycle before. Ta.'])); }
+  tip(a) { FE.bubble(a, deal(['A pound! That\u2019s the tyre paid for.', 'Ta. Notes burn better, mind.', 'You\u2019re a gem. That\u2019s for the eyebrow fund.'])); }
 };
 const C1A = V();
 // roll the wheel by so much of a turn: it runs back and forth under a saddle that hardly moves. The lean it takes comes back
@@ -421,11 +434,12 @@ function heapGeo(lite) {
 // a metre of it hanging straight, from 0 up to 1
 function strandGeo(lite) { const b = new FE.Bits(); layer(b, lite)(f => V(0, f, 0)); return b; }
 const LOOSE = [[12, 'laugh', 2.2], [17.6, 'gasp', 1.8], [27, 'gasp', 2.4], [33.1, 'cheer', 3.6], [37, 'clap', 2.4],
-  [33.4, a => FE.bubble(a, pick(['Sixty seconds! Give or take.', 'Free! Nobody check a watch.', 'And that is why I do not own a bike lock.']))],
-  [40.8, line('Round and round. My mother is very proud.', 'The dizzy bit is free of charge.')],
-  [2.5, line('Nine metres of chain. One padlock. One bad shoulder.', 'The sign says sixty seconds. The sign is an optimist.', 'Time me. Kindly.')],
-  [14.6, line('This is the easy bit. I say that every time.', 'I did this in forty seconds once. In a dream.', 'Any locksmiths in? No? Grand.')],
-  [23.5, line('Nobody leave. I may need a hand. Or bolt cutters.', 'If this goes wrong, my van is on a meter.', 'It is meant to look like this. Mostly.')]];
+  [33.4, a => FE.bubble(a, deal(['Sixty seconds! Give or take.', 'Free! Nobody check a watch.', 'And that\u2019s why I don\u2019t own a bike lock.', 'Out! Somebody ring my mother!']))],
+  [40.8, line('And back on it goes. It\u2019s a living.', 'The dizzy bit\u2019s free of charge.', 'Same again? Aye. Same again.')],
+  [2.5, line('Nine metres of chain. One padlock. One bad shoulder.', 'The sign says sixty seconds. The sign\u2019s an optimist.', 'Time me. Be kind about it.')],
+  [14.6, line('This is the easy bit. I say that every time.', 'I did this in forty seconds once. In a dream.', 'Any locksmiths in? No? Grand.', 'I\u2019ve lost weight for this. The chain hasn\u2019t.')],
+  [23.5, line('Nobody leave. I might need a hand. Or bolt cutters.', 'If this goes wrong, my van\u2019s on a meter.', 'It\u2019s meant to look like this. Mostly.',
+    'I\u2019ve an itch. Of all the times to have an itch.')]];
 // how he stands at second u of the fight: lean forward, side to side, twist, how far he has sunk, on one knee, off the ground, a step aside.
 // upright and wriggling; 8.6 doubled over; 16.6 down on one knee; 26.2 off his balance and hopping; 29.8 folded up small; 33 out
 const span = (u, a, b, c, d) => ease((u - a) / (b - a)) * (1 - ease((u - c) / (d - c)));
@@ -572,15 +586,15 @@ const escape = {
     S.position.copy(C1); C3.subVectors(C2, C1); S.scale.set(1, C3.length(), 1); S.quaternion.setFromUnitVectors(UP, C3.normalize());
   },
   far(a) { show([a.heap, a.strand], false); },
-  tip(a) { FE.bubble(a, pick(['In the hat, pal. My hands are busy.', 'Ta. That is one link paid off.', 'Kind of you. Do not tell the padlock.'])); }
+  tip(a) { FE.bubble(a, deal(['In the hat, pal. My hands are busy.', 'Ta. That\u2019s one link paid off.', 'Kind of you. Don\u2019t tell the padlock.'])); }
 };
 
 /* ---------- the magician inside his rope (the High Street) ---------- */
 const TRICK = [[8, 'laugh', 2], [25, 'gasp', 1.9], [26.8, 'clap', 2.8],
-  [25.4, a => FE.bubble(a, pick(['Seven of hearts. Was it not?', 'Is this your card? Say yes.', 'Hearts. It is always hearts.']))],
-  [2, line('Stay behind the rope. The magic is shy.', 'I will need a volunteer and a ten pound note. Mainly the note.', 'The rope is for your safety. And my nerves.')],
-  [13, line('Pick a card. Any card. Not that one.', 'Nothing up my sleeve but my arm.', 'This one fooled a school inspector.')],
-  [20.6, line('Watch closely. Closer than him.', 'Keep your eye on the fan. Or on me. Not on the hat.')]];
+  [25.4, a => FE.bubble(a, deal(['Seven of hearts! Was it? Say it was.', 'Is this your card? Just say aye.', 'Hearts! In this town? It\u2019s always Hearts.']))],
+  [2, line('Stay behind the rope. The magic\u2019s shy.', 'I\u2019ll need a volunteer and a tenner. Mainly the tenner.', 'The rope\u2019s for your safety. And my nerves.')],
+  [13, line('Pick a card. Any card. Not that one.', 'Nothing up my sleeve but my arm.', 'This one fooled a traffic warden. Twice.')],
+  [20.6, line('Watch closely. Closer than he\u2019s watching.', 'Eyes on the fan. Never mind my other hand.', 'This is the bit where it usually rains.')]];
 const magic = {
   r: 2.6, ring: {n: 26, rows: 1}, hat: 1, bodies: ['Business_Male_07'],
   make(a) {
@@ -655,7 +669,7 @@ const magic = {
     a.card.scale.setScalar(1 + 2.4 * rise);
   },
   far(a) { show(a.loose, false); },
-  tip(a) { FE.bubble(a, pick(['And for my next trick, your pound has gone.', 'Ta. That one I can make disappear.', 'A pound. Now watch it turn into my lunch.'])); }
+  tip(a) { FE.bubble(a, deal(['And for my next trick: your pound\u2019s gone.', 'Ta. I\u2019d saw it in half, but it\u2019s my bus home.', 'A pound. Now watch it turn into my lunch.'])); }
 };
 
 /* ---------- the silver statue (the Mound) ---------- */
@@ -723,15 +737,15 @@ const statue = {
     a.cane.quaternion.setFromUnitVectors(UP, p.root.localToWorld(top).sub(p.root.localToWorld(foot)).normalize());
     if (!a.said && m > 1.4) {
       a.said = 1;
-      FE.bubble(a, pick(['Six hours up here. I felt that pound.', 'Ta. Now I cannot move again till four.', 'Tell nobody I blinked.',
-        'Lovely. That is the pigeon tax paid.', 'For that you get the bow. The wink is two pound.']));
+      FE.bubble(a, deal(['Six hours up here. I felt that pound.', 'Ta. Now I can\u2019t move again till four.', 'Tell nobody I blinked.',
+        'Lovely. That\u2019s the pigeon tax paid.', 'For that you get the bow. The wink\u2019s two pound.']));
       cue(a, 'photo', 3);
     }
     if (m > 3.4 && m - dt <= 3.4) cue(a, 'clap', 2.2);
   },
   far(a) { show(a.loose, false); },
   tip(a) {
-    if (a.cool > 0) { FE.bubble(a, 'Wheesht. I am being a statue.'); return; }
+    if (a.cool > 0) { FE.bubble(a, deal(['Wheesht. I\u2019m being a statue.', 'Not now. There\u2019s a pigeon watching.', 'I\u2019m bronze, pal. Well. Silver.'])); return; }
     a.cool = 26; a.mv = 0; a.said = 0;
     // the hat takes nothing more until he has had his rest
     if (a.hat) a.hat.until += 14.5;
@@ -990,8 +1004,8 @@ function bonnet() {
   return h.mesh();
 }
 const BEATS = [[SET[0].to + .25, ovation], [SET[1].to + .25, ovation],
-  [SET[0].to + 3.2, line('My own tune, that. Nobody else would have it.', 'Thank you. The next one is quicker. So am I.', 'You can sit down again. It is only a man and a bag.')],
-  [SET[1].to + 3.2, line('Thank you. I will get my breath back, then you will get the slow one.', 'That is the whole set. It goes round, like the bus.', 'Kind of you. The neighbours never clap.')]];
+  [SET[0].to + 3.2, line('My own tune, that. Nobody else would have it.', 'Thank you. The next one\u2019s quicker. So am I.', 'You can sit down again. It\u2019s only a man and a bag.')],
+  [SET[1].to + 3.2, line('Ta. I\u2019ll get my breath back, then you\u2019ll get the slow one.', 'That\u2019s the whole set. It goes round, like the bus.', 'Kind of you. The neighbours never clap.')]];
 const piper = {
   r: 1.5, hat: 1, bodies: ['Male_Adult_13'],
   make(a) {
@@ -1069,7 +1083,7 @@ const piper = {
     sound(a);
   },
   far(a) { hush(); settle(a); },
-  tip(a) { FE.bubble(a, pick(['Ta. Any requests? I know the one.', 'Kind. The bag does not fill itself.', 'A pound! I will play it again, slower.'])); }
+  tip(a) { FE.bubble(a, deal(['Ta. Any requests? I know the one.', 'Kind of you. The bag doesn\u2019t fill itself.', 'A pound! I\u2019ll play it again, slower.'])); }
 };
 function sound(a) {
   const e = FE.G && FE.G.cam ? FE.G.cam.matrixWorld.elements : null, cp = e ? [e[12], e[14]] : [a.x, a.z];

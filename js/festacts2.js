@@ -19,6 +19,18 @@ const BLACK = [.012, .013, .015], STEEL = [.34, .35, .36], WOOD = [.22, .12, .06
 const VARNISH = [.17, .045, .016], PALE = [.42, .27, .13], WHITE = [1, 1, 1], BRASS = [.5, .36, .1], TEAL = [.02, .16, .17];
 const UP = V(0, 1, 0), T1 = V(), T2 = V(), T3 = V(), Q1 = new THREE.Quaternion(), M1 = new THREE.Matrix4();
 const pick = l => l[Math.floor(Math.random() * l.length)], cl = (v, a, b) => Math.max(a, Math.min(b, v));
+// what is said: every list is shuffled and gone through before any of it is heard again, and never the same line twice running, not from one show to the next either
+const decks = new Map();
+function deal(l) {
+  const k = l.join('|'); let d = decks.get(k);
+  if (!d) decks.set(k, d = {left: [], last: null});
+  if (!d.left.length) {
+    d.left = l.slice();
+    for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d.left[i], d.left[j]] = [d.left[j], d.left[i]]; }
+    if (l.length > 1 && d.left[l.length - 1] === d.last) d.left.unshift(d.left.pop());
+  }
+  return d.last = d.left.pop();
+}
 const ease = k => { k = cl(k, 0, 1); return k * k * (3 - 2 * k); };
 // a round bar from one point to another
 function bar(p, q, r, n = 6) {
@@ -382,12 +394,13 @@ const quartet = {
     p.play('sit'); p.update(dt);
     const t = a.t, slow = o.part === 1 ? 2 : c ? 3 : 3, bw = Math.sin(t / STEP4 / slow * Math.PI + o.part * .6), sw = Math.sin(t * 1.35 + o.s);
     p.rot('Spine', (c ? .14 : .05) + .035 * sw * o.k, .05 * sw * o.k); p.rot('Neck', .06, 0);
-    if (c) for (const [K, s] of [['L', 1], ['R', -1]]) p.bend(K + '_Thigh', 0, s * .36, 0);
+    // the cello leans to his left: that knee has to go further out, or it comes through the front
+    if (c) for (const [K, s] of [['L', .62], ['R', -.42]]) p.bend(K + '_Thigh', 0, s, 0);
     p.root.updateMatrixWorld(true);
     const nk = bone(p, 'Neck', V());
     let dir, face, base, on, ax;
     if (c) {
-      dir = V(.17, 1, -.25).normalize(); face = V(0, .22, 1); base = V(.0, .235, nk.z + .47);
+      dir = V(.17, 1, -.25).normalize(); face = V(0, .22, 1); base = V(-.02, .235, nk.z + .51);
       on = base.clone().addScaledVector(dir, L * .33).add(V(0, .03, .10)); ax = V(1, .06, .02).normalize();
     } else {
       dir = V(.68, -.10 + .05 * sw * o.k, .73).normalize(); face = V(-.3, 1, .12); base = V(nk.x + .05, nk.y + .01, nk.z + .055);
@@ -410,7 +423,7 @@ const quartet = {
     o.b.position.copy(T1); turned(T2, V(c ? 0 : 0, c ? .1 : -1, c ? -1 : .1), o.b.quaternion);
   },
   far: hush,
-  tip(a) { FE.bubble(a, pick(['Ta. That\u2019s a string. Not a good one.', 'Very kind. The cello eats first.', 'Och, bravo yourself.'])); }
+  tip(a) { FE.bubble(a, deal(['Ta. That\u2019s a string. Not a good one.', 'Very kind. The cello eats first.', 'Och, bravo yourself.'])); }
 };
 // a pound out of the player's pocket, as the hats do it
 function pay() {
@@ -495,7 +508,7 @@ const acap = {
     a.pu = u > a.pu ? u : 0;
   },
   far: hush,
-  tip(a) { FE.bubble(a, pick(['Doo-wop, big man. Doo-wop.', `Ta! Split ${FE.LITE ? 'three' : 'five'} ways, that\u2019s a chip each.`, 'He tipped! In the key of F!'])); }
+  tip(a) { FE.bubble(a, deal(['Doo-wop, big man. Doo-wop.', `Ta! Split ${FE.LITE ? 'three' : 'five'} ways, that\u2019s a chip each.`, 'He tipped! In the key of F!'])); }
 };
 
 /* ---------- the caricaturist (the Mound) ---------- */
@@ -586,14 +599,14 @@ const caric = {
         T1.set(0, 1.37, .475).applyMatrix4(p.root.matrixWorld); Q1.setFromAxisAngle(UP, p.root.rotation.y);
         a.page.position.copy(a.ep).lerp(T1, k); a.page.quaternion.copy(a.eq).slerp(Q1, k);
       }
-      if (hit(a, u, 26.6)) { cue(a, 'laugh', 3.4); FE.bubble(a, pick(['There you go. Don\u2019t show your mum.', 'Done. I\u2019ve gone easy on the ears.', 'That\u2019s you. Sorry.', 'Uncanny. I\u2019ve given myself a fright.'])); }
+      if (hit(a, u, 26.6)) { cue(a, 'laugh', 3.4); FE.bubble(a, deal(['There you go. Don\u2019t show your mum.', 'Done. I\u2019ve gone easy on the ears.', 'That\u2019s you. Sorry.', 'Uncanny. I\u2019ve given myself a fright.'])); }
       if (hit(a, u, 30)) cue(a, 'photo', 2);
     }
     if (k <= .001) { a.page.position.copy(a.ep); a.page.quaternion.copy(a.eq); }
     a.pu = u;
   },
   far(a) { a.page.visible = false; },
-  tip(a) { FE.bubble(a, pick(['A pound? That\u2019ll get you an eyebrow.', 'Ta. I\u2019ll draw you taller.', 'Cheers. I\u2019ll leave your chin alone.'])); }
+  tip(a) { FE.bubble(a, deal(['A pound? That\u2019ll get you an eyebrow.', 'Ta. I\u2019ll draw you taller.', 'Cheers. I\u2019ll leave your chin alone.'])); }
 };
 // a stander who sits: nobody shoves him off his chair
 function seat(s, pose) { const w = s.w; if (!w || w.gone || w.sat) return; w.sat = 1; w.kit = null; if (pose) w.pose = pose; }
@@ -665,7 +678,7 @@ const poet = {
     a.no = Math.floor(Math.random() * POEMS.length); a.wait = 0; a.go = 0; a.nx = 0;
     FE.thing({x: wx(a, 0, .9), z: wz(a, 0, .9), r: 2.2, on: () => !a.card && a.wait <= 0 && a.sit.w && !a.sit.w.gone, say: () => 'Ask for a poem (\u00a31)', use() {
       if (!pay()) return;
-      FE.bubble(a, pick(['Hold on. I\u2019m after a rhyme.', 'Pound in, two lines out. Stand there.', 'Give us a second. It\u2019s coming.']));
+      FE.bubble(a, deal(['Hold on. I\u2019m after a rhyme.', 'Pound in, two lines out. Stand there.', 'Give us a second. It\u2019s coming.']));
       page(a, POEMS[a.no = (a.no + 1) % POEMS.length]);
     }});
   },
@@ -689,7 +702,7 @@ const poet = {
       if (end || n % 2) key(a, end);
       if (n >= c.all) { c.s.textContent = 'for you, the High Street, August'.replace('High Street', 'Grassmarket'); c.end = c.t; }
     }
-    if (c.end) { a.go = 0; if (c.t > c.end + 7.5) { away(a); a.wait = 3; FE.bubble(a, pick(['Keep it dry, it\u2019s only paper.', 'That\u2019s you immortal. Next!', 'Don\u2019t ask me what it means.'])); } }
+    if (c.end) { a.go = 0; if (c.t > c.end + 7.5) { away(a); a.wait = 3; FE.bubble(a, deal(['Keep it dry, it\u2019s only paper.', 'That\u2019s you immortal. Next!', 'Don\u2019t ask me what it means.'])); } }
   },
   // hands on the keys when there is a line going, a chin in a hand when there is not
   pose(a, p, dt) {
@@ -772,7 +785,7 @@ const oneman = {
     a.pu = u > a.pu ? u : 0;
   },
   far: hush,
-  tip(a) { FE.bubble(a, pick(['Ta! That\u2019s the whole band fed.', 'Cheers. I\u2019ll tell the drummer.', 'Split one way. Lovely.'])); }
+  tip(a) { FE.bubble(a, deal(['Ta! That\u2019s the whole band fed.', 'Cheers. I\u2019ll tell the drummer.', 'Split one way. Lovely.'])); }
 };
 
 /* ---------- the silent disco walking tour (the High Street) ---------- */
@@ -945,7 +958,7 @@ function tour(dt) {
   });
   d.cans.visible = d.lamps.visible = true; d.flag.visible = !!L && !L.gone && L.d < 98 && !L.m.hid;
   if (d.dirty) { d.dirty = 0; d.cans.instanceMatrix.needsUpdate = d.lamps.instanceMatrix.needsUpdate = true; }
-  if (X.on && (d.yell -= dt) < 0) { d.yell = 9 + Math.random() * 9; const l = d.w.filter(o => o.i && o.w && !o.w.gone && o.w.d < 14); if (l.length) FE.bubble(pick(l).w, pick(LOUD)); }
+  if (X.on && (d.yell -= dt) < 0) { d.yell = 9 + Math.random() * 9; const l = d.w.filter(o => o.i && o.w && !o.w.gone && o.w.d < 14); if (l.length) FE.bubble(pick(l).w, deal(LOUD)); }
 }
 const disco = {
   r: 1, say: ['Next stop\u2019s the same song, further down.', 'Thumbs up if you can hear me. No? Aye, thought so.', 'Just follow the flag. The flag knows.', 'On your left, history. On your right, chips.'],
