@@ -137,6 +137,81 @@ Judge it against photographs of the Fringe on the High Street and at the Mound.
 - Finished early? More kinds of side job; street life particular to more neighbourhoods; territory events.
 - Report straight. What does not work yet is listed, not hidden.
 
+## 8. More jobs (added 19:55: the owner asked for as many teams on the Mac as it can run well)
+
+The owner: "give mac as many added teams as you need for us to efficently max out our usage and address the games short comings". Start these next to the first three, as many at once as the Mac stays quick with, in this order. Same rules as above; one branch each. Tell the PC session which you started.
+
+**How the PC session takes your work.** It merges one branch at a time, and its own test browser is the slowest thing in the whole operation. So: a branch is ready when `HANDOVER.md` begins with the line `READY`, holds the latest `main`, and everything in it is finished and switched on (half-done parts switched off). Several small READY pushes beat one large one. Last READY push by 01:45.
+
+### D. Release checks, on request and after every publish. No branch
+
+The PC is overloaded tonight and every test it runs holds up seven teams. Take that work. Keep a ready-made check that runs in a few minutes on the Mac's real graphics card, and run it (a) whenever the PC session names a branch, for example `pc/candidate`: fetch it, serve it, answer PASS or FAIL with reasons inside fifteen minutes; (b) after every change to `main`: the public page (the address is in README.md) still loads and plays.
+
+The check, played as a player and never by jumping about: Gorgie, the castle and one outer district load with nothing in the console; the first job (`shutter`) from the talk to the pay; Tam's job (`guard`): stand at the wall and all three lots of rivals must arrive; get on the bike, ride 200 metres, get off, in first person and in third; one fight; one painted heart; the M map opens and shuts; `?lite&touch` at 390 by 844 loads and the thumbs move you; milliseconds a frame on Gorgie Road and on Princes Street against `main` (no more than 5% worse); whatever the PC session says is new in the candidate, tried as a player.
+
+Safari is the owner's browser. Ask the owner once, in your own chat, whether they will tick Safari's Develop menu item "Allow Remote Automation"; that is theirs to decide. If they do, run the check in the real Safari through `safaridriver` as well, and say which browser each result came from. If they do not, carry on in Chrome.
+
+### E. Look at every district. Branch `mac/qa`
+
+Reviewers have only ever looked hard at Gorgie and the centre. There are 184 districts, and a player on a bike will see all of them.
+
+- For every district, most-visited first (Gorgie, Dalry, Haymarket, West End, New Town, Old Town, Southside, Leith Walk, Leith, Easter Road, Holyrood Park, Murrayfield, then outward): load it with `?test&d=<key>`; note console errors, load time, triangles, and milliseconds a frame at four street views; take pictures from the pavement at six places chosen from its own roads (along and across its longest named streets, a junction, the edge of a park) and one from above. `testkit.js` has helpers (`G.go`, `G.road`, `G.wall`, `G.views`, `G.shot`, `G.time`).
+- Somebody looks at every picture full size and lists what is wrong: things floating or sunk; holes in the ground or the sky showing through; missing walls or roofs; stretched or streaky stone; a row of identical fronts where the real street varies; the wrong material for the area (sandstone tenements, harled council schemes, 1930s bungalows, brick sheds); trees, lamps or parked cars in the road or in a wall; railings across doors; flicker; black or pink surfaces; roads that end in walls; missing pavements; rivers, canal, railways and bridges drawn wrong; anything that is not Edinburgh.
+- A solidity scan in the page for every district: can the player's own collision (`pushOut`, `cell`, the wall faces) be walked into any building, and can you see into one? Earlier tonight the owner got inside walls and was stuck. Low railway bridges are the known leftovers (Waverley east, the Abbeyhill viaduct, Haymarket).
+- In districts that have jobs (`k` in `JOBS`): the giver stands where you can see and reach them.
+- Then group the defects by cause and fix causes, not single houses: the smallest change in the generating code (`world.js`, `facade.js`, `front.js`, `roof.js`, `stone.js`, `shops.js`, `street.js`, `trees.js`, `marks.js`) that removes a whole class, proven with before and after pictures in three districts and an unchanged frame time. Single places go in `js/byhand.js` (corrections by hand, in city metres).
+- Hand over `handover/qa/DEFECTS.md` (district, place, picture, defect, cause, fixed or not) and `handover/qa/SPEED.md` (milliseconds a frame for every district on the Mac; the slowest and why).
+- Not yours: Old College, Salisbury Crags and the summit, Cockburn Street and its neighbours, the small sculptures (PC teams); the Fringe places (your own Fringe team).
+
+### F. More real places. Branch `mac/places`
+
+- First, in an hour at most, find out which well-known places are still plain generated blocks, or missing. Look for a model in `sights.js`, `landmark.js`, `civic.js`, `mile.js`, `gateway.js`, `gothic.js`, `cathedral.js`, `memorial.js`, `heart.js`, `calton.js`, then look at the place in the game from where a visitor would stand, beside a photograph. To check: Victoria Street and the West Bow; the Grassmarket; the Palace of Holyroodhouse, the abbey ruin and the Parliament; Dean Bridge and the Dean Village; the Shore at Leith; the Usher Hall; McEwan Hall, Teviot Row House and Bristo Square; the museum on Chambers Street; Greyfriars Kirk; the roofs of Waverley and the Waverley Steps; Haymarket station; the galleries on the Mound and the bank above them; New College and the Assembly Hall; the spire of the Hub; the Camera Obscura; St Andrew's House; the Melville Monument; West Register House; Donaldson's; Fettes; the palm house at the Botanics; the lift bridge on the canal; Portobello promenade; Craigmillar Castle; the observatory on Blackford Hill; the Forth bridges on the horizon.
+- Then build the ten that do most for knowing where you are, each from photographs (Wikimedia Commons; note title, author and licence; go slowly, it refuses hurried requests), with the building kit in the appendix. Keep the surveyed outline and height that the district data already holds. Solid to walk round. Cheap: shared materials, no draw call of its own for a small thing, no picture above 1024 pixels. A new module for each group, hooked in where the other landmark modules are. Judge each beside its photograph, from the pavement and from 200 metres.
+- Not yours: Old College, Salisbury Crags and the summit, Cockburn Street and its neighbours, Greyfriars Bobby and other small sculptures, the castle, St Giles', the three stadiums.
+
+### G. Settings, a photo mode, your record, the first five minutes. Branch `mac/menus`
+
+As it is: a title page, a pause page, one setting ("Detail"). No photo mode, no record of what you have done, little a player can adjust.
+
+- **Settings** a player expects: look speed for mouse and for thumb, invert, field of view, loudness of voices, street and music, subtitles and their size, detail, hold or tap to run; keys shown by name and changeable (`input.js` says every key goes through the names in `hud.js`); a controller in the hand works throughout.
+- **Photo mode**: stop the moment, move the camera round yourself, tilt, zoom, three looks (as shot; faded print; black and white with the maroon kept), a Gorgie Boys frame, no HUD, save a picture, and on a phone share it (the share sheet). This is how the game gets sent to friends.
+- **Your record**: things worth boasting about (hearts painted, streets held, neighbourhoods taken, miles walked and cycled, fights won, pints downed, times lifted, flyers taken), kept in the save as added fields, and a card you can share.
+- **The first five minutes**: teach by doing. One short tip at the moment it is needed, never twice, never a list (the owner dislikes lists of controls). A newcomer on a phone must be able to play.
+- All of it in the game's own look: maroon, the title's type, few words. Nothing generic.
+- New modules (`settings.js`, `photo.js`, `record.js`, `tips.js`) with short hooks: PC teams are in `hud.js`, `ui.css`, `input.js`, `touch.js`, `save.js` and `camera.js`.
+
+### H. The city alive. Branch `mac/life`
+
+The owner asks for "varied npcs" and "everything as it would be in edinburgh". As it is: passers-by in ones to threes on the pavements, at bus stops, on benches, outside pubs (`folk.js`); cars, buses, trams, cabs.
+
+- Add, each cheap and each where it belongs, placed from the map data: gulls (everywhere; loud at Leith and round chip shops) and pigeons (squares and statues; they scatter when you ride through); dogs and their walkers on the Meadows, the Links, Inverleith, the towpath; joggers and cyclists on the canal, the Meadows paths and the park road; tourists with cameras and a guide with a raised umbrella on the Mile, the esplanade, Calton Hill; students round George Square; office folk with lanyards in the West End; delivery riders; a bin lorry; a queue outside a baker's and a chippy; a Sunday market in Stockbridge and the Grassmarket.
+- People notice you: they look when you spray, step aside for the bike, complain when you ride on the pavement, cheer or jeer by scarf colour (football only).
+- What they say as you pass: half-heard lines in Edinburgh speech, your own words, funny, never unkind about religion or where anybody is from. Text only for now: list them in `newlines.json`.
+- Budget: half a millisecond a frame; far figures instanced; nothing allocated every frame. New modules with short hooks (`folk.js` and `crew.js` are being changed on the PC).
+
+### I. Evening, night and haar. Branch `mac/light`
+
+As it is: always the same bright day. The game has no time of day at all.
+
+- Wanted, behind a switch (`?hour=` in the address and a setting) and with the present look as the default: a low late sun (long shadows, the sandstone glowing); dusk (shop fronts and tenement windows lit, street lamps coming on in the colours they really are, setts shining); night (the castle floodlit, Tynecastle's lights on a match night, headlights and tail-lights, buses lit inside, pub windows glowing); and haar, the sea fog off the Forth, with the spires going first.
+- The day look was matched to 196 photographs. **With the switch off not one pixel may change**: compare several views before and after.
+- The shadows of the still town are drawn once and kept (`js/sun.js`); only moving things are redrawn. So the hour changes in steps (when you change district, come out of a pub, start a job), not continuously. No real light for each lamp: lamps and windows glow, with cheap sprites, and the ground is lit by a term in the shared shader. On phones only if it holds 30 pictures a second.
+- A new `js/hour.js` owns the state; changes in `render.js`, `sun.js`, `lamps.js`, `shine.js`, `city.js` kept surgical (the PC's seamless team and its Safari audit may touch `sun.js` and `render.js`).
+- Judge beside photographs of Edinburgh at dusk and at night: Princes Street, Victoria Street, the castle from the Grassmarket.
+
+### Appendix: the building kit (for E and F)
+
+- `world.js`: `W` (shared), `H(x,z)` ground height, `cell(x,z)`, `mb(material,x,z)` gives a builder with `.quad(a,b,c,d,normal,[u0,v0,… four pairs],[r,g,b])` (corners counter-clockwise seen from outside) and `.tri([p,p,p],normal,[uv,uv,uv],colour)`, `MAT` (materials by name), `addSeg({ax,az,dx,dz,L,nx,nz,y0,y1,…})` a solid wall for walking and spraying, `kit(...)` wall tools, `building(b,…)`, `build()` (the order of everything), `inst(scene,geometry,material,list,castShadow,far)` instances from `[x,y,z,scale,yaw]`, `W.lod.push([mesh,far])` hides beyond `far` (`userData.near` hides closer than; `userData.sd` shadow distance), `W.cars.push({x,z,ux,uz,l,w})` a solid box on the ground, `userData.noocc=1` opts out of hidden-building culling, `userData.dyn=1` for anything that moves.
+- Colours handed to `mb` are linear reflectances from 0 to 1: `lin('#hex')` in `masonry.js` converts a photographed colour. Sunlit walls photograph brighter than they are: stone wants roughly .15 to .42.
+- Materials: `wall` (all stone; the colour is encoded: use `wc0(layer,[r,g,b],soot 0–7)` or `cast(rgb,soot)` from `stone.js`; layers 0 rubble courses, 2 smooth blocks, 3 rock-faced, 5 seaworn, 6 old rubble, 7 castle rubble, 10 plaster or harling, 11 and 12 brick, 13 plain dressed, 14 rustic, 29 cut tenement blocks, 45 New Town ashlar, 61 channelled ground floor), `dress` (dressings seen from far), `trim` (dressings close up), `slate`, `sheet` (grey lead), `lead` (church glass), `glass` (vertex colour `[width/8,height/8,random*.98+kind]`; kinds 0 sash, 1 office, 2 New Town panes, 3 two over two, 4 and up shops), `paint` (plain vertex colour), `metal`, `bronze`, `dial`, `road`, `pave`, `setts`, `yard`, `grass`. Avoid `MAT.smooth` for new work.
+- `masonry.js`: a quick solid building after `kit(x,z,sink,g)`: `face(A,B,y0,y1,colour,openings,opts)` a wall with real openings (`win(s,y,w,h,type,{arch,point,m,bars,tr})`; types sash, plate, lead, slit, dark, door, plank, gate, louv, blind), `band`, `box`, `hip`, `gable`, `crow`, `crenel`, `spin(c,[[r,y],…],n,material,colour,{flat})` turned shapes, `prism`, `vault`, `steps`, `rampart`, `block`, `orders` (columns), `dormer`, `stack`, `turn(c,deg)`, `ring(p,l,w)`, `ST('#hex',soot,layer)`.
+- `roof.js`: churches and public buildings from clean surveyed shapes `b.L` (`p` corners, `f` roof planes, `t` towers, `c` chimneys). `gothic.js`: the crown of St Giles' and the Scott Monument. `landmark.js`: the Balmoral, the National Monument, Dugald Stewart, Nelson, the W Hotel.
+- A building record `b`: `b.n` name, `b.t` type, `b.k` house, tenement, flats, shop, school, shed or stand, `b.h` height, `b.y0` ground, `b.r` rings `{c:[x,z,…],e:[flags]}` (bit 0 a shared wall; the rest frontage 0 to 2), `b.ix` index. To replace a building with your own: find it by name and place in a small table, skip it in `building()` as `landmark(b,bi)` does, draw yours, and keep `addSeg` walls so it stays solid.
+- Where things are: local metres, x east, z **south**. From latitude and longitude: X=(lon+3.2335)*62370, Z=−(lat−55.9385)*110574, then for a grid district `i_j` x=X−i*910, z=Z−j*670. Districts with their own origin (X,Z of the centre): `easter-road` [4223,−2573], `arthurs-seat` [4423,−576], `murrayfield` [−496,−415], `castle` [2215,−1158]. `1_-1` Haymarket; `2_-2` West End, Princes Street west, Charlotte Square; `3_-2` Princes Street east, Waverley, Old Town north; `4_-2` Calton Hill and the Holyrood side. A district shows roughly x −500 to 560 and z −410 to 410 in detail, simple masses beyond. Traffic keeps left. The road is at H−.12, the pavement at H.
+- Speed counts as much as looks: merge into the shared chunks (`mb`), use the materials that exist, never a draw call of its own for a small thing, no lights or shadows of your own.
+
 ## News from the PC session
 
 19:15 Brief written. Live version is `18f018ee` (Tam's "Hold the wall" fixed: rivals now find their way round buildings).
+
+19:55 Section 8 added: six more jobs for the Mac (release checks, look at every district, more real places, settings and photo mode, the city alive, evening and night). The first three stand as they are.
