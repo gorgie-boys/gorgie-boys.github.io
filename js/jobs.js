@@ -54,7 +54,7 @@ export const OPEN={me:[-86.2,134.2,1.42],bike:[-84.4,133.3,1.24],shug:[-94.9,134
 /* ---------- what is open, and what is next ---------- */
 const did=id=>!!SV.done[id],openJob=j=>(j.need||[]).every(did);
 export const nextJob=()=>JOBS.find(j=>openJob(j)&&!did(j.id)&&j.k===TILE.k)||JOBS.find(j=>openJob(j)&&!did(j.id));
-const here=()=>JOBS.filter(j=>j.k===TILE.k&&openJob(j));
+const here=()=>JOBS.filter(j=>j.k===TILE.k&&openJob(j)).concat(X.side||[]);
 function givers(){const w=new Map();for(const j of here()){if(did(j.id)&&(j.t==='gran'||j.t==='spit'||j.t==='quiet'||j.t==='boss'&&!0||j.id==='gun'))continue;const o=w.get(j.who);if(!o||did(o.id)&&!did(j.id))w.set(j.who,j)}return[...w.values()]}
 let gv=[],gT=0;
 // put everybody where they should be standing
@@ -73,7 +73,7 @@ export function list(){return ACTS.map((a,i)=>({t:typeof a==='string'?a:a[0]||a.
 export function talk(key,id,lines,o={}){const n=o.npc||who(key);X.talk=W.room?null:n&&n.p&&n.d<16&&!o.far?n:o.look||null;drop();if(scene(id,{who:key,npc:n,lines,...o}))return;const end=f=>()=>{X.talk=null;f&&f()};const go=()=>HUD.talk({who:WHO[key]?WHO[key][0]:key,id,lines,near:n&&X.talk===n&&!PL.tp,yes:o.yes&&end(o.yes),no:end(o.no),end:end(o.end),yesText:o.yesText,noText:o.noText}),met=SV.met||(SV.met={});if(MET[key]&&!met[key]&&n&&X.talk===n&&(!X.test||X.meets)){met[key]=1;X.hold=1;X.intro={t:.8,is:[MET[key][0],WHO[key][0],MET[key][1]],go}}else go()}
 // a word in your ear from somebody who isn't here
 export function radio(k,end){const[w,t]=ONCE[k];talk(w,'o_'+k,[{who:WHO[w]?WHO[w][0]:w,t,id:'o_'+k}],{far:1,end})}
-export function offer(j){if(BK.on)BK.v=0;talk(j.who,j.id+'_say',j.say,{yes:()=>start(j),yesText:did(j.id)?'Go again':'I\u2019m in',noText:'No the now'})}
+export function offer(j){if(BK.on)BK.v=0;talk(j.who,j.id+'_say',j.say,{beats:j.beats,yes:()=>start(j),yesText:did(j.id)?'Go again':'I\u2019m in',noText:'No the now'})}
 /* ---------- a job, from yes to paid ---------- */
 export function start(j,again){if(X.job)return;X.again=null;scatter();later(45);quiet(40);PL.heat=0;S.good();const J=X.job={g:j,t:[],time:999,line:'',st:0,size:0,again};X.boss=j.t==='boss'?1:0;X.nopolis=j.t!=='quietly'&&!j.noLift;HUD.did('job');resetWalls();TYPES[j.t].begin(J);if(!again)HUD.banner(j.title,j.pay?`\u00a3${did(j.id)?Math.ceil(j.pay/2):j.pay}`:'',2.6)}
 const wash=()=>{X.job=null;X.boss=0;X.nopolis=false;X.empty=false;X.ring=null;X.trespass=false;hookOff();for(const n of npcs)n.hide=false,n.wait=false};
