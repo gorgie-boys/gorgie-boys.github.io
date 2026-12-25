@@ -86,6 +86,8 @@ export function dress(m,o={}){if(m.side===0)m.shadowSide=o.solid?null:2;
 export const SOOT=`{vec2 q=vec2(vWp.x+vWp.z,vWp.y);vec3 big=textureLod(sootMap,q/23.,5.5-LV).rgb;float l=dot(big,vec3(.33));
   float runs=textureLod(sootMap,vec2(q.x/1.3+(big.g-.33)*.12,q.y/8.3+.4),2.-LV).g;vec3 streak=textureLod(sootMap,vec2(q.x/6.3,q.y/11.),4.4-LV).rgb;float h=vWp.y-gH(vWp.xz);diffuseColor.rgb*=1.-.34*smoothstep(.31,.47,textureLod(sootMap,q/vec2(5.3,7.1)+.61,3.4-LV).g)*smoothstep(.40,.62,runs)*smoothstep(1.,5.,h);diffuseColor.rgb*=(1.-.46*smoothstep(1.5,0.,h+runs*.8-.3))*(1.-.28*smoothstep(.30,.02,h+runs*.18-.06));
   float soot=clamp((.30-l)*4.6+(.27-dot(streak,vec3(.33)))*3.4+.10+.3*smoothstep(1.2,0.,h),0.,1.);
+  // it sits in the grain and the darker pores of the stone, and leaves the smooth and pale of it cleaner: dirt, not a cloud
+  {float gr=texture2D(sootMap,q*1.9).g,st_=dot(diffuseColor.rgb,vec3(.33));soot=clamp(soot*(.55+1.2*gr)+(.12-st_)*1.2*soot,0.,1.);}
   diffuseColor.rgb*=mix(vec3(1.),vec3(.34,.33,.34),soot*(.36+.64*hb*hb));}`;
 // along the kerb: a channel full of grit, dust and last year's leaves, and a dark line where the tar meets the stone
 export const GUT=`{float kd=(texture2D(greenMap,(vWp.xz-gb.xz)/(gb.yw-gb.xz)).a-.5)*5.,gt=texture2D(sootMap,vWp.xz*.83).g,g2=texture2D(sootMap,vWp.xz*4.1).r;
