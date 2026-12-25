@@ -1,4 +1,4 @@
-NOT READY: not played since main f1a1590 was merged in (waiting for the game browser; list under "TO BE PLAYED"). Every mend in it passed its independent check before the merge.
+NOT READY: not played since main f1a1590 was merged in: no game browser came free in 25 minutes (list under "TO BE PLAYED"). Every mend in it passed its independent check before the merge.
 
 # HANDOVER: mac/play, how everything moves (rounds 1 and 2)
 
@@ -8,7 +8,8 @@ No field of the save was changed, no library, no network call. All physical numb
 How it was checked. Two independent checks: round 1 (numbers 1 to 14) and round 2 (numbers 18 to 30, at b403314). No mend failed, nothing measured came out worse than main. Both were made BEFORE main f1a1590 was merged in.
 Three numbers in a row are 30, 60 and 120 steps a second. "game" = the game itself; "plain page" = the game's own modules on a test page without the city; "engine" = the same modules in the Mac's bare JavaScript engine, no browser.
 "Before" is main as it was before these mends, measured with the same rig or taken from the audits. "(builder)" = the builder's own number, read by the checker and not repeated.
-After the merge: all 125 modules parse; all load on a plain page of the game with no page errors; the feet (falls, seven banks, hills, stairs, jump, step aside) and the traffic (Gorgie and Princes Street, real roads) give in the engine the numbers of the check again.
+After the merge (no game browser came free, so nothing below is the game itself): all 125 modules parse; 124 load on a plain page with no page errors (`main.js` is the page's own); in the engine the feet (falls, seven banks, hills, stairs, jump, step aside),
+the bike (backing off a wall, braking) and the traffic (Gorgie, Princes Street, real roads) give the numbers of the check again.
 Not checked by anybody: a gamepad, Safari and a real iPhone, the tram with real traffic behind it, a car in a bend by eye, main and this branch side by side.
 
 ## Round 1
