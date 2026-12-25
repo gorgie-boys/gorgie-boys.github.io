@@ -2,7 +2,7 @@ NOT READY: not played. No work of this branch has ever been sprayed in the real 
 
 # HANDOVER: mac/graffiti, several kinds of graffiti (round 1)
 
-On `main` f1a1590. `index.html`, `sw.js` and `files.json` are main's own. No library, no network call. Merging was clean, no conflicts.
+On `main` a659a5d (release 2). `index.html`, `sw.js` and `files.json` are main's own. No library, no network call. Merging was clean, no conflicts; `act.js` was changed on both sides and both sides are in it.
 "Plain page" below = the game's own wall materials, `paint.js`, `designs.js`, `save.js` and `act.js`'s own `begin()` and `can()` on a test page: one wall, one strong lamp, no city, no people.
 
 ## What a player gets (switched on)
@@ -38,14 +38,14 @@ Name for `js/tonight.js`: `designs` (already in the list; it loads the other fou
 
 ## How it was tested, and the numbers
 
-After main was merged in, plain page only:
+After main a659a5d was merged in, plain page only:
 - All 129 modules but `main.js` load, no page errors, `PLUG.dead` empty, with the job on and with `?oneheart`; with `?oneheart` no kind is registered and `act.js` has no hook.
 - The seven places in `paint.js`'s shader that `designs.js` changes are each still there exactly once.
-- Before the roller was switched off: every kind but the piece sprayed on tenement stone, rock-faced stone, brick or render, and tag and throw-up on the phone build; a tag let go, T to Stencil, F makes a stencil; a locked kind paints nothing and says why; in a job T says a job wants a heart. No errors.
-- After it was switched off: an old save without the new fields loads with its money, heart and paint kept; a save that holds a roller work loads too, and the can falls back to the heart.
+- Tag, throw-up and stencil sprayed on tenement stone, rock-faced stone, brick or render, and tag and throw-up on the phone build (the piece was not sprayed again); a tag let go, T to Stencil, F makes a stencil; a locked kind paints nothing and says why; in a job T says a job wants a heart. No errors.
+- With the roller switched off: picking it gives a heart; an old save without the new fields loads with its money, heart and paint kept; a save that holds a roller work loads too, and the can falls back to the heart.
 
 NOT run at all on the merged branch: `gb.py check`, the player run, the `?oneheart` run, the phone run, and the frame time against `?oneheart`. The 0.5 ms limit is therefore NOT checked.
-From earlier in the night: the core builder's game run (07:02, before the merge) loaded Gorgie with no page errors, showed the card, the lock words and T working, and sprayed nothing. Its first job, with a tag chosen, did not end in 200 s; the verifier traced that to the test script, not to the game.
+From earlier in the night: the core builder's game run (07:02, before either merge) loaded Gorgie with no page errors, showed the card, the lock words and T working, and sprayed nothing. Its first job, with a tag chosen, did not end in 200 s; the verifier traced that to the test script, not to the game.
 
 ## What the judges found, and what is still open
 
@@ -70,6 +70,6 @@ One script does 1 to 6 in one browser, twelve minutes at most, and prints as it 
 9. A minute after the start: the rivals' new tags and throw-ups about the district look right, and the first job's shutter is as on main.
 10. `G.errors` none and `PLUG.dead` empty throughout.
 
-## Pictures (`handover/`): all from the plain page, none from the game
+## Pictures (`handover/`): all from the plain page, none from the game; taken on main f1a1590, just before release 2 was merged
 
 1 throw-up on tenement stone (the pale joints), 2 on brick, 3 tag and 1874, 4 the cat and 1874 on render, 5 from across the road, 6 the rivals', 7 a tag on the phone build, 8 the chalk guide, 9 a finished piece (made before the paint took the wall's relief), 10 the roller slogan that is switched off.
