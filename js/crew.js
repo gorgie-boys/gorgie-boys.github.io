@@ -13,7 +13,7 @@ import {Walker,faces,folkTick,beginFolk,day,ground} from './folk.js';
 import {matchTick} from './match.js';
 import {clear,pan,speak} from './say.js';
 export {clear,pan,speak};
-import {bubble,toast} from './hud.js';
+import {bubble,toast,talking} from './hud.js';
 import * as S from './sound.js';
 import * as P from './paint.js';
 const V=()=>new THREE.Vector3(),head=V();
@@ -81,7 +81,7 @@ export class Fan{
     if(d>4.2){const v=this.a;if((me?los&&d<14:d<6||clear(this.x,this.z,T.x,T.z))||!flow.dir(this.x,this.z,v)){v.x=dx;v.z=dz}this.go(v.x,v.z,this.law||d>9||!me?fast:3.1,dt);this.jam(dt);return}
     if(this.p.stag>.25){this.sp*=.85;return}
     o.guard=1;this.face(Math.atan2(dx,dz),dt);const n=fans.filter(f=>f!==this&&f.tok&&f.tg===T).length;if(!this.tok&&n<(this.law?4:2)&&this.cd<.35)this.tok=1;
-    if(this.tok){if(d>1.25)this.go(dx,dz,2.7,dt);else{this.sp*=.7;if(this.law){PL.nab=.2;PL.nabBy=this.team}else if(this.cd<=0){const m=me?fans.filter(f=>f.state==='chase'&&f.tg===PL&&f.d<6).length:0;this.wu=m>=3?.6:.45;if(me)on.wind(this)}}}
+    if(this.tok){if(d>1.25)this.go(dx,dz,2.7,dt);else{this.sp*=.7;if(this.law){PL.nab=.2;PL.nabBy=this.team}else if(this.cd<=0&&!(me&&talking())){const m=me?fans.filter(f=>f.state==='chase'&&f.tg===PL&&f.d<6).length:0;this.wu=m>=3?.6:.45;if(me)on.wind(this)}}}
     else{const a=this.ph+X.t*.25*this.side,tx=T.x-Math.sin(a)*2.9-this.x,tz=T.z-Math.cos(a)*2.9-this.z,l=Math.hypot(tx,tz);if(l>.35)this.go2(tx,tz,1.5,dt);else this.sp*=.8}}
   update(dt){this.t+=dt;this.cd-=dt;this.open=Math.max(0,this.open-dt);this.cv=Math.max(0,this.cv-dt);const dx=PL.x-this.x,dz=PL.z-this.z,d=this.d=Math.hypot(dx,dz)||.01,ox=this.x,oz=this.z,o={anim:'idle',guard:0};let spr=null,ts=1,anim;
     if((this.lt=(this.lt||0)-dt)<0){this.lt=.2+R()*.1;this.los=d<52&&clear(this.x,this.z,PL.x,PL.z)}const los=this.los,st=this.state;

@@ -134,7 +134,7 @@ function materials(r){if(/^(-?[01]_-?[01]|murrayfield|easter-road)$/.test(TILE.k
   M.line=dress(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7,transparent:true,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-24}),{key:'line',color:'{float a=textureLod(sootMap,vWp.xz*1.7,1.-LV).g,b=textureLod(sootMap,vWp.xz*.31,2.-LV).r,c=texture2D(sootMap,vWp.xz*5.3).g;diffuseColor.a*=.93*smoothstep(.17,.30,a*.55+c*.45+(b-.33)*.5);diffuseColor.rgb*=.82+.4*b;}'});
   // windows. The whole number in the blue channel says which kind: 0 plate-glass sashes, 1 office, 2 New Town small panes, 3 two-over-two, 4 to 19 the sorts of shop
   M.glass=dress(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.05,metalness:0}),{key:'glass',across:1,
-    color:`vec2 sz=vColor.rg*8.;int kd=int(vColor.b);float sd=fract(vColor.b);vec2 p=vMapUvM*sz;vec3 vd=normalize(vWp-cameraPosition),tg=normalize(cross(vec3(0.,1.,0.),vWn));float ds=length(vWp-cameraPosition);
+    color:`vec2 sz=vColor.rg*8.;int kd=int(vKs.x+.5);float sd=(floor(vKs.y+.5)+.5)/256.;vec2 p=vMapUvM*sz;vec3 vd=normalize(vWp-cameraPosition),tg=normalize(cross(vec3(0.,1.,0.),vWn));float ds=length(vWp-cameraPosition);
      // a wide plain window belongs to an office or a hall; numbers from 4 up are shops, each with its own sort of inside
      bool shop=kd>=4,wide=kd==0&&sz.x>1.9;float ty=float(kd-4);vec2 fw=max(fwidth(p),vec2(.0004)),nb=vec2(1.,2.);
      // every bar is measured against the size of a pixel, so it thins out with distance and never crawls
@@ -170,7 +170,7 @@ function materials(r){if(/^(-?[01]_-?[01]|murrayfield|easter-road)$/.test(TILE.k
      diffuseColor.rgb=mix(cc*cu*.6+(shop?.010:.021)*(1.-cu),pn,fr);room*=1.-cu;
      // the lower sash slides behind the upper one and sits in its shade
      float sh=shop||kd==1?0.:.5*smoothstep(.09,0.,sz.y*.5-.024-p.y)*step(p.y,sz.y*.5-.024)+.45*smoothstep(.16,0.,sz.y-.05-p.y);`,
-    vpars:'varying vec2 vMapUvM;',vbegin:'vMapUvM=uv;',fpars:`varying vec2 vMapUvM;uniform sampler2D rooms,goods;float HA(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*4375.5);}
+    vpars:'varying vec2 vMapUvM,vKs;',vbegin:'vMapUvM=uv;vKs=vec2(floor(color.b),floor(fract(color.b)*256.));',fpars:`varying vec2 vMapUvM,vKs;uniform sampler2D rooms,goods;float HA(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*4375.5);}
       float BAR(float d,float w,float f){return clamp((min(d+w,.5*f)-max(d-w,-.5*f))/f,0.,1.);}float BOX(vec2 f,vec2 s,vec2 w){vec2 q=clamp((s-abs(f))/w+.5,0.,1.);return q.x*q.y;}`,
     rough:'roughnessFactor=mix(.045,.55,fr);',emissive:'totalEmissiveRadiance+=room*(1.-fr)*vec3(1.,.93,.82);',
     // each pane leans its own way by a degree or so, which is why no two in a real street show the same bit of sky

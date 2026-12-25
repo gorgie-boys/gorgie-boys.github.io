@@ -13,7 +13,7 @@ import * as HUD from './hud.js';
 import {SV,save} from './save.js';
 import {BK} from './bike.js';
 import {Fan,Flow,spawn,openAt,clear,speak,rival,on,streetAt} from './crew.js';
-import {hook,onHeart,spit,vault} from './act.js';
+import {hook,hop,onHeart,spit,vault} from './act.js';
 import {refuse} from './claims.js';
 import {shot} from './camera.js';
 import {HEART} from './tram.js';
@@ -37,8 +37,8 @@ let fv=null;const fiver=(x,z)=>{fv=fv||new THREE.MeshStandardMaterial({side:2,ro
 /* ---------- finding walls and corners ---------- */
 const used=[];export const resetWalls=()=>{used.length=0};
 // a clean bit of wall big enough for a heart, some way from a point
-export function facade(x,z,min,max,long=0){let b=null,bs=1e9;for(const s of new Set([...W.segs.values()].flat())){if(!s.fr||s.L<2.6+long||!s.ar||Math.abs((s.ax+s.dx*s.L/2)-x)>max+s.L||Math.abs((s.az+s.dz*s.L/2)-z)>max+s.L||refuse(s))continue;for(let u=1.3+long/2;u<s.L-1.3-long/2;u+=.7){const a=s.ax+s.dx*u,c=s.az+s.dz*u,d=Math.hypot(a-x,c-z);if(d<min||d>max||used.some(q=>Math.hypot(a-q.x,c-q.z)<14)||a<-415||a>475||c<-325||c>325)continue;const g=H(a+s.nx,c+s.nz),w=.75+long/2;if(s.bays&&s.bays.some(q=>q[0]<u+w+.2&&q[1]>u-w-.2)||cell(a+s.nx*1.8,c+s.nz*1.8)!==0||cell(a+s.nx*1.2,c+s.nz*1.2)!==0||s.ar.some(q=>/glass|door|paint|sign|lead/.test(q[5])&&q[0]<u+w&&q[1]>u-w&&q[2]<g+2.35+long*.3&&q[3]>g+.5))continue;const sc=d+R()*26;if(sc<bs){const y=g+1.5+long*.12;if(!P.fit({s,u,y},long?long+.6:1.15,g))continue;// nothing to climb over: no railings, no garden wall, and the pavement comes right up to it
-        const o={x:a+s.nx*3,z:c+s.nz*3},t=rayWall({x:o.x,y:g+.35,z:o.z},{x:-s.nx,y:0,z:-s.nz},3.4),q={x:a+s.nx*1.1,z:c+s.nz*1.1};pushOut(q,.3);if(!t||t.s!==s||Math.hypot(q.x-a-s.nx*1.1,q.z-c-s.nz*1.1)>.05||Math.abs(H(o.x,o.z)-g)>.35)continue;bs=sc;b={s,u,y,x:a,z:c}}}}if(b)used.push(b);return b}
+export function facade(x,z,min,max,long=0){let b=null,bs=1e9;for(const s of new Set([...W.segs.values()].flat())){if(!s.fr||s.L<2.6+long||!s.ar||Math.abs((s.ax+s.dx*s.L/2)-x)>max+s.L||Math.abs((s.az+s.dz*s.L/2)-z)>max+s.L||refuse(s))continue;for(let u=1.3+long/2;u<s.L-1.3-long/2;u+=.7){const a=s.ax+s.dx*u,c=s.az+s.dz*u,d=Math.hypot(a-x,c-z);if(d<min||d>max||used.some(q=>Math.hypot(a-q.x,c-q.z)<14)||a<-415||a>475||c<-325||c>325)continue;const g=H(a+s.nx,c+s.nz),w=.75+long/2;if(s.bays&&s.bays.some(q=>q[0]<u+w+.2&&q[1]>u-w-.2)||cell(a+s.nx*1.8,c+s.nz*1.8)!==0||cell(a+s.nx*1.2,c+s.nz*1.2)!==0||s.ar.some(q=>/glass|door|paint|sign|lead/.test(q[5])&&q[0]<u+w&&q[1]>u-w&&q[2]<g+2.35+long*.3&&q[3]>g+.5))continue;const sc=d+R()*26+(P.patches.some(p=>p.team==='hearts'&&Math.hypot(a-p.px,c-p.pz)<3.5)?999:0);if(sc<bs){const y=g+1.5+long*.12;if(!P.fit({s,u,y},long?long+.6:1.15,g))continue;// nothing to climb over: no railings, no garden wall, and the pavement comes right up to it
+        const o={x:a+s.nx*3,z:c+s.nz*3},t=rayWall({x:o.x,y:g+.35,z:o.z},{x:-s.nx,y:0,z:-s.nz},3.4),q={x:a+s.nx*1.1,z:c+s.nz*1.1};pushOut(q,.3);if(!t||t.s!==s||Math.hypot(q.x-a-s.nx*1.1,q.z-c-s.nz*1.1)>.05||Math.abs(H(o.x,o.z)-g)>.35)continue;bs=sc;b={s,u,y,x:a,z:c}}}}if(b){used.push(b);for(const p of P.patches)if(Math.hypot(b.x-p.px,b.z-p.pz)<3.5)p.sk.fill(0)}return b}
 const front=h=>[h.x+h.s.nx*1.5,h.z+h.s.nz*1.5];
 // a corner you can't see round, near a point
 const corner=(x,z,min,max)=>{const c=X.nodes.filter(k=>{const d=Math.hypot(k.x-x,k.z-z);return d>min&&d<max}),h=c.filter(k=>!clear(k.x,k.z,PL.x,PL.z)&&gap(k,PL)>14);const k=h.length?pick(h):c.length?c.reduce((a,b)=>gap(a,PL)>gap(b,PL)?a:b):{x:x+min,z};return[k.x,k.z]};
@@ -143,7 +143,7 @@ gun:{spot:()=>castleAt(-176.5,-13.2),hole:()=>castleAt(-210.5,100),land:()=>cast
   back:()=>openAt(...castleAt(-171,1)),end(J){for(const f of J.folk||[])if(fans.includes(f))f.remove()}},
 /* down the Mile with four of them behind you, into St Giles' */
 run:{kirk:1,begin(J){J.kirk=1;const n=who('tam')||PL,q=corner(n.x,n.z,14,34);gang('celtic',2,q);gang('hibs',2,q);for(const f of foes())f.hard=1;HUD.toast('Four of them. Don\u2019t stop.',1)},
-  tick(J){const k=W.kirk;J.t=[mark(k.x,k.z,'St Giles\u2019',3.4)];J.line='Get to St Giles\u2019';J.near=()=>far(k.x,k.z)<4.5?['In you go',()=>TYPES.run.go()]:null},go(){X.G.kirk('in')},entered(J){J.done='Sanctuary';J.quiet=0;win()},
+  tick(J){const k=W.kirk;J.t=[mark(k.x,k.z,'St Giles\u2019',3.4)];J.line='Get to St Giles\u2019';J.near=()=>far(k.x,k.z)<4.5?['In you go',()=>TYPES.run.go(),1]:null},go(){if(BK.on)hop();X.G.kirk('in')},entered(J){J.done='Sanctuary';J.quiet=0;win()},
   back:()=>{const n=who('tam');return n?openAt(n.x+1.4,n.z+1):null}},
 /* up the north rock, the way Randolph went, with a very big flag */
 scale:{at:()=>castleAt(-61.5,71),

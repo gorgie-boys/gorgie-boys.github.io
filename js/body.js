@@ -21,7 +21,7 @@ export const nozzle=()=>{if(PL.tp&&can2)return can2.localToWorld(V(0,.093,-.007)
 export function aimDir(){const d=ray();if(!PL.tp||!PL.eye)return d;const h=rayWall(cam.position,d,9),k=h?h.t:7;return V(cam.position.x+d.x*k,cam.position.y+d.y*k,cam.position.z+d.z*k).sub(PL.eye).normalize()}
 /* ---------- third person ---------- */
 export function body(dt){if(!me){me=new Person('Male_Adult_10','hearts',scene,true,true);me.root.rotation.order='YXZ';bike=new Bike();scene.add(bike.g);can2=makeCan(true);scene.add(can2);G.me=me;G.bike=bike;dressUp();BK.y=footY(BK.x,BK.z)}
-  const far=Math.hypot(BK.x-PL.x,BK.z-PL.z);bike.g.visible=far<90;if(!BK.on){BK.lean+=(.13-BK.lean)*Math.min(1,dt*6);BK.steer+=(-.35-BK.steer)*Math.min(1,dt*6)}bike.set(BK);
+  const far=Math.hypot(BK.x-PL.x,BK.z-PL.z);bike.g.visible=far<90;if(!BK.on){const q=bike.g.position;if(q.x!==BK.x||q.y!==BK.y||q.z!==BK.z)BK.y=footY(BK.x,BK.z);BK.lean+=(.13-BK.lean)*Math.min(1,dt*6);BK.steer+=(-.35-BK.steer)*Math.min(1,dt*6)}bike.set(BK);
   if(BK.on){me.look(PL.tp||X.shot?'full':'headless');me.ride(dt,bike,BK,((PL.yaw-BK.yaw+Math.PI*9)%(Math.PI*2)-Math.PI));can2.visible=false;return}
   me.look(PL.tp||X.shot?'full':'shadow');const v=Math.hypot(PL.vx,PL.vz),act=PL.on||X.sten||X.show||PL.mode==='fists'&&(PL.block||PL.atk<.7||fans.some(f=>f.state==='chase'&&f.d<6))||PL.kick>0;let want=PL.yaw+Math.PI;if(!act&&v>.5)want=Math.atan2(PL.vx,PL.vz);else if(!act&&me.y0!==undefined)want=me.y0;
   if(me.y0===undefined)me.y0=want;let d=(want-me.y0+Math.PI*9)%(Math.PI*2)-Math.PI;me.y0+=d*Math.min(1,dt*(act?16:10));let an='idle',ts=1;if(v>3.6){an='run';ts=v/3.3}else if(v>.35){an='walk';ts=v/1.45;const fw=Math.sin(me.y0)*PL.vx+Math.cos(me.y0)*PL.vz;if(fw<0)ts*=-1}me.play(an,ts);

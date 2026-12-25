@@ -38,7 +38,8 @@ let np=0;class Patch{
   wide(D,a,b,c,d){if(a<D[0])D[0]=Math.max(0,a);if(b<D[1])D[1]=Math.max(0,b);if(c>D[2])D[2]=Math.min(N-1,c);if(d>D[3])D[3]=Math.min(N-1,d)}
   wake(){if(this.cov)return;const n=N*N;this.cov=new Float32Array(n);this.film=new Float32Array(n);this.wet=new Float32Array(n);this.col=new Float32Array(n*3);if(this.used)for(let i=0;i<n;i++){this.cov[i]=this.ca[i*4+3]/255;const f=this.cb[i*2]/255;this.film[i]=f*f*4;this.wet[i]=this.cb[i*2+1]/255;for(let k=0;k<3;k++)this.col[i*3+k]=this.ca[i*4+k]}}
   sleep(){this.cov=this.film=this.wet=this.col=null}
-  first(c){if(this.used)return;this.used=1;for(let i=0;i<N*N;i++){this.col[i*3]=c[0];this.col[i*3+1]=c[1];this.col[i*3+2]=c[2]}this.all()}
+  // the whole sheet takes the colour, with nothing on it yet, so that no edge of the paint fades into black
+  first(c){if(this.used)return;this.used=1;const q=this.col;q.set(c);for(let n=3;n<q.length;n*=2)q.copyWithin(n,0,n);new Uint32Array(this.ca.buffer).fill(c[0]|c[1]<<8|c[2]<<16)}
   put(i,a,c){const e=Math.exp(-2.3*a),o=this.cov[i],n=1-(1-o)*e,s=n>0?(1-e)/n:0;this.cov[i]=n;this.film[i]+=a;const j=i*3,q=this.col;q[j]+=(c[0]-q[j])*s;q[j+1]+=(c[1]-q[j+1])*s;q[j+2]+=(c[2]-q[j+2])*s;if(a>.02)this.wet[i]=Math.min(1,this.wet[i]+a*1.4)}
   // one puff: a gaussian cone, stretched when you spray at an angle, grainy where it is thin, with stray droplets round it
   jet(u,y,sg,peak,c,ax=1,ay=0,st=1){this.wake();this.first(c);this.wetT=26;const X=(u-this.x0)*K,Y=(y-this.y0)*K,S=Math.max(1,sg*K),R=S*2.9*st,x0=Math.max(0,Math.floor(X-R)),x1=Math.min(N-1,Math.ceil(X+R)),y0=Math.max(0,Math.floor(Y-R)),y1=Math.min(N-1,Math.ceil(Y+R));if(x1<x0||y1<y0)return;let r=(Math.random()*65536)|0;const k=1/(2*S*S),is=1/st;

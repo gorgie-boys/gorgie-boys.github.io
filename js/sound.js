@@ -34,12 +34,14 @@ export const once=(n,g=.5,pan=0,rate=1,wet=.1)=>{if(!A)return false;bring(n);ret
 const send=(n,k)=>{const w=A.createGain();w.gain.value=k;n.connect(w).connect(echoIn)};
 /* the space you are in: open street, a close between walls, or under a stone vault */
 let ir={};const impulse=(t,dark)=>{const k=t+'|'+dark;if(ir[k])return ir[k];const n=Math.floor(A.sampleRate*t),b=A.createBuffer(2,n,A.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);let y=0;for(let i=0;i<n;i++){const e=Math.pow(1-i/n,2.6),x=(R()*2-1)*e;y+=(x-y)*(dark+(1-dark)*(1-i/n));d[i]=y}}return ir[k]=b};
-let sp='';export function space(k){if(!A||k===sp)return;sp=k;const[t,d,g]={open:[.7,.5,.16],close:[1.1,.4,.5],vault:[4,.16,.95],bowl:[2.1,.25,.5]}[k];echo.buffer=impulse(t,d);echoIn.gain.setTargetAtTime(g,now(),.3)}
+// A room each, built once: to give one echo another room stops the picture for up to a fiftieth of a second and cuts off what is still ringing. One that hears nothing costs nothing
+const ROOM={open:[.7,.5,.16],close:[1.1,.4,.5],vault:[4,.16,.95],bowl:[2.1,.25,.5]};
+let sp='';export function space(k){if(!A||k===sp)return;sp=k;echoIn.disconnect();echoIn.connect(echo[k]);echoIn.gain.setTargetAtTime(ROOM[k][2],now(),.3)}
 export const desk=()=>A&&{A,G,echo:echoIn};
 // nobody is looking: no sound, and no work for it
 export const hidden=h=>{if(A)(h?A.suspend():A.resume()).catch(()=>0)};
 export function start(){if(A){A.resume();return}A=new(window.AudioContext||window.webkitAudioContext)();const lim=A.createDynamicsCompressor();lim.threshold.value=-12;lim.ratio.value=8;lim.attack.value=.003;lim.release.value=.25;lim.knee.value=6;out=A.createBiquadFilter();out.type='lowpass';out.frequency.value=20000;out.Q.value=.3;mas=A.createGain();mas.gain.value=0;mas.connect(out).connect(lim).connect(A.destination);
-  for(const k of['world','steps','hits','voice','spray','ui','music']){G[k]=A.createGain();G[k].connect(mas)}G.car=A.createStereoPanner();G.car.connect(G.world);echo=A.createConvolver();echoIn=A.createGain();echoIn.gain.value=0;echoIn.connect(echo).connect(mas);space('open');mix({});fetchAll();
+  for(const k of['world','steps','hits','voice','spray','ui','music']){G[k]=A.createGain();G[k].connect(mas)}G.car=A.createStereoPanner();G.car.connect(G.world);echo={};for(const k in ROOM){const c=echo[k]=A.createConvolver();c.buffer=impulse(...ROOM[k]);c.connect(mas)}echoIn=A.createGain();echoIn.gain.value=0;space('open');mix({});fetchAll();
   nb=A.createBuffer(1,A.sampleRate*2,A.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1;
   const lp=(f,t,g,q,grp)=>{const s=A.createBufferSource();s.buffer=nb;s.loop=true;const b=A.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q;const v=A.createGain();v.gain.value=g;s.connect(b).connect(v).connect(G[grp]);s.start(0,R());return v};
   hiss=lp(5200,'highpass',0,1,'spray');lp(180,'lowpass',.035,1,'world');crowd=lp(620,'bandpass',.010,1.4,'world');wind=lp(480,'bandpass',0,.6,'world');tyre=lp(1500,'bandpass',0,.8,'world');road=lp(900,'bandpass',0,.4,'car');eng=lp(105,'lowpass',0,2,'car');const l=A.createOscillator(),lg=A.createGain();l.frequency.value=.13;lg.gain.value=.006;l.connect(lg).connect(crowd.gain);l.start()}

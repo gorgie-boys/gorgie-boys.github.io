@@ -29,6 +29,7 @@ import {initInput,pollPad,grab,free,clearKeys,usingPad} from './input.js';
 import * as JB from './jobs.js';
 import * as MI from './missions.js';
 import * as TR from './trips.js';
+import * as PLUG from './plug.js';import './tonight.js';
 export {PL};
 let G,scene,cam,tch=null,gone=0,warned=0,place='',st=0,sat=0,room='',lead='';const{key,mouse:mb,known,nag}=HUD;
 /* ---------- places to stand ---------- */
@@ -59,11 +60,11 @@ const bw=v=>{G.fin.mf.uniforms.bw.value=v},still=()=>{bw(1);for(let i=G.fin.st?8
 export function begin(){X.on=true;X.title=false;X.played=1;wake();HUD.shutMenu();HUD.show(true);S.start();loadVoices();S.muffle(0);S.duck(1);grab()}
 function halt(f){if(!X.on||X.leaving||X.falling||X.intro)return;X.on=false;A.drop();clearKeys();free();S.rideSound(0,1,0,0);S.spray(false);S.duck(.15);keep();save();HUD.show(false);still();f()}
 export const pause=(page='')=>halt(()=>HUD.menu('pause',page));
-function openMap(mode=''){if(W.room){nag('Step outside first.');return}if(PL.down>0||X.talk||X.falling||X.shot&&!X.title)return;if(scrap()){nag('No now. You\u2019re busy.');return}wake();X.on=false;A.drop();clearKeys();S.rideSound(0,1,0,0);HUD.shutMenu();HUD.show(false);S.duck(1);HUD.did('map');BM.open(typeof mode==='string'?mode:'')}
+function openMap(mode=''){const no=W.room?'Step outside first.':PL.down>0||X.talk||X.falling||X.shot&&!X.title||scrap()?'No now. You\u2019re busy.':'';if(no){if(!HUD.M.on)nag(no);return no}wake();X.on=false;A.drop();clearKeys();S.rideSound(0,1,0,0);HUD.shutMenu();HUD.show(false);S.duck(1);HUD.did('map');BM.open(typeof mode==='string'?mode:'')}
 function applySet(){const q=SV.set;S.mix({all:q.vol,street:q.street,hits:q.hits,voice:q.voice,music:q.music});G.quality=q.q;HUD.look();if(G.size&&G.qz!==q.q){G.qz=q.q;G.size()}}
 /* ---------- what G does, and the line at the bottom that says so ---------- */
 // in order of what matters: the first that fits is what you get
-function near(){if(W.room){const k=KK.nearDoor(PL);return k?['Back out to the Mile',()=>kirk(k)]:null}const j=JB.near();if(j)return j;if(X.job)return null;const k=KK.nearDoor(PL);if(k)return['Go in',()=>kirk(k)];if(A.onHeart())return['Spit for luck',A.spit];const t=JB.nearTale();if(t)return t;const s=FR.say();if(s)return[s,FR.use];return TR.near()}
+function near(){if(W.room){const k=KK.nearDoor(PL);return k?['Back out to the Mile',()=>kirk(k)]:null}const j=JB.near();if(j)return j;if(X.job)return null;const k=KK.nearDoor(PL);if(k)return['Go in',()=>kirk(k)];if(A.onHeart())return['Spit for luck',A.spit];const t=JB.nearTale();if(t)return t;const s=FR.say();if(s)return[s,FR.use];return PLUG.ask()||TR.near()}
 function use(){if(BK.on){const j=JB.near();if(j&&j[2])j[1]();return}const n=near();if(n)n[1]()}
 function hint(){const n=!BK.on||X.job?near():null;if(n&&!(BK.on&&!n[2]))return HUD.touch()?'':`${key('use')}${n[0]}`;const j=JB.hint();if(j)return j;if(BK.on)return known('ride',2)||HUD.touch()&&JB.near()?'':HUD.touch()?'Push up to pedal. Right up to go harder.':`${key('fwd')}Pedal ${key('run')}Harder ${key('bike')}Get off`;
   if(X.sten&&!X.sten.off)return HUD.touch()?'Keep holding':`${key('heart')}Hold`;const f=fans.some(f=>f.state==='chase'&&f.tg===PL&&f.d<4);if(f&&HUD.touch())return!known('block')?'Block as he swings, then punch':!known('step')?'Flick your left thumb to step aside':'';if(f)return!known('block')?`${mb(1)}Block as he swings ${mb(0)}Hit him`:!known('step')?`${key('step')}Step out of the way ${key('shove')}Shove`:'';
@@ -80,7 +81,7 @@ export async function init(g){G=g;X.G=g;scene=X.scene=g.scene;cam=X.cam=g.cam;X.
   Object.assign(A.hook,{fail:JB.fail,spat:JB.spat});Object.assign(CL.listen,{heart:JB.heart,done:JB.painted,first:JB.first,whole:JB.whole});onBuy(id=>{if(id==='supper'){PL.hp=100;HUD.toast('Salt and sauce. Champion.')}dressUp()});
   initInput({canvas:g.r.domElement,touch:isTouch(),pause:()=>pause(),map:()=>openMap(),view(){if(W.room)return;PL.tp=PL.tp?0:1;PL.cd=undefined;setSeen()},bike:A.hop,use,swap(){if(BK.on||W.room||X.empty)return;PL.mode=PL.mode==='can'?'fists':'can';PL.auto=0;PL.lock=X.t+4;X.sten=null;S.pick()},shove:A.shove,shake:A.shake,dodge:A.dodge});
   CL.restore();JB.init({G,open,home,leave,begin,streetAt,kirk});applySet();bakeCrowd(G.r,scene);FR.initFringe(G,{bubble:HUD.bubble,toast:HUD.toast,PL,SV,save});
-  tch=initTouch({PL,keys,mouse,SV,playing:()=>X.on&&!HUD.M.on&&!BM.M.on,pause:()=>pause(),BK,use:near,press:use});if(tch){g.r.domElement.style.touchAction='none'}
+  tch=initTouch({PL,keys,mouse,SV,playing:()=>X.on&&!HUD.M.on&&!BM.M.on,pause:()=>pause(),BK,use:()=>{const n=near();return n&&BK.on&&!n[2]?null:n},press:use});if(tch){g.r.domElement.style.touchAction='none'}
   for(const n of strangers())soft.add(n);loadFolk(crowdNames(),G.r,FEW.first,locals());prime();BM.initMap({leave,G,PL,BK,win:X.win,streetAt,targets:()=>JB.targets(),traffic:roadTick,claims:()=>X.claims,job:()=>X.job&&X.job.g.title,moved:settle,arrived:n=>HUD.banner(n,'Out the cab',2.8),hud(v){HUD.show(v);if(v)begin()}});
   if(TILE.k==='castle'){W.kirk=KK.door();KK.prep()}Object.assign(G,{TR,PL,X,keys,mouse,fans,folk,BK,P,S,HUD,JB,MI,CL,A,SV,map:BM,tile:TILE,openMap,leave,openAt:open,begin,pause,boot,kirk,streetAt,spawn,Fan,flow:X.flow,shot,on:()=>X.on||PL.down>0,claims:()=>X.claims,finish:CL.finish,respawn:A.respawn,hop:A.hop,scatter})}
 // somebody is after you
@@ -92,21 +93,21 @@ const BOWL={'0_0':'Tynecastle Park','easter-road':'Easter Road Stadium',murrayfi
 const aim=()=>{if(PL.mode!=='can'||!PL.wall||W.room)return 0;const C=P.CAPS[PL.cap],t=PL.wall.t;return 2*(C.a+C.b*t)*1.5/t*.5*cam.projectionMatrix.elements[5]*(PL.tp?t/(t+(PL.cd||2)):1)};
 /* ---------- the start of things ---------- */
 // called once everything is on the screen
-export function boot(){restOf();if(X.test){begin();return}if(TILE.at&&TILE.at.play){if(TILE.at.fresh){HUD.shutMenu();X.played=1;JB.opening();return}begin();HUD.banner(TILE.at.stop?TILE.at.n:TILE.name,TILE.at.word||PLACE(),3);JB.arrived();return}title()}
+export function boot(){restOf();if(X.test){begin();return}if(TILE.at&&TILE.at.play){if(TILE.at.fresh){S.start();HUD.shutMenu();X.played=1;JB.opening();return}begin();HUD.banner(TILE.at.stop?TILE.at.n:TILE.name,TILE.at.word||PLACE(),3);JB.arrived();return}title()}
 function settle(){scatter(true);for(const f of[...folk])f.remove();later(20)}
 const PLACE=()=>{const n=CL.count();return!X.win?'':n?`${n} of ${X.win} streets are yours`:`${X.win} street${X.win===1?'':'s'} to win`};
 function title(){X.title=true;X.on=false;G.still=1;HUD.show(false);HUD.menu('title')}
 function carry(){const t=X.title;begin();S.beat();if(!t)return;HUD.banner(TILE.name,PLACE(),2.6);if(!X.came){X.came=1;JB.arrived()}}
-function fresh(){wipe();S.start();loadVoices();if(TILE.k!=='0_0'||X.played){const h=[-93.1,148,.345];leave('0_0',h[0],h[1],h[2],{fresh:1,bike:0});return}for(const k in X.claims)delete X.claims[k];HUD.shutMenu();wake();S.beat();JB.opening()}
+function fresh(){const old=saved();wipe();S.start();loadVoices();if(TILE.k!=='0_0'||X.played||old){const h=[-93.1,148,.345];leave('0_0',h[0],h[1],h[2],{fresh:1,bike:0});return}for(const k in X.claims)delete X.claims[k];HUD.shutMenu();wake();S.beat();JB.opening()}
 function quit(){keep();save();S.duck(0);title()}
 /* ---------- every frame ---------- */
-export function tick(dt){pollPad(dt);if(tch)tch(dt);const fr=dt;if(HUD.M.on)return;
+export function tick(dt){pollPad(dt);if(tch)tch(dt);const fr=dt;PLUG.idle(dt);if(HUD.M.on)return;
   // meeting somebody: the picture stops on them for a moment
   if(X.intro){const q=X.intro;if(q.on){q.t-=dt;HUD.tick(dt);if(q.t<=0){X.intro=null;X.hold=0;HUD.unmeet();wake();q.go()}return}if((q.t-=dt)<=0){q.on=1;q.t=1.7;HUD.meet(...q.is);S.beat();still()}}
   if(BM.M.on){X.t+=dt;BM.tick(dt);return}
   if(X.slow>0){X.slow-=dt;dt*=X.slowK||.15;if(X.slow<=0)X.slowK=0}X.t+=dt;if(W.room){mouse.l=0;PL.buf=0;KK.tickKirk(dt,cam)}
   if((st-=dt)<0){st=.25;place=W.room?'St Giles\u2019':BOWL[TILE.k]&&W.bowlAt?.(PL.x,PL.z)?BOWL[TILE.k]:streetAt(PL.x,PL.z)||'';X.inCastle=TILE.k!=='x'&&inCastle(PL.x,PL.z)>0;X.hill=onHill()&&inPark(PL.x,PL.z);if(X.on)ahead();air()}
-  if(X.on&&(sat-=dt)<0){sat=6;keep();save()}
+  if(X.on&&(sat-=dt)<0){sat=6;keep();save()}PLUG.run(dt);
   if(X.on||PL.down>0){player(dt);if(!W.room){FR.tickFringe(dt);JB.tick(dt,fr);TR.tick(dt);CL.tickClaims(dt)}}
   if(!W.room){tickTram(dt,PL,()=>S.gong(.6));tickCrew(dt);const b=roadTick(dt);if(b)S.passBy(b.d,b.v,b.b);JB.tickConfetti(dt)}P.tickPaint(dt,X.test?null:cam.position);X.shake=Math.max(0,X.shake-dt*1.8);
   camera(dt);arms(dt);HUD.tick(fr);tune(dt)}
