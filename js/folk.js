@@ -68,7 +68,7 @@ export class Walker{
   join(far=30){const y=K.locate(this.x,this.z,far);if(!y){if(unseen(this.x,this.z,this.d))this.gone=1;else{this.rest=5;this.does='lookabout'}return}this.way={s:y.s,u:y.u,dir:R()<.5?1:-1};if(this.goal)this.head();this.o=this.lane(this.way)}
   // which way is the ground from here?
   head(){const y=this.way,s=y.s,g=this.goal;if(g.s===s){y.dir=g.u>y.u?1:-1;return}let a=0,b=0;for(let i=0;i<s.n-1;i++)i<y.u?a+=s.d[i]:b+=s.d[i];y.dir=b+s.E[1].D<a+s.E[0].D?1:-1}
-  along(pace){const y=this.way;if(!y)return this.join();let tx,tz;const L=1.2+pace*.55;
+  along(pace,dt=1/60){const y=this.way;if(!y)return this.join();let tx,tz;const L=1.2+pace*.55;
     if(!y.l){const s=y.s,i=cl(Math.floor(y.u),0,s.n-2),ex=s.x[i+1]-s.x[i],ez=s.z[i+1]-s.z[i],t=((this.x-s.x[i])*ex+(this.z-s.z[i])*ez)/s.d[i]/s.d[i];y.u=cl(i+cl(t,-1,2),0,s.n-1);
       for(const c of s.xs){const g=(c[0]-y.u)*y.dir*2.4;if(g>-.3&&g<1.6&&y.seen!==c[1]){y.seen=c[1];const x=c[1],B=c[2]?x.A:x.B;if(this.goal?K.far(B.s,B.u,this.goal)+x.L+9<K.far(s,y.u,this.goal)-1:R()<.2&&!this.fear){const a=c[2]?x.b:x.a,b=c[2]?x.a:x.b,q=c[2]?-1:1,P=K.spot(B.s,B.u,0);y.l={p:[[a[0]-x.ux*q*.75,a[1]-x.uz*q*.75],[b[0]+x.ux*q*.8,b[1]+x.uz*q*.8],[P.x,P.z]],i:0,x,s:B.s,u:B.u,dir:R()<.5?1:-1,k:'x'};break}}}
       if(this.goal&&this.goal.s===s&&Math.abs(this.goal.u-y.u)<1.5&&day.gate)for(const f of this.grp||[this]){if(f.gone)continue;f.pal=null;f.way={s,u:y.u,dir:y.dir,l:day.gate(f)};f.o=0}if(this.way!==y)return;
@@ -76,9 +76,9 @@ export class Walker{
       if(!y.l){const P=K.spot(s,y.u+y.dir*L/s.d[i],this.o);tx=P.x;tz=P.z;this.room=P.h;this.road=0;let sk=0;for(const c of day.rings){const dx=tx-c.x,dz=tz-c.z,e=c.r+3;if(dx*dx+dz*dz>e*e)continue;const a=dx*P.tx+dz*P.tz,b=dx*P.nx+dz*P.nz,h=c.r*Math.sqrt(Math.max(0,1-a*a/e/e));if(this.rc!==c){this.rc=c;this.rs=Math.abs(b)>.5?Math.sign(b):this.side}if(b*this.rs<h){tx+=P.nx*(h*this.rs-b);tz+=P.nz*(h*this.rs-b);sk=1}}if(!sk&&!s.open){const lo=(this.x-s.x[i])*s.nx[i]+(this.z-s.z[i])*s.nz[i],h=P.h+.2;if(lo>h||lo<-h){const k=(lo>0?lo-h:lo+h)*(1-Math.pow(.75,(this.tk||.0167)*60));this.x-=s.nx[i]*k;this.z-=s.nz[i]*k}}}}
     if(y.l){const l=y.l,p=l.p[l.i];tx=p[0];tz=p[1];const d=Math.hypot(tx-this.x,tz-this.z);this.room=.9;
       // wait at the kerb till it is your turn
-      if(l.k==='x'&&l.i===0&&d<.8){l.x.t=clk+.6;l.w=(l.w||0)+(this.tk||0);if(!K.mayCross(l.x)&&l.w<95){this.want=0;const b=l.p[1];this.ty=Math.atan2(b[0]-this.x,b[1]-this.z);this.does='wait';this.wait=1;return}this.wait=0;l.i=1;this.road=1;return this.along(pace)}
+      if(l.k==='x'&&l.i===0&&d<.8){l.x.t=clk+.6;l.w=(l.w||0)+dt;if(!K.mayCross(l.x)&&l.w<95){this.want=0;const b=l.p[1];this.ty=Math.atan2(b[0]-this.x,b[1]-this.z);this.does='wait';this.wait=1;return}this.wait=0;l.i=1;this.road=1;return this.along(pace,dt)}
       if(l.k==='x'&&l.i===1){l.x.t=clk+.6;pace=Math.max(pace,1.3)}
-      if(l.k==='m'&&!l.ok){l.w=(l.w||0)+(this.tk||0);if(l.w<12&&!this.fear&&!K.quiet(this.x,this.z,tx,tz)){this.want=0;this.ty=Math.atan2(tx-this.x,tz-this.z);this.does='wait';return}l.ok=1;this.road=1}
+      if(l.k==='m'&&!l.ok){l.w=(l.w||0)+dt;if(l.w<12&&!this.fear&&!K.quiet(this.x,this.z,tx,tz)){this.want=0;this.ty=Math.atan2(tx-this.x,tz-this.z);this.does='wait';return}l.ok=1;this.road=1}
       if(l.k==='g'&&l.i===l.p.length-1&&d<1.3)this.fixed=1;if(d<(l.k==='g'?.35:.75)){if(++l.i>=l.p.length){if(l.k==='g'){this.gone=1;l.i--;return}y.s=l.s;y.u=l.u;y.dir=l.dir;y.l=null;y.seen=l.x;this.road=0;if(this.goal)this.head();this.o=this.lane(y)}else if(l.i===2)this.road=0}}
     this.ty=Math.atan2(tx-this.x,tz-this.z);this.want=pace}
   // beside whoever you are out with; behind them where it is narrow; round them when they stop
@@ -93,10 +93,10 @@ export class Walker{
   dodge(){const s=Math.sin(this.yaw),c=Math.cos(this.yaw),gr=this.pal||this;let st=0,k=1;for(const p of about){if(p===this||p===gr||p.pal===gr)continue;const rx=p.x-this.x,rz=p.z-this.z,a=rx*s+rz*c;if(a<-.1||a>3.3)continue;const b=rx*c-rz*s,w=.6+(p.big||0);if(b>w||b<-w)continue;if(a>.7&&this.sp-(p.sp||0)*Math.cos((p.yaw||0)-this.yaw)<.2)continue;st+=(b>.04?-1:1)*(1-a/3.4)*(1-Math.abs(b)/w*.55);if(a<.7&&Math.abs(b)<.36)k=.2}
     if(st){this.ty=this.yaw+turn(this.ty,this.yaw)*.5+cl(st*1.25,-.95,.95);this.want*=k}}
   think(dt){const d=this.d;this.tk=dt;this.wait=0;
-    if(this.fear>0){this.fear-=dt;const y=this.way;if(y&&!y.l&&!this.fled){this.fled=1;const P=K.spot(y.s,y.u,0);y.dir=(P.tx*(this.x-PL.x)+P.tz*(this.z-PL.z))>0?1:-1}this.pal=null;this.fixed=0;this.along(3.1);return}this.fled=0;
+    if(this.fear>0){this.fear-=dt;const y=this.way;if(y&&!y.l&&!this.fled){this.fled=1;const P=K.spot(y.s,y.u,0);y.dir=(P.tx*(this.x-PL.x)+P.tz*(this.z-PL.z))>0?1:-1}this.pal=null;this.fixed=0;this.along(3.1,dt);return}this.fled=0;
     if(this.gawk>0){this.gawk-=dt;this.want=0;this.ty=Math.atan2(PL.x-this.x,PL.z-this.z);return}
     if(this.rest>0){this.rest-=dt;this.want=0;if(this.stand&&!(this.ch>clk)){this.ch=clk+6+R()*9;this.does=pick(this.stand)}if(this.rest<=0&&!this.stay){this.fixed=0;this.lift=0;this.act=null;if(this.sat){this.sat=0;this.x+=Math.sin(this.yaw)*.5;this.z+=Math.cos(this.yaw)*.5}}return}
-    const l=this.pal;if(l&&!l.gone&&l.fear<=0)this.follow(l);else{if(l)this.pal=null;this.along(this.pace);
+    const l=this.pal;if(l&&!l.gone&&l.fear<=0)this.follow(l);else{if(l)this.pal=null;this.along(this.pace,dt);
       // now and then somebody stops: a message, a look in a window, a word with a friend
       if((this.idle-=dt)<0&&!this.goal){this.idle=22+R()*50;const y=this.way;if(y&&!y.l&&R()<.6&&d>7){const P=K.spot(y.s,y.u,9);this.rest=keepOff(this.x,this.z)?0:6+R()*10;this.does=pick(TILE.k==='castle'||TILE.k==='2_-1'?['photo','lookabout','text','pocket','photo']:['text','text','phone','lookabout','pocket','stand']);this.ty=Math.atan2(-P.nx,-P.nz)+(R()-.5)*1.6+(this.does==='lookabout'?Math.PI:0);this.o=9}}}
     if(this.want>0&&d<46)this.dodge()}

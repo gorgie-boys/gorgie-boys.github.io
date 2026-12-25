@@ -20,7 +20,7 @@ function clearOf(cam,n){const sy=Math.sin(PL.yaw),cy=Math.cos(PL.yaw),sp=Math.si
     const w=rayWall(cam.position,ND,n*L+.06);if(w)n=Math.max(.08,Math.min(n,(w.t-.05)/L))}return n}
 export function camera(dt){const cam=X.cam,me=X.G.me,kick=X.shake*X.shake*.35,sh=()=>(R()-.5)*kick,v=Math.hypot(PL.vx,PL.vz),dn=PL.down>0?Math.min(1,(4-PL.down)*2.2):PL.flat>0?Math.min(1,(PL.flatT-PL.flat)*3.4,PL.flat*1.05):0,sten=X.sten&&!X.sten.off;if(PL.down>0)PL.down=Math.max(.01,PL.down-dt);
   const fy=PL.vault&&PL.vault.y!==undefined?PL.vault.y:footY(PL.x,PL.z);PL.fy=PL.fy===undefined?fy:PL.fy+(fy-PL.fy)*(1-Math.exp(-dt*16));const e=PL.eye||(PL.eye=V());X.me=X.me||V();X.me.set(PL.x,PL.fy+1.6,PL.z);
-  if(BK.on&&!PL.tp&&X.G.bike){const bk=X.G.bike,lo=Math.abs((PL.yaw-BK.yaw+Math.PI*9)%(Math.PI*2)-Math.PI),mn=-.6+cl((lo-.9)/.9,0,1)*.55;if(PL.pitch<mn)PL.pitch=mn;bk.set(BK);eyeAt(e,me&&me.hard||0);bk.body.localToWorld(e);e.y+=Math.abs(Math.sin(BK.crank))*.008*cl(BK.v/6,0,1)}
+  if(BK.on&&!PL.tp&&X.G.bike){const bk=X.G.bike,lo=Math.abs(turn(PL.yaw,BK.yaw)),mn=-.6+cl((lo-.9)/.9,0,1)*.55;if(PL.pitch<mn)PL.pitch=mn;bk.set(BK);eyeAt(e,me&&me.hard||0);bk.body.localToWorld(e);e.y+=Math.abs(Math.sin(BK.crank))*.008*cl(BK.v/6,0,1)}
   else if(BK.on){const f=-.46+(me&&me.hard||0)*.10;e.set(Math.sin(BK.lean)*1.4,1.44-(1-Math.cos(BK.lean))*1.2-(me&&me.hard||0)*.05,0);const c=Math.cos(BK.yaw),n=Math.sin(BK.yaw),ex=e.x,ey=e.y;e.set(BK.x+c*ex-n*f,BK.y+ey+Math.abs(Math.sin(BK.crank))*.008*cl(BK.v/6,0,1),BK.z-n*ex-c*f)}
   else e.set(PL.x,PL.fy+1.7-dn*1.4+Math.abs(Math.cos(PL.bob))*.02*cl(v/3,0,1)*(PL.jy>0?0:1)+(PL.jy||0)-(PL.ld||0),PL.z);
   // talking: turn to whoever it is, and come in a touch
