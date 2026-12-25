@@ -217,7 +217,7 @@ export function scene(name,o={}){/* one left over from a game that was quit */if
   // a talk beside somebody is staged; a word from far off is not (but for the last one of all); a moment of its own needs a scene written for it
   if(!pro&&!o.beats&&!(o.lines?(o.far?name==='last':STAGED.test(name)&&(A&&A.d<16||SCENES[name])):SCENES[name]))return false;
   // a moment of its own is seen once, and waits its turn
-  if(own){if(SV.once&&SV.once[own]&&!o.always)return false;if(X.job||X.talk||X.intro||HUD.talking()){if(name==='district')LATER=name;return false}}
+  if(own){if(SV.once&&SV.once[own]&&!o.always)return false;if(X.job||X.talk||X.intro||X.skip||HUD.talking()){if(name==='district')LATER=name;return false}}
   // when the last word of the story has been said: what became of the secret, the dug and the wee man
   if(name==='hame_end'){const e=o.end;o={...o,end:()=>{e&&e();scene('ending',{})}}}
   const s=S={name,o,A,side:1,t:0,bt:0,i:-1,sub:0,chk:0,blk:0,rf:0,extras:[],hold:X.hold,act0:A?A.act:null,mum0:A?A.mum:0,talk0:X.talk};X.stage=TICK;X.talk=A;X.hold=1;
@@ -232,7 +232,7 @@ export function scene(name,o={}){/* one left over from a game that was quit */if
   if(pro){const sh=npc('shug');s.A=sh&&sh.p?sh:null;s.act0=s.A?s.A.act:null;s.mum0=s.A?s.A.mum:0;X.talk=null;s.beats=[{who:'',t:'',s:'at',o:{at:[-86,H(-86,134.5)+1.5,134.5],dir:[-1,.2],r:16,h:2.4,fov:46,push:.05},d:.75},{who:'',t:'',s:'at',o:{at:[TAG[0],H(TAG[0],TAG[1])+1.5,TAG[1]],dir:[PL.x-TAG[0],PL.z-TAG[1]],r:3.2,h:0,fov:38},d:.6},s.A&&{who:'',t:'',s:'low',d:.5}].filter(Boolean);HUD.banner('Gorgie','Derby day. Half past one.',1.9)}
   else s.beats=build(s,name,{...o,again:o.again||/_say$/.test(name)&&!!SV.done[job]});
   if(!s.beats.length){stop();X.talk=s.talk0;return false}if(own){(SV.once||(SV.once={}))[own]=1;save()}
-  const fin=f=>()=>{stop();f&&f()},go=()=>{if(S!==s)return;X.hold=1;s.on=1;HUD.cine(true);if(innerWidth<1000&&!pro){const e=document.getElementById('ban');if(e&&e.classList.contains('on')&&!e.classList.contains('hi')){s.ban=[e.firstChild.textContent,e.lastChild.textContent];e.classList.remove('on')}}HUD.talk({who:WHO[o.who]?WHO[o.who][0]:o.who||'',id:name,lines:s.beats,near:1,skip:1,cut:i=>cut(i),yes:o.yes&&fin(o.yes),no:fin(o.no),end:fin(o.end),yesText:o.yesText,noText:o.noText})};
+  const fin=f=>()=>{stop();f&&f()},go=()=>{if(S!==s)return;X.hold=1;s.on=1;HUD.cine(true);if(!pro){const e=document.getElementById('ban');if(e&&e.classList.contains('on')&&!e.classList.contains('hi')){s.ban=[e.firstChild.textContent,e.lastChild.textContent];e.classList.remove('on')}}HUD.talk({who:WHO[o.who]?WHO[o.who][0]:o.who||'',id:name,lines:s.beats,near:1,skip:1,cut:i=>cut(i),yes:o.yes&&fin(o.yes),no:fin(o.no),end:fin(o.end),yesText:o.yesText,noText:o.noText})};
   // the first time you meet them: one look at them, then the picture stops and there is the name
   const met=SV.met||(SV.met={}),k=o.who;if(!pro&&A&&A.d<16&&MET[k]&&!met[k]&&(!X.test||X.meets)){met[k]=1;HUD.cine(true);{const e=document.getElementById('ban');e&&e.classList.remove('on')}s.len=3;frame('low',{sway:.6});X.intro={t:.55,is:[MET[k][0],WHO[k][0],MET[k][1]],go}}else go();return true}
 // a new beat comes up: cut
