@@ -17,6 +17,8 @@ export function at(x,z){if(x>=x0&&x<x1&&z>=z0&&z<z1)return c;const h=home.b;if(!
   if(home.on&&x>=h[0]&&x<h[1]&&z>=h[2]&&z<h[3]&&(home.sq.has(s.id)||!RIN.has(s.id))){x0=Math.max(x0,h[0]);x1=Math.min(x1,h[1]);z0=Math.max(z0,h[2]);z1=Math.min(z1,h[3]);return null}
   if(home.on&&!RIN.has(s.id)){x0=1;x1=0}return c=nowhere}
 export const moved=()=>{x0=1;x1=0};
+// do the streets stand all round this spot, so that you can be set down there? (always, where the whole district is loaded at once)
+export const built=(x,z,r=90)=>{if(!home.b)return true;for(const a of[-r,0,r])for(const b of[-r,0,r]){const k=square(x+a,z+b).id;if(!plots.has(k)&&!(home.on&&home.sq.has(k)))return false}return true};
 // the same rule as heights() in tile.js, for a sheet that lies at dx,dz
 const sheet=(q,dx,dz)=>{const{w,h,s,a:g}=q,X=q.b[0]+dx,Z=q.b[2]+dz;return(x,z)=>{x=(x-X)/s;z=(z-Z)/s;let i=Math.floor(x),j=Math.floor(z);i=i<0?0:i>w-2?w-2:i;j=j<0?0:j>h-2?h-2:j;let u=x-i,v=z-j;u=u<0?0:u>1?1:u;v=v<0?0:v>1?1:v;const o=j*w+i,B=g[o+1],C=g[o+w];if(u+v<=1){const A=g[o];return A+(B-A)*u+(C-A)*v}const D=g[o+w+1];return D+(C-D)*(1-u)+(B-D)*(1-v)}};
 // what a block sends about itself (mason.js, truth) turned into answers, in the page's metres

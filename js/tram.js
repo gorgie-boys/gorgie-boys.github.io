@@ -4,10 +4,11 @@ import {mergeGeometries} from '../vendor/jsm/utils/BufferGeometryUtils.js';
 import {W,H,cell,mb,rng,MAT as M} from './world.js';
 import {grid,lane} from './marks.js';
 import {low} from './bridge.js';
-import {offDeck,lineY,carY,tramY} from './tramway.js';
+import {offDeck,lineY,carY,tramY,again} from './tramway.js';
 import {pack} from './lamps.js';
 import {G} from './kit.js';
 import {T as TILE} from './tile.js';
+import {strung} from './strip.js';
 import {dress,SIDE} from './render.js';
 import {SPEC,common,shineU} from './shine.js';
 import {LITE} from './pix.js';
@@ -27,6 +28,8 @@ export function tramPoles(map,L){const out=[],mid=L.filter(l=>l.t===2);SUP=[];fo
       let P=null;for(const sd of[1,-1]){for(let o=2.3;o<9;o+=.4){const X=x-uz*o*sd,Z=z+ux*o*sd;if(cell(X,Z)===0&&cell(X-uz*sd*.6,Z+ux*sd*.6)!==2){const Q=[X-uz*sd*.35,Z+ux*sd*.35,o,sd];if(!P||o<P[2])P=Q;break}}}
       if(!P||cell(P[0],P[1])!==0||L.concat(out).some(l=>Math.hypot(l.x-P[0],l.z-P[1])<2.2)||W.cars.some(c=>Math.hypot(c.x-P[0],c.z-P[1])<c.l+.5))continue;const e={x:P[0],z:P[1],t:9,s:1,a:Math.atan2(z-P[1],x-P[0]),y:lineY(P[0],P[1])};out.push(e);h.push({s:g,l:e})}
     h.sort((a,b)=>a.s-b.s);SUP.push({r,h})}return out}
+const WIRE=new THREE.LineBasicMaterial({color:0x15161a,transparent:true,opacity:.5,depthWrite:false});
+export const hang=l=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(l,3));return new THREE.LineSegments(g,WIRE)};
 export function rails(scene,map){grid(map);const wires=[],arms=[],flat=(p,q,o,w,col,dy,mat)=>{const dx=q[0]-p[0],dz=q[1]-p[1],l=Math.hypot(dx,dz)||1,nx=-dz/l,nz=dx/l,P=(a,k)=>[a[0]+nx*k,low(a[0]+nx*k,a[1]+nz*k)+dy,a[1]+nz*k];mb(mat,p[0],p[1]).quad(P(p,o+w/2),P(q,o+w/2),P(q,o-w/2),P(p,o-w/2),[0,1,0],[0,0,l/1.5,0,l/1.5,w/1.5,0,w/1.5],col)};
   // the bed: dark setts between and beside the rails, a smooth strip against each rail, the rail flush with both
   {const m=M.tset=M.setts.clone(),k0=M.setts.customProgramCacheKey?M.setts.customProgramCacheKey():'setts';m.defines={...M.setts.defines};m.customProgramCacheKey=()=>k0;m.onBeforeCompile=M.setts.onBeforeCompile;m.polygonOffset=true;m.polygonOffsetFactor=-1.5;m.polygonOffsetUnits=-10;
@@ -42,10 +45,10 @@ export function rails(scene,map){grid(map);const wires=[],arms=[],flat=(p,q,o,w,
     h.forEach((e,i)=>{const[x,z]=Y[i][2],l=e.l,d=Math.hypot(x-l.x,z-l.z)||1,ux=(x-l.x)/d,uz=(z-l.z)/d,ya=l.y+(l.t===2?6.4:6.3),yb=Y[i][1]+.62,ex=x+ux*.35,ez=z+uz*.35,D=d+.35,g=new THREE.CylinderGeometry(.034,.034,Math.hypot(D,yb-ya),6).rotateZ(-Math.PI/2+Math.atan2(yb-ya,D)).rotateY(-Math.atan2(uz,ux)).translate((l.x+ex)/2,(ya+yb)/2,(l.z+ez)/2);arms.push(G(g,[.40,.41,.42],0,40));
       const ins=new THREE.CylinderGeometry(.055,.055,.34,7).rotateZ(-Math.PI/2).rotateY(-Math.atan2(uz,ux)).translate(l.x+ux*.55,ya+(yb-ya)*.55/D,l.z+uz*.55);arms.push(G(ins,[.10,.045,.03],0,40));wires.push(x,yb,z,x,Y[i][1],z,l.x+ux*.1,ya+1.5,l.z+uz*.1,x,yb,z)})}
   if(arms.length&&W.kitMat){const m=new THREE.Mesh(pack(mergeGeometries(arms)),W.kitMat);m.geometry.computeBoundingSphere();m.matrixAutoUpdate=false;scene.add(m);W.lod.push([m,260])}
-  if(wires.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(wires,3));scene.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x15161a,transparent:true,opacity:.5,depthWrite:false})))}
+  if(wires.length)for(const[id,l]of strung(wires)){W.wires=l;const o=hang(l);if(id)o.userData.rg=id;scene.add(o)}
   heart(scene);SC=AHEAD?scene:null;line(map);if(LEN>150)make(scene)}
 /* ?ahead: other streets round about (js/roam.js), so another stretch of line. The tram goes on along it from where it is; where there is no line it is gone, and it waits at the start of the next one */
-let SC=null;export function reline(map){if(!SC)return;const had=car.length&&LEN?at(Math.min(pos,LEN-.02)):null,h0=had&&at(Math.max(0,Math.min(pos,LEN-.02)-3)),seen=had&&pos<LEN,o=[pos,wait,v];AT=[PL.x,PL.z];line(map);if(LEN<=150){L=[];S=[0];LEN=0;ST=[];pos=0;v=0;nx=0;for(const c of car)c.m.visible=false;for(const b of box)b.z=1e6;W.tram=[];return}
+let SC=null;export function reline(map){if(!SC)return;again();const had=car.length&&LEN?at(Math.min(pos,LEN-.02)):null,h0=had&&at(Math.max(0,Math.min(pos,LEN-.02)-3)),seen=had&&pos<LEN,o=[pos,wait,v];AT=[PL.x,PL.z];line(map);if(LEN<=150){L=[];S=[0];LEN=0;ST=[];pos=0;v=0;nx=0;for(const c of car)c.m.visible=false;for(const b of box)b.z=1e6;W.tram=[];return}
   if(!car.length)make(SC);if(had&&seen){let b=9,s=0;const ux=had[0]-h0[0],uz=had[1]-h0[1];for(let i=0;i<L.length-1;i++){const dx=L[i+1][0]-L[i][0],dz=L[i+1][1]-L[i][1],l=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((had[0]-L[i][0])*dx+(had[1]-L[i][1])*dz)/l)),d=Math.hypot(L[i][0]+dx*t-had[0],L[i][1]+dz*t-had[1]);if(d<b&&dx*ux+dz*uz>0){b=d;s=S[i]+t*Math.sqrt(l)}}if(b<1.5){pos=s;wait=o[1];v=o[2];nx=0;while(nx<ST.length&&ST[nx]<pos-.5)nx++;return}}
   // (never put down where you would see it come out of nothing)
   pos=0;v=0;nx=0;wait=6;for(let k=0;k<12;k++){const p=LEN*(.05+k*.08),q=at(p);if(Math.hypot(q[0]-PL.x,q[1]-PL.z)>230){pos=p;wait=0;while(nx<ST.length&&ST[nx]<pos-.5)nx++;break}}}

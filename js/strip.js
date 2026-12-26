@@ -48,6 +48,9 @@ function atLines(g){const{v,i}=g,V=Array.from(v),I=[];for(let k=0;k<i.length;k+=
     let L=[T];for(const[c,l]of[[0,X],[1,Z]])for(const q of l)L=L.flatMap(P=>part(P,c,q)).filter(P=>P.length>2&&size(P)>1e-5);
     for(const P of L){const n=V.length/2;for(const p of P)V.push(p[0],p[1]);for(let q=1;q<P.length-1;q++)I.push(n,n+q,n+q+1)}}return{v:Float32Array.from(V),i:Int32Array.from(I)}}
 const lineAt=l=>{const o=[l[0],l[1]];for(let i=0;i<l.length-2;i+=2){const x=l[i],z=l[i+1],u=l[i+2],w=l[i+3],t=[];for(const q of LX)if((x-q)*(u-q)<0)t.push((q-x)/(u-x));for(const q of LZ)if((z-q)*(w-q)<0)t.push((q-z)/(w-z));for(const k of t.sort((a,b)=>a-b))o.push(x+(u-x)*k,z+(w-z)*k);o.push(u,w)}return o};
+// lines in the air (the wires over the tram): two ends to a stretch, cut along the same lines and shared out by block. A block keeps what hangs over it
+export function strung(v){if(!BLOCK&&!AHEAD)return new Map([['',v]]);const o=new Map();for(let i=0;i<v.length;i+=6){const a=v.slice(i,i+3),d=[0,1,2].map(k=>v[i+3+k]-a[k]),t=[0,1];for(const[c,l]of[[0,LX],[2,LZ]])for(const q of l){const u=(q-a[c])/d[c];if(u>0&&u<1)t.push(u)}t.sort((p,q)=>p-q);
+    for(let k=1;k<t.length;k++){const at=u=>[a[0]+d[0]*u,a[1]+d[1]*u,a[2]+d[2]*u],m=at((t[k]+t[k-1])/2);if(BLOCK&&!inBlock(m[0],m[2]))continue;const id=BLOCK?'':region(m[0],m[2]);let w=o.get(id);if(!w)o.set(id,w=[]);w.push(...at(t[k-1]),...at(t[k]))}}return o}
 export function ownGround(J){if(!BLOCK&&!AHEAD)return;for(const k in J.G)if(k!=='water'&&J.G[k]&&J.G[k].i&&J.G[k].i.length)J.G[k]=atLines(J.G[k]);J.kerb=J.kerb.map(lineAt);if(AHEAD)return;for(const k in J.G)if(J.G[k]&&J.G[k].i&&k!=='setts'&&k!=='water')J.G[k]=tris(J.G[k],(a,b,c,d,e,f)=>inBlock((a+c+e)/3,(b+d+f)/3))}
 
 /* A block on file: what cutTo leaves, plain, with lists of numbers as they lie in memory (base64). ?cut=name reads data/b/name.gz */

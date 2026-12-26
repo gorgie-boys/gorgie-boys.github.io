@@ -4,6 +4,7 @@ import {W,H,cell} from './world.js';
 import {U} from './render.js';
 import * as S from './sound.js';
 import {T as TILE,INDEX,best,CORE} from './tile.js';
+import {built} from './plots.js';
 import * as TR from './trips.js';
 import * as HUD from './hud.js';
 import {dots} from './polis.js';
@@ -23,7 +24,7 @@ export function initMap(ctx){C=ctx;G=C.G;cam=G.cam;el=document.createElement('di
   el.addEventListener('pointerup',e=>{const d=drag;drag=null;el.classList.remove('drag');if(!d||d.m>=5||fly||d.b===2)return;const L=d.lab&&labs.find(l=>l.e===d.lab);const p=L?L:pick(e.clientX,e.clientY);if(p)choose(p.x,p.z,L,e)});el.querySelector('.go').addEventListener('pointerup',e=>e.stopPropagation());{const[a,b]=el.querySelectorAll('.go button');a.onclick=()=>cab();b.onclick=()=>{if(!sel)return;TR.mark(sel.x+TILE.o[0],sel.z+TILE.o[1],sel.n);S.pick();unpick();relabel()}}
   el.addEventListener('wheel',e=>{e.preventDefault();if(fly)return;const a=pick(e.clientX,e.clientY),o=goal.d;goal.d=cl(goal.d*Math.exp(e.deltaY*.0011),95,9000);if(a&&goal.d<o){const k=1-goal.d/o;goal.x+=(a.x-goal.x)*k;goal.z+=(a.z-goal.z)*k}bound()},{passive:false});
   el.querySelector(':scope>button').onclick=()=>close();addEventListener('keydown',e=>{if(!M.on)return;if(e.code==='Escape'&&sel){unpick();return}if(e.code==='KeyM'||e.code==='Escape'){e.preventDefault();close()}else if((e.code==='Enter'||e.code==='KeyG')&&sel){e.preventDefault();cab()}})}
-const inside=(x,z)=>x>CORE[0]&&x<CORE[1]&&z>CORE[2]&&z<CORE[3],inCore=(x,z)=>inside(x,z)&&TR.stands(x,z);
+const inside=(x,z)=>x>CORE[0]&&x<CORE[1]&&z>CORE[2]&&z<CORE[3],inCore=(x,z)=>inside(x,z)&&built(x,z);
 const bound=()=>{const[ox,oz]=TILE.o;goal.x=cl(goal.x,-6400-ox,9000-ox);goal.z=cl(goal.z,-5700-oz,4500-oz)};
 const G0=(x,z)=>x>-624&&x<744&&z>-580&&z<592?H(x,z):W.city.at(x,z);
 function add(t,x,z,h,k,w,st,out){const e=document.createElement('div');e.className='lb '+(k||'');e.innerHTML='<b></b>';e.firstChild.textContent=t;box.append(e);const l={e,t,x,z,h,k,w,st,out,W:0};labs.push(l);return l}
@@ -47,11 +48,11 @@ export const focus=()=>V(T.x,G0(T.x,T.z),T.z);
 // maroon ribbons along the streets you have won
 function roads(){if(rib){G.scene.remove(rib);rib.geometry.dispose()}const P=[],c=C.claims(),ks=Object.keys(c);for(const r of W.map.roads)if(r.n&&ks.some(s=>s.startsWith(r.n)))for(let i=0;i<r.l.length-2;i+=2){const ax=r.l[i],az=r.l[i+1],bx=r.l[i+2],bz=r.l[i+3],L=Math.hypot(bx-ax,bz-az);if(L<.2||!r.n)continue;const s=C.streetAt((ax+bx)/2,(az+bz)/2);if(!s||!c[s]||(!s.startsWith(r.n)))continue;const n=Math.ceil(L/12),ux=(bx-ax)/L,uz=(bz-az)/L,w=r.w/2;for(let k=0;k<n;k++){const p=(t,o)=>{const x=ax+ux*L*t-uz*o,z=az+uz*L*t+ux*o;return[x,H(x,z)+.5,z]},a=k/n,b=(k+1)/n,q=[p(a,w),p(b,w),p(b,-w),p(a,-w)];for(const j of[0,1,2,0,2,3])P.push(...q[j])}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));rib=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0x9a0c30,transparent:true,opacity:.72,side:2,depthWrite:false}));rib.renderOrder=5;rib.frustumCulled=false;G.scene.add(rib)}
-function safe(x,z){let any=null;for(let r=0;r<70;r+=1.2)for(let a=0;a<6.28;a+=Math.min(1,1.6/(r+.1))){const X=cl(x+Math.cos(a)*r,CORE[0]+20,CORE[1]-20),Z=cl(z+Math.sin(a)*r,CORE[2]+20,CORE[3]-20);if(cell(X,Z)!==0)continue;let ok=true;for(let b=0;b<6.28;b+=.8){const q=cell(X+Math.cos(b)*1.2,Z+Math.sin(b)*1.2);if(q===2||(q===1&&r<14))ok=false};if(!ok||W.cars.some(c=>!c.dyn&&Math.hypot(c.x-X,c.z-Z)<(c.l>1?3.1:.9)))continue;if(C.streetAt(X,Z))return[X,Z];any=any||[X,Z];if(r>45&&any)return any}return any}
+function safe(x,z){let any=null;for(let r=0;r<70;r+=1.2)for(let a=0;a<6.28;a+=Math.min(1,1.6/(r+.1))){const X=cl(x+Math.cos(a)*r,-405,465),Z=cl(z+Math.sin(a)*r,-315,315);if(cell(X,Z)!==0)continue;let ok=true;for(let b=0;b<6.28;b+=.8){const q=cell(X+Math.cos(b)*1.2,Z+Math.sin(b)*1.2);if(q===2||(q===1&&r<14))ok=false};if(!ok||W.cars.some(c=>!c.dyn&&Math.hypot(c.x-X,c.z-Z)<(c.l>1?3.1:.9)))continue;if(C.streetAt(X,Z))return[X,Z];any=any||[X,Z];if(r>45&&any)return any}return any}
 function say(t){const p=el.querySelector('p');p.textContent=t;note=2.5}
 const unpick=()=>{sel=null;if(el)el.querySelector('.go').style.display='none'};
 // a spot has been picked: a cab there, or a mark to follow
-function choose(x,z,L,e){const near=inCore(x,z),k=near?TILE.k:best(x+TILE.o[0],z+TILE.o[1],inside(x,z)?undefined:TILE.k);if(!k){unpick();return say('Nothing to see there. Try somewhere with streets.')}if(near&&!safe(x,z)){unpick();return say('No way in there. Try the street beside it.')}
+function choose(x,z,L,e){const near=inCore(x,z),k=inside(x,z)?TILE.k:best(x+TILE.o[0],z+TILE.o[1],TILE.k);if(!k){unpick();return say('Nothing to see there. Try somewhere with streets.')}if(near&&!safe(x,z)){unpick();return say('No way in there. Try the street beside it.')}
   const n=L&&L.k!=='me'?L.t.replace(/:.*/,'').replace(/ \((east|west)\)$/,''):near?C.streetAt(x,z)||TILE.name:INDEX[k].n;sel={x,z,n};S.tick();const g=el.querySelector('.go'),[a,b]=g.querySelectorAll('button');g.firstChild.textContent=n;a.textContent=TR.cabWord();a.style.display=C.job()?'none':'';b.style.display=mode==='cab'||L&&L.k==='job'?'none':'';g.style.display='block';g.style.left=cl(e.clientX,10,innerWidth-g.offsetWidth-14)+'px';g.style.top=cl(e.clientY,10,innerHeight-g.offsetHeight-14)+'px'}
 function cab(){if(!sel||C.job())return;const{x,z,n}=sel;unpick();if(inCore(x,z)){const s=safe(x,z);TR.pay4();TR.put(...s);C.moved();close();C.arrived&&C.arrived(n);return}TR.cabTo(x+TILE.o[0],z+TILE.o[1],n)}
 export function close(){if(!M.on||fly&&!fly.up)return;const PL=C.PL;S.whoosh?.();fly={t:0,d:1.25,a:{p:cam.position.clone(),r:[cam.rotation.x,cam.rotation.y]},b:{p:V(PL.x,H(PL.x,PL.z)+1.75,PL.z),r:[0,PL.yaw]}};el.style.display='none';if(!HUD.touch())G.r.domElement.requestPointerLock?.()?.catch?.(()=>{})}
@@ -63,4 +64,4 @@ export function tick(dt){C.traffic(dt);
   if(rib)rib.visible=!!M.wide;cam.updateMatrixWorld();const show=!fly;box.style.visibility=show?'':'hidden';if(!show){tip.style.display='none';return}
   const used=[];for(const l of labs.sort((a,b)=>b.w-a.w)){const v=V(l.x,(l.out?W.city.at(l.x,l.z):H(l.x,l.z))+l.h,l.z).project(cam),x=(v.x*.5+.5)*innerWidth,y=(.5-v.y*.5)*innerHeight;l.W=l.W||l.e.offsetWidth||90;const w=l.W/2+5,ok=v.z<1&&x>-20&&x<innerWidth+20&&y>158&&y<innerHeight+10&&!used.some(q=>Math.abs(q[0]-x)<q[2]+w&&Math.abs(q[1]-y)<38);l.e.style.display=ok?'':'none';if(ok){used.push([x,y,w]);l.e.style.left=x+'px';l.e.style.top=y+'px'}}
   if(note>0&&(note-=dt)<=0)help();
-  const g=!drag&&!sel&&mouse&&pick(...mouse),n=g?inCore(g.x,g.z)?C.streetAt(g.x,g.z):(k=>k&&INDEX[k].n)(best(g.x+TILE.o[0],g.z+TILE.o[1],TILE.k)):null;tip.style.display=n?'block':'none';el.classList.toggle('hot',!!n);if(n){tip.textContent=n;tip.style.left=Math.min(mouse[0],innerWidth-tip.offsetWidth-24)+'px';tip.style.top=mouse[1]+'px'}}
+  const g=!drag&&!sel&&mouse&&pick(...mouse),n=g?inCore(g.x,g.z)?C.streetAt(g.x,g.z):inside(g.x,g.z)?TILE.name:(k=>k&&INDEX[k].n)(best(g.x+TILE.o[0],g.z+TILE.o[1],TILE.k)):null;tip.style.display=n?'block':'none';el.classList.toggle('hot',!!n);if(n){tip.textContent=n;tip.style.left=Math.min(mouse[0],innerWidth-tip.offsetWidth-24)+'px';tip.style.top=mouse[1]+'px'}}

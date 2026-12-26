@@ -7,6 +7,7 @@ import {Person,ready,need} from './people.js';
 import {top as hillTop} from './hill.js';
 import {GROUND} from './stadium.js';
 import {T as TILE,INDEX,off} from './tile.js';
+import {built} from './plots.js';
 import * as P from './paint.js';
 import * as S from './sound.js';
 import * as HUD from './hud.js';
@@ -95,7 +96,7 @@ const about=j=>{const o=INDEX[j.k].o,a=j.k==='castle'?[2155-o[0],-1138-o[1]]:j.a
 // pressed in the list. Words come back when it cannot be done now, and they say why; nothing comes back when it is under way
 export function choose(id){const j=JOBS.find(q=>q.id===id);if(j&&!openJob(j)){const l=j.need.filter(k=>!did(k)).map(k=>JOBS.find(q=>q.id===k).title);const s=l.length>1?l.slice(0,-1).join(', ')+' and '+l.at(-1):l[0];return`First: ${s}${/[.!?]$/.test(s)?'':'.'}`}const no=taken();if(no)return no;if(!j)return SIDE9.go(id);
   if(!did(id)){showMe(j);return''}
-  if(j.k!==TILE.k||rode(j)||X.roam&&!X.roam(...(j.xz||(j.xz=place(j))))){paidOff();const[x,z]=about(j);C.leave(j.k,x,z,0,{n:part(j),go:j.id,bike:0});return''}C.begin();bring(j);return''}
+  if(j.k!==TILE.k||rode(j)||!built(...(j.xz||(j.xz=place(j))))){paidOff();const[x,z]=about(j);C.leave(j.k,x,z,0,{n:part(j),go:j.id,bike:0});return''}C.begin();bring(j);return''}
 // the mark goes on whoever has it, and your eyes go round to him
 export function showMe(j){const h=j.k===TILE.k,[x,z]=h?(q=>[q[0]+TILE.o[0],q[1]+TILE.o[1]])(j.xz||(j.xz=place(j))):about(j),n=WHO[j.who][0];pinAt(x,z,h?n:`${n}, ${part(j)}`,j.id);C.begin();gather();const lx=x-TILE.o[0],lz=z-TILE.o[1];X.see={see:2.5,x:lx,z:lz};S.pick();
   HUD.toast(h?`${n}: ${Math.round(Math.hypot(lx-PL.x,lz-PL.z))} m. Follow the mark.`:`${n}, ${part(j)}. Take a bus, a cab or the bike.`,1)}
