@@ -78,7 +78,7 @@ let ready;export function wallMat(r){const N=SMALL?512:1024;
       if(st>.5){c*=(.87+.26*bk.x)*mix(vec3(1.035,1.,.95),vec3(.975,1.,1.04),bk.y);c*=1.-.17*step(.93,bk.y);c*=1.-(st>2.5?.62:.36)*jn;
 }
       // no two of its stones match: buff, grey, liver and slate. A black crust, chipped at the edges, holds on some of them in patches; the lime between them is pale
-      if(ct>.5){float l=dot(c,vec3(.3,.6,.1));vec3 w=c/max(l,.05);w*=vec3(1.07,1.,.87);c=l*mix(vec3(1.),w,li==14?.85:1.05);c*=pow(max(l,.08),li==14?.20:.10)*(li==14?1.04:1.0);
+      if(ct>.5){float l=dot(c,vec3(.3,.6,.1));vec3 w=c/max(l,.05);w*=vec3(1.07,1.,.87);c=l*mix(vec3(1.),w,li==14?.85:1.05);c*=pow(max(l,.08),mix(.12,.75,smoothstep(.012,.06,fw)))*(li==14?1.04:1.0);
         vec2 cq=vec2(wx,wy);float k1=texture2D(sootMap,cq/2.9+hb).g,k2=texture2D(sootMap,cq/1.7+.4).r,k3=textureLod(sootMap,cq/19.+hb,4.-LV).g,cr=smoothstep(.31,.235,k1*.62+k2*.38+(k3-.30)*.75+(l-.8)*.05)*clamp(S*2.1-.15,0.,1.)*(li==14?1.:.55)*(1.-.5*smoothstep(.006,.035,fw));c=mix(c,vec3(.17,.165,.165)*(.6+.55*l),cr*.88);}
       // up close the photograph runs out of grain: a finer one takes over
       {vec2 gq=vec2(wx,wy)*2.6,ga=dFdx(gq),gb_=dFdy(gq);float nr=smoothstep(.0085,.0025,length(ga)+length(gb_))*(pc>.5||li==9||li==11||li==12?0.:1.);if(nr>.02){float d=dot(textureGrad(wA,vec3(gq,13.),ga,gb_).rgb,vec3(1.11));c*=mix(1.,d,nr*.85);wn_.xy+=(textureGrad(wB,vec3(gq,13.),ga,gb_).xy-.5)*nr*.7;}}
