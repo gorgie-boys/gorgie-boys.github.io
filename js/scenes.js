@@ -116,12 +116,12 @@ const SCENES={
   scarves_end:c=>{const q=c.clear(2.6,3.4);return[c.L(0,'ots'),c.N('a','cu','His dug could tell the time. Well. I say dug.',q?{cut:[.4,'drift',{at:[q[0],gy(q[0],q[1])+.13,q[1]],dur:1.8}],do:s=>doo(s,q[0],q[1])}:{}),q&&c.C('c',null,'[Still going. The camera has found a pigeon.]')]},
   thief_say:c=>[c.L(0,'cu'),c.L(1,'two'),c.L(2,'ots',{cut:[.55,'me']})],
   thief_end:c=>{const t=seen('tam');return[c.L(0,c.A?'cu':'me',{cut:[.5,'at',floored()]}),c.L(1,'me'),c.L(2,c.A?'cu':'me',{cut:t&&[.62,'at',t]})]},
-  guard_say:c=>[c.L(0,'low',{cut:[.5,'est']}),c.L(1,'ots'),c.N('a','cu','Wee lads. Ye\u2019ll hardly notice them.',{cut:[.55,'me']}),c.back('chips'),c.L(2,'two')],
-  guard_end:c=>{const f=floored();return[c.C('a',f?'at':'me','[Wee lads, he said.]',{o:f||{},cut:f&&[.45,'me']}),c.L(0,'cu',{cut:[.58,'me']}),c.L(1,'two'),c.L(2,'ots')]},
+  guard_say:c=>[c.L(0,'low',{cut:[.5,'est']}),c.L(1,'ots'),c.N('a','cu','They\u2019re only wee, the laddies. Norrie\u2019s no wee.',{cut:[.55,'me']}),c.back('chips'),c.L(2,'two')],
+  guard_end:c=>{const f=floored();return[c.C('a',f?'at':'me','[Two hundred and forty years old, between the three of them.]',{o:f||{},cut:f&&[.45,'me']}),c.L(0,'cu',{cut:[.58,'me']}),c.L(1,'two'),c.L(2,'ots')]},
   // and then Norrie: you see him before he sees you. A bunnet, a brush, a tin of green. In no hurry at all
   guard_mid:c=>{const n=fans.find(f=>f.norrie),q=n&&n.p&&{at:[n.x,gy(n.x,n.z)+1.2,n.z],dir:[PL.x-n.x,PL.z-n.z],r:3.6,h:.1,fov:34,push:.12};return[c.C('a',q?'at':'me','[A bunnet. A brush. A tin of green. No hurry.]',{o:q||{}}),c.L(0,c.A?'cu':q?'at':'me',{o:q||{},cut:[.6,'me']})]},
   // the bus that is meant to drown him out is late, and by the time he gives up on it the thought has gone
-  big_say:c=>{const r=down(1),b=(X.G.traffic||[]).some(v=>v.on&&(v.b||v.tour)&&v.box&&Math.hypot(v.box.x-PL.x,v.box.z-PL.z)<40);return[c.L(0,'cu'),c.L(1,'ots',{cut:[.35,'sky',{dir:[0,-1]}]}),c.N('a','ots','There\u2019s a secret tae a big yin. It\u2019s\u2014',{d:3.4,cut:[.5,'est',{bg:r,me:1,fov:50},b?'[Not that bus. His one is late.]':'[A bus should drown him out. It\u2019s late.]']}),
+  big_say:c=>{const r=down(1),b=(X.G.traffic||[]).some(v=>v.on&&(v.b||v.tour)&&v.box&&Math.hypot(v.box.x-PL.x,v.box.z-PL.z)<40);return[c.L(0,'cu'),c.L(1,'ots',{cut:[.35,'sky',{dir:[0,-1]}]}),c.N('a','ots','There\u2019s a secret to a big one. It\u2019s\u2014',{d:3.4,cut:[.5,'est',{bg:r,me:1,fov:50},b?'[Not that bus. His one is late.]':'[A bus should drown him out. It\u2019s late.]']}),
     c.N('c','cu','Naw. It\u2019s away.',{cut:[.5,'me']}),c.L(2,'two')]},
   big_end:c=>[c.L(0,'cu',{cut:hs('[Fife has not been on the phone.]'),tail:.6})],
   // the clock: no jokes here
@@ -141,7 +141,7 @@ const SCENES={
   heart_say:c=>{const k=W.kirk,h=HEART&&{at:[HEART[0],H(HEART[0],HEART[1])+.04,HEART[1]],r:2.4,h:1.7,fov:40,push:.05};
     return[c.L(0,'est',{o:k?{bg:[k.x,k.z]}:{},cut:h&&[.5,'at',h]}),c.L(1,'cu',{cut:[.62,'me']}),c.L(2,'ots'),c.L(3,'two')]},
   heart_end:c=>[c.L(0,'cu',{cut:[.5,'me']}),c.L(1,'ots',{cut:[.45,'sky',{dir:toward(cas(-21,40.4))}]})],
-  tour_say:c=>[c.L(0,'est',{o:{bg:cas(-88,26)},cut:[.5,'cu']}),c.L(1,'two',{cut:c.wee('ice')?[.5,'man',{},'[The wee man. An ice cream. Woolly hat on.]']:[.55,'me',{},'[You look cold. You are not acting.]'],tail:.8})],
+  tour_say:c=>[c.L(0,'est',{o:{bg:cas(-88,26)},cut:[.5,'cu']}),c.L(1,'two',{cut:c.wee('ice')?[.5,'man',{},'[The wee man. An ice cream. Woolly hat on.]']:[.55,'me',{},'[You look cold. You are not acting.]'],tail:.8}),c.L(2,'cu',{cut:[.5,'me',{},'[Practise your cough.]'],tail:.7})],
   // Tam's stops on the way round: one line each, and a look at the thing
   tour_stop_gate:c=>{const k=W.knights,q=k&&k[1]&&{at:[(k[0].x+k[1].x)/2,k[0].y+1,(k[0].z+k[1].z)/2],r:10,h:-1.7,fov:40,push:.04};return[c.L(0,'ots',{cut:q&&[.3,'at',q]})]},
   tour_stop_port:c=>[c.L(0,'cu',{cut:[.6,'me']})],
@@ -150,7 +150,7 @@ const SCENES={
   tour_stop_square:c=>[c.L(0,'ots',{cut:[.6,'me']}),c.Q('two',.9)],
   tour_end:c=>{const q=gunAt();return[c.L(0,'two',{cut:q?[.45,'at',q]:[.55,'me']}),c.L(1,'cu')]},
   // Deek and the secret again: this time nothing drowns him out, he has just lost it
-  gun_say:c=>[c.L(0,'two',{cut:[.4,'at',{at:P3(cas(-176.5,-13.2),.7),r:3.2,h:.5,fov:34}]}),c.L(1,'cu',{cut:[.55,'me']}),c.N('a','ots','Oh, and that secret tae a big yin. It\u2019s\u2014',{cut:[.55,'me',{},'[He has lost it again.]'],d:2.9}),c.L(2,'two',{cut:[.4,'sky',{dir:[0,1]}]})],
+  gun_say:c=>[c.L(0,'two',{cut:[.4,'at',{at:P3(cas(-176.5,-13.2),.7),r:3.2,h:.5,fov:34}]}),c.L(1,'cu',{cut:[.55,'me']}),c.N('a','ots','Oh, and that secret to a big one. It\u2019s\u2014',{cut:[.55,'me',{},'[He has lost it again.]'],d:2.9}),c.L(2,'two',{cut:[.4,'sky',{dir:[0,1]}]})],
   gun_end:c=>[c.L(0,'cu'),c.L(1,'cu',{cut:[.5,'sky',{dir:toward(cas(-112,60))},'[Barred from the front, anyway.]'],tail:.8})],
   sanctuary_say:c=>{const k=W.kirk;return[c.L(0,'ots',{cut:[.5,'est',{bg:down(-1)},'[Everybody on the Mile is behind somebody.]'],tail:.7}),c.L(1,'cu',{cut:k&&[.5,'sky',{dir:toward([k.x,k.z])}]}),c.L(2,'two')]},
   randolph_say:c=>[c.L(0,'cu',{cut:[.55,'sky',{dir:toward(cas(-61.5,71))}]}),c.L(1,'ots'),c.L(2,'two',{cut:[.6,'me']}),c.L(3,'cu')],
@@ -163,7 +163,7 @@ const SCENES={
   every_say:c=>[c.L(0,'two'),c.L(1,'cu',{cut:[.5,'me',{},'[He means you as well.]'],tail:.6})],
   // (no cut here: the remark comes up under his unmoved face)
   every_end:c=>[c.L(0,'cu',{cut:[.5,0,false,'[This is him emotional.]'],tail:.7}),c.L(1,'ots',{cut:[.55,'me']})],
-  hibs_say:c=>{const g=GROUND.p&&GROUND.p.m;return[c.L(0,'low',{cut:[.6,'at',{at:[PL.x,gy(PL.x,PL.z)+.1,PL.z],r:1.5,h:.3,fov:34,push:.05}]}),c.L(1,'est',{o:g?{bg:g}:{},cut:[.5,'cu']}),c.L(2,'cu',{cut:[.6,'me']})]},
+  hibs_say:c=>{const g=GROUND.p&&GROUND.p.m;return[c.L(0,'low'),c.L(1,'cu',{cut:[.6,'at',{at:[PL.x,gy(PL.x,PL.z)+.1,PL.z],r:1.5,h:.3,fov:34,push:.05}]}),c.L(2,'est',{o:g?{bg:g}:{},cut:[.5,'cu']}),c.L(3,'cu',{cut:[.6,'me']})]},
   // he is sitting on his own grass by now (no giver to stand opposite): him, then the size of the “wee yin”, then you
   hibs_end:c=>{const b=sat(),b2=sat(1.9,26,.1);return[c.L(0,b?'at':'cu',{o:b||{},cut:[.55,'est',{me:1,fov:52}]}),c.L(1,b2?'at':'ots',{o:b2||{},cut:[.62,'me']}),c.L(2,b?'at':'cu',{o:b||{},cut:[.5,'me',{},'[You say nothing. He picked well.]'],tail:.7})]},
   climb_say:c=>[c.L(0,'low',{cut:[.5,'eye',{at:P3(hillTop(),2),fov:46}]}),c.L(1,'cu',{cut:[.6,'me']}),c.L(2,'two')],
@@ -175,7 +175,7 @@ const SCENES={
   /* ---------- the last act: Gran, and hame ---------- */
   gran_say:c=>[c.L(0,'cu',{cut:[.55,'me']})],
   gran_mid:c=>[c.L(0,'low'),c.L(1,'cu',{cut:[.55,'me']})],
-  gran_end:c=>[c.L(0,'cu',{cut:[.6,'me']})],
+  gran_end:c=>[c.L(0,'cu'),c.L(1,'ots',{cut:[.6,'me']})],
   // he was never here, and the name under his words has said so since the derby; here it gives in. And the wee man is somebody after all
   hame_say:c=>{const g=GROUND.p&&GROUND.p.m;return[c.L(0,'est',{o:g?{bg:g,fov:48}:{},cut:[.5,'cu'],who:'Naebody'}),c.L(1,'cu',{who:'Still naebody',cut:c.wee('pie')?[.42,'man',{},'[The groundsman. It was him all along.]']:null,tail:.9}),c.L(2,'two',{who:'Awright. '+WHO.kit[0]})]},
   last:c=>{const a=seen('shug'),b=seen('tam');return[c.L(0,a?'at':'me',{o:a||{},say:'shug'}),c.L(1,b?'at':'me',{o:b||{},say:'tam',cut:[.62,'me']})]},
@@ -185,8 +185,8 @@ const SCENES={
   ending:c=>{const d=seen('deek'),sh=seen('shug'),far=v=>Math.hypot(v.box.x-PL.x,v.box.z-PL.z),bus=(X.G.traffic||[]).filter(v=>v.on&&v.b&&v.box).sort((a,b)=>far(a)-far(b))[0],
     bq=bus&&far(bus)<260&&(()=>{const b=bus.box,l=Math.min(10,(bus.v||0)*.7);return bus.on?{at:[b.x+b.ux*l,gy(b.x,b.z)+1.7,b.z+b.uz*l],dir:[b.uz,-b.ux],r:9,h:.4,fov:44,push:0}:null}),p=c.clear(2.6,3.4),g=GROUND.p,a=g&&Math.atan2(g.f[0],g.f[1])+.35,
     hi=g&&{at:[g.m[0],gy(g.m[0],g.m[1])+.6,g.m[1]],dir:[Math.sin(a),Math.cos(a)],r:34,h:66,fov:58,push:.05,sway:.5};
-    return[c.N('a',d?'at':'me','Right. The secret tae a big yin. It\u2019s\u2014',{o:d||{},who:WHO.deek[0],say:'deek',d:3,cut:bq?[.5,'at',bq,'[The bus. Finally. Right on cue.]']:[.55,'me',{},'[A bus goes by outside. Right on cue.]']}),
-      c.N('b',d?'at':'me','\u2026and that\u2019s aw there is tae it.',{o:d||{},who:WHO.deek[0],say:'deek'}),
+    return[c.N('a',d?'at':'me','Right. The secret to a big one. It\u2019s\u2014',{o:d||{},who:WHO.deek[0],say:'deek',d:3,cut:bq?[.5,'at',bq,'[The bus. Finally. Right on cue.]']:[.55,'me',{},'[A bus goes by outside. Right on cue.]']}),
+      c.N('b',d?'at':'me','\u2026and that\u2019s all there is to it.',{o:d||{},who:WHO.deek[0],say:'deek'}),
       c.N('c',sh?'at':'me','So the dug. Turns oot it was a pigeon.',{o:sh||{},who:WHO.shug[0],say:'shug',cut:p&&[.5,'at',{at:[p[0],gy(p[0],p[1])+.13,p[1]],r:2.6,h:.3,fov:30}],do:p&&(s=>doo(s,p[0],p[1]))}),
       c.wee('tray')&&c.C('m','man','[The groundsman is back. He says nothing.]'),c.C('z',hi?'at':'me','[Nobody is scrubbing that one out.]',{o:hi||{},d:3})]},
   /* ---------- moments of their own, a few seconds each ---------- */
@@ -233,7 +233,7 @@ const PLAY={
   tram_end:{0:'glad both tilt | wry'},
   heart_say:{0:'grave point>jail | ask>jail',1:'wry flick | doubt tilt',2:'proud both | wry',3:'sly open>jail beck | doubt>jail'},
   heart_end:{0:'warm nod | warm',1:'firm point> | firm nod'},
-  tour_say:{0:'grave pocket>castle | ask>castle',1:'wry point>castle tilt | tired shake'},
+  tour_say:{0:'grave pocket>castle | ask>castle',1:'wry point>castle tilt | tired shake',2:'sly aside> lean | ask'},
   tour_stop_gate:{0:'wry point> | wry>'},tour_stop_port:{0:'tired n3 tilt | wry'},tour_stop_gun:{0:'sly aside> | ask>'},tour_stop_meg:{0:'proud open> | doubt>'},tour_stop_square:{0:'sad both shake | sad nod1',q:'tired pocket | tired'},
   tour_end:{0:'sly point> | ask>',1:'firm n1 shake | firm nod1'},
   gun_say:{0:'sly point> lean | ask>',1:'firm watch | worry',a:'sly aside | tired',2:'firm point> | shock>'},
@@ -246,7 +246,7 @@ const PLAY={
   walk_end:{0:'glad | wry'},
   every_say:{0:'grave n3 | hard',1:'wry both tilt | doubt'},
   every_end:{0:'blank pocket nod1 | warm',1:'worry neck | worry'},
-  hibs_say:{0:'outrage open>floor | wary>floor',1:'proud chest up | tired',2:'hard fist lean | hard'},
+  hibs_say:{0:'outrage both | wary',1:'outrage open>floor | wary>floor',2:'proud chest up | tired',3:'hard fist lean | hard'},
   hibs_end:{0:'worry shake | wry',1:'sad>floor | sad nod1',2:'tired>off | grave nod1'},
   climb_say:{0:'sly point>hill | doubt>hill',1:'wry n2 | tired',2:'firm n1>floor | wry>floor'},
   climb_end:{0:'warm hips tilt | tired',1:'grave wee>off | doubt',2:'sly point>big | doubt>big'},
@@ -255,7 +255,7 @@ const PLAY={
   celtic_end:{0:'grave>floor | grave',1:'sad>off | sad nod1',2:'ask tilt | warm nod1'},
   gran_say:{0:'glad chest | warm nod1'},
   gran_mid:{0:'doubt lean | worry',1:'wry shake | warm'},
-  gran_end:{0:'firm n1 | warm nod'},
+  gran_end:{0:'firm stop | firm',1:'firm n1 | warm nod'},
   hame_say:{0:'warm open>ground | warm>ground',1:'sly aside>street | wry',2:'glad big>ground | wow>ground'},
   last:{0:'fond tilt | warm',1:'warm nod1 | fond'},
   hame_end:{0:'grave clasp>floor | sad',1:'warm chest>ground | proud nod1'},

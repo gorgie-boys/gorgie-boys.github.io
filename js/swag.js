@@ -20,7 +20,7 @@ const N=3,SEG=20,VS=SEG*4, // three scarves, twenty lengths in each, four corner
   REACH=1.2,LIFE=60,       // yours from this near; gone after a minute
   HELD=20,                 // while the fight is still on it is left lying, for this long at the most
   CLOSE=9;                 // a rival coming at you from nearer than this is a fight still on
-const ONE={hibs:'A green yin.',celtic:'A hooped yin.'},MANY=['','','Two scarves.','Three scarves.'],
+const ONE={hibs:'A green one.',celtic:'A hooped one.'},MANY=['','','Two scarves.','Three scarves.'],
   WORD=['none','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
 // what the tests read; nothing in the game does
 export const meter={hooked:0,laid:0,taken:0,lying:0,busy:0};

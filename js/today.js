@@ -69,10 +69,10 @@ export function speak(w,t,act){
 /* ---------- Hogmanay: the words ---------- */
 // before the bells, on the day itself, after them, and on the second of January
 const SAY={
-  before:['Happy New Year when it comes!','All the best when it comes, pal.','When it comes, pal. When it comes.','Happy New Year when it comes. No long noo.',
+  before:['Happy New Year when it comes!','All the best when it comes, pal.','When it comes, pal. When it comes.','Happy New Year when it comes, eh? No long now.',
     'That\u2019s the steak pie ordered.','Ma mum\u2019s got us aw cleaning the hoose for the bells.','I\u2019ve had shortbread for ma tea three days running.',
     'Are ye oot for the bells?','A guid New Year when it comes. Mind yersel.'],
-  eve:['See ye efter the bells!','Happy New Year when it comes! No long!','That\u2019s the black bun cut.','Is the fire set? Then we\u2019re ready.',
+  eve:['See you after the bells!','Happy New Year when it comes! No long!','That\u2019s the black bun cut.','Is the fire set? Then we\u2019re ready.',
     'Ye\u2019ll need a bit o\u2019 coal if ye\u2019re first footing.','Bells at midnight. Get yersel a good view o\u2019 the Castle.'],
   after:['A guid New Year!','A guid New Year tae ane an\u2019 a\u2019!','Happy New Year, pal! All the best!','Lang may yer lum reek!','Same tae you, pal! Same tae you!',
     'Here\u2019s tae us. Wha\u2019s like us?','Ma heid. Happy New Year.','A guid New Year! Is that paint?','Many o\u2019 them, son. Many o\u2019 them.','That\u2019s us started.'],

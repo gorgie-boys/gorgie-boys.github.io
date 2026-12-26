@@ -72,11 +72,11 @@ SD.kind('clues',{
     else if(J.age>c.lost+30&&!J.sure&&J.t.length){J.sure=1;J.t.length=0;SD.mark(J,c.s[0],c.s[1],'Here');S.pick();J.hint='Go and stand on it.'}},
   words:{
     offer0:['It\u2019s me. I\u2019ve three places for ye.','I\u2019ll no say where. I\u2019ll say near enough.','Read the street names, son. That\u2019s whit they\u2019re for.'],
-    offer1:['Right, clever clogs. Three clues, three places.','Nae map, and nae asking a polis.','I did it in an hour. Wi\u2019 a bad knee. In \u201986.'],
-    found0:['That\u2019s the one. Dinnae look so pleased.','Aye. Ye can read. Next yin.'],
-    found1:['Two. Yer granny would be proud. Mine wasnae.','There ye go. That used tae be a cinema. Everything did.'],
-    win0:'Took ye long enough. I\u2019ve had a pie, a pint and a wee sleep.',win1:'Whit did I leave there? Nothing. But ye ken the streets noo.',
-    slow0:'Got there in the end. Like the number three bus.'}});
+    offer1:['Right, clever clogs, three clues and three places. And nae asking the polis.','There\u2019s nae marks on yer map. Dinnae phone me tae say there\u2019s nae marks on yer map.','I did it in an hour in 1986, and I\u2019d a bad knee.'],
+    found0:['That\u2019s the one. Aye, well done. Sit doon a minute if ye want.','Aye, that\u2019s it. I used tae meet ma wife there.'],
+    found1:['That\u2019s two. Yer granny would be proud.','There ye go. See that? That used tae be a cinema. I think they aw used tae be cinemas.'],
+    win0:'Took ye long enough. I\u2019ve had ma tea.',win1:'There\u2019s nothing there, son. But ye\u2019ve been roon the streets, and ye ken them noo.',
+    slow0:'Ye got there in the end, that\u2019s the main thing.'}});
 // (a clue's place, as the camera sees it)
 const eye=(c,note)=>{const s=c.s;return SD.at(s[0],s[1],{...c.look,h:.7,fov:42,note})};
 function ask(J,p){const c=p.list[J.i];J.found=0;J.warm=0;J.sure=0;J.age=0;J.t.length=0;c.lost=45+c.w/3.2;J.time+=100+c.w/2.2;J.line=`${J.i+1} of ${p.n}. ${c.text}`;J.late='Tam\u2019s away hame.';

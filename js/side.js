@@ -325,7 +325,7 @@ if(LIVE)Object.assign(JB.SIDE9,{list:()=>Object.values(KINDS).map(K=>{const n=SV
     if(K.form==='stand'){let t=0;const t0=performance.now();JB.leaveMenu();JB.bring(()=>{const j=stood(K);if(j)return j;/* whoever it is has to have a body: theirs if it comes in time, and then the nearest to it */if(!body(K.who,performance.now()-t0>4000))return null;
         let s=null,p=null;for(;t<4&&!p;t++){s=K.spot(D(),rng(seedOf(K,'go'+t)));p=s&&planFor(K,s,'go'+t)}if(!p)return false;const was=PEOPLE[K.who]&&JB.who(K.who);if(was)was.remove();X.side=(X.side||[]).filter(q=>q.who!==K.who);const q=stand(K,s,p);X.side.push(q);return q},K.title,figure(K.id,SV.side.best[K.id]));return''}
     // the phone goes, or it happens in the street, a moment after the page is shut
-    if(wait)return'Yer phone\u2019s aboot tae ring.';JB.lapse();if(!calm(1))return'No the now. You\u2019re busy.';body(K.who,1);if(!ringUp(K,'go'+Math.floor(Math.random()*1e6)))return'There\u2019s nae place for it in this part of toon.';JB.leaveMenu();return''}});
+    if(wait)return'Your phone\u2019s about to ring.';JB.lapse();if(!calm(1))return'No the now. You\u2019re busy.';body(K.who,1);if(!ringUp(K,'go'+Math.floor(Math.random()*1e6)))return'There\u2019s nae place for it in this part of toon.';JB.leaveMenu();return''}});
 
 /* ---------- handles for a test page ---------- */
 if(LIVE&&Q.has('test'))queueMicrotask(function put(){if(!X.G||!X.G.JB){setTimeout(put,200);return}X.G.SD={

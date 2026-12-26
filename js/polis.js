@@ -13,16 +13,16 @@ import {SV,save} from './save.js';
 
 /* ---------- what gets said. Each has a number, t_polis_<kind>_<n>, so that a recorded voice can be dropped in later ---------- */
 export const SAY={
-  paint:['Here. I can see ye. Stop, or I phone the polis.','That\u2019s somebody\u2019s wall, son. Chuck it or I phone.','Put it away or I\u2019m phoning.','You\u2019re no Raeburn, pal. Chuck it, or it\u2019s the polis.','I pay council tax for that wall. Stop, or I phone.','One more squirt and I\u2019m on to the polis.','Does your mum know you\u2019re out here? The polis will.','In broad daylight. Stop, or I\u2019m phoning.','I\u2019ve a phone, son, and I\u2019m no feart to use it.','That\u2019ll no wash off. Neither will a polis record.','Stop that. I\u2019ll no tell you twice. I\u2019ll phone.','Away and paint your own house, or I phone the polis.','Aye, very good. Now stop, before I phone.','I\u2019m standing right here, pal. Wi\u2019 a phone.'],
+  paint:['Here. I can see ye. Stop, or I phone the polis.','That\u2019s somebody\u2019s wall, son. Chuck it or I phone.','Put it away or I\u2019m phoning.','Is that you painting that? I can see you painting that! I\u2019m phoning!','I pay council tax for that wall. Stop, or I phone.','One more squirt and I\u2019m on to the polis.','Does your mum ken you\u2019re out here? Stop, or I\u2019m phoning.','In broad daylight. Stop, or I\u2019m phoning.','Right, where\u2019s ma phone? Hold on. Where\u2019s ma phone?','Ma sister lives in there! Stop, or I phone the polis!','Stop that. I\u2019ll no tell you twice. I\u2019ll phone.','Away and paint your own house, or I phone the polis.','Aye, very good. Now stop, before I phone.','I\u2019m filming this. I\u2019m phoning them and I\u2019m filming it.'],
   twice:['That\u2019s twice you\u2019ve been telt on this street.','Again? Right. That\u2019s me phoning.','Telt you once already. Polis it is.','Second time. I\u2019m no asking a third.'],
   fight:['Pack it in, or I phone the polis!','It\u2019s no even kick-off yet! I\u2019m phoning!','Take it up the road, or it\u2019s the polis!','There\u2019s bairns watching. Stop, or I phone.','Stop that or I\u2019m phoning!'],
-  call:['Polis, please. Aye, I\u2019ll hold.','Aye, he\u2019s still here. Looks pleased wi\u2019 himself.','Hello? Aye. Maroon paint. Everywhere.','No, it\u2019s no an emergency. Well. A wee bit.','Hello, polis? It\u2019s me again.'],
-  run:['Aye, run. I never forget a face.','Never mind, hen. He\u2019s away.','Typical. Gone. Sorry to bother you.','He\u2019s off. Like a whippet.'],
-  calm:['Aye. On you go, then.','That\u2019s better. Mind and behave.','Right. We\u2019ll say no more about it.','Never mind, hen. False alarm.'],
+  call:['Polis, please. Aye, I\u2019ll hold.','Aye, he\u2019s still here. He\u2019s just looking at me.','Hello? Aye. Maroon paint. Everywhere.','Naw, it\u2019s no an emergency, hen. Is it no? I dinnae ken, what counts?','Hello, polis? It\u2019s me again.'],
+  run:['Aye, run. I never forget a face.','Never mind, hen. He\u2019s away.','Typical. Gone. Sorry to bother you.','He\u2019s away! Did you see which way he went?'],
+  calm:['Aye. Right. On you go, then.','That\u2019s better. Mind and behave.','Right. We\u2019ll say no more about it.','Never mind, hen. False alarm.'],
   hit:['He\u2019s just went for me! Get here quick!','And now he\u2019s assaulted me. Write that doon.'],
-  done:['They\u2019re coming. I\u2019d leg it, personally.','That\u2019s them on their way. You\u2019ve been telt.','Ten minutes, they said. Time enough to say sorry.'],
-  tell:['He went that way. Maroon all over him.','I telt him. Twice.','Wee guy. Can in his hand. Whistling.'],
-  wall:['Nobody here. Paint\u2019s still wet, mind.','He\u2019ll be in the pub by now.','Hearts, is it. There\u2019s a surprise.'],
+  done:['They\u2019re coming. I\u2019d leg it, personally.','That\u2019s them on their way. You\u2019ve been telt.','They said ten minutes. So, ken. I\u2019d go.'],
+  tell:['He went that way. Maroon all over him.','I telt him. Twice.','A wee guy in a maroon scarf. He went doon there. Or up there.'],
+  wall:['Nobody here. Paint\u2019s still wet, mind.','Try the pub, eh?','Hearts, is it. There\u2019s a surprise.'],
   word:['Thanks. We\u2019ll take it from here.','We\u2019ll keep an eye out. Mind how you go.'],
   see:['There he is!','Oi! Maroon! Stay there!','That\u2019s him. Go!'],
   go:['Oi! You wi\u2019 the can! Stay there!','Polis! Put the can down, son!','That\u2019s him. Can in his hand and everything.'],
@@ -30,7 +30,7 @@ export const SAY={
   brk:['Polis! Break it up, the lot of you!','Pack it in! Away home!'],
   beat:['He\u2019s away. I\u2019m no running to Sighthill.','Leave him. I\u2019ve a piece in the van.','Forget it. He\u2019s got the legs of us.'],
   pal:['Polis! Leg it!','Run, ya dafty! Run!','Dinnae look at me. Leg it!','Never seen him before, officer.','Away! I\u2019ll tell them you went the other way.'],
-  lost:['Lost him. Back to the van.','He\u2019ll turn up. They aye do.','Gone. Put it down as a jogger.']};
+  lost:['Lost him. Back to the van.','We\u2019ll see him again. We always do.','Gone. Put it down as a jogger.']};
 const last={};X.howl=SAY.pal;
 // never the same one twice running
 const nth=k=>{const n=SAY[k].length;let i=Math.floor(R()*n);if(i===last[k])i=(i+1+Math.floor(R()*(n-1)))%n;last[k]=i;return i};

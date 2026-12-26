@@ -54,11 +54,11 @@ const TOPS=[['hibs','easter-road','The pitch'],['celtic','arthurs-seat','The top
 function tops(){for(const[j,k,st]of TOPS)if(SV.done[j]&&!SV.hearts.some(h=>h.k===k&&h.top)){SV.hearts.push({st,k,x:0,z:0,y:-99,nx:0,nz:0,top:1});save()}}
 // nobody talking, no film, no job, no can in your hand: a second or two of peace, and then what there is to say about the count is said
 let look=0,seen=0,word=0;
-const TENS={10:'Ten hearts. Forty tae go.',20:'Twenty hearts. Thirty tae go.',30:'Thirty hearts. Twenty tae go.',40:'Forty hearts. Ten tae go.'};
+const TENS={10:'Ten hearts. Forty to go.',20:'Twenty hearts. Thirty to go.',30:'Thirty hearts. Twenty to go.',40:'Forty hearts. Ten to go.'};
 // the end of what Shug asked for in the first scene. Seen once (SV.once.fifty); listen.fifty is there for a film to hang on
-function fifty(){once().fifty=1;save();word=9;S.good(1);S.cheer(1);S.swell(1,9);banner('Fifty hearts','Two hunner and fifty days. That\u2019s every yin.',6);
+function fifty(){once().fifty=1;save();word=9;S.good(1);S.cheer(1);S.swell(1,9);banner('Fifty hearts','Two hundred and fifty days. That\u2019s every one of them.',6);
   import('./jobs.js').then(j=>j.confetti(600)).catch(()=>{});listen.fifty&&listen.fifty()}
-const SHUG=['Fifty. A heart for every five days, like I said.','I asked ye if ye were up for it. Daft question.'];
+const SHUG=['Fifty. A heart for every five days, like I said.','I asked you if you were up for it! What a daft question that was!'];
 function shug(){import('./jobs.js').then(j=>j.talk('shug','fifty',SHUG.map((t,i)=>({who:'Big Shug',t,id:'fifty_'+i})),{far:1})).catch(()=>{})}
 // Every job done and the fifty not: the nearest place with streets still bare gets your mark on it (SV.pin, as if you had set it on the map), once for each
 // place and never over a mark of your own. Rub it out and it stays out. SV.once.onward is the place it was last put on
