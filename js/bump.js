@@ -7,6 +7,7 @@ import {W,cell,footY,go,pushOut,inside} from './world.js';
 import * as S from './sound.js';
 import {bubble,nag} from './hud.js';
 import {SV,soak} from './save.js';
+import {FEEL} from './feel.js';
 // act.js hands over what happens at no health at all, and what you let go of when you fall. last: the latest crash, in numbers
 export const BUMP={floored:null,drop:null,last:null,n:0},MPH=2.237;
 // what the driver says once he has stopped. Every word of it written for this.
@@ -41,10 +42,10 @@ export function spill(v,ux,uz,why){if(!BK.on)return;const sy=Math.sin(BK.yaw),cy
   // you: over the bars if something stopped the front wheel, off the side if it came from the side
   Q.x=BK.x;Q.z=BK.z;pushOut(Q,.5);if(inside(Q.x,Q.z)){Q.x=BK.x;Q.z=BK.z}PL.x=Q.x;PL.z=Q.z;PL.fy=undefined;const k=front?(why==='wall'?.35:.7):.45,t=front?0:Math.max(2.5,v*.8);
   PL.vx=fx*sp*k+ux*t;PL.vz=fz*sp*k+uz*t;if(front)PL.over=.8;{const q=SV.set.shake?1:.25;PL.kp=(PL.kp||0)-(front?.2:.06)*q;PL.ky=(PL.ky||0)+(front?0:lat>0?.2:-.2)*q}
-  const d=tumble(v);note(why,v,d);BUMP.last.bike=1;hurt(d);jolt(.8);if(PL.hp<=0){PL.fs=front?1:-1;BUMP.floored('car')}else flat(2.3+Math.min(1.2,v*.09),front?1:-1)}
+  const d=tumble(v);note(why,v,d);BUMP.last.bike=1;hurt(d);jolt(.8);if(PL.hp<=0){PL.fs=front?1:-1;BUMP.floored('car')}else flat(FEEL.bike.lie+Math.min(1,v*FEEL.bike.lieMore),front?1:-1)}
 // B. Lying on the road: no. The bike lying a few steps off: walk over and pick it up. Out of sight or a minute gone: it comes to you as it always did
 export function pickUp(){if(PL.flat>0)return true;if(!BK.dn||BK.on)return false;const d=Math.hypot(BK.x-PL.x,BK.z-PL.z);
-  if(d>3.5&&d<45&&X.t-(BK.dnT||0)<60&&X.mine!==false){nag(LYING,1,3);return true}BK.dn=0;BK.lean=0;BK.sx=BK.sz=0;BK.yaw=PL.yaw;BK.y=footY(BK.x,BK.z);return false}
+  if(d>FEEL.bike.pick&&d<45&&X.t-(BK.dnT||0)<60&&X.mine!==false){nag(LYING,1,3);return true}BK.dn=0;BK.lean=0;BK.sx=BK.sz=0;BK.yaw=PL.yaw;BK.y=footY(BK.x,BK.z);return false}
 // over an edge you fall; in the air you keep your own height, whatever the ground does under you
 function fallen(ox,oz,dt){if(!(dt>0)||W.room||PL.fy===undefined)return;const y=footY(PL.x,PL.z),d=footY(ox,oz)-y,v=Math.hypot(PL.vx,PL.vz);let up=0;
   // a step of up to .6 is taken in the knees (the rows of a stand are .22 to .58). Steeper than 53 degrees both behind and in front is no step: there is nothing to stand on
@@ -83,7 +84,7 @@ const rise=(x,z,dx,dz)=>footY(x,z)-footY(x-dx*.3,z-dz*.3),edge=(x,z,dx,dz)=>{for
 function hazards(dt){if(BK.jy>.04){F0t=-9;return}const sy=Math.sin(BK.yaw),cy=Math.cos(BK.yaw),fx=-sy,fz=-cy,x=BK.x+fx*.5,z=BK.z+fz*.5,v=BK.v,tr=Math.hypot(x-F0x,z-F0z);let done=0;
   if(X.t-F0t<.2&&tr<1.5&&tr>.001){if(v>5.4){const n=Math.ceil(tr/.1);for(let i=1;i<=n;i++){const px=F0x+(x-F0x)*i/n,pz=F0z+(z-F0z)*i/n,up=rise(px,pz,fx,fz);
       if(up>.075&&up<.3){// square-on: a metre to either side the kerb comes at very nearly the same moment
-        const a=edge(px-cy,pz+sy,fx,fz),b=edge(px+cy,pz-sy,fx,fz);if(a<9&&b<9&&Math.abs(a-b)<.95){nag(KERB,1,6);done=1;/* over the bars only at a sprint; at an ordinary pace it is a hard bump, and most of your speed */if(v>9.6)spill(v*.8,fx,fz,'kerb');else if(X.t-kerbT>.7){kerbT=X.t;BK.v*=.55;BK.wob=1;jolt(.34);S.step()}break}}}}
+        const a=edge(px-cy,pz+sy,fx,fz),b=edge(px+cy,pz-sy,fx,fz);if(a<9&&b<9&&Math.abs(a-b)<.95){nag(KERB,1,6);done=1;/* over the bars only at a sprint; at an ordinary pace it is a hard bump, and most of your speed */if(v>FEEL.bike.kerb)spill(v*.8,fx,fz,'kerb');else if(X.t-kerbT>.7){kerbT=X.t;BK.v*=FEEL.bike.kerbKeep;BK.wob=1;jolt(.28);S.step()}break}}}}
     if(!done&&v>2.2)rails(dt,x,z,fx,fz,v)}
   F0x=x;F0z=z;F0t=X.t}
 // every frame, first thing. True while you are lying in the road and have no say in where you go

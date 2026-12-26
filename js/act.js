@@ -10,6 +10,8 @@ import * as P from './paint.js';
 import * as S from './sound.js';
 import {toast,nag,ring,flashRing,card,hurtFrom,bubble,did,touch,keyName} from './hud.js';
 import {SV,save,soak} from './save.js';
+import {FEEL} from './feel.js';
+import {usingPad} from './input.js';
 import {T as TILE} from './tile.js';
 import {aimDir,ray,nozzle} from './body.js';
 import {pan,rival,speak,on,scatter} from './crew.js';
@@ -58,7 +60,21 @@ const ground=()=>{if(W.room)return'stone';if(X.inCastle)return'sett';const c=cel
 // uphill), comes off at what shoes will hold, and a turn at a run is a curve. In the air there is next to nothing to push against.
 function weigh(tx,tz,dt){const dx=tx-PL.vx,dz=tz-PL.vz,dn=Math.hypot(dx,dz);if(dn<1e-4)return;const v=Math.hypot(PL.vx,PL.vz),al=v>.05?(dx*PL.vx+dz*PL.vz)/(v*dn):1;let g=0;
   if(v>.3){const ux=PL.vx/v*.7,uz=PL.vz/v*.7;g=cl((footY(PL.x+ux,PL.z+uz)-footY(PL.x,PL.z))/.7,-.12,.12)}
-  const cap=(al>0?26+(Math.max(1.5,6.5-.6*v-9.8*g)-26)*al:26+(12+9.8*g-26)*-al)*(PL.jy>0?.12:1),m=Math.min(dn*(1-Math.exp(-dt*8)),cap*dt)/dn;PL.vx+=dx*m;PL.vz+=dz*m}
+  const cap=(al>0?26+(Math.max(1.5,FEEL.legs.push-FEEL.legs.fade*v-9.8*g)-26)*al:26+(12+9.8*g-26)*-al)*(PL.jy>0?.12:1),m=Math.min(dn*(1-Math.exp(-dt*8)),cap*dt)/dn;PL.vx+=dx*m;PL.vz+=dz*m}
+/* ---------- help for thumbs ---------- */
+// One thumb cannot turn you and hit at the same time. On a phone or a gamepad you are kept square to whoever is at you: the one with his fist back first, else the nearest, and the same one till another is
+// a good deal nearer. Look round yourself and it leaves you alone for a moment; run and it lets you go. With a mouse nothing turns you but you.
+const thumbs=()=>(touch()||usingPad())&&SV.set.help!==0;
+function mark(){let b=null,v=1e9;for(const f of fans){if(!rival(f)&&!f.boss||f.state!=='chase'||f.tg!==PL||f.d>FEEL.help.near)continue;const q=Math.abs(turn(Math.atan2(PL.x-f.x,PL.z-f.z),PL.yaw)),e=f.d+q*.5-(f.wu>0&&f.d<3.2?2.2:0)-(f===PL.mark?.9:0);if(e<v){v=e;b=f}}return PL.mark=b}
+function turning(dt,run,mv){const H=FEEL.help;
+  // pulled right round (touch.js): you go the new way at once and the eyes follow
+  if(X.about!==undefined){const q=turn(X.about,PL.yaw),m=FEEL.stick.turn*dt;if(Math.abs(q)<=m||!mv&&Math.abs(q)<.5){PL.yaw=X.about;X.about=undefined}else PL.yaw+=Math.sign(q)*m;return}
+  // Heart pressed with the wall beside you and not in front
+  if(PL.aw){const q=turn(PL.aw.y,PL.yaw);PL.yaw+=q*(1-Math.exp(-dt*H.wallTurn*1.6));PL.pitch+=(PL.aw.p-PL.pitch)*(1-Math.exp(-dt*H.wallTurn));if((PL.aw.t-=dt)<0||Math.abs(q)<.05)PL.aw=null;return}
+  if(PL.mode!=='fists'||run||PL.stun>.2||PL.nab>0||X.talk||X.shot||W.room||!thumbs()){PL.mark=null;return}const f=mark();if(!f||X.t-(X.looked??-9)<H.wait)return;
+  const q=turn(Math.atan2(PL.x-f.x,PL.z-f.z),PL.yaw),m=Math.min(Math.abs(q)*(1-Math.exp(-dt*H.face)),H.most*dt);if(Math.abs(q)>.03)PL.yaw+=Math.sign(q)*m;PL.pitch+=(-.03-PL.pitch)*(1-Math.exp(-dt*2.5))}
+// is there a wall you could paint within a step of you, a bit to one side? The nearest way to turn to one
+function beside(){const E=PL.eye||X.cam.position,d=new THREE.Vector3();let b=null;for(let a=0;a<=FEEL.help.wall;a+=.16)for(const s of a?[1,-1]:[1]){const y=PL.yaw+a*s;d.set(-Math.sin(y),0,-Math.cos(y));const w=rayWall(E,d,3.1);if(!w||refuse(w.s))continue;/* as square to it as the wall allows */const y2=Math.atan2(w.s.nx,w.s.nz);b={y:Math.abs(turn(y2,y))<.8?y2:y,p:-.06,t:.45};const e=rayWall(E,d.set(-Math.sin(b.y),0,-Math.cos(b.y)),3.1);if(!e||refuse(e.s))b.y=y;return b}return null}
 export function player(dt){{const k=Math.exp(-dt*11);PL.ky=(PL.ky||0)*k;PL.kp=(PL.kp||0)*k;PL.ld=(PL.ld||0)*Math.exp(-dt*9)}
   // off the ground: up at what the legs gave it, down at what everything comes down at
   if(PL.jy>0){PL.jy+=PL.jv*dt-4.905*dt*dt;PL.jv-=9.81*dt;if(PL.jy<=0){PL.ld=Math.min(.1,-PL.jv*.028);PL.jy=PL.jv=0;PL.kp=(PL.kp||0)-.012;if(!(PL.down>0)&&!BK.on)S.step(1,ground())}}PL.atk+=dt;for(const k of['kick','stun','safe','spit','over','dash'])PL[k]=Math.max(0,(PL[k]||0)-dt);PL.hurt=Math.max(0,PL.hurt-dt*1.3);rings(dt);if(bumpTick(dt))return;
@@ -67,7 +83,7 @@ export function player(dt){{const k=Math.exp(-dt*11);PL.ky=(PL.ky||0)*k;PL.kp=(P
   if(PL.spit>0&&PL.spGo&&PL.spit<.34){PL.spGo=0;gob()}gobTick(dt);if(BK.on){riding(dt);return}
   const[f,s]=X.hold?[0,0]:stick(),L=Math.hypot(f,s)||1,mv=(f||s)&&!(PL.stun>.2),spray=PL.on||!!X.sten&&!X.sten.off,fist=PL.mode==='fists';PL.block=(SV.set.block==='tap'?X.blockT:mouse.r||keys.KeyC)&&fist&&!(PL.kick>0)?1:0;
   const want=SV.set.run==='tap'?X.runT:keys.ShiftLeft,run=want&&f>.2&&!(PL.puff=PL.st<=2||PL.puff&&PL.st<35)&&!PL.block&&!spray;if(!mv)X.runT=0;PL.run+=((run?1:0)-PL.run)*Math.min(1,dt*8);const sp=(run?5.5:PL.block?1.4:spray?1.1:2.7)*Math.min(1,L)*climb(dt);if(run)did('run');
-  const sy=Math.sin(PL.yaw),cy=Math.cos(PL.yaw),ux=(-sy*f+cy*s)/L,uz=(-cy*f-sy*s)/L;let tx=mv?ux*sp:0,tz=mv?uz*sp:0;
+  turning(dt,run,mv);const wy=X.about??PL.yaw,sy=Math.sin(wy),cy=Math.cos(wy),ux=(-sy*f+cy*s)/L,uz=(-cy*f-sy*s)/L;let tx=mv?ux*sp:0,tz=mv?uz*sp:0;
   // square on to a car, a bin or a post your feet take you round it (below)
   if(PL.rd&&mv&&f>.2){const v=Math.min(sp*.85,3.4);tx=ux*sp*.5-uz*PL.rd*v;tz=uz*sp*.5+ux*PL.rd*v}weigh(tx,tz,dt);const pv=PL.vx*ux+PL.vz*uz;if(PL.dash>0){const v=12*(PL.dash+dt*.5)/.35;PL.vx=PL.dx*v;PL.vz=PL.dz*v}
   let wx=PL.x,wz=PL.z;if(inside(wx,wz)){const o=outOf(wx,wz);if(o){PL.x=wx=o.x;PL.z=wz=o.z;PL.fy=undefined}}
@@ -98,7 +114,7 @@ function begin(E,d){if(X.job&&X.job.floor)return;const o=X.sten;if(o&&o.off&&X.t
   X.sten={h:ft,t:0,size,g:.2,c:at(ft),at:at(ft),T:1.55+.9*size,p:null}}
 function can(dt){const E=PL.eye||X.cam.position,d=aimDir();PL.wall=rayWall(E,d,3.4);X.rattle=Math.max(0,(X.rattle||0)-dt);if(X.rattle>0){PL.can=Math.min(100,PL.can+dt*75);PL.press=1}let now=false;
   if(PL.mode==='can'||X.sten){
-    if(keys.KeyF){if(!PL.fw){PL.fw=1;if(PL.mode!=='can'){PL.mode='can';PL.auto=0}begin(E,d)}}else{PL.fw=0;const s=X.sten;/* let go just before the end and the last of it goes on by itself */if(s&&!s.off&&!(s.t>.84)){s.off=X.t;if(s.t>.02)nag(touch()?`Keep ${s.job?s.job.kind.name:'Heart'} held till it\u2019s done.`:`Keep ${keyName('heart')} held till it\u2019s done.`)}}
+    if(keys.KeyF){if(!PL.fw){if(PL.mode!=='can'){PL.mode='can';PL.auto=0}if(PL.aw===undefined&&!(PL.wall&&PL.wall.t<3.2)&&PL.can>2&&!(X.job&&X.job.floor)&&!X.sten&&thumbs())PL.aw=beside();if(!PL.aw){PL.fw=1;begin(E,d)}}}else{PL.fw=0;PL.aw=undefined;const s=X.sten;/* let go just before the end and the last of it goes on by itself */if(s&&!s.off&&!(s.t>.84)){s.off=X.t;if(s.t>.02)nag(touch()?`Keep ${s.job?s.job.kind.name:'Heart'} held till it\u2019s done.`:`Keep ${keyName('heart')} held till it\u2019s done.`)}}
     const s=X.sten;if(s&&s.off&&X.t-s.off>10)X.sten=null;
     if(s&&!s.off&&(PL.stun>0||Math.hypot(s.c.x-PL.x,s.c.z-PL.z)>3.8||PL.hurt>.9))s.off=X.t;
     if(s&&!s.off){now=true;look(s,dt);if(s.g>0)s.g-=dt;else{const o=s.t;s.t+=dt/s.T;if(s.run)s.run(s,o);else{const q=P.heartStep(s.size),team='hearts';for(let t=s.k??o;t<Math.min(1,s.t);t+=q){s.p=P.heartStroke(s.h,t,s.size,team,.62);s.k=t+q}const[x,y]=P.heartAt(Math.min(.999,s.t),s.size);s.at=at(s.h,x*s.size/2,(y+.06)*s.size/2)}PL.can-=dt*(s.cost??27)/s.T*[1,.8,.62,.48][up('can')];if(PL.can<=0){PL.can=0;s.off=X.t;now=false;S.dry();nag(empty9())}
@@ -118,14 +134,18 @@ function mist(dt){const E=PL.eye||X.cam.position,o=nozzle(),t=X.sten&&!X.sten.of
 export function vault(x,z,h=2.2,done){if(PL.vault)return;PL.jy=PL.jv=0;drop();S.whoosh();PL.vault={x0:PL.x,z0:PL.z,y0:PL.fy??footY(PL.x,PL.z),x,z,y1:footY(x,z),t:0,d:1.15,h,done}}
 /* ---------- the bike ---------- */
 export function hop(){if(PL.down>0||W.room||pickUp())return;if(BK.on){BK.on=false;const sx=Math.cos(BK.yaw),sz=-Math.sin(BK.yaw),q=go({x:BK.x-sx*.75,z:BK.z-sz*.75},BK.x,BK.z,.36);PL.x=q.x;PL.z=q.z;PL.vx=PL.vz=0;BK.v=0;PL.fy=undefined;S.rideSound(0,1,0,0);return}
-  if(PL.nab>0)return;if(X.inCastle){nag('No bikes in the castle.');return}if(Math.hypot(BK.x-PL.x,BK.z-PL.z)>3.5){if(X.mine===false){nag('Your bike\u2019s no here.');return}BK.x=PL.x;BK.z=PL.z;BK.yaw=PL.yaw;BK.y=footY(PL.x,PL.z)}BK.on=true;BK.v=Math.max(0,Math.hypot(PL.vx,PL.vz)*.7);BK.lean=0;BK.jy=BK.jv=0;PL.jy=PL.jv=0;drop();S.step();did('bike')}
-function riding(dt){const bx=BK.x,bz=BK.z,p=X.stick,K=p&&(p.x||p.y)?{...keys,KeyW:p.t?p.y<.3&&Math.hypot(p.x,p.y)>.4:p.y<-.35,KeyS:p.y>(p.t?.45:.35),KeyA:p.x<-.4,KeyD:p.x>.4,ax:-p.x}:keys;BK.k=1+up('tyres')*.07;BK.sett=ground()==='sett'?1:0;const r=ride(dt,K,PL.yaw,PL.st);if(p&&p.t&&Math.abs(p.x)>.1)PL.yaw+=turn(BK.yaw,PL.yaw)*Math.min(1,dt*9);
+  if(PL.nab>0)return;if(X.inCastle){nag('No bikes in the castle.');return}if(Math.hypot(BK.x-PL.x,BK.z-PL.z)>3.5){if(X.mine===false){nag('Your bike\u2019s no here.');return}BK.x=PL.x;BK.z=PL.z;BK.yaw=PL.yaw;BK.y=footY(PL.x,PL.z)}BK.on=true;BK.v=Math.max(0,Math.hypot(PL.vx,PL.vz)*.7);BK.lean=0;BK.jy=BK.jv=0;PL.jy=PL.jv=0;drop();X.about=undefined;PL.aw=undefined;BK.un=null;BK.st9=0;S.step();did('bike')}
+function riding(dt){const bx=BK.x,bz=BK.z,p=X.stick;let K=p&&(p.x||p.y)?{...keys,KeyW:p.t?p.y<.3&&Math.hypot(p.x,p.y)>.4:p.y<-.35,KeyS:p.y>(p.t?.45:.35),KeyA:p.x<-.4,KeyD:p.x>.4,ax:-Math.sign(p.x)*Math.pow(Math.abs(p.x),FEEL.bike.bend)}:keys;BK.k=1+up('tyres')*.07;BK.sett=ground()==='sett'?1:0;
+  // pedalling and going nowhere: the front wheel is up against something. A foot down, back a step, and the bars round to whichever side is open
+  if(!BK.un){BK.st9=K.KeyW&&Math.abs(BK.v)<1.2&&!(BK.jy>0)?(BK.st9||0)+dt:0;if(BK.st9>.9){BK.st9=0;const E={x:BK.x,y:BK.y+.7,z:BK.z},far=a=>{const w=rayWall(E,{x:-Math.sin(BK.yaw+a),y:0,z:-Math.cos(BK.yaw+a)},6);return w?w.t:6};BK.un={t:.8,s:far(.9)+far(1.5)>=far(-.9)+far(-1.5)?1:-1}}}
+  else{const u=BK.un;K={...K,KeyW:false,KeyS:true,ax:0};BK.v=-1.25;BK.yaw+=u.s*1.25*dt;PL.yaw+=u.s*1.25*dt;if((u.t-=dt)<=0){BK.un=null;BK.v=0}}
+  const r=ride(dt,K,PL.yaw,PL.st);if(p&&p.t&&Math.abs(p.x)>.1)PL.yaw+=turn(BK.yaw,PL.yaw)*Math.min(1,dt*9);
   // stopped: S backs you off, and A and D walk the bike round on the spot, feet down, no faster than feet can
   {const t=Math.abs(BK.v)<.9&&!K.KeyW?(K.KeyA?1:0)-(K.KeyD?1:0):0;BK.sh=(BK.sh||0)+(t-(BK.sh||0))*Math.min(1,dt*6);if(Math.abs(BK.sh)>.02){BK.yaw+=BK.sh*.95*dt;PL.yaw+=BK.sh*.95*dt}}
   if(W.wet(BK.x,BK.z)&&!W.wet(bx,bz)){BK.x=bx;BK.z=bz;BK.v=0}hook.edge(BK,BK.yaw);PL.x=BK.x;PL.z=BK.z;PL.vx=-Math.sin(BK.yaw)*BK.v;PL.vz=-Math.cos(BK.yaw)*BK.v;const spr=K.ShiftLeft&&K.KeyW;puffs(dt,spr?-7:15);PL.wall=null;PL.on=false;PL.block=0;PL.run=0;
   S.rideSound(BK.v,BK.ped,BK.skid,dt);if(r.jolt>.2){jolt(.16*r.jolt);S.step()}if(r.land){jolt(.14);S.step(1,ground());PL.kp=(PL.kp||0)-.012}
   if(r.bump>1.2){const back=.3;const q=go({x:BK.x+Math.sin(BK.yaw)*back,z:BK.z+Math.cos(BK.yaw)*back},BK.x,BK.z,.36);BK.x=q.x;BK.z=q.z;BK.v=0;nag(touch()?'Pull down to brake. Keep pulling to back up.':`${keyName('back')} brakes. Hold it to back up.`,0,20)}
-  if(r.bump>3.6){spill(r.bump,-Math.sin(BK.yaw),-Math.cos(BK.yaw),'wall');return}
+  if(r.bump>FEEL.bike.off){spill(r.bump,-Math.sin(BK.yaw),-Math.cos(BK.yaw),'wall');return}
   if(mouse.l&&!PL.rang){PL.rang=1;if(hook.throw)hook.throw();else S.bell()}if(!mouse.l)PL.rang=0;
   const fx=-Math.sin(BK.yaw),fz=-Math.cos(BK.yaw);for(const f of fans){if(f.state==='down'||f.state==='sit'||f.team==='hearts'||f.run_>X.t||Math.abs(BK.v)<3.2)continue;const dx=f.x-BK.x,dz=f.z-BK.z,a=dx*fx+dz*fz,b=Math.abs(dx*fz-dz*fx);if(a>-.4&&a<1.25&&b<.62){f.run_=X.t+1.2;f.hit(10+BK.v*4.2,fx,fz,BK.v*.9,PL,'bike');BK.v*=.62;jolt(.35);S.clatter();PL.heat=Math.min(100,PL.heat+7);if(BK.v>2.2){spill(BK.v,fx,fz,'man');return}}}}
 // too fast into a wall and you go over the bars
