@@ -35,7 +35,7 @@ const WINS=`float win(float u,float h){vec2 f=vec2(fract(u/2.9),fract((h-.5)/3.3
 `;
 /* Where blocks of streets come and go (?ahead) the far city makes room for each and takes its place again: one point of a small picture for every square, set while a block
    stands there; the very first point says whether the district the page was opened in is still there. */
-const STOOD={value:null},HR={value:new THREE.Vector4()},SL=AHEAD?`uniform sampler2D farM;uniform vec4 homeR;bool homeHas(){return texelFetch(farM,ivec2(0),0).r>.5;}bool stood(vec2 p){return texelFetch(farM,clamp(ivec2(floor((p+vec2(425.,335.))/vec2(227.5,223.33333)))+64,ivec2(1),ivec2(127)),0).r>.5||homeHas()&&p.x>homeR.x&&p.x<homeR.y&&p.y>homeR.z&&p.y<homeR.w;}
+const STOOD={value:null},HR={value:new THREE.Vector4()},SL=AHEAD?`uniform sampler2D farM;uniform vec4 homeR;bool homeHas(){return texelFetch(farM,ivec2(0),0).r>.5;}bool stood(vec2 p){ivec2 c_=ivec2(floor((p+vec2(425.,335.))/vec2(227.5,223.33333)));if(texelFetch(farM,clamp(c_+64,ivec2(1),ivec2(127)),0).r>.5)return true;if(c_.x>=-1&&c_.x<=4&&c_.y>=-1&&c_.y<=3)return false;return homeHas()&&p.x>homeR.x&&p.x<homeR.y&&p.y>homeR.z&&p.y<homeR.w;}
 `:'',SU=AHEAD?{farM:STOOD,homeR:HR}:{};
 export function room(a,b,i,j,on){const t=STOOD.value;if(!t)return;t.image.data[(b*3+j+64)*128+a*4+i+64]=on?255:0;t.needsUpdate=true}
 export function homeStands(on){const t=STOOD.value;if(!t)return;t.image.data[0]=on?255:0;t.needsUpdate=true}
@@ -57,7 +57,7 @@ const mix3=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 export async function city(scene){
   const[ox,oz]=TILE.o,[gb0,gb1,gb2,gb3]=TILE.J.b,lk=looks(!onHill()),[gr,ld,bk,pf,fr]=await Promise.all([gz('data/ground.gz'),get('land.gz'),get('blocks2.gz'),get('parkfar.gz'),get('far.gz')]),sat=pic('sat',{srgb:1,an:8,wrap:0});
   // high places see all of it; down in the streets the houses across the road hide most
-  const HI=/^(arthurs-seat|castle|4_-[12]|3_-3)$/.test(TILE.k),AS=TILE.k==='arthurs-seat',fd='max(vFogDepth,0.)'+(AS?'*.42':''),DK=AS?[.39,.355,.32,.44]:[1,1,1,1],AT=[ox+30,oz];let[cx,cz]=AT;if(AHEAD){const t=STOOD.value=new THREE.DataTexture(new Uint8Array(128*128),128,128,THREE.RedFormat);t.image.data[0]=255;t.needsUpdate=true;HR.value.set(gb0,gb1,gb2,gb3)}if(HI&&scene.fog)scene.fog.density=.0006;
+  const HI=/^(arthurs-seat|castle|4_-[12]|3_-3)$/.test(TILE.k),AS=TILE.k==='arthurs-seat',fd='max(vFogDepth,0.)'+(AS?'*.42':''),DK=AS?[.39,.355,.32,.44]:[1,1,1,1],AT=[ox+30,oz];let[cx,cz]=AT;if(AHEAD){const t=STOOD.value=new THREE.DataTexture(new Uint8Array(128*128),128,128,THREE.RedFormat);t.image.data[0]=255;/* its own twelve blocks and the ring round them (js/plots.js, RING) */for(let j=-1;j<4;j++)for(let i=-1;i<5;i++)t.image.data[(j+64)*128+i+64]=255;t.needsUpdate=true;HR.value.set(gb0,gb1,gb2,gb3)}if(HI&&scene.fog)scene.fog.density=.0006;
   const Dg=new Int16Array(gr),YG=new Float32Array(GW*GH);for(let j=0;j<GH;j++){let a=0;for(let i=0;i<GW;i++)YG[j*GW+i]=(a+=Dg[j*GW+i])/20}
   const wat=(X,Z)=>{const x=Math.max(0,Math.min(GW-1.01,(X-GX)/GS)),z=Math.max(0,Math.min(GH-1.01,(Z-GZ)/GS)),i=x|0,j=z|0,u=x-i,v=z-j,o=j*GW+i;return(YG[o]*(1-u)+YG[o+1]*u)*(1-v)+(YG[o+GW]*(1-u)+YG[o+GW+1]*u)*v},at=(x,z)=>wat(x+ox,z+oz);
   const put=(g,m,r)=>{const k=new THREE.Mesh(g,m);k.position.set(-ox,0,-oz);k.updateMatrix();k.matrixAutoUpdate=false;k.userData.noocc=1;if(r){g.boundingSphere=r;g.boundingBox=new THREE.Box3(r.center.clone().subScalar(r.radius),r.center.clone().addScalar(r.radius));g.userData.box=1}scene.add(k);return k};
