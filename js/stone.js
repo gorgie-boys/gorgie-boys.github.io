@@ -88,8 +88,8 @@ let ready;export function wallMat(r){const N=SMALL?512:1024;
       if(st>.5){if(L>12.5&&L<13.5&&vColor.r>240.){float z=fract(bk.x*7.7+bk.y*3.1);c*=mix(1.,.72+.56*bk.y,.5)*(z<.12?vec3(.92,1.,1.08)*.80:z<.26?vec3(1.07,.97,.90):z<.38?vec3(1.06,1.07,1.06)*1.06:vec3(1.));}c*=(.87+.26*bk.x)*mix(vec3(1.035,1.,.95),vec3(.975,1.,1.04),bk.y);c*=1.-.17*step(.93,bk.y);c*=1.-(st>2.5?.62:.36)*jn;
 }
       // no two of its stones match: buff, grey, liver and slate. A black crust, chipped at the edges, holds on some of them in patches; the lime between them is pale
-      if(ct>.5){float l=dot(c,vec3(.3,.6,.1));vec3 w=c/max(l,.05);w=mix(vec3(1.),w,.85);float far=smoothstep(.10,.34,fw),tn=(.70+.56*fract(bk.x*5.3))*(fract(bk.y*9.1)>.87?.46:fract(bk.y*9.1)<.12?1.34:1.);
-        c=mix(vec3(1.),w,1.-.5*far)*pow(max(l,.08),.85)*mix(tn,.97,far*.75)*mix(vec3(1.08,.99,.84),vec3(.96,1.,1.03),fract(bk.x*3.7+bk.y));c=mix(c,vec3(1.04,1.01,.95)*mix(.60,.36,smoothstep(.003,.012,fw)),jn*.92);
+      if(ct>.5){float l=dot(c,vec3(.3,.6,.1));vec3 w=c/max(l,.05);float wm=smoothstep(1.35,1.62,tint.r/max(tint.b,.001));w=mix(vec3(1.),w,.85-.35*wm);float far=smoothstep(.10,.34,fw),tn=(.70+.56*fract(bk.x*5.3))*(fract(bk.y*9.1)>.87?.46:fract(bk.y*9.1)<.12?1.34:1.);
+        c=mix(vec3(1.),w,1.-.5*far)*pow(max(l,.08),.85)*mix(tn,.97,max(far*.75,wm*.12))*mix(vec3(1.08,.99,.84),vec3(.96,1.,1.03),fract(bk.x*3.7+bk.y));c=mix(c,vec3(1.04,1.01,.95)*mix(.60,.36,smoothstep(.003,.012,fw)),jn*.92);
         vec2 cq=vec2(wx,wy);float k1=texture2D(sootMap,cq/2.9+hb).g,k2=texture2D(sootMap,cq/1.7+.4).r,k3=textureLod(sootMap,cq/19.+hb,4.-LV).g,cr=smoothstep(.31,.235,k1*.62+k2*.38+(k3-.30)*.75+(l-.8)*.05)*clamp(S*2.1-.15,0.,1.)*(li==14?1.:.55)*(1.-.5*smoothstep(.006,.035,fw));c=mix(c,vec3(.17,.165,.165)*(.6+.55*l),cr*.88);}
       if(ct>.5)wn_.xy=mix(wn_.xy,vec2(.5),.8*smoothstep(.012,.05,fw));
       // up close the photograph runs out of grain: a finer one takes over
