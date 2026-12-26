@@ -19,6 +19,8 @@ import {BK} from './bike.js';
 import {initTraffic} from './traffic.js';
 import {PACKED,lull} from './bricks.js';
 import * as KK from './stgiles.js';
+import * as TG from './tags.js';
+import {AHEAD} from './strip.js';
 import {T as TILE,INDEX,best,go as travel,CORE,off} from './tile.js';
 import {built,home as HM} from './plots.js';
 import {SV,loadSave,save,wipe,noSave,saved,kit,buy,onBuy,total,FIFTY} from './save.js';
@@ -94,8 +96,8 @@ export async function init(g){G=g;X.G=g;scene=X.scene=g.scene;cam=X.cam=g.cam;X.
   // what the others have already sprayed
   const rn=rng(11),words=[['hibs','HIBEES'],['hibs','LEITH'],['celtic','HOOPS'],['hibs','HFC'],['celtic','BHOYS'],['hibs','EASTER RD']];let k=0;const all=[...new Set([...W.segs.values()].flat())].filter(s=>(s.fr&&s.L>5||s.b===-1&&s.hy&&!s.keep&&s.L>3&&s.y1-s.y0>2)&&Math.abs(s.ax-30)<330&&Math.abs(s.az)<260&&!CL.refuse(s));
   // on bare wall or a closed shutter, never across a window or into a doorway
-  const put9=[],here0=TILE.k==='0_0',bare=(s,u,y,w)=>{if(s.bays&&s.bays.some(b=>b[0]<u+w&&b[1]>u-w))return false;if(!s.ar||s.ar.length<2)return s.y1>y+.6;let sh=0;for(const a of s.ar){if(!(a[0]<u+w&&a[1]>u-w&&a[2]<y+.5&&a[3]>y-.5))continue;if(a[5]==='shutter'&&a[0]<=u-w+.05&&a[1]>=u+w-.05){sh=1;continue}if(/glass|paint|door|shutter|plank/.test(a[5]))return false}return true};
-  if(all.length)for(let i=0,tr=0;i<16&&tr<2600;tr++){const s=all[Math.floor(rn()*all.length)],u=1.2+rn()*(s.L-2.4),x=s.ax+s.dx*u,z=s.az+s.dz*u,y=H(x+s.nx*.6,z+s.nz*.6)+1.55;if(!bare(s,u,y,words[k%6][1].length<4?.85:1.25)||here0&&Math.hypot(x+90.9,z-131.4)<9||put9.some(q=>Math.hypot(q[0]-x,q[1]-z)<14))continue;put9.push([x,z]);const[t,w]=words[k++%6];P.rivalTag({s,u,y},t,w);i++}
+  const put9=[],here0=TILE.k==='0_0';
+  if(AHEAD)TG.start();else if(all.length)for(let i=0,tr=0;i<16&&tr<2600;tr++){const s=all[Math.floor(rn()*all.length)],u=1.2+rn()*(s.L-2.4),x=s.ax+s.dx*u,z=s.az+s.dz*u,y=H(x+s.nx*.6,z+s.nz*.6)+1.55;if(!TG.bare(s,u,y,words[k%6][1].length<4?.85:1.25)||here0&&Math.hypot(x+90.9,z-131.4)<9||put9.some(q=>Math.hypot(q[0]-x,q[1]-z)<14))continue;put9.push([x,z]);const[t,w]=words[k++%6];P.rivalTag({s,u,y},t,w);i++}
   Object.assign(A.hook,{fail:JB.fail,spat:JB.spat});Object.assign(CL.listen,{heart:JB.heart,done:JB.painted,first:JB.first,whole:JB.whole});onBuy((id,cost)=>{if(id==='supper'){PL.hp=100;HUD.toast('Salt and sauce. Barry.')}else if(id==='pie'){PL.hp=Math.min(100,PL.hp+35);HUD.toast('Hot in the middle. Braw.')}else if(id==='pads')HUD.toast('Shin pads on.');else if(STREET[id]){carry();const r=STREET[id]();if(r!==true){SV.quid+=cost;save();HUD.toast(r||'No here.',1)}return}dressUp();if(G.fit)G.fit.got(id)});G.dress=dressUp;
   initInput({tunes:()=>POD.owned()?POD.tap(()=>pause('pod')):0,canvas:g.r.domElement,touch:isTouch(),pause:()=>pause(),map:()=>openMap(),view(){if(W.room)return;PL.tp=PL.tp?0:1;PL.cd=undefined;setSeen()},bike:getOff,use,swap(){if(BK.on||W.room||X.empty)return;PL.mode=PL.mode==='can'?'fists':'can';PL.auto=0;PL.lock=X.t+4;X.sten=null;S.pick()},shove:A.shove,shake:A.shake,dodge:A.dodge});
   JB.init({G,open,home,leave,begin,streetAt,kirk});/* your saved hearts go on last: over the green tag, as you left them */CL.restore();applySet();if(PACKED)await lull(230);bakeCrowd(G.r,scene);FR.initFringe(G,{bubble:HUD.bubble,toast:HUD.toast,PL,SV,save});

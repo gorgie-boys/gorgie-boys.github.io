@@ -154,7 +154,7 @@ SD.kind('photo',{
   close(p){return SD.at(p.w.x,p.w.z,{y:p.w.y-footY(p.w.x,p.w.z),r:4.6,h:.05,fov:32,dir:[p.w.s.nx,p.w.s.nz]})},
   begin(J,p){
     Object.assign(J,{st:0,up:0,zoom:0,sus:0,chk:0,block:0,lads:[]});lay(p);
-    J.time=round(max(150,p.way/2+75));J.late='Too slow. Somebody\u2019s scrubbed it aff.';J.line='Find the chalk mark';J.m=SD.mark(J,p.m[0],p.m[1],'Chalk mark',{y:1.5});
+    J.time=round(max(150,p.way/2+75));J.late='Too slow. Somebody\u2019s scrubbed it off.';J.line='Find the chalk mark';J.m=SD.mark(J,p.m[0],p.m[1],'Chalk mark',{y:1.5});
     J.near=()=>{if(J.st!==0||BK.on)return null;if(framed(J))return['Take the photograph',()=>press(J)];
       return!J.up&&SD.dist(p.m[0],p.m[1])<2?[VIEW,()=>raise(J)]:null};
     J.hint=()=>J.st!==0?'':J.up?J.say||'':BK.on&&SD.dist(p.m[0],p.m[1])<6?SD.K('bike','Get off the bike'):''},
@@ -193,10 +193,10 @@ SD.kind('photo',{
   end(J,ok){finder(0);lower(J);shut();J.up=0;X.empty=false;X.hold=0;unshow();J.plan.won=ok;if(!ok)wipe(J.plan)},
   words:{
     offer0:['There\u2019s a new tag up. It\u2019s a disgrace.','I\u2019ve chalked ye a mark across fae it. Stand on that.','One photie. Straight on, nae thumbs.'],
-    offer1:['I\u2019m makin\u2019 an album. Things they cannae spell.','Stand on the chalk. The two lads\u2019ll no notice.','They\u2019ll notice. Get the photie first.'],
-    eyes:'Here. Is he takin\u2019 a photie?',oi:'Hoi! Nae photies!',
-    win0:'Lovely. Ye can see the spellin\u2019 mistake and everything.',win1:'That\u2019s page nine done. Page one\u2019s still ma favourite.',
-    thumb:'It\u2019s squint. So\u2019s the spellin\u2019. It\u2019s goin\u2019 in.'},
+    offer1:['I\u2019m making an album o\u2019 things they cannae spell. It\u2019s a big album.','Stand on the chalk. The two lads\u2019ll no notice.','They\u2019ll notice. Get the photie first.'],
+    eyes:'Here, is he taking a photie?',oi:'Hoi! Nae photies!',
+    win0:'Oh, that\u2019s lovely, that. Ye can see the spelling mistake and everything.',win1:'That\u2019s page nine done. Page one\u2019s still ma favourite.',
+    thumb:'It\u2019s a wee bit squint, but so\u2019s the spelling. In it goes.'},
   speak:{eyes:'sd_lad',oi:'sd_lad'}
 });
 
@@ -388,10 +388,10 @@ SD.kind('banner',{
       // the roll is upright in your arms and the cloth pays out from it to the knot
       const yw=PL.tp&&X.G.me?X.G.me.root.rotation.y:PL.yaw+Math.PI,hx=PL.x+Math.sin(yw)*.30,hz=PL.z+Math.cos(yw)*.30,hy=(PL.fy===undefined?footY(PL.x,PL.z):PL.fy)+1.45,D=hypot(hx-s.A[0],hz-s.A[1]);
       J.sheet.hang(hx,hy,hz,0,0);this.bundle(J,[hx,hz,hy-.5*min(1.1,s.h-.1)],1-D/s.L);
-      if(D>s.L+2.5&&!J.w1){J.w1=1;HUD.toast('That\u2019s a\u2019 the cloth there is.',1)}if(D<s.L+1)J.w1=0;
+      if(D>s.L+2.5&&!J.w1){J.w1=1;HUD.toast('That\u2019s aw the cloth there is.',1)}if(D<s.L+1)J.w1=0;
       if(D>min(22,s.L+6)){SD.fail(J,'It ripped. That was the good sheet.');return}
       if(held(J,s.b[0],s.b[1],2,dt,'Tie it')){J.st=2;this.up(J);S.good();this.next(J)}}
-    else if(J.st===2&&J.at){J.k=0;SD.ring(0);J.hint='Get them aff the first knot. Then tie the next.'} // the cloth will not stay still while they pull it
+    else if(J.st===2&&J.at){J.k=0;SD.ring(0);J.hint='Get them off the first knot. Then tie the next.'} // the cloth will not stay still while they pull it
     else if(J.st===2&&held(J,J.tie[0],J.tie[1],1.9,dt,'Tie it')){J.ups.push(J.u);this.up(J);if(J.ups.length<3){S.good();this.next(J);this.knot(J,dt);return}
       J.st=3;offArms();X.empty=false;J.sheet.settle();S.good(1);J.t.length=0;J.hint='';J.hold=true;this.reveal(J);return}
     if(J.nr&&!BK.on)J.hint=HUD.touch()?'Fists up. The sheet can wait.':HUD.mouse(0)+'Fists up. The sheet can wait.';
@@ -412,7 +412,7 @@ SD.kind('banner',{
     J.at=at;J.pull=cl(J.pull+(at?dt/(at>1?9:13):-dt*.25),0,1);J.part=J.pull>0?J.pull:undefined;J.sheet.u.uA.value=.05+(at?.09:0);
     if(at&&!J.w2){J.w2=1;S.alert();SD.bark(J.lads.find(f=>f.state==='look')||J.lads[0],SD.L('banner','pull',null,0),2.2);HUD.toast('They\u2019re at the first knot.',1)}if(!at&&J.pull<=0)J.w2=0;
     if(J.w2&&!J.kt)J.kt=SD.mark(J,s.a[0],s.a[1],'The knot',{y:1.6,main:0});else if(!J.w2&&J.kt){J.t.splice(J.t.indexOf(J.kt),1);J.kt=null}
-    if(J.pull>=1)SD.fail(J,'They\u2019ve had it away. Sheet and a\u2019.')},
+    if(J.pull>=1)SD.fail(J,'They\u2019ve had it away. Sheet and aw.')},
   // along the length of it, low, from the first knot
   reveal(J){
     const s=J.plan.s,y=u=>H(...by(s,u,.8)),c=(u,o,h)=>{const q=by(s,u,o);return[q[0],y(cl(u,0,s.L))+h,q[1]]},free=q=>cell(q[0],q[2])!==2&&q[1]>H(q[0],q[2])+.3;
@@ -425,9 +425,9 @@ SD.kind('banner',{
       if(SD.J()!==J)return;J.st=4;const v=SV.side.n.banner||0,j=J.sheet;J.sheet=null;UP={sheet:j,k:TILE.k};SD.done(J,{pay:9+min(3,J.time/20),banner:'It\u2019s up',line:SD.L('banner','win'+v%2,null,0)})})},
   end(J,ok){SD.ring(0);offArms();X.empty=false;if(J.sheet){J.sheet.drop();J.sheet=null}if(!ok&&UP)down()},
   words:{
-    offer0:['It\u2019s a bedsheet. Ma mum\u2019s. She kens. She doesnae ken.','One end here, other end there, then along the top.','Two lads\u2019ll come for it. They aye do.'],
-    offer1:['Fourteen metres o\u2019 banner and nae pals. Gie\u2019s a hand?','Tie that end, walk it along, tie the other yin.','Dinnae read the end of it. I ran oot o\u2019 room.'],
+    offer0:['It\u2019s a bedsheet, it\u2019s ma mum\u2019s, and she kens all about it. She doesnae ken.','So it\u2019s one end here, and the other end there, and then you go along the top. I think.','And there\u2019s two lads\u2019ll come and try and rip it doon. They always do. Every time.'],
+    offer1:['I\u2019ve got fourteen metres of banner and ma pals have all gone to the pub. Gonnae give us a hand?','You tie that end, I\u2019ll hold it, naw, you walk it along and tie the other one.','And dinnae read the end of it, eh. I ran oot of room.'],
     pull:'Get that doon!',
-    win0:'Magic. Ye can hardly see where I ran oot o\u2019 room.',win1:'Ma mum\u2019s just phoned. She can see it fae the bus.'},
+    win0:'Oh, that\u2019s barry, that! You can hardly see where I ran oot of room!',win1:'That was ma mum on the phone. She can see it fae the bus. She can see it\u2019s her sheet.'},
   speak:{pull:'sd_lad'}
 });

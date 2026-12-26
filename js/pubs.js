@@ -26,40 +26,51 @@ import {PUBS,pubName} from './pubdata.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),sm=k=>{k=cl(k,0,1);return k*k*(3-2*k)},fix=n=>(n||'').replace(/[\ufffd`\u2019]/g,"'").trim();
 /* ---------- what they say ---------- */
 // after it has gone down in one
+// (behind each bar there is somebody else: Gorgie talks to you, the Mile has said it all to six coach parties since breakfast, George Street calls you sir, and Leith would like you to finish that)
 const SAY={
-  any:['That didnae touch the sides.','Thirsty, were ye?','It\u2019s no a race, son. Well. It was.','Ye\u2019ll be wantin\u2019 the glass back, aye.','Savour it, why don\u2019t ye.','Same again? No? Away ye go then.','I\u2019ve seen slower drains.',
-    'Mind the step on yer way oot. Naebody ever does.','Ye\u2019ve paint on yer hands. I\u2019m no askin\u2019.','Dinnae tell me the score. I\u2019m recordin\u2019 it.','Was that yer breakfast?','Nae rush. We shut in nine hours.',
-    'Want a straw for the next yin?','First the day? Dinnae answer that.','That glass was clean when I gied ye it.','Aye, well. Better in than oot.','I pulled that slow, tae let it settle. Mair fool me.'],
-  gorgie:['Maroon. Good lad. That yin was poured wi\u2019 love.','The scarf\u2019s welcome. You, we\u2019ll see.','C\u2019mon the Hearts. Noo get oot there and paint somethin\u2019.','Any Jambo pays full price in here. But it\u2019s poured kindly.',
-    'Ma faither drank in here afore every game. Lost maist o\u2019 them. Came back onywey.','Tell them at the ground we\u2019re still open.','Derby day and ye\u2019ve time for yin? Aye. Correct.'],
-  dalry:['Dalry Road. Half way tae the game and half way hame.','Ye can hear Tynecastle fae the door. Ye can hear it fae the cellar, some days.','Scarf\u2019s fine in here. It\u2019s the singin\u2019 we cannae stand.'],
-  mile:['Seven pound. The castle\u2019s included in the view.','Ye\u2019re the first the day that\u2019s no asked where the castle is.','No, we dinnae dae a tartan yin.','That\u2019s the local price. Ye should see the ither yin.',
-    'Folk have drunk on this street five hunner year. Naebody that fast.'],
-  old:['Mind the close on yer way oot. It\u2019s steeper than it was when ye came in.','Auld Toon prices, son. The stairs are free.','Burke and Hare drank roon here. Tipped better and a\u2019.'],
-  grass:['They used tae hang folk oot there. Service was slower then.','The Grassmarket. Horse fair, gallows, stag nights. It\u2019s aye been rough.','Mind the cobbles. They\u2019ve had mair folk than the polis.'],
-  george:['Seven pound. The glass is hand-polished, apparently.','We\u2019d normally ask ye tae sip it. In here.','Ye can keep the scarf on. This once.','That was a craft pint. Ye were meant tae discuss it.'],
-  rose:['Rose Street. There\u2019s a wheen mair doors tae try, if ye\u2019re daein\u2019 the lot.','Folk used tae dae the whole street, a hauf in every pub. Folk were harder.','Yin doon. Ye\u2019ll no manage the street at that rate. Or ye will. That\u2019s the worry.'],
-  new:['New Toon. We haud the door for ye and charge ye for it.','That\u2019s six pound o\u2019 Georgian elegance ye just tanned.'],
-  walk:['Ye\u2019re a long way doon the Walk in that scarf. Brave. Or lost.','Drink up and keep the heid doon. It\u2019s maistly green roon here.','Maroon, on Leith Walk. I\u2019ll say this, son, ye\u2019re no shy.'],
-  leith:['Leith was its ain toon till nineteen-twenty. We\u2019re still no speakin\u2019 tae Edinburgh.','Ye ken ye\u2019re in Leith, in that scarf? Aye. Thought ye might no.'],
-  er:['In that scarf? Aye, well. Ye look like ye need it. Yin, then oot.','I\u2019ll pour it. I\u2019ll no smile. Drink up and take the scarf wi\u2019 ye.','Maroon, in here. Ye\u2019re hurt or ye\u2019re daft. Sit doon afore ye fa\u2019 doon.'],
-  toll:['Tollcross. Five roads oot and ye still came in here.','The King\u2019s is roon the corner if ye want a performance. That was yin.']};
+  any:['You were thirsty.','Same again? No? See you after.','Mind that step on yer way oot. Everybody goes doon that step.','Is that paint? Dinnae touch anything, eh?','Dinnae tell me the score! I\u2019m taping it!','I\u2019ll take that glass off you.','You no wanting crisps wi\u2019 that?','That\u2019s you. Cheers, son.'],
+  gorgie:['C\u2019mon the Hearts, eh? C\u2019mon, though!','Are you the boy that\u2019s doing the hearts? Naw, dinnae tell me. Aye, but is it?','Ma dad drank in here before every home game for forty year. That was his stool. Dinnae sit on it.','You\u2019ll be going to the game? I\u2019m stuck in here. Tell us the score, eh?','That heart up by the bookie\u2019s, is that yours? The wife loves that.'],
+  dalry:['You can hear Tynecastle fae the door when they score. It\u2019s awfy quiet the now.','Are you walking up? It\u2019s ten minutes. Fifteen wi\u2019 a pie.'],
+  mile:['Hiya, are you after the castle? Oh, you\u2019re local. Sorry, I say it to everybody.','That\u2019s seven pound. I ken. I ken! I dinnae set the prices.','No tartan ones, no haggis ones, and the toilet\u2019s for customers. That\u2019s not for you, that\u2019s just what I say.'],
+  old:['Watch yourself on that close going down, it\u2019s murder when it\u2019s wet.','See the ghost tour comes past at eight? If you hear screaming, that\u2019s Gavin.'],
+  grass:['They used to hang folk right oot the front there. And now it\u2019s stag dos. I\u2019d rather have the hanging.','Are you wi\u2019 the stag party? Naw? Oh, thank goodness.'],
+  george:['Was everything all right with that for you, sir?','That was a barrel-aged one, that. Did you get the vanilla?','We do ask people to use the other door. In a scarf.'],
+  rose:['You doing the whole street? How many\u2019s that you\u2019re on? You\u2019re awfy steady.','Naebody\u2019s ever done the full street. Well, Colin did. We dinnae see Colin now.'],
+  new:['We don\u2019t get many of those in. Scarves, I mean. It\u2019s rather nice.','Lovely. And will you be eating with us?'],
+  walk:['You\u2019re a long way from home in that scarf, likes.','I\u2019m no bothered what you are, me. But him in the corner is, so drink up.'],
+  leith:['Is that a Hearts scarf? In here? Fair play, likes.','You lost?','Finish that and nash, eh, the boys\u2019ll be in at five.'],
+  er:['Right. One. And tuck that scarf in.','See if anybody asks, you\u2019re ma cousin fae Fife.','You look terrible. Get that doon you and get away home, son.'],
+  toll:['Are you for the theatre? You\u2019ve got paint on yer theatre clothes.','It\u2019s quiet till the theatre comes oot. Then it\u2019s bedlam, and they all want a gin.']};
 // on the name over their own door
-const NAMED=[[/^Tynecastle Arms/,'Right colours, son. Nearest pint tae the pitch. We measured.'],[/Athletic Arms/,'The Diggers, tae you. Cried for the gravediggers ower the road. They drank fast and a\u2019.'],
-  [/^Deacon Brodie/,'Cooncillor by day, burglar by night, was Brodie. You, I\u2019m no sure aboot either.'],[/World's End/,'This was the edge o\u2019 the toon once. Past the wall was somebody else\u2019s problem.'],
-  [/Last Drop/,'The Last Drap. Aye, like that. And like the ither thing, oot the windae.'],[/White Hart/,'Burns drank in here. He took his time ower it.'],
-  [/^Greyfriars Bobby/,'The wee dug waited fourteen year. You couldnae wait fourteen seconds.'],[/^Sandy Bell/,'There\u2019s usually a fiddle goin\u2019. Ye finished that afore he\u2019d tuned up.'],
-  [/^Abbotsford/,'Yon island bar\u2019s been here since nineteen-oh-two. So has him in the corner.'],[/Kenilworth/,'Cried efter a Walter Scott novel. Naebody in here\u2019s read it either.'],
-  [/^Cafe Royal/,'Mind the tiles. They\u2019re worth mair than the street.'],[/^Guildford Arms/,'Look up, son. That ceilin\u2019 cost mair than yer hoose.'],
-  [/^Bennets Bar/,'The actors fae the King\u2019s drink slower. They\u2019re paid tae.'],[/^Oxford Bar/,'Quiet in here. Folk come in tae think. Or tae look like it.'],
-  [/^Sheep Heid/,'Auldest howff in the country. Skittles through the back, if ye\u2019ve the patience. Ye havenae.'],
-  [/^Ryries/,'Ye\u2019ve a train tae catch? Naw? Then whit was that?'],[/^Brass Monkey/,'Cauld enough oot there for ye, is it?'],[/Caley Sample Room/,'It\u2019s a sample room. That was a gey big sample.'],
-  [/Golden Rule/,'The golden rule in here: naebody mentions the derby till it\u2019s by.'],[/^Bow Bar/,'Three hunner whiskies on that gantry and ye had a pint.'],[/Jolly Judge/,'Ye found us, then. Maist folk walk by the close.'],
-  [/Halfway House/,'Smallest pub in the toon. Ye\u2019ve been in it and oot it in one breath.'],[/^Stratfords/,'Scarf, paint, thirst. Ye\u2019re the full set, son.']];
-const NO=['No in here, son.','No in that scarf, pal. Gorgie\u2019s that way. A long way.','We\u2019re full. For you we\u2019re aye full.','Maroon? Naw. The door\u2019s ahint ye.'],
-  SKINT=['Skint? Here. Cooncil juice. On the hoose.','Nae money, nae pint. Tap water\u2019s free. So\u2019s the seat.','Water. And I\u2019m no pittin\u2019 ice in it.','Empty pockets on derby day. Here, drink that and think aboot it.'],
-  LAST=['That\u2019s three in ten minutes. Ye\u2019re done, son. Away and get some air.','Three, and I\u2019ve no finished wipin\u2019 the bar. That\u2019s yer lot.'],
-  OFF=['I telt ye. Away and walk it aff.','No. Look at the state o\u2019 ye. Ten minutes and a roll, then we\u2019ll talk.'],FIGHT=['No wi\u2019 that lot at yer back. Sort it oot on the pavement.','I\u2019m no servin\u2019 a square go. Finish it ootside, then we\u2019ll see.'],SOON=['Ye were just in. Gie it five minutes. Gie me five minutes.','Again? I\u2019ve no washed yer glass yet.'];
+const NAMED=[[/^Tynecastle Arms/,'That\u2019s the nearest pub to the pitch, this. I\u2019ve seen a ball come in that door.'],
+  [/Athletic Arms/,'Everybody calls it the Diggers, ken. It was all gravediggers in here, off their shift. There\u2019s two graveyards, and this is the pub in the middle.'],
+  [/^Deacon Brodie/,'He was a councillor, Brodie, and then at night he robbed folk. Different times, eh?'],
+  [/World's End/,'This was the end of the whole city, just here. The gate was right outside. After that it was somebody else\u2019s problem.'],
+  [/Last Drop/,'People think the name\u2019s about whisky. It\u2019s no about whisky.'],
+  [/White Hart/,'Robert Burns stayed here. He was only in for the week.'],
+  [/^Greyfriars Bobby/,'Everybody rubs the wee dog\u2019s nose. Dinnae rub the wee dog\u2019s nose, eh? They\u2019ve to keep fixing it.'],
+  [/^Sandy Bell/,'Stay for the music. He\u2019s just tuning up. He\u2019s been tuning up since two.'],
+  [/^Abbotsford/,'Have you seen that ceiling? Folk come in here, look at their phones the whole time, and never see that ceiling.'],
+  [/Kenilworth/,'It\u2019s a Walter Scott book, Kenilworth. I\u2019ve never read it. I\u2019ve had it by ma bed for six years.'],
+  [/^Cafe Royal/,'Look at the tiles, though! They\u2019re all inventors. That one there\u2019s the boy wi\u2019 the steam.'],
+  [/^Guildford Arms/,'See the ceiling? Look up. Everybody goes, oh! Go on. There you go.'],
+  [/^Bennets Bar/,'We get the actors in fae the King\u2019s. Lovely folk. They cannae drink.'],
+  [/^Oxford Bar/,'Folk come in here for a think. So, ken. Shh.'],
+  [/^Sheep Heid/,'There\u2019s a skittle alley through the back. It\u2019s about a hundred and forty year old, so dinnae lob it.'],
+  [/^Ryries/,'Have you got a train? What time\u2019s your train? You\u2019ve got time.'],
+  [/^Brass Monkey/,'There\u2019s beds through the back. Well, cushions. You can lie doon if you want.'],
+  [/Caley Sample Room/,'It\u2019s called after the brewery up the road, the Caley. It\u2019s shut now. Dinnae get me started.'],
+  [/Golden Rule/,'There\u2019s one rule in here, and naebody can mind what it is.'],
+  [/^Bow Bar/,'There\u2019s hundreds of whiskies up there, and you\u2019ve had a pint. Naw, it\u2019s fine. It\u2019s fine.'],
+  [/Jolly Judge/,'You found us! Naebody finds us. How did you find us?'],
+  [/Halfway House/,'It\u2019s the wee-est pub in Edinburgh, this. If you breathe in I can get by you.'],
+  [/^Stratfords/,'Have you been painting? Our toilet needs painting. I\u2019m only saying.']];
+const NO=['No in here, son. Come on.','Is that a Hearts scarf? Naw. Naw, naw, naw. Oot.','We\u2019re full. I ken it\u2019s empty. We\u2019re full.','I\u2019m no being funny, but have you seen what street you\u2019re on?'],
+  SKINT=['You\u2019ve nae money? Here, have some water. Sit doon a minute.','It\u2019s on the hoose. It\u2019s water, but it\u2019s on the hoose.','I cannae gie you a pint, but the tap\u2019s free.'],
+  LAST=['That\u2019s three you\u2019ve had, and I\u2019ve only been on ten minutes. Get some air, eh?','That\u2019s you done, big man. Go and have a walk and a chip.'],
+  OFF=['What did I say? Go for a walk.','Naw, look at you, you\u2019re swaying. Ten minutes and a roll, then come back.'],
+  FIGHT=['Who\u2019s that at yer back? Naw. Sort that oot first.','Naw, naw, no fighting in here, I\u2019ve just done the floor!'],
+  SOON=['You were just in! Gie it five minutes.','Again? I\u2019ve no even washed that one yet.'];
 /* ---------- which pub, where, and what it costs ---------- */
 const PLAIN=/^(Public Bar|Ales & Spirits|Free House|Bar|Lounge Bar)$/,
   MILE=/^(Castlehill|Lawnmarket|High Street|Canongate)$/,GRASS=/^(Grassmarket|West Port|Cowgatehead|Candlemaker Row|West Bow|Victoria Street)$/,WALK=/^(Leith Walk|Elm Row|Haddington Place|Croall Place|Albert Place|Crighton Place|Antigua Street|Gayfield Place|Union Place)$/;
@@ -258,13 +269,13 @@ function out(){const c=cut;if(!c)return;cut=null;X.skip=null;shot(null);HUD.cine
   for(const f of c.l){f.state='chase';f.lost=0;f.cd=1.2+R()}if(c.l.length)S.alert(1,0)}
 /* ---------- every frame ---------- */
 // said once in a save, in the first quiet moment after you have been hurt: where health comes from. Held on screen long enough to read
-const TELL='That\u2019ll no mend itsel. A pint at a pub, or a pie or a supper fae yer Kit, pits ye right.';let tell=0,ouch=0;
+const TELL='That\u2019ll no fix itself. Get a pint in a pub, or a pie or a fish supper from your Kit.';let tell=0,ouch=0;
 export function tick(dt){const G=X.G;if(!G)return;if(!G.pubMarks){G.pubs=tally;G.pubMarks=marks;G.pubList=()=>pubs().map(p=>({name:p.name,real:p.real,board:p.s.n,x:+p.x.toFixed(1),z:+p.z.toFixed(1),wx:+p.wx.toFixed(1),wz:+p.wz.toFixed(1),id:p.id,area:p.area,cost:p.cost,down:p.down,st:p.st,cell:cell(p.x,p.z)}));G.pint=(i,o={})=>{const p=pubs()[i];if(!p)return null;if(o.skint)SV.quid=0;else if(o.quid!==undefined)SV.quid=o.quid;if(o.at){PL.x=p.x;PL.z=p.z}go(p);return p.name};G.pintAt=(p,text='',water=0)=>film({cost:4,area:'gorgie',wx:PL.x,wz:PL.z,nx:0,nz:1,...p},text||line(p,1),water,0);G.pubState=()=>({cut:cut&&{t:+cut.t.toFixed(2),no:!!cut.no,T2:+cut.T2.toFixed(2)},tip:+tip.toFixed(1),off:+(off-X.t).toFixed(0),drunk:drunk.length,tris:grp?grp.tris:0,made:grp&&grp.ms,ahead:pre&&{done:!!pre.done,n:pre.n,ms:+pre.ms.toFixed(1)},look:grp&&grp.look&&grp.look.kind,staff:man&&man.name,reg:regs.filter(r=>r&&r.root.visible).map(r=>r.name),words:dom?dom.lastChild.textContent:''})}
   if(cut){if(cut.no){const f=cut.l[0];if(f&&f.p&&cut.t<cut.T2-.4)f.p.tk=.3;if((cut.t+=dt)>cut.T2)out()}else roll(dt);return}
   ahead();
   if((scan-=dt)<0){scan=.6;const b=been();let nd=900,np=null;for(const p of pubs()){const dx=PL.x-p.x,dz=PL.z-p.z,d=dx*dx+dz*dz;if(d<nd){nd=d;np=p}if(!b[p.id]&&d<1600)b[p.id]=1}
     // whoever is on shift in the nearest pub is fetched before you reach the door; and nobody is served on a bike
-    if(np){for(let i=0;i<(LITE?2:4);i++){const a=who(np,i);if(a)need(a)}if(G.fin&&G.r)BAR.ready(G.r,X.scene,X.cam,G.fin.a);if(BK.on&&nd<7&&X.t>bikeT){bikeT=X.t+25;HUD.toast('Nae bikes at the bar. Hop aff and try the door.')}}
+    if(np){for(let i=0;i<(LITE?2:4);i++){const a=who(np,i);if(a)need(a)}if(G.fin&&G.r)BAR.ready(G.r,X.scene,X.cam,G.fin.a);if(BK.on&&nd<7&&X.t>bikeT){bikeT=X.t+25;HUD.toast('You cannae take the bike in. Hop off and try the door.')}}
     // from 12 m: the room itself (another pub only when it is clearly the nearer one)
     if(np&&nd<144&&!BK.on&&X.on&&!busy()&&(np.area!=='er'||sore(np))){const o=pre&&pre.p,far=o?Math.hypot(PL.x-o.x,PL.z-o.z):99;if(o===np)pre.off=pre.done;else if(!o||far>12||far>Math.sqrt(nd)+1.5)pre={p:np,g:lay(np),n:0,ms:0,off:0,done:0}}else if(pre&&!pre.done&&nd>=196)pre.off=1;
     if(PL.hp<80)ouch=1;if(tell>X.t)HUD.toast(TELL,1);else if(ouch&&PL.hp>0&&X.on&&!busy()){const o=SV.once||(SV.once={});if(!o.sair&&!fans.some(f=>f.state==='chase'&&f.team!=='hearts'&&f.d<16)){o.sair=1;tell=X.t+5;HUD.toast(TELL,1);save()}}}

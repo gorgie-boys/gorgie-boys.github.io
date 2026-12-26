@@ -13,21 +13,24 @@ import * as S from './sound.js';
 import * as HUD from './hud.js';
 import {patches} from './paint.js';
 import {LORE} from './lore.js';
+import {always} from './plug.js';
 const R=25,NO=[],V3=new THREE.Vector3();
 // the plaques of this district: where the middle of each is, which way it faces, and what it says
-export const PQ=[],MISS=[],STAND=[];let G,el=null,on=null,tOn=0,tOff=-9e9,sx=0,sz=0;
-const inCore=(x,z,m)=>x>CORE[0]+m&&x<CORE[1]-m&&z>CORE[2]+m&&z<CORE[3]-m,read9=()=>SV.lore||(SV.lore={});
+export const PQ=[],MISS=[],STAND=[];let G,LATER=0,el=null,on=null,tOn=0,tOff=-9e9,sx=0,sz=0;
+// (?ahead: anywhere that stands, once the game goes on across the city)
+const inCore=(x,z,m)=>LATER?X.roam(x+m,z+m)&&X.roam(x-m,z-m)&&X.roam(x+m,z-m)&&X.roam(x-m,z+m):x>CORE[0]+m&&x<CORE[1]-m&&z>CORE[2]+m&&z<CORE[3]-m,read9=()=>SV.lore||(SV.lore={});
 /* ---------- looking at a wall before anything is fixed to it ---------- */
 const NP=8;let RT=null,OC,DM,BUF,CC,eye=true;
-function eyes(){RT=new THREE.WebGLRenderTarget(NP,NP);OC=new THREE.OrthographicCamera(-.3,.3,.3,-.3,.02,2);BUF=new Uint8Array(NP*NP*4);CC=new THREE.Color();
-  DM=new THREE.ShaderMaterial({side:2,vertexShader:'varying float vz;void main(){vec4 p=vec4(position,1.);\n#ifdef USE_INSTANCING\np=instanceMatrix*p;\n#endif\nvec4 m=modelViewMatrix*p;vz=-m.z;gl_Position=projectionMatrix*m;}',fragmentShader:'varying float vz;void main(){float d=clamp(vz*.5,0.,.99999)*255.;gl_FragColor=vec4(floor(d)/255.,fract(d),0.,1.);}'});
+function eyes(){if(!RT){RT=new THREE.WebGLRenderTarget(NP,NP);OC=new THREE.OrthographicCamera(-.3,.3,.3,-.3,.02,2);BUF=new Uint8Array(NP*NP*4);CC=new THREE.Color();
+  DM=new THREE.ShaderMaterial({side:2,vertexShader:'varying float vz;void main(){vec4 p=vec4(position,1.);\n#ifdef USE_INSTANCING\np=instanceMatrix*p;\n#endif\nvec4 m=modelViewMatrix*p;vz=-m.z;gl_Position=projectionMatrix*m;}',fragmentShader:'varying float vz;void main(){float d=clamp(vz*.5,0.,.99999)*255.;gl_FragColor=vec4(floor(d)/255.,fract(d),0.,1.);}'})}
   // whatever is not stone: glass, doors, paint, signs, shutters
   const bad=new Set(),re=/glass|pane|clear|sheen|lancet|sign|door|paint|metal|plank|lead|dial|shutter|slat|sheet|fence|front|arms|bronze|aerial|rail|iron|wood|poster|plate|board|awning|cloth|flag|banner|grass|leaf|hedge|ivy/;for(const k in MAT)if(re.test(k))bad.add(MAT[k]);
   // and of that, what a post must not stand in front of: windows, doors, shop fronts (railings are fine)
   const hole=new Set(),rh=/glass|pane|clear|sheen|lancet|door|paint|shutter|sign|front|plank|slat|sheet|board|awning/;for(const k in MAT)if(rh.test(k))hole.add(MAT[k]);
   // every piece once: where it is and how big, so that a look draws only what stands near the place
-  G.scene.updateMatrixWorld(true);G.scene.traverse(o=>{if(!o.isMesh&&!o.isSprite)return;let s=null;try{s=o.isInstancedMesh?o.boundingSphere||(o.computeBoundingSphere(),o.boundingSphere):o.geometry.boundingSphere||(o.geometry.computeBoundingSphere(),o.geometry.boundingSphere)}catch(e){}
-    const b=[].concat(o.material).some(m=>m&&(bad.has(m)||m.transparent||m.alphaTest>0)),h=[].concat(o.material).some(m=>m&&(hole.has(m)||m.transparent));if(s&&s.radius>=0&&isFinite(s.radius)){V3.copy(s.center).applyMatrix4(o.matrixWorld);ALL.push([o,V3.x,V3.z,s.radius*o.matrixWorld.getMaxScaleOnAxis(),b,h])}else ALL.push([o,0,0,1e9,b,h])})}
+  // (a block's paints are copies: .of is the one they were made from. What moves is left out)
+  const like=m=>m&&(m.of||m);if(!LATER)G.scene.updateMatrixWorld(true);G.scene.traverse(o=>{if(!o.isMesh&&!o.isSprite||LATER&&(o.isSkinnedMesh||o.userData.dyn))return;let s=null;try{s=o.isInstancedMesh?o.boundingSphere||(o.computeBoundingSphere(),o.boundingSphere):o.geometry.boundingSphere||(o.geometry.computeBoundingSphere(),o.geometry.boundingSphere)}catch(e){}
+    const b=[].concat(o.material).some(m=>m&&(bad.has(like(m))||m.transparent||m.alphaTest>0)),h=[].concat(o.material).some(m=>m&&(hole.has(like(m))||m.transparent));if(s&&s.radius>=0&&isFinite(s.radius)){V3.copy(s.center).applyMatrix4(o.matrixWorld);ALL.push([o,V3.x,V3.z,s.radius*o.matrixWorld.getMaxScaleOnAxis(),b,h])}else ALL.push([o,0,0,1e9,b,h])})}
 const ALL=[],aim=(x,z,r)=>{for(const q of ALL){const o=q[0].layers,n=r>0&&Math.hypot(q[1]-x,q[2]-z)<q[3]+r;if(n)o.enable(29);else o.disable(29);if(n&&q[4])o.enable(30);else o.disable(30);if(n&&q[5])o.enable(28);else o.disable(28)}};
 // a picture 60 cm (or as given) across, from a point looking square on to the wall; each corner of it holds how far away the nearest thing is
 function shot(x,y,z,nx,nz,hw,hh,layer){const r=G.r,sc=G.scene,sm=r.shadowMap;OC.left=-hw;OC.right=hw;OC.top=hh;OC.bottom=-hh;OC.updateProjectionMatrix();OC.position.set(x,y,z);OC.lookAt(x-nx,y,z-nz);OC.updateMatrixWorld(true);OC.layers.set(layer||29);
@@ -67,8 +70,8 @@ const unit=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l
 const level=(x,z,m)=>{if(cell(x,z)!==0||W.wet&&W.wet(x,z))return false;const g=footY(x,z);for(let a=0;a<6.2;a+=.785){const X=x+Math.cos(a)*.55,Z=z+Math.sin(a)*.55;if(m<.5&&cell(X,Z)!==0||Math.abs(footY(X,Z)-g)>m)return false}return true};
 function open(x,z){let ax=0,az=0,rd=null;for(let i=0;i<16;i++){const a=i*.3927,c=Math.cos(a),s=Math.sin(a);let t=.5;for(;t<6;t+=.5){const q=cell(x+c*t,z+s*t);if(q===1&&!rd)rd=[c,s];if(q!==0)break}ax+=c*t;az+=s*t}const l=Math.hypot(ax,az);return l>3?[ax/l,az/l]:rd||[0,1]}
 // on a short iron post, at the nearest clear spot, facing where people walk
-function post(tx,tz){for(const[back,rm,sl]of[[1,14,.3],[0,R,.3],[0,R,.62],[0,70,.62]])for(let r=0,n=0;r<=rm&&n<30;r+=.7){const k=Math.max(1,Math.ceil(r*4.5));for(let i=0;i<k&&n<30;i++){const a=i/k*6.2832+r,x=tx+Math.cos(a)*r,z=tz+Math.sin(a)*r;if(!inCore(x,z,4.5)||!level(x,z,sl)||parked(x,z,.6)||busy(x,z))continue;
-      const[nx,nz]=open(x,z);if(cell(x+nx*1.1,z+nz*1.1)!==0||cell(x+nx*1.8,z+nz*1.8)===2||parked(x+nx*1.1,z+nz*1.1)||back&&cell(x-nx*.85,z-nz*.85)===0&&cell(x-nx*1.2,z-nz*1.2)===0)continue;const g=footY(x,z);n++;if(sl<.5&&!(roomOK(x,z,nx,nz,g)&&backOK(x,z,nx,nz,g)))continue;
+function*post(tx,tz){for(const[back,rm,sl]of[[1,14,.3],[0,R,.3],[0,R,.62],[0,70,.62]])for(let r=0,n=0;r<=rm&&n<30;r+=.7){const k=Math.max(1,Math.ceil(r*4.5));for(let i=0;i<k&&n<30;i++){const a=i/k*6.2832+r,x=tx+Math.cos(a)*r,z=tz+Math.sin(a)*r;if(!inCore(x,z,4.5)||!level(x,z,sl)||parked(x,z,.6)||busy(x,z))continue;
+      const[nx,nz]=open(x,z);if(cell(x+nx*1.1,z+nz*1.1)!==0||cell(x+nx*1.8,z+nz*1.8)===2||parked(x+nx*1.1,z+nz*1.1)||back&&cell(x-nx*.85,z-nz*.85)===0&&cell(x-nx*1.2,z-nz*1.2)===0)continue;const g=footY(x,z);n++;if(sl<.5)yield 1;if(sl<.5&&!(roomOK(x,z,nx,nz,g)&&backOK(x,z,nx,nz,g)))continue;
       return{x,y:g+1.3,z,nx,nz,F:{o:[x,g+1.3,z],r:[nz,0,-nx],u:[0,1,0],n:[nx,0,nz]},post:1,g}}}return null}
 // Two that the looking gets wrong. What stands behind them is built by hand and is all one stone to the eye here, so one post went up at a cafe front between the window
 // and a door, the other before the iron gate of a tomb. These two are put by hand: a post on this spot, facing this way (city metres, then the way it faces).
@@ -77,16 +80,32 @@ const HAND={'gladstones-land':[2481.84,-1201.68,.3746,.9272],'old-calton':[2951.
 // The Hearts memorial at Haymarket has a bronze tablet of its own on two of its sides. Nothing is put up in front of it: those two are what you read.
 // The middle of the memorial and the way the first tablet faces (city metres, from memorial.js), how far out from the middle they are, and how high up the words are
 const OWN={'hearts-memorial':[1060.48,-860.82,.7771,-.6293,.97,1.8]};
-function place(){try{for(const n of G.JB.npcs)if(isFinite(n.x)&&isFinite(n.z))STAND.push(n)}catch(e){}
-  for(const q of LORE){const tx=q[4]-TILE.o[0],tz=q[5]-TILE.o[1];if(!inCore(tx,tz,-12)||TILE.k!=='castle'&&inCastle(tx,tz)>0)continue;
-    const w=OWN[q[0]];if(w){for(const k of[1,-1]){const nx=w[2]*k,nz=w[3]*k,x=w[0]-TILE.o[0]+nx*w[4],z=w[1]-TILE.o[1]+nz*w[4];PQ.push({x,y:footY(x+nx*1.2,z+nz*1.2)+w[5],z,nx,nz,post:0,own:k,q,id:q[0],moved:w[4]})}continue}
+const mates=()=>{try{for(const n of G.JB.npcs)if(isFinite(n.x)&&isFinite(n.z)&&!STAND.includes(n))STAND.push(n)}catch(e){}};
+const spotOf=q=>[q[4]-TILE.o[0],q[5]-TILE.o[1]],shutOut=(tx,tz)=>!inCore(tx,tz,LATER?0:-12)||TILE.k!=='castle'&&!(LATER&&W.castle)&&inCastle(tx,tz)>0;
+function place(){mates();for(const q of LORE){if(shutOut(...spotOf(q)))continue;for(const _ of set(q));}}
+// one of them, a look at a time
+function*set(q){const[tx,tz]=spotOf(q);DONE.add(q);
+    const w=OWN[q[0]];if(w){for(const k of[1,-1]){const nx=w[2]*k,nz=w[3]*k,x=w[0]-TILE.o[0]+nx*w[4],z=w[1]-TILE.o[1]+nz*w[4];PQ.push({x,y:footY(x+nx*1.2,z+nz*1.2)+w[5],z,nx,nz,post:0,own:k,q,id:q[0],moved:w[4]})}return}
     let p=null;const h=HAND[q[0]];if(h){const x=h[0]-TILE.o[0],z=h[1]-TILE.o[1];if(level(x,z,.62)&&!busy(x,z)){const g=footY(x,z);p={x,y:g+1.3,z,nx:h[2],nz:h[3],F:{o:[x,g+1.3,z],r:[h[3],0,-h[2]],u:[0,1,0],n:[h[2],0,h[3]]},post:1,g}}}
     // what would be drawn if you stood there: the near copy of everything, not its far stand-in
-    try{lod(V3.set(tx,footY(tx,tz)+1.7,tz),false,true)}catch(e){}aim(tx,tz,R+5);
-    if(!p&&q[6][0]==='w'){const no=[];let n=0;for(const c of walls(tx,tz)){if(n>15||looks>300)break;if(no.some(o=>o.s===c.s&&Math.abs(o.u-c.u)<.75)||parked(c.x+c.s.nx,c.z+c.s.nz))continue;n++;const k=eye?wallOK(c):null;
+    if(!LATER)try{lod(V3.set(tx,footY(tx,tz)+1.7,tz),false,true)}catch(e){}aim(tx,tz,R+5);const l0=looks;
+    if(!p&&q[6][0]==='w'){const no=[];let n=0;for(const c of walls(tx,tz)){if(n>15||looks-(LATER?l0:0)>300)break;if(no.some(o=>o.s===c.s&&Math.abs(o.u-c.u)<.75)||parked(c.x+c.s.nx,c.z+c.s.nz))continue;n++;yield 1;const k=eye?wallOK(c):null;
         if(k===null){eye=false;if(c.s.ar){p=onWall(c,{o:.012,b:0,g:0});break}continue}if(!k){no.push(c);continue}p=onWall(c,k);break}}
-    if(!p)p=post(tx,tz);if(!p){MISS.push(q[0]);continue}
-    p.q=q;p.id=q[0];p.moved=Math.hypot(p.x-tx,p.z-tz);PQ.push(p);if(p.post)W.cars.push({x:p.x-p.nx*.04,z:p.z-p.nz*.04,ux:p.nz,uz:-p.nx,l:.2,w:.06,post:1})}}
+    if(!p)p=yield*post(tx,tz);if(!p){MISS.push(q[0]);return}
+    p.q=q;p.id=q[0];p.moved=Math.hypot(p.x-tx,p.z-tz);PQ.push(p);if(p.post)W.cars.push(p.car={x:p.x-p.nx*.04,z:p.z-p.nz*.04,ux:p.nz,uz:-p.nx,l:.2,w:.06,post:1})}
+const DONE=new Set();
+/* ---------- the rest of the city, as you come to it (?ahead) ---------- */
+// While a plaque is being placed one picture in two has a look or two in it. It looks at the near copy of what stands there, and the street is put back as you see it
+let job=null,rest9=0,turn9=0;
+function shape9(from){const l=PQ.slice(from);l.forEach((p,i)=>p.own||shape(p,LORE.indexOf(p.q)));if(VP.length)mesh()}
+if(new URLSearchParams(location.search).has('ahead'))always.push(function plaques(dt){if(!G||!X.roam||W.room||X.leaving)return;LATER=1;
+  if(!job){if((rest9-=dt)>0)return;rest9=.7;
+    // a post that went with its street and has come again stands in your way again
+    for(const p of PQ)if(p.car&&!W.cars.includes(p.car)&&Math.hypot(p.x-PL.x,p.z-PL.z)<60&&X.roam(p.x,p.z))W.cars.push(p.car);
+    let b=null,d=90;for(const q of LORE){if(DONE.has(q))continue;const[x,z]=spotOf(q),e=Math.hypot(x-PL.x,z-PL.z);if(e<d&&!shutOut(x,z)&&X.roam(x+R,z)&&X.roam(x-R,z)&&X.roam(x,z+R)&&X.roam(x,z-R)){d=e;b=q}}
+    if(!b)return;mates();eyes();job={g:set(b),q:b,n:PQ.length,t:0};return}
+  if(turn9^=1)return;const[tx,tz]=spotOf(job.q);let r;try{lod(V3.set(tx,footY(tx,tz)+1.7,tz),false,true);r=job.g.next()}catch(e){console.warn('history: '+job.q[0],e);r={done:1}}finally{lod(G.cam.position,false,true)}
+  job.t++;if(r.done){aim(0,0,0);ALL.length=0;shape9(job.n);G.loreLast={id:job.q[0],steps:job.t};job=null}});
 /* ---------- what one looks like: all of them in one piece ---------- */
 const VP=[],VN=[],VC=[],VI=[];
 const put=(F,p,n,c)=>{const o=F.o,r=F.r,u=F.u,e=F.n;VP.push(o[0]+r[0]*p[0]+u[0]*p[1]+e[0]*p[2],o[1]+r[1]*p[0]+u[1]*p[1]+e[1]*p[2],o[2]+r[2]*p[0]+u[2]*p[1]+e[2]*p[2]);VN.push(r[0]*n[0]+u[0]*n[1]+e[0]*n[2],r[1]*n[0]+u[1]*n[1]+e[1]*n[2],r[2]*n[0]+u[2]*n[1]+e[2]*n[2]);VC.push(c[0],c[1],c[2])};
@@ -109,8 +128,9 @@ function oval(F,rn,rx,ry,col,dbl){const n=18,t=.014,ix=rx-.017,iy=ry-.017,d=col.
 function shape(p,i){let s=i*7919+13;const rn=()=>(s=(s*16807)%2147483647)/2147483647,F=p.F,k=p.q[6][1];
   if(p.post){const y0=p.g-p.y-.3;edge(F,-.03,.03,y0,.07,-.075,-.012,IRON);face(F,-.03,.03,y0,.07,-.012,IRON);back(F,-.03,.03,y0,.07,-.075,IRON)}
   if(k==='b')tablet(F,rn,p.post,BRONZE,WORN);else if(p.post)tablet(F,rn,1,k==='m'?MAROON:BLUE,CREAM);else oval(F,rn,.225,k==='m'?.17:.225,k==='m'?MAROON:BLUE,0)}
-function build(){if(!PQ.length)return;PQ.forEach((p,i)=>p.own||shape(p,i));const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(VP,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(VN,3));g.setAttribute('color',new THREE.Float32BufferAttribute(VC,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(VP.length/3*2),2));g.setIndex(VI);g.computeBoundingSphere();g.computeBoundingBox();
-  const m=new THREE.Mesh(g,MAT.paint);m.name='lore';m.receiveShadow=true;m.castShadow=false;m.matrixAutoUpdate=false;m.userData.noocc=1;G.scene.add(m);G.loreMesh=m;VP.length=VN.length=VC.length=VI.length=0}
+function build(){if(!PQ.length)return;PQ.forEach((p,i)=>p.own||shape(p,i));G.loreMesh=mesh()}
+function mesh(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(VP,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(VN,3));g.setAttribute('color',new THREE.Float32BufferAttribute(VC,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(VP.length/3*2),2));g.setIndex(VI);g.computeBoundingSphere();g.computeBoundingBox();
+  const m=new THREE.Mesh(g,MAT.paint);m.name='lore';m.receiveShadow=true;m.castShadow=false;m.matrixAutoUpdate=false;m.userData.noocc=1;G.scene.add(m);VP.length=VN.length=VC.length=VI.length=0;return m}
 /* ---------- reading one ---------- */
 // lore.js is typed with a plain apostrophe and a hyphen in scores and dates; on the plaque they are printed like every other word of the game
 const neat=s=>s.replace(/'/g,'\u2019').replace(/(\d)-(\d)/g,'$1\u2013$2');

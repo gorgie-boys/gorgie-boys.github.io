@@ -7,6 +7,7 @@ import {art, dab, reach, small, PAINT} from './heartart.js';
 import {rng} from './strokefont.js';
 import * as S from './sound.js';
 import {ticks} from './plug.js';
+import {clock, offAt} from './hand.js';
 import * as P from './paint.js';
 
 // silver and pink are in the shop before every part of the game knows them as a colour
@@ -42,7 +43,7 @@ const TAGS = [
 const plan = L => o => {
   const a = art(L[o.v % 100].art, {seed: o.seed, own: o.cols.own, has: o.has || '', turn: Math.floor(o.v / 100), z: o.z || 1});
   const on = a.z === 1 ? a.dabs : a.dabs.map(([x, y, ...k]) => [x * a.z, y * a.z, ...k]);          // the same dabs, where they are on the wall: for the hand and the eye
-  return {w: a.w * a.z, h: a.h * a.z, cols: [o.cols.own], stages: [{name: 'Heart', dabs: on}], guide: a.guide, art: a, on};
+  return {time: clock(on, a.hands), w: a.w * a.z, h: a.h * a.z, cols: [o.cols.own], stages: [{name: 'Heart', dabs: on}], guide: a.guide, art: a, on};
 };
 const cards = new WeakMap();                       // for each work, the card in the hand as it lies over each of its sheets
 let live = null, can9 = 0;                         // the work in the hand, and which of its cans
@@ -54,14 +55,15 @@ function change(job, st) {
 const ring9 = c => { const v = X.G && X.G.vcan && X.G.vcan.children[0]; if (v && v.userData.ink) v.userData.ink(c); };
 ticks.push(function whichCan() { if (live && !(X.sten && !X.sten.off && X.sten.job === live)) { live = null; P.ink(null); ring9(null); } });
 function paint(job, stage, i0, i1, back) {
-  const {art: a, on} = job.plan, {K} = sheetInfo(); let mine = cards.get(job); if (!mine) cards.set(job, mine = new Map());
+  const {art: a, on, time} = job.plan, {K} = sheetInfo(), off = [0, 0]; let mine = cards.get(job); if (!mine) cards.set(job, mine = new Map());
   for (let i = i0; i < i1; i++) {
     const d = a.dabs[i]; if (!back) change(job, a.styles[d[4]]);
-    if (d[3] > 0) for (const p of sheetsAt(job, on[i][0], on[i][1], reach(a, d))) {
+    astray(job, i, back, off);
+    if (d[3] > 0) for (const p of sheetsAt(job, on[i][0] + off[0], on[i][1] + off[1], reach(a, d))) {
       let h = mine.get(p); if (!h) mine.set(p, h = {of: null, is: null, at: px(p, job, 0, 0)});
-      p.wake(); p.first(a.styles[0].c); p.fine.value = 1; dab(p, a, i, K, h.at[0], h.at[1], job.seed & 0xffff, h); p.wetT = 26; p.last = job.team || 'hearts';
+      p.wake(); p.first(a.styles[0].c); p.fine.value = 1; dab(p, a, i, K, h.at[0], h.at[1], job.seed & 0xffff, h, off[0] * K, off[1] * K); p.wetT = 26; p.last = job.team || 'hearts';
     }
-    for (const r of a.runs) if (r.i === i) for (const p of sheetsAt(job, r.x * a.z, r.y * a.z, .01)) drip(job, p, r, K * a.z);
+    for (const r of a.runs) if (r.i === i) { astray(job, Math.max(0, r.i - 4), back, off); for (const p of sheetsAt(job, r.x * a.z + off[0], r.y * a.z + off[1], .01)) drip(job, p, r, K * a.z, off); }
     // The runs go on by the dab, so that what goes over a run and what a run goes over are the same when it is put back. Stop for a moment and they go by the clock
     if ((i & 3) === 3 && job.wet9) for (const q of job.wet9) if (!q.d.dead) { q.d.age = Math.max(q.d.age, (i - q.i) * a.beat); q.d.hold = back ? 99 : .3; q.p.wake(); q.p.trickle(q.d); }
   }
@@ -69,8 +71,13 @@ function paint(job, stage, i0, i1, back) {
 }
 // Put back as it was: the same dabs, a few a call; false once it is all there
 function whole(job) { const n = job.plan.art.dabs.length, i = job.at9 | 0; if (i >= n) return false; paint(job, 0, i, job.at9 = Math.min(n, i + 6), 1); return true; }
-function drip(job, p, r, k) {
-  const [X, Y] = px(p, job, r.x * job.plan.art.z, r.y * job.plan.art.z), d = {x: X, y: Y, L: r.L * k, w: Math.max(1.3, r.w * k), c: r.c, age: 0, ph: r.ph, jig: r.jig, hold: .3};
+// how far off its place dab i went, where you were steering (hand.js): from the thumb now, from the notes when it is put back
+function astray(job, i, back, off) {
+  const f = job.plan.time.fr[i], n = job.hd || job.rec && job.rec.hd; off[0] = off[1] = 0; if (f < 0) return;
+  if (!back && job.ex) { off[0] = job.ex[i * 2]; off[1] = job.ex[i * 2 + 1]; } else if (n) offAt(n, f, off);
+}
+function drip(job, p, r, k, off) {
+  const [X, Y] = px(p, job, r.x * job.plan.art.z + off[0], r.y * job.plan.art.z + off[1]), d = {x: X, y: Y, L: r.L * k, w: Math.max(1.3, r.w * k), c: r.c, age: 0, ph: r.ph, jig: r.jig, hold: .3};
   p.wake(); p.wetT = 26; p.dr.push(d); (job.wet9 ||= []).push({p, d, i: r.i});
 }
 
@@ -105,7 +112,7 @@ ticks.push(function cardPictures(dt) {
   nap9 = 2;                                        // all there: look again in a while, for a new tin of paint or a new colour
 });
 
-const kind = (o, L) => register({w: 1.8, h: 1.7, sizes: [1, .84, .7], heat: 8, pay: 5, claim: 1, where: 'wall', has, looks: L, shot: (i, make) => shot(L, i, make), plan: plan(L), paint, whole, ...o,
+const kind = (o, L) => register({w: 1.8, h: 1.7, sizes: [1, .84, .7], grand: 1.3, heat: 8, pay: 5, claim: 1, where: 'wall', has, looks: L, shot: (i, make) => shot(L, i, make), plan: plan(L), paint, whole, ...o,
   lock: () => L.some(l => !l.lock()) ? '' : L[0].lock()});
 kind({
   id: 'hearts', name: 'Fancy heart', words: 'Takes the street, as any heart does', T: 5.5, cost: 34,

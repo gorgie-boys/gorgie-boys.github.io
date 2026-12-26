@@ -2,7 +2,7 @@
 // Far away they are part of the crowd (crowd.js); whoever comes within a few steps of you gets a full body until you have passed.
 import {PL,X,fans,folk,cl,R,pick,turn} from './state.js';
 import {W,H,cell,pushOut,near as walls,go as walkTo} from './world.js';
-import {T as TILE} from './tile.js';
+import {T as TILE,off} from './tile.js';
 import {Person,ready,isFem,CLUB,HOLD} from './people.js';
 import {Mob,legOf,DRESS,free,take,hang} from './crowd.js';
 import {KIT,prams,dogs,PAD,MOV,COATS} from './carry.js';
@@ -170,14 +170,14 @@ const room=(hx,hz)=>{let b=null;for(const f of folk)if(f.d>58&&!f.pal&&(!b||f.d>
 function stepOut(hx,hz){let b=null,k=0;for(const q of doors()){const dx=q.x-PL.x,dz=q.z-PL.z,d=Math.hypot(dx,dz);if(d<20||d>60||q.t>clk||dx*hx+dz*hz<d*.5)continue;if(R()*++k<1)b=q}if(!b)return;b.t=clk+BUSY.rest*(1+R()*1.5);
   if(cell(b.x,b.z)!==0||keepOff(b.x,b.z)||K.wall(b.x,b.z)||folk.some(f=>Math.hypot(f.x-b.x,f.z-b.z)<2.4))return;const y=K.locate(b.x,b.z,9);if(!y||folk.length-folk.filter(f=>f.keep).length>=want&&!room(hx,hz))return;
   const P=K.spot(y.s,y.u,0),to=P.tx*(PL.x-P.x)+P.tz*(PL.z-P.z)>0?1:-1,l=party(b,howMany(),{way:{s:y.s,u:y.u,dir:R()<.65?to:-to},yaw:Math.atan2(b.nx,b.nz)});for(const w of l){w.door=1;w.m.fd=.98;w.sp=w.v=w.pace*.6}}
-// Victoria Terrace, the public walk on top of the painted shops of Victoria Street: people at its railing, looking down (x, z, which way they face)
+// Victoria Terrace (in the castle district's own metres), the public walk on top of the painted shops of Victoria Street: people at its railing, looking down (x, z, which way they face)
 const VT=[[219,50.6,.53],[224.6,47.3,.53],[237.2,40,.5],[244.2,36.2,.5],[252.7,31.9,.46],[262.2,27.5,.35],[270.8,24.5,.31],[282.3,21.3,.2],[306.3,20.6,-.13]],VY=87.8;
 // the top of Arthur's Seat is never empty: people stand and look out, sit on the rocks, and somebody has the dog along
 let TOPS=null;const summit=()=>{if(TOPS)return TOPS;TOPS=[];const t=hillTop();for(let i=0;i<120&&TOPS.length<9;i++){const a=i*2.399,r=3.4+(i%11)*1.3,x=t[0]+Math.sin(a)*r,z=t[1]+Math.cos(a)*r,gx=(H(x+.8,z)-H(x-.8,z))/1.6,gz=(H(x,z+.8)-H(x,z-.8))/1.6,sl=Math.hypot(gx,gz),sit=TOPS.length%3===1;
   if(sl>(sit?.3:.42)||cell(x,z)!==0||!K.bare(x,z,.35)||Math.hypot(x-t[0]-3,z-t[1]-3)<2.4||Math.hypot(x-t[0]+4,z-t[1]-2)<2.4||TOPS.some(q=>Math.hypot(q.x-x,q.z-z)<2.6))continue;TOPS.push(sit?{k:'lawn',x,z,yaw:sl>.06?Math.atan2(-gx,-gz):a,g:1+i%2,sl}:{k:'view',x,z,yaw:a+(i%5-2)*.2,g:TOPS.length%4===0?2:1,dog:TOPS.length===3})}return TOPS};
 // places to stand and sit: bus stops, pub doors, shop windows, benches
 function places(){posts=posts.filter(p=>p.w&&!p.w.gone&&p.w.rest>0);const on=(x,z)=>posts.some(p=>Math.hypot(p.x-x,p.z-z)<.9),put=(k,x,z,yaw,o={})=>{if(Math.hypot(x-PL.x,z-PL.z)<96&&!on(x,z)&&(k==='sit'||cell(x,z)===0)&&!keepOff(x,z))posts.push({k,x,z,yaw,...o})},r=90;for(const f of more)f(put);
-  if(TILE.k==='castle'||TILE.k==='arthurs-seat')for(const q of(TILE.k==='castle'?VT.map(([x,z,yaw])=>({k:'view',x,z,yaw,y:VY,g:1})):summit()).filter((q,i)=>FEW.folk>40||i%3===0))if(Math.hypot(q.x-PL.x,q.z-PL.z)<96&&!on(q.x,q.z))posts.push({...q,must:1});
+  if(TILE.k==='castle'||TILE.k==='arthurs-seat')for(const q of(TILE.k==='castle'?VT.map(([x,z,yaw])=>({k:'view',x:x+off('castle')[0],z:z+off('castle')[1],yaw,y:VY,g:1})):summit()).filter((q,i)=>FEW.folk>40||i%3===0))if(Math.hypot(q.x-PL.x,q.z-PL.z)<96&&!on(q.x,q.z))posts.push({...q,must:1});
   for(const s of W.stopAt||[]){if(Math.hypot(s.x-PL.x,s.z-PL.z)>r||s.k==='t')continue;const y=K.locate(s.x,s.z,5);if(!y)continue;for(const a of[-1.5,.9,2.1,3.2]){const P=K.spot(y.s,y.u+a/2.4,(a*7.3%1)*1.2-.3);put('bus',P.x,P.z,Math.atan2(-P.nx,-P.nz)+(a*3.7%1)*.9)}}
   for(const s of W.shopf||[]){if(s.closed)continue;const p=s.P((s.a+s.z)/2,0,.8);if(Math.hypot(p[0]-PL.x,p[2]-PL.z)>r)continue;const pub=/pub|bar/.test(s.kind||'');const h=Math.abs(Math.floor(p[0]*7+p[2]*13))%10;if(pub)for(const e of[.2,.8]){const c=s.P(s.a+(s.z-s.a)*e,0,1.15);put('pub',c[0],c[2],Math.atan2(s.dx,s.dz),{g:2+h%2})}else if(h<3){const c=s.P(s.a+(s.z-s.a)*(.3+h*.12),0,.95);put('shop',c[0],c[2],Math.atan2(-s.nx,-s.nz)+(h-1)*.3)}}
   for(const b of W.seats||(W.seats=seats())){if(Math.hypot(b.x-PL.x,b.z-PL.z)>r)continue;for(const o of[-.45,.4])put('sit',b.x+Math.cos(b.yaw)*o+Math.sin(b.yaw)*b.f,b.z-Math.sin(b.yaw)*o+Math.cos(b.yaw)*b.f,b.yaw,{lift:b.lift||0})}

@@ -4,6 +4,7 @@ import {dress} from './render.js';
 import {rayWall,W} from './world.js';
 import {LITE} from './pix.js';
 import {PACKED,letgo} from './bricks.js';
+import {offAt} from './hand.js';
 export const patches=[];const QN=96,SZ=2.6,N=LITE?512:768,K=N/SZ,Z=N/768,ZZ=Z*Z,MOST=LITE?22:44,GR=LITE?.62:1;let scene,nm,chip;const box=new THREE.Box2(),spot=new THREE.Vector2();   // Z: how many of these points to one of the 768 the numbers below were tuned on
 export function initPaint(s,r){scene=s;chip=r;nm=W.M.stone.normalMap;if(PACKED)W.back=e=>{for(const p of patches)if(p.off&&Math.hypot(p.px-e.x,p.pz-e.z)<FAR)p.back()}}
 const heartIn=(x,y)=>{x*=1.22;y=y*1.18+.13;const a=x*x+y*y-.62;return a*a*a-x*x*y*y*y*1.55<=0}; // x,y in -1..1
@@ -155,10 +156,15 @@ function heartPath(k){const id=k.toFixed(2);if(PATHS[id])return PATHS[id];const 
   for(let row=0;row<13;row++)for(let i=0;i<=40;i++){const f=i/40,y=.72-row/13*1.5-f*.06,x=row%2?1-f*2:f*2-1;if(inside(x,y)&&gap(x,y)>.10/k)fill.push([x,y,.10])}
   return PATHS[id]={line,fill}}
 export const heartAt=(t,size)=>{const{line,fill}=heartPath(size/2),L=t<.42?line:fill,u=t<.42?(t/.21)%1:(t-.42)/.58;return L[Math.min(L.length-1,Math.floor(u*L.length))]};
-export function heartStroke(h,t,size,team='hearts',flow=1){const k=size/2,[x,y,r]=heartAt(t,size);return sprayAt({s:h.s,u:h.u+x*k,y:h.y+(y+.06)*k},team,r,flow*(t<.42?.62:.9))}
+export function heartStroke(h,t,size,team='hearts',flow=1,off=null){const k=size/2,[x,y,r]=heartAt(t,size);let a=0,b=0;if(off)[a,b]=typeof off==='function'?off(t):heartOff(off,t,size);return sprayAt({s:h.s,u:h.u+x*k+a,y:h.y+(y+.06)*k+b},team,r,flow*(t<.42?.62:.9))}
+// One that was steered (hand.js): how far off its line the can was, from the notes, wherever it is by now. The second time round follows the first, and the
+// filling is pulled along with the outline beside it, less and less towards the middle. TAIL: the dabs at the end of a lap that only go down the point
+export const TAIL=25,lap=size=>heartPath(size/2).line.slice(0,-TAIL).map(([x,y])=>[x*size/2,(y+.06)*size/2]);
+const RAYS={};function rays(size){const id=size.toFixed(2);if(RAYS[id])return RAYS[id];const L=heartPath(size/2).line,n=L.length-TAIL,o=[];for(let a=0;a<72;a++){const c=Math.cos(a/72*6.28319),s=Math.sin(a/72*6.28319);let b=0,m=-9;for(let i=0;i<n;i++){const x=L[i][0],y=L[i][1]+.05,l=Math.hypot(x,y)||1,q=(x*c+y*s)/l;if(q>m){m=q;b=i}}o.push([b/n,Math.hypot(L[b][0],L[b][1]+.05)])}return RAYS[id]=o}
+export function heartOff(n,t,size){if(t<.42){const m=heartPath(size/2).line.length,i=(t/.21)%1*m;return offAt(n,i<m-TAIL?i/(m-TAIL):.5)}const[x,y]=heartAt(t,size),[f,R]=rays(size)[(Math.round(Math.atan2(y+.05,x)/6.28319*72)+72)%72],o=offAt(n,f),k=Math.min(1,Math.hypot(x,y+.05)/R);return[o[0]*k,o[1]*k]}
 // dabs needed: big hearts take more
 export const heartStep=size=>.0009*Math.pow(1.5/size,2);
-export function wholeHeart(h,size,flow=1.24){const d=heartStep(size)*2;let p;for(let t=0;t<1;t+=d)p=heartStroke(h,t,size,'hearts',flow);p.heart();p.team='hearts';newStroke();return p}
+export function wholeHeart(h,size,flow=1.24,off=null){const d=heartStep(size)*2;let p;for(let t=0;t<1;t+=d)p=heartStroke(h,t,size,'hearts',flow,off);p.heart();p.team='hearts';newStroke();return p}
 // what the wall is made of at one spot, front-most first
 const areaAt=(s,u,y)=>{if(!s.ar||!s.ar.length)return u>0&&u<s.L&&y>s.y0&&y<s.y1?[0,s.L,s.y0,s.y1,0,'rubble']:null;let b=null;for(const a of s.ar)if(u>=a[0]&&u<=a[1]&&y>=a[2]&&y<=a[3]&&(!b||a[4]>b[4]))b=a;return b};
 // somewhere near where you are aiming that is flat enough for a heart this size: 21 tries, the calmest bit of wall wins
@@ -178,10 +184,12 @@ export function redraw(h,k){k=fuller(k);let p;for(let i=0;i<k.p.length;i+=2){con
 export const settleAll=()=>{for(const p of patches)p.settle()};
 // a soft edge: the browser's own blur, or drawn small and blown up where it has none
 function soft(x,px,f){if('filter'in x){x.filter=`blur(${px}px)`;f(x);x.filter='none';return}const c=x.canvas,k=Math.min(1,1.6/px),t=document.createElement('canvas');t.width=Math.ceil(c.width*k);t.height=Math.ceil(c.height*k);const y=t.getContext('2d'),m=x.getTransform();y.setTransform(m.a*k,m.b*k,m.c*k,m.d*k,m.e*k,m.f*k);for(const n of['font','textAlign','textBaseline','lineJoin','lineCap','strokeStyle','fillStyle'])y[n]=x[n];f(y);x.save();x.resetTransform();x.imageSmoothingQuality='high';x.drawImage(t,0,0,c.width,c.height);x.restore()}
-let tc;export function rivalTag(h,team,word){const p=new Patch(h.s,h.u,h.y);if(!tc){tc=document.createElement('canvas');tc.width=tc.height=N}const x=tc.getContext('2d',{willReadFrequently:true}),c=COL[team];x.clearRect(0,0,N,N);x.save();x.translate(N/2,N/2);x.rotate((Math.random()-.5)*.2);x.font=`900 ${Math.min(285,990/word.length)*Z}px "Segoe Print","Ink Free","Comic Sans MS","Chalkboard SE","Marker Felt",cursive`;x.textAlign='center';x.textBaseline='middle';x.lineJoin=x.lineCap='round';x.strokeStyle='rgba(0,0,0,.30)';soft(x,9*Z,x=>{x.lineWidth=26*Z;x.strokeText(word,0,0)});soft(x,3*Z,x=>{x.lineWidth=12*Z;x.strokeStyle='rgba(0,0,0,.95)';x.strokeText(word,0,0)});x.restore();const D=x.getImageData(0,0,N,N).data;
-  p.first(c);for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=D[(j*N+i)*4+3]/255;if(a>.01)p.put((N-1-j)*N+i,a*(.9+.5*a)*(1+(NZ[(j*761+i*31)&65535]-1)*(1-.74*a)*GR),c)}
+let tc;export function rivalTag(h,team,word){const g=tagging(h,team,word);for(;;){const r=g.next();if(r.done)return r.value}}
+// the same a bit at a time, out of sight until it is whole: for one that goes up while you are riding (tags.js)
+export function*tagging(h,team,word){const p=new Patch(h.s,h.u,h.y);p.m.visible=false;p.team=team;p.tag=Math.min(2.3,word.length*.36);/* nobody else is to dry it or fold it half done */patches.splice(patches.indexOf(p),1);yield p;if(!tc){tc=document.createElement('canvas');tc.width=tc.height=N}const x=tc.getContext('2d',{willReadFrequently:true}),c=COL[team];x.clearRect(0,0,N,N);x.save();x.translate(N/2,N/2);x.rotate((Math.random()-.5)*.2);x.font=`900 ${Math.min(285,990/word.length)*Z}px "Segoe Print","Ink Free","Comic Sans MS","Chalkboard SE","Marker Felt",cursive`;x.textAlign='center';x.textBaseline='middle';x.lineJoin=x.lineCap='round';x.strokeStyle='rgba(0,0,0,.30)';soft(x,9*Z,x=>{x.lineWidth=26*Z;x.strokeText(word,0,0)});soft(x,3*Z,x=>{x.lineWidth=12*Z;x.strokeStyle='rgba(0,0,0,.95)';x.strokeText(word,0,0)});x.restore();const D=x.getImageData(0,0,N,N).data;yield p;
+  p.first(c);for(let j=0;j<N;j++){if((j&127)===127)yield p;for(let i=0;i<N;i++){const a=D[(j*N+i)*4+3]/255;if(a>.01)p.put((N-1-j)*N+i,a*(.9+.5*a)*(1+(NZ[(j*761+i*31)&65535]-1)*(1-.74*a)*GR),c)}}yield p;
   for(let i=0;i<9;i++){for(let t=0;t<40;t++){const X=Math.floor(N*(.12+Math.random()*.76)),Y=Math.floor(N*(.36+Math.random()*.3));if(p.cov[Y*N+X]>.75){p.dr.push({x:X,y:Y,m:8+Math.random()*34,v:0,c,age:0,ph:Math.random()*9});break}}}
-  p.team=team;p.tag=Math.min(2.3,word.length*.36);const a=[p.cov,p.film,p.wet,p.col];p.settle();if(PACKED&&!p.cov)slate=a;return p}
+  const a=[p.cov,p.film,p.wet,p.col];p.settle();if(PACKED&&!p.cov)slate=a;p.m.visible=true;patches.push(p);return p}
 export function scrub(p,team){for(let i=0;i<9;i++){const a=Math.random()*SZ-SZ/2;for(let t=0;t<1;t+=.025)p.dot(p.u+(t-.5)*SZ*.8,p.y+Math.sin(t*9+a)*.35+a*.12,.10,COL[team],1.1)}p.team=team}
 let folds=0;export const tickPaint=dt=>{for(const p of patches)if(p.cov)p.tick(dt);if(!PACKED||(folds+=dt)<.4)return;
   // now and then one dry sheet is folded, never two in a picture. A name further off than FAR is smaller than four points of the screen: its pictures leave the chip until you come nearer.

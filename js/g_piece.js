@@ -3,6 +3,7 @@
 import {register, rival, spray, sheetInfo, front, about, KINDS} from './designs.js';
 import {write, fat, pace} from './strokefont.js';
 import {patches} from './paint.js';
+import {off} from './tile.js';
 import {PL, X} from './state.js';
 import {SV} from './save.js';
 import {H} from './world.js';
@@ -218,9 +219,9 @@ const known = new WeakSet(), list = [], FAR = 25 * 25, PHONE = sheetInfo().N < 7
 let turn = 0, wait = 6, busy = null, v = 0;
 const away = p => (p.px - PL.x) ** 2 + (p.pz - PL.z) ** 2 > FAR;
 // the shutter by the ground belongs to the first job, and so does whatever is on any shutter
-const held = p => Math.hypot(p.px + 90.9, p.pz - 131.4) < 9 || (p.s.ar || []).some(a => a[5] === 'shutter' && a[0] < p.u + .6 && a[1] > p.u - .6 && a[2] < p.y + .5 && a[3] > p.y - .5);
+const held = p => Math.hypot(p.px + 90.9 - off('0_0')[0], p.pz - 131.4 - off('0_0')[1]) < 9 || (p.s.ar || []).some(a => a[5] === 'shutter' && a[0] < p.u + .6 && a[1] > p.u - .6 && a[2] < p.y + .5 && a[3] > p.y - .5);
 // one the player covered on another day: turf.js puts the heart back on it
-const ours = p => Object.values(SV.best && SV.best.tg || {}).some(l => { for (let i = 0; i < l.length; i += 2) if (Math.abs(l[i] - p.px) < 3 && Math.abs(l[i + 1] - p.pz) < 3) return true; return false; });
+const ours = p => Object.entries(SV.best && SV.best.tg || {}).some(([k, l]) => { const f = off(k); for (let i = 0; i < l.length; i += 2) if (Math.abs(l[i] + f[0] - p.px) < 3 && Math.abs(l[i + 1] + f[1] - p.pz) < 3) return true; return false; });
 // nothing but wall over that much of it
 const bare = (s, u, y, w, h) => u - w / 2 > .1 && u + w / 2 < s.L - .1 && !(s.bays || []).some(b => b[0] < u + w / 2 && b[1] > u - w / 2)
   && !(s.ar || []).some(a => /glass|door|sign|paint|shutter|plank/.test(a[5]) && a[0] < u + w / 2 && a[1] > u - w / 2 && a[2] < y + h / 2 && a[3] > y - h / 2);
