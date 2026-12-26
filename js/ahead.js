@@ -15,6 +15,7 @@ import {blockIn,blockOut} from './claims.js';
 import {GREEN,LAND} from './yard.js';
 import {sig,parted} from './names.js';
 import {coatFor} from './pack.js';
+import {LITE} from './pix.js';
 import {aimed} from './turn.js';
 import {still,mix,mixed,reshade} from './cull.js';
 import {take,letOut,tall,low} from './occlude.js';
@@ -81,7 +82,7 @@ const KNOWN=new Map();function known(scene){const see=m=>{if(m&&m.isMaterial){m=
 function bring(G,n){const L={...n,at:Math.round(performance.now()),from:[Math.round(PL.x),Math.round(PL.z)]},t0=performance.now(),mark=k=>L[k]=Math.round(performance.now()-t0),r=G.r,scene=G.scene,{dx,dz}=n;log.blocks.push(L);
   // (what took more than 15 ms of a picture is written down)
   const slow=L.slow=[],timed=(k,g)=>({next(){const t=performance.now(),v=g.next(),d=performance.now()-t;if(d>15)slow.push([k,Math.round(t-t0),Math.round(d)]);return v}}),then=(k,g)=>slowly(timed(k,g));
-  return new Promise((ok,no)=>{const w=new Worker(`mason.js?test&lite&touch&d=${n.k}&block=${n.box}&cut=${n.k}_${n.box.join('_')}`,{type:'module'});w.onerror=e=>{w.terminate();no(new Error('mason: '+e.message+' '+e.filename+':'+e.lineno))};
+  return new Promise((ok,no)=>{const w=new Worker(`mason.js?test${LITE?'&lite':'&full'}${window.LD&&LD.phone?'&touch':''}&d=${n.k}&block=${n.box}&cut=${n.k}_${n.box.join('_')}`,{type:'module'});w.onerror=e=>{w.terminate();no(new Error('mason: '+e.message+' '+e.filename+':'+e.lineno))};
     const S={meshes:[],geo:[],paints:[],mb:0,signs:new Set()};
     w.onmessage=e=>{const m=e.data;if(m.fail||m.rej){w.terminate();no(new Error((m.fail||'')+(m.stack||'')+(m.rej||'')));return}if(m.font){L.font=m.font;return}if(m.truth){S.truth=m.truth;return}
       if(m.how){for(const i in m.how){const p=S.first.paints[i];if(m.how[i])try{KNOWN.set(p.s,cook(m.how[i],p.s,dx,dz))}catch(e){console.error('paint',p.s,e)}}then('sheets',sheets(S.first)).then(()=>{S.first=null;w.postMessage(1)},no);return}
