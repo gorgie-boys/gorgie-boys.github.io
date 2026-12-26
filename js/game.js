@@ -20,6 +20,7 @@ import {initTraffic} from './traffic.js';
 import {PACKED,lull} from './bricks.js';
 import * as KK from './stgiles.js';
 import {T as TILE,INDEX,best,go as travel,CORE,off} from './tile.js';
+import {built,home as HM} from './plots.js';
 import {SV,loadSave,save,wipe,noSave,saved,kit,buy,onBuy,total,FIFTY} from './save.js';
 import {initCrew,tickCrew,roadTick,streetAt,openAt,scatter,Fan,spawn,clear,rival,later,wanted as crowdNames,strangers,locals} from './crew.js';
 import * as A from './act.js';
@@ -44,7 +45,9 @@ function open(x,z){for(let r=0;r<160;r+=1.5)for(let a=0;a<6.28;a+=Math.min(1,2/(
 function face(x,z){let b=[-1,0],w=[-1,0];for(let i=0;i<24;i++){const a=i*Math.PI/12,ux=-Math.sin(a),uz=-Math.cos(a);let s=0;for(const q of[-.22,0,.22]){let r=1;while(r<60&&cell(x-Math.sin(a+q)*r,z-Math.cos(a+q)*r)!==2)r+=1.5;s+=r}
   const p=walk({x:x+ux*10,z:z+uz*10},x,z,.36);let d=(p.x-x)*ux+(p.z-z)*uz;for(let r=1;r<=10;r++)if(W.wet&&W.wet(x+ux*r,z+uz*r)){d=Math.min(d,r-1);break}if(d>w[0])w=[d,a];if(d>8.5&&s>b[0])b=[s,a]}return b[0]<0?w[1]:b[1]}
 // where you come round after a doing: in Gorgie, the door of the pub
-function home(){if(TILE.k==='0_0')return[-93.1+off()[0],148+off()[1],.345];const s=TILE.k==='arthurs-seat'?[-300,215]:TILE.k==='easter-road'?[-115,-10]:TILE.k==='castle'?[190,-22]:TILE.k==='murrayfield'?[259,17]:W.route&&W.route.length?W.route[W.route.length>>1]:[30,0],[x,z]=open(...(W.route&&W.route.includes(s)?s:[s[0]+off()[0],s[1]+off()[1]]));return[x,z,face(x,z)]}
+// (?ahead: only where the streets stand. In a district you rode into, or where the usual place is not up, a street a bit away from here)
+function home(){const own=!HM.b||HM.k===TILE.k||TILE.k==='0_0'||INDEX[TILE.k].s,h=own&&home0();if(h&&built(h[0],h[1],40))return h;let b=null,d=1e9;for(const r of W.map.roads){if(!r.n||/service|footway|path/.test(r.c||''))continue;for(let i=0;i<r.l.length;i+=2){const x=r.l[i],z=r.l[i+1],q=Math.hypot(x-PL.x,z-PL.z);if(q>45&&q<d&&built(x,z,40)){d=q;b=[x,z]}}}const[x,z]=open(...(b||[PL.x,PL.z]));return[x,z,face(x,z)]}
+function home0(){if(TILE.k==='0_0')return[-93.1+off()[0],148+off()[1],.345];const s=TILE.k==='arthurs-seat'?[-300,215]:TILE.k==='easter-road'?[-115,-10]:TILE.k==='castle'?[190,-22]:TILE.k==='murrayfield'?[259,17]:W.route&&W.route.length?W.route[W.route.length>>1]:[30,0],[x,z]=open(...(W.route&&W.route.includes(s)?s:[s[0]+off()[0],s[1]+off()[1]]));return[x,z,face(x,z)]}
 function arrive(){const a=TILE.at||(!X.test&&SV.at&&SV.at.k===TILE.k?SV.at:null);let x,z,yaw;if(a){[x,z]=[cl(a.x,CORE[0]+6,CORE[1]-6),cl(a.z,CORE[2]+6,CORE[3]-6)];yaw=a.yaw||0;if(a.stop)[x,z,yaw]=TR.spot(x,z,open);if(cell(x,z)===2||!a.bike&&cell(x,z)!==0)[x,z]=open(x,z);PL.tp=a.tp||0;PL.hp=a.hp||100;PL.heat=a.heat||0}else[x,z,yaw]=home();PL.x=x;PL.z=z;PL.yaw=yaw;BK.x=x+1.4;BK.z=z+.6;BK.yaw=yaw;if(cell(BK.x,BK.z)===2){BK.x=x;BK.z=z}if(a&&a.bike){BK.x=x;BK.z=z;BK.on=true}}
 /* ---------- over the edge of a district you are in the next one ---------- */
 // (?ahead: the streets go on. Only where the next block is not here yet do you stop, and if it does not come within a few seconds the old way is taken)

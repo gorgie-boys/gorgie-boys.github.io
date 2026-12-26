@@ -4,7 +4,7 @@ import {mergeGeometries} from '../vendor/jsm/utils/BufferGeometryUtils.js';
 import {W,H,cell,mb,rng,MAT as M} from './world.js';
 import {grid,lane} from './marks.js';
 import {low} from './bridge.js';
-import {offDeck,lineY,carY,tramY} from './tramway.js';
+import {offDeck,lineY,carY,tramY,again} from './tramway.js';
 import {pack} from './lamps.js';
 import {G} from './kit.js';
 import {T as TILE} from './tile.js';
@@ -48,7 +48,7 @@ export function rails(scene,map){grid(map);const wires=[],arms=[],flat=(p,q,o,w,
   if(wires.length)for(const[id,l]of strung(wires)){W.wires=l;const o=hang(l);if(id)o.userData.rg=id;scene.add(o)}
   heart(scene);SC=AHEAD?scene:null;line(map);if(LEN>150)make(scene)}
 /* ?ahead: other streets round about (js/roam.js), so another stretch of line. The tram goes on along it from where it is; where there is no line it is gone, and it waits at the start of the next one */
-let SC=null;export function reline(map){if(!SC)return;const had=car.length&&LEN?at(Math.min(pos,LEN-.02)):null,h0=had&&at(Math.max(0,Math.min(pos,LEN-.02)-3)),seen=had&&pos<LEN,o=[pos,wait,v];AT=[PL.x,PL.z];line(map);if(LEN<=150){L=[];S=[0];LEN=0;ST=[];pos=0;v=0;nx=0;for(const c of car)c.m.visible=false;for(const b of box)b.z=1e6;W.tram=[];return}
+let SC=null;export function reline(map){if(!SC)return;again();const had=car.length&&LEN?at(Math.min(pos,LEN-.02)):null,h0=had&&at(Math.max(0,Math.min(pos,LEN-.02)-3)),seen=had&&pos<LEN,o=[pos,wait,v];AT=[PL.x,PL.z];line(map);if(LEN<=150){L=[];S=[0];LEN=0;ST=[];pos=0;v=0;nx=0;for(const c of car)c.m.visible=false;for(const b of box)b.z=1e6;W.tram=[];return}
   if(!car.length)make(SC);if(had&&seen){let b=9,s=0;const ux=had[0]-h0[0],uz=had[1]-h0[1];for(let i=0;i<L.length-1;i++){const dx=L[i+1][0]-L[i][0],dz=L[i+1][1]-L[i][1],l=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((had[0]-L[i][0])*dx+(had[1]-L[i][1])*dz)/l)),d=Math.hypot(L[i][0]+dx*t-had[0],L[i][1]+dz*t-had[1]);if(d<b&&dx*ux+dz*uz>0){b=d;s=S[i]+t*Math.sqrt(l)}}if(b<1.5){pos=s;wait=o[1];v=o[2];nx=0;while(nx<ST.length&&ST[nx]<pos-.5)nx++;return}}
   // (never put down where you would see it come out of nothing)
   pos=0;v=0;nx=0;wait=6;for(let k=0;k<12;k++){const p=LEN*(.05+k*.08),q=at(p);if(Math.hypot(q[0]-PL.x,q[1]-PL.z)>230){pos=p;wait=0;while(nx<ST.length&&ST[nx]<pos-.5)nx++;break}}}
