@@ -49,7 +49,7 @@ export function initTouch(c){const{PL,keys,mouse,SV,playing,pause,BK}=c;if(!isTo
       const q=l>R?R/l:1,a=Math.pow(Math.min(1,Math.max(0,(l/R-F.dead)/(F.full-F.dead))),F.bend),nx=x/(l||1),ny=y/(l||1);mv.dx=x;mv.dy=y;ring.style.setProperty('--x',x*q+'px');ring.style.setProperty('--y',y*q+'px');
       // turned round and running: the thumb stays where it is, and what was behind you is in front (tick, below)
       if(mv.back>1&&(l<R*.5||ny<.2))mv.back=0;const m=mv.back>1?-1:1,up=ny*m;
-      mv.run=l>R*(mv.run?F.runOut:F.runIn)&&up<(mv.run?-.12:-.3);ring.classList.toggle('run',mv.run);mv.pull=l>R*F.runIn&&ny>.82&&!BK.on;
+      mv.run=l>R*(mv.run?F.runOut:F.runIn)&&up<(BK.on?(mv.run?-.62:-.78):mv.run?-.12:-.3);/* (on the bike: out of the saddle only when you mean straight on) */ring.classList.toggle('run',mv.run);mv.pull=l>R*F.runIn&&ny>.82&&!BK.on;
       // how far you push is how fast you go; nearly straight up is straight up, and there is no jump where that ends
       const w=Math.abs(nx),sx=w<F.straight?0:w<F.veer?Math.sign(nx)*(w-F.straight)/(F.veer-F.straight)*F.veer:nx;X.stick=a?{x:sx*a*m,y:ny*a*m,t:1}:null;keys.ShiftLeft=mv.run;if(PL.nab>0&&Math.abs(x)>R*.5)struggle(x<0?'KeyA':'KeyD')}
     else if(lk&&e.pointerId===lk.id){look(e.clientX-lk.x,e.clientY-lk.y,e.timeStamp);lk.x=e.clientX;lk.y=e.clientY}});
