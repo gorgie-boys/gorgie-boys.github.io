@@ -7,6 +7,7 @@ import * as P from './paint.js';
 import {hook} from './act.js';
 import {refuse, finish, asHeart} from './claims.js';
 import {near, H} from './world.js';
+import * as TL from './tile.js';
 import {T as TILE} from './tile.js';
 import {LITE} from './pix.js';
 import {ticks, always} from './plug.js';
@@ -33,6 +34,10 @@ export const COLS = {ink: [18, 14, 16], white: P.COL.white, gold: P.COL.gold, ch
 const byId = id => KINDS.find(k => k.id === id);
 const many = k => Math.max(1, Array.isArray(k.variants) ? k.variants.length : k.variants | 0);
 const of = (v, i) => Array.isArray(v) ? v[Math.min(i, v.length - 1)] : v;
+// Streets that go on without loading (?ahead): the page counts in the metres of the district it was opened in, the save in each district's own. off(k) in
+// tile.js lies between the two. Everywhere else a page holds one district, and there is nothing between them
+const AHEAD = typeof TL.off === 'function' && /[?&]ahead\b/.test(location.search), NONE = [0, 0];
+const off9 = k => AHEAD ? TL.off(k || '0_0') : NONE, held9 = k => (k || '0_0') === TILE.k || AHEAD && !!TL.INDEX[k || '0_0'];
 const graf = () => Array.isArray(SV.graf) ? SV.graf : (SV.graf = []);
 export function register(kind) {
   if (OFF || !kind || !kind.id) return;
@@ -370,7 +375,7 @@ function done(s) {
   if (k.claim) { claim(J); return; }
   const G = graf(), sg = J.h.s;
   if (!J.rec) {
-    J.rec = {k: TILE.k, kd: k.id, v: J.v, sd: J.seed, x: +(sg.ax + sg.dx * J.h.u).toFixed(2), z: +(sg.az + sg.dz * J.h.u).toFixed(2), y: +J.h.y.toFixed(2), nx: +sg.nx.toFixed(3), nz: +sg.nz.toFixed(3), c: J.c || 'maroon'};
+    J.rec = {k: TILE.k, kd: k.id, v: J.v, sd: J.seed, x: +(sg.ax + sg.dx * J.h.u - off9(TILE.k)[0]).toFixed(2), z: +(sg.az + sg.dz * J.h.u - off9(TILE.k)[1]).toFixed(2), y: +J.h.y.toFixed(2), nx: +sg.nx.toFixed(3), nz: +sg.nz.toFixed(3), c: J.c || 'maroon'};
     G.push(J.rec);
     // no more than 14 in one part of town and 60 in all: the oldest weather away
     const here = G.filter(g => g.k === TILE.k);
@@ -379,6 +384,7 @@ function done(s) {
     while (G.length > 60) { G.shift(); old = 1; }
     if (old && !weather) { weather = 1; nag('That\u2019s a lot of paint. Your oldest here will fade.'); }
   }
+  if (J.sheets[0]) laid.set(J.rec, J.sheets[0]);
   if (last) up.push({s: sg, u: J.h.u, y: J.h.y, w: J.plan.w, h: J.plan.h});
   if (last) { delete J.rec.st; const i = open.indexOf(J); if (i >= 0) open.splice(i, 1); } else J.rec.st = J.st;
   if (last) {
@@ -594,9 +600,9 @@ function tickCard(dt) {
 /* ---------- what you put up before, back on the walls ---------- */
 let tile = null, todo = [], rj = null, rT = 1, age = 0;
 function wallOf(g) {
-  let b = null;
-  for (const s of near(g.x, g.z)) {
-    const a = (g.x - s.ax) * s.dx + (g.z - s.az) * s.dz, o = (g.x - s.ax) * s.nx + (g.z - s.az) * s.nz;
+  let b = null; const f = off9(g.k), x = g.x + f[0], z = g.z + f[1];
+  for (const s of near(x, z)) {
+    const a = (x - s.ax) * s.dx + (z - s.az) * s.dz, o = (x - s.ax) * s.nx + (z - s.az) * s.nz;
     if (s.nx * g.nx + s.nz * g.nz < .9 || a < -.2 || a > s.L + .2 || Math.abs(o) > .5) continue;
     if (!b || Math.abs(o) < b.o) b = {s, u: a, o: Math.abs(o)};
   }
@@ -629,7 +635,7 @@ function send(p) { free(p); if (p.wet) { p.up = 0; if (p.bb[2] >= p.bb[0]) p.wid
 function heartsOver(j) {
   const o = [];
   for (const h of Array.isArray(SV.hearts) ? SV.hearts : []) {
-    if ((h.k || '0_0') !== TILE.k || h.boss || h.g || !Number.isFinite(h.x)) continue;
+    if (!held9(h.k) || h.boss || h.g || !Number.isFinite(h.x)) continue;
     const w = wallOf(h), z = h.sz || 1.5;
     if (!w || w.s !== j.h.s || Math.abs(w.u - j.h.u) > (j.plan.w + z) / 2 || Math.abs(h.y - j.h.y) > (j.plan.h + z) / 2) continue;
     if (h.d && h.d.p) {
@@ -651,19 +657,27 @@ function layHeart(j, [u, y, sg, a]) {
 // when one has been won back from whoever covered it. Their line in the save is the list
 let oT = 0;
 function owed() {
-  const l = yours().filter(h => (h.k || '0_0') === tile && Number.isFinite(h.x));
+  const l = yours().filter(h => held9(h.k) && Number.isFinite(h.x));
   for (const [h, p] of shown) if (!l.includes(h) || !P.patches.includes(p)) shown.delete(h);
   for (let i = up.length - 1; i >= 0; i--) if (up[i].p && (up[i].p.team !== 'hearts' || !P.patches.includes(up[i].p))) up.splice(i, 1);
   for (let i = todo.length - 1; i >= 0; i--) if (todo[i].h && !l.includes(todo[i].h)) todo.splice(i, 1);
   for (const h of l) if (!shown.has(h) && !todo.some(g => g.h === h)) {
-    if (byId(h.g.kd)) { todo.push({kd: h.g.kd, v: h.g.v, sd: h.g.sd, c: h.g.c, o: h.g.o, size: h.g.z, hd: h.g.hd, x: h.x, z: h.z, y: h.y, nx: h.nx, nz: h.nz, h}); continue; }
+    if (byId(h.g.kd)) { todo.push({kd: h.g.kd, v: h.g.v, sd: h.g.sd, c: h.g.c, o: h.g.o, size: h.g.z, hd: h.g.hd, k: h.k || '0_0', x: h.x, z: h.z, y: h.y, nx: h.nx, nz: h.nz, h}); continue; }
     const w = wallOf(h); if (w) { const p = P.wholeHeart({s: w.s, u: w.u, y: h.y}, h.sz || 1.3, undefined, h.e); p.settle(); shown.set(h, p); }      // its module did not come: a plain one, rather than a bare wall
   }
 }
-const near9 = q => (q.x - PL.x) ** 2 + (q.z - PL.z) ** 2;
+const near9 = q => { const f = off9(q.k); return (q.x + f[0] - PL.x) ** 2 + (q.z + f[1] - PL.z) ** 2; };
+// a street that was let go took its paint with it. What is in your list of works goes back on when the street comes again; a half done one too
+const laid = new Map(), nowhere = new WeakSet();   // nowhere: no room for it on its wall today, so it is not asked again
+function regone() {
+  for (const [g, p] of laid) if (!P.patches.includes(p)) laid.delete(g);
+  for (let i = open.length - 1; i >= 0; i--) if (!open[i].sheets.some(p => P.patches.includes(p))) open.splice(i, 1);
+  for (const g of graf()) if (held9(g.k) && !laid.has(g) && !nowhere.has(g) && !todo.includes(g) && !(rj && rj.rec === g) && !open.some(j => j.rec === g) && near9(g) < 6400 && wallOf(g)) todo.push(g);
+}
 function tickBack(dt, ms = Math.min(4, dt * 240)) {
-  if (tile !== TILE.k) { tile = TILE.k; todo = graf().filter(g => g.k === tile); open.length = up.length = theirs.length = 0; rj = null; rT = age = 0; next = null; shown.clear(); oT = 0; }
-  if (!rj && all && (oT -= dt) <= 0) { oT = .6; owed(); }
+  if (AHEAD && tile) tile = TILE.k;                // the same page, another name: all that is up stays up
+  if (tile !== TILE.k) { tile = TILE.k; todo = AHEAD ? [] : graf().filter(g => g.k === tile); laid.clear(); open.length = up.length = theirs.length = 0; rj = null; rT = age = 0; next = null; shown.clear(); oT = 0; }
+  if (!rj && all && (oT -= dt) <= 0) { oT = .6; owed(); if (AHEAD) regone(); }
   if (!todo.length && !theirs.length && !rj) return;
   if (PL.on || PL.was || X.sten) { for (const j of rj ? [rj, ...theirs] : theirs) for (const p of j.sheets) { free(p); p.m.visible = true; } return; }    // never while you are painting
   // four thousandths of a second a frame at 60 a second, two at 120; half as much again for one you are standing at, but not on a phone
@@ -675,7 +689,7 @@ function tickBack(dt, ms = Math.min(4, dt * 240)) {
   if (!rj) {
     if ((rT -= dt) > 0) return; rT = age < 10 ? .05 : .5;
     let g = null, bd = 6400;                       // the nearest first, those behind you after those in front
-    for (const q of todo) { const e = near9(q), d = (q.x - PL.x) * Math.sin(PL.yaw) + (q.z - PL.z) * Math.cos(PL.yaw) > 3 ? e * .4 + 3800 : e; if (e < 6400 && d < bd && byId(q.kd)) { bd = d; g = q; } }
+    for (const q of todo) { const e = near9(q), d = (q.x + off9(q.k)[0] - PL.x) * Math.sin(PL.yaw) + (q.z + off9(q.k)[1] - PL.z) * Math.cos(PL.yaw) > 3 ? e * .4 + 3800 : e; if (e < 6400 && d < bd && byId(q.kd)) { bd = d; g = q; } }
     if (!g && theirs.length) {                     // yours first, then theirs
       const j = theirs.shift(); j.sheets = j.sheets.filter(p => P.patches.includes(p)); if (!j.sheets.length) return;
       j.plan = makePlan(j.kind, j.v, j.seed, j.team); j.cols = j.plan.cols; j.upto = j.plan.stages.length; j.more = 1; rj = j;
@@ -684,7 +698,7 @@ function tickBack(dt, ms = Math.min(4, dt * 240)) {
     if (!g || !g.h && !makeRoom()) return;
     todo.splice(todo.indexOf(g), 1);
     const k = byId(g.kd), w = wallOf(g);
-    if (!w || !k.plan) return;
+    if (!w || !k.plan) { if (!g.h && w) nowhere.add(g); return; }
     const plan = makePlan(k, g.v | 0, g.sd | 0, null, g.c || 'maroon', 1, g.size || 1, g.o || '');
     // one put up behind a pier or bins, before that was refused, has lost a letter and says something else: it goes back further along the wall, at the nearest
     // place where the whole word can be read. No such place on that wall: it is left off it (the save keeps it)
@@ -697,8 +711,8 @@ function tickBack(dt, ms = Math.min(4, dt * 240)) {
         h.y += ground(h) - gr; r = room(h, plan.w, plan.h, k.where, ground(h));
         if (r && k.fits && !k.fits(r, plan.w)) r = null;
       }
-      if (!r) return;
-      w.u = r.u; g.y = +r.y.toFixed(2); g.x = +(w.s.ax + w.s.dx * r.u).toFixed(2); g.z = +(w.s.az + w.s.dz * r.u).toFixed(2);
+      if (!r) { nowhere.add(g); return; }
+      w.u = r.u; g.y = +r.y.toFixed(2); g.x = +(w.s.ax + w.s.dx * r.u - off9(g.k)[0]).toFixed(2); g.z = +(w.s.az + w.s.dz * r.u - off9(g.k)[1]).toFixed(2);
     }
     rj = {kind: k, h: {s: w.s, u: w.u, y: g.y}, plan, sheets: [], cols: plan.cols, v: g.v | 0, seed: g.sd | 0, st: 0, rec: g, heart: g.h, c: g.c, i: 0, off: proud(w.s, w.u, g.y), left: null, more: 1, upto: g.st === undefined ? plan.stages.length : Math.min(plan.stages.length, g.st)};
     return;                                        // planning was this frame's share
@@ -707,7 +721,7 @@ function tickBack(dt, ms = Math.min(4, dt * 240)) {
     const l = layout(rj.h.s, rj.h.u, rj.h.y, rj.plan.w, rj.plan.h, 1);
     for (const p of l) if (!p.used && !p.dr.length) p.m.visible = false;
     rj.sheets = l; rj.more = l.more;
-    if (!l.length) rj = null;
+    if (!l.length) { nowhere.add(rj.rec); rj = null; }
     return;
   }
   for (const p of rj.sheets) hold(p);
@@ -723,9 +737,9 @@ function tickBack(dt, ms = Math.min(4, dt * 240)) {
       for (const p of rj.sheets) { if (p.tick === still) send(p); p.m.visible = true; }
       if (rj.team) { for (const p of rj.sheets) sign(p, rj); rj = null; rT = .1; return; }
       if (rj.heart) {
-        const h = rj.heart, {w, h: hh} = rj.plan, p = P.patches.find(q => q.art === h.g) || h.st && X.claims[h.st] || rj.sheets[0];
-        if (p.team === 'hearts') { asHeart(p, {...stand(rj.h, w, hh), g: h.g}); shown.set(h, p); up.push({...rj.h, w, h: hh, p}); }
-      } else if (rj.st < rj.plan.stages.length) open.push(rj); else up.push({...rj.h, w: rj.plan.w, h: rj.plan.h});
+        const h = rj.heart, {w, h: hh} = rj.plan, p = P.patches.find(q => q.art === h.g) || h.st && X.claims[h.st] && !X.claims[h.st].ghost && X.claims[h.st] || rj.sheets[0];
+        if (p.team === 'hearts') { asHeart(p, {...stand(rj.h, w, hh), g: h.g}); if (h.st && X.claims[h.st] && X.claims[h.st].ghost && h.k === TILE.k) X.claims[h.st] = p; shown.set(h, p); up.push({...rj.h, w, h: hh, p}); }
+      } else { laid.set(rj.rec, rj.sheets[0]); if (rj.st < rj.plan.stages.length) open.push(rj); else up.push({...rj.h, w: rj.plan.w, h: rj.plan.h}); }
       rj = null; rT = .1; return;
     }
     if (rj.kind.whole) { if (!rj.kind.whole(rj)) rj.st = rj.upto; continue; }
@@ -759,7 +773,7 @@ export function rival(h, team, id, v = 0, seed = 1) {
 const marks = [], seen9 = new WeakSet();
 let mk = null, mT = 0, pool = null;             // pool: the last one's working arrays, used again for the next (14 MB: new ones each time would be felt)
 // one the player covered on another day: turf.js puts the heart back on it
-const covered = p => { const l = SV.best && SV.best.tg && SV.best.tg[TILE.k]; if (l) for (let i = 0; i < l.length; i += 2) if (Math.abs(l[i] - p.px) < 3 && Math.abs(l[i + 1] - p.pz) < 3) return true; return false; };
+const covered = p => { const T9 = SV.best && SV.best.tg || {}; for (const k in T9) { if (!held9(k)) continue; const l = T9[k], f = off9(k); for (let i = 0; i < l.length; i += 2) if (Math.abs(l[i] + f[0] - p.px) < 3 && Math.abs(l[i + 1] + f[1] - p.pz) < 3) return true; } return false; };
 const theirsStill = p => P.patches.includes(p) && p.team !== 'hearts' && p.last !== 'hearts';
 function tickMarks(dt) {
   if (!mk) {
