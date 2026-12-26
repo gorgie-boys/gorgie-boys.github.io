@@ -39,7 +39,7 @@ function up(o){for(const s of near(o.x,o.z)){const u=(o.x-s.ax)*s.dx+(o.z-s.az)*
 // all that are near, at once: behind the loading sheet, where nobody waits on a picture
 export function start(){for(let i=0;i<4;i++)for(let j=0;j<3;j++)sow(square((CX[i]+CX[i+1])/2,(CZ[j]+CZ[j+1])/2),T.k);for(const o of SPOTS)if(Math.hypot(o.x-PL.x,o.z-PL.z)<OUT&&!over(o)){const g=up(o);if(g)while(!g.next().done);}P.newStroke()}
 let wait=0,now=null,lx=0,lz=0,free=0;
-if(AHEAD)ticks.push(function tags(dt){if(now){const r=now.g.next();if(r.done||!P.patches.includes(r.value))now=null;return}if((wait-=dt)>0)return;wait=.4;if(W.room||PL.on||PL.was||X.sten)return;
+if(AHEAD)ticks.push(function tags(dt){if(now){const r=now.g.next();if(r.done)now=null;return}if((wait-=dt)>0)return;wait=.4;if(W.room||PL.on||PL.was||X.sten)return;
   for(const[id,p]of plots)if(!SOWN.has(id)){sow({id,x0:p.x0,x1:p.x1,z0:p.z0,z1:p.z1},p.k);return}
   // set down somewhere else, by a cab or after a doing: what stands there may go up in plain sight
   if(Math.hypot(PL.x-lx,PL.z-lz)>60)free=X.t+4;lx=PL.x;lz=PL.z;let b=null,d=OUT;for(const o of SPOTS){const e=Math.hypot(o.x-PL.x,o.z-PL.z);if(e>=d||e<16||(o.t||0)>X.t)continue;
