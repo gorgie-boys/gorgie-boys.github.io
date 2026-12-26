@@ -28,16 +28,16 @@ const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),sm=k=>{k=cl(k,0,1);return k*k*(3
 // after it has gone down in one
 // (behind each bar there is somebody else: Gorgie talks to you, the Mile has said it all to six coach parties since breakfast, George Street calls you sir, and Leith would like you to finish that)
 const SAY={
-  any:['You were thirsty.','Same again? No? See you, pal.','Mind that step on yer way oot. Everybody goes doon that step.','Is that paint? Dinnae touch anything, eh?','Dinnae tell me the score! I\u2019m taping it!','I\u2019ll take that glass off you.','You no wanting crisps wi\u2019 that?','That\u2019s you. Cheers, son.'],
+  any:['You were thirsty.','Same again? No? See you after.','Mind that step on yer way oot. Everybody goes doon that step.','Is that paint? Dinnae touch anything, eh?','Dinnae tell me the score! I\u2019m taping it!','I\u2019ll take that glass off you.','You no wanting crisps wi\u2019 that?','That\u2019s you. Cheers, son.'],
   gorgie:['C\u2019mon the Hearts, eh? C\u2019mon, though!','Are you the boy that\u2019s doing the hearts? Naw, dinnae tell me. Aye, but is it?','Ma dad drank in here before every home game for forty year. That was his stool. Dinnae sit on it.','You\u2019ll be going to the game? I\u2019m stuck in here. Tell us the score, eh?','That heart up by the bookie\u2019s, is that yours? The wife loves that.'],
   dalry:['You can hear Tynecastle fae the door when they score. It\u2019s awfy quiet the now.','Are you walking up? It\u2019s ten minutes. Fifteen wi\u2019 a pie.'],
-  mile:['Hiya, are you after the castle? Oh, you\u2019re local. Sorry, pal, I say it to everybody.','That\u2019s seven pound. I ken. I ken! I dinnae set the prices.','No tartan ones, no haggis ones, and the toilet\u2019s for customers. That\u2019s not for you, that\u2019s just what I say.'],
+  mile:['Hiya, are you after the castle? Oh, you\u2019re local. Sorry, I say it to everybody.','That\u2019s seven pound. I ken. I ken! I dinnae set the prices.','No tartan ones, no haggis ones, and the toilet\u2019s for customers. That\u2019s not for you, that\u2019s just what I say.'],
   old:['Watch yourself on that close going down, it\u2019s murder when it\u2019s wet.','See the ghost tour comes past at eight? If you hear screaming, that\u2019s Gavin.'],
   grass:['They used to hang folk right oot the front there. And now it\u2019s stag dos. I\u2019d rather have the hanging.','Are you wi\u2019 the stag party? Naw? Oh, thank goodness.'],
   george:['Was everything all right with that for you, sir?','That was a barrel-aged one, that. Did you get the vanilla?','We do ask people to use the other door. In a scarf.'],
   rose:['You doing the whole street? How many\u2019s that you\u2019re on? You\u2019re awfy steady.','Naebody\u2019s ever done the full street. Well, Colin did. We dinnae see Colin now.'],
   new:['We don\u2019t get many of those in. Scarves, I mean. It\u2019s rather nice.','Lovely. And will you be eating with us?'],
-  walk:['Long way from home in that scarf, pal.','I\u2019m no bothered what you are, me. But him in the corner is, so drink up.'],
+  walk:['You\u2019re a long way from home in that scarf, likes.','I\u2019m no bothered what you are, me. But him in the corner is, so drink up.'],
   leith:['Is that a Hearts scarf? In here? Fair play, likes.','You lost?','Finish that and nash, eh, the boys\u2019ll be in at five.'],
   er:['Right. One. And tuck that scarf in.','See if anybody asks, you\u2019re ma cousin fae Fife.','You look terrible. Get that doon you and get away home, son.'],
   toll:['Are you for the theatre? You\u2019ve got paint on yer theatre clothes.','It\u2019s quiet till the theatre comes oot. Then it\u2019s bedlam, and they all want a gin.']};
@@ -61,13 +61,13 @@ const NAMED=[[/^Tynecastle Arms/,'That\u2019s the nearest pub to the pitch, this
   [/^Brass Monkey/,'There\u2019s beds through the back. Well, cushions. You can lie doon if you want.'],
   [/Caley Sample Room/,'It\u2019s called after the brewery up the road, the Caley. It\u2019s shut now. Dinnae get me started.'],
   [/Golden Rule/,'There\u2019s one rule in here, and naebody can mind what it is.'],
-  [/^Bow Bar/,'There\u2019s hundreds of whiskies up there, pal, and you\u2019ve had a pint. Naw, it\u2019s fine. It\u2019s fine.'],
+  [/^Bow Bar/,'There\u2019s hundreds of whiskies up there, and you\u2019ve had a pint. Naw, it\u2019s fine. It\u2019s fine.'],
   [/Jolly Judge/,'You found us! Naebody finds us. How did you find us?'],
   [/Halfway House/,'It\u2019s the wee-est pub in Edinburgh, this. If you breathe in I can get by you.'],
   [/^Stratfords/,'Have you been painting? Our toilet needs painting. I\u2019m only saying.']];
-const NO=['No in here, son. Come on.','Is that a Hearts scarf? Naw. Naw, naw, naw. Oot.','We\u2019re full. I ken it\u2019s empty. We\u2019re full.','I\u2019m no being funny, pal, but have you seen what street you\u2019re on?'],
-  SKINT=['You\u2019ve nae money? Here, have some water. Sit doon a minute.','It\u2019s on the hoose. It\u2019s water, but it\u2019s on the hoose.','I cannae gie you a pint, pal, but the tap\u2019s free.'],
-  LAST=['That\u2019s three you\u2019ve had, and I\u2019ve only been on ten minutes. Get some air, eh?','That\u2019s you done, pal. Go and have a walk and a chip.'],
+const NO=['No in here, son. Come on.','Is that a Hearts scarf? Naw. Naw, naw, naw. Oot.','We\u2019re full. I ken it\u2019s empty. We\u2019re full.','I\u2019m no being funny, but have you seen what street you\u2019re on?'],
+  SKINT=['You\u2019ve nae money? Here, have some water. Sit doon a minute.','It\u2019s on the hoose. It\u2019s water, but it\u2019s on the hoose.','I cannae gie you a pint, but the tap\u2019s free.'],
+  LAST=['That\u2019s three you\u2019ve had, and I\u2019ve only been on ten minutes. Get some air, eh?','That\u2019s you done, big man. Go and have a walk and a chip.'],
   OFF=['What did I say? Go for a walk.','Naw, look at you, you\u2019re swaying. Ten minutes and a roll, then come back.'],
   FIGHT=['Who\u2019s that at yer back? Naw. Sort that oot first.','Naw, naw, no fighting in here, I\u2019ve just done the floor!'],
   SOON=['You were just in! Gie it five minutes.','Again? I\u2019ve no even washed that one yet.'];

@@ -317,7 +317,7 @@ SD.kind('sweep',{
   end(J){lawOff();if(J.put&&PL.mode==='fists')PL.mode='can'},
   words:{
     cue0:['It\u2019s Deek. The polis are going doon your street lifting anybody wi\u2019 paint on their hands.',
-      'I\u2019m fine, I\u2019m in ma mum\u2019s. But you want to get oot of sight, pal.'],
+      'I\u2019m fine, I\u2019m in ma mum\u2019s. But you want to get oot of sight.'],
     cue1:['Deek here. There\u2019s two polis coming round your corner. One\u2019s Brian, and Brian\u2019s fine, Brian bought a print off me.',
       'I dinnae ken the other one, though. So hide, eh.'],
     round:['Try round there.','He\u2019ll no have gone far.','Check the closes.'],

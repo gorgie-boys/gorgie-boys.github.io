@@ -121,7 +121,7 @@ let gavOut=null;                                 // Gav stands still for his las
 SD.kind('mate',{
   form:'event',who:'sd_gav',title:'A mate in bother',pay:9,
   words:{
-    cue0:['Hoi! Maroon! A wee hand here?','Pal! Pal! There\u2019s three of them and there\u2019s only me, and I\u2019ve done nothing, I swear!'],
+    cue0:['Hoi! Maroon! A wee hand here?','Here! Here! There\u2019s three of them and there\u2019s only me, and I\u2019ve done nothing, I swear!'],
     cue1:['Is that you? It\u2019s me! Behind the big ones!','All I did was tell them the score, and they\u2019ve went pure radge!'],
     here:['That\u2019s him, that\u2019s ma pal, and he\u2019s a total radge, so watch it!','See? See? I said he was coming!','Tell them! Tell them what I said!'],
     wait:['Any time ye like, pal!','Take your time, I\u2019m fine! Actually, dinnae take your time!','That was ma good jaiket!'],
@@ -215,7 +215,7 @@ function route(d,s,rnd){
 SD.kind('escort',{
   form:'stand',who:'sd_scarf',title:'Three for a tenner',pay:10,way:1,
   words:{
-    offer0:['Scarves, three for a tenner, scarves! You\u2019ve got a big pair of shoulders on you. Chum me along the road?','They nash oot the side streets, grab a scarf, and that\u2019s them. Nae money. Nae manners.','I got as far as the lights last week. The week before, I didnae even get to the lights.'],
+    offer0:['Scarves, three for a tenner, scarves! You\u2019ve got a big pair of shoulders on you. Gonnae chum me along the road?','They nash oot the side streets, grab a scarf, and that\u2019s them. Nae money. Nae manners.','I got as far as the lights last week. The week before, I didnae even get to the lights.'],
     offer1:['I\u2019ve ten scarves here and the one pair of hands, so, ken, do the sums.','I\u2019ve been robbed that many times I ken them by name. That\u2019s Kevin. That\u2019s Kevin\u2019s brother.','You dinnae need to say anything. Just stand there looking like that.'],
     wait:['Hold on, hold on! These weigh a ton!','Wait for the merchandise!','Where are you going? Where\u2019s he going?'],
     walk:['That\u2019s sixty per cent acrylic, that. I dinnae ken what the rest of it is.','Naebody ever buys one. Do you want one? Naw, see, naebody does.','I had eleven once. Eleven! Some day, that was.','They go wi\u2019 anything, these. Well. They go wi\u2019 maroon.',

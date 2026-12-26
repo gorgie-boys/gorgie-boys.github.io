@@ -75,13 +75,13 @@ export function list(){const l=ACTS.map((a,i)=>({t:typeof a==='string'?a:a[0]||a
 /* ---------- what there is to beat ---------- */
 // The seconds it took, or, where you stand guard, how much of the wall was left. The scarves and the Walk have kept theirs from the start (missions.js); the rest are in SV.best.job
 const RACE=/^(scarves|walk)$/,TIMED=/^(thief|big|rugby|tram|sanctuary|randolph|every|hibs|climb|celtic)$/,WALL={guard:18,derby:16};
-const bests=()=>{const b=SV.best||(SV.best={});return b.job||(b.job={})},best=j=>RACE.test(j.id)?SV.best&&SV.best[j.id]||undefined:SV.best&&SV.best.job?SV.best.job[j.id]:undefined;
+const bests=()=>{const b=SV.best||(SV.best={});return b.job||(b.job={})},/* a job that is not the job it was starts a new sheet, under a name of its own: nobody can beat a time that was set at something shorter. The old one stays in the save */k9=id=>/^(thief|guard|big|tram|every|hibs|climb|celtic)$/.test(id)?id+'_2':id,best=j=>RACE.test(j.id)?SV.best&&SV.best[j.id]||undefined:SV.best&&SV.best.job?SV.best.job[k9(j.id)]:undefined;
 const span=s=>{s=Math.round(s*10)/10;return s<60?`${s.toFixed(1)} s`:`${Math.floor(s/60)}:${(s%60).toFixed(1).padStart(4,'0')}`};
 const figure=(j,v)=>v===undefined?'':WALL[j.id]?`Wall ${v}%`:span(v);
 // how this go went, or nothing: one that was picked up half way through a boss is no time to boast about
 const went=J=>{const k=J.g.id;return J.again>1?undefined:RACE.test(k)?J.full===undefined?undefined:+(J.full-J.time).toFixed(1):TIMED.test(k)?+(J.el||0).toFixed(1):WALL[k]?Math.round(100*(1-cl((J.dmg||0)/WALL[k],0,1))):undefined};
 // written down, and in words for the end card: the new one with the old one beside it
-function tell(J){const j=J.g,v=went(J),w=J.was;if(v===undefined)return'';const wall=!!WALL[j.id],up=w===undefined||(wall?v>w:v<w);if(up&&!RACE.test(j.id))bests()[j.id]=v;return w===undefined?`${figure(j,v)}. `:up?`${figure(j,v)}, your best. It was ${figure(j,w)}. `:`${figure(j,v)}. Your best is ${figure(j,w)}. `}
+function tell(J){const j=J.g,v=went(J),w=J.was;if(v===undefined)return'';const wall=!!WALL[j.id],up=w===undefined||(wall?v>w:v<w);if(up&&!RACE.test(j.id))bests()[k9(j.id)]=v;return w===undefined?`${figure(j,v)}. `:up?`${figure(j,v)}, your best. It was ${figure(j,w)}. `:`${figure(j,v)}. Your best is ${figure(j,w)}. `}
 /* ---------- from the page of jobs: go again, show me ---------- */
 // the side jobs answer for themselves (side.js fills this in)
 export const SIDE9={list:()=>[],go:()=>''};
