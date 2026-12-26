@@ -1,5 +1,5 @@
 // Every picture once, in the size this machine can use. Unpacked away from the main thread, handed to the graphics chip, then let go.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 const Q=new URLSearchParams(location.search);
 // the light build: phones and tablets, or anything that asks for it
 export const LITE=Q.has('lite')||!Q.has('full')&&!!(window.LD&&(LD.phone||LD.lite));
@@ -14,10 +14,12 @@ export const read=async(u,n=0)=>{try{const r=await fetch(u);if(!r.ok){const e=ne
 // a picture, ready for the chip: upside down when flip is set, because these cannot be turned over on the way in
 export const bitmap=async(u,flip=1,pm=0,o)=>{if(old)return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u instanceof Blob?URL.createObjectURL(u):u});return createImageBitmap(u instanceof Blob?u:await(await read(u)).blob(),{imageOrientation:flip?'flipY':'none',premultiplyAlpha:pm?'premultiply':'none',colorSpaceConversion:'none',...o})};
 export function load(u,{srgb=0,flip=1,pm=0,an=4,wrap=1,then,name=u}={}){const t=new THREE.Texture();t.name=name;t.flipY=old&&!!flip;t.premultiplyAlpha=old&&!!pm;t.anisotropy=an;if(wrap)t.wrapS=t.wrapT=THREE.RepeatWrapping;if(srgb)t.colorSpace=THREE.SRGBColorSpace;
+  // a worker that only makes shapes wants no pictures: the page has them
+  if(globalThis.NOPIX){t.src9={u,o:{srgb,flip,pm,an,wrap,name}};t.ready=Promise.resolve();return t}
   DM.itemStart(name);t.ready=bitmap(u,flip,pm).then(im=>{t.image=im;t.needsUpdate=true;if(then)then(t,im);t.onUpdate=()=>{t.onUpdate=null;if(im.close){t.image={width:im.width,height:im.height};im.close()}}},()=>{lost.push(name);DM.itemError(name)}).finally(()=>DM.itemEnd(name));return t}
 // by name: x_c is a colour, x_n bumps, x_r roughness and dirt
 const END=n=>/_n$/.test(n)?'.jpg':'.webp';
-export const pic=(n,o={})=>{const srgb=o.srgb??/_c$/.test(n),k=n+(srgb?'|c':'')+(o.flip===0?'|f':'')+(o.wrap===0?'|w':'');let t=made.get(k);if(!t)made.set(k,t=load(DIR+n+END(n),{an:srgb?8:2,...o,srgb}));return t};
+export const pic=(n,o={})=>{const srgb=o.srgb??/_c$/.test(n),k=n+(srgb?'|c':'')+(o.flip===0?'|f':'')+(o.wrap===0?'|w':'');let t=made.get(k);if(!t){made.set(k,t=load(DIR+n+END(n),{an:srgb?8:2,...o,srgb}));if(t.src9)t.src9={n,o:{srgb:o.srgb,flip:o.flip,wrap:o.wrap,an:o.an}}}return t};
 // a packed shape, unpacked: points and picture places were 16-bit, directions 8-bit
 export function shape(b,at,o){const g=new THREE.BufferGeometry(),p=new Float32Array(o.n*3),u=new Float32Array(o.n*2),P=new Uint16Array(b,at+o.p,o.n*3),Q2=new Uint16Array(b,at+o.u,o.n*2),N=new Int8Array(b,at+o.q,o.n*4),q=new Int8Array(o.n*4);
   for(let i=0;i<o.n;i++){for(let r=0;r<3;r++){p[i*3+r]=o.l[r]+P[i*3+r]/65535*o.s[r];q[i*4+r]=N[i*4+r]}u[i*2]=o.ul[0]+Q2[i*2]/65535*o.us[0];u[i*2+1]=o.ul[1]+Q2[i*2+1]/65535*o.us[1]}

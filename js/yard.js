@@ -1,6 +1,6 @@
 // Back greens: garden walls, fences, hedges and the grass that stands up around your feet.
 import {T as TILE} from './tile.js';
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {dress,U} from './render.js';
 import {W,H,cell,rng,mb,inst,MAT as M} from './world.js';
 import {LITE} from './pix.js';
@@ -36,6 +36,8 @@ export function blades(scene){const N=LITE?8000:24000,S=LITE?16:24,F0=S/2-(LITE?
     g.instanceCount=n;k.visible=n>0;at.clearUpdateRanges();at.addUpdateRange(0,n*4);at.needsUpdate=n>0};
   const look=p=>{lx=p.x;lz=p.z;gy=p.y-H(p.x,p.z);let n=0;for(let i=0;i<N;i++){const a=all[i*4],b=all[i*4+1],x=a+S*Math.floor((p.x-a)/S+.5),z=b+S*Math.floor((p.z-b)/S+.5);if((x-p.x)**2+(z-p.z)**2>RR||!W.grassy(x,z))continue;const o=n*6;near[o]=x;near[o+1]=z;near[o+2]=a;near[o+3]=b;near[o+4]=all[i*4+2];near[o+5]=all[i*4+3];n++}nn=n;W.tufts=()=>({near:nn,drawn:g.instanceCount,at:near})}}
 const lows=new Map();
+// (the low walls and kerbs of a block that comes and goes: js/ahead.js. Each is written down in every square it touches)
+export const lowList=()=>[...new Set([...lows.values()].flat())],lowIn=s=>{const e=1;for(let i=Math.floor((Math.min(s[0],s[0]+s[2]*s[4])-e)/4);i<=Math.floor((Math.max(s[0],s[0]+s[2]*s[4])+e)/4);i++)for(let j=Math.floor((Math.min(s[1],s[1]+s[3]*s[4])-e)/4);j<=Math.floor((Math.max(s[1],s[1]+s[3]*s[4])+e)/4);j++){const k=i+','+j,l=lows.get(k);l?l.push(s):lows.set(k,[s])}},lowOut=f=>{for(const[k,l]of lows){const m=l.filter(s=>!f(s[0]+s[2]*s[4]/2,s[1]+s[3]*s[4]/2));if(m.length===l.length)continue;m.length?lows.set(k,m):lows.delete(k)}};
 export function bump(x,z){const a=lows.get(Math.floor(x/4)+','+Math.floor(z/4));if(!a)return 0;let b=0;for(const s of a){const t=Math.max(0,Math.min(s[4],(x-s[0])*s[2]+(z-s[1])*s[3])),d=Math.hypot(x-s[0]-s[2]*t,z-s[1]-s[3]*t);if(d<.75)b=Math.max(b,s[5]*(1-Math.max(0,d-.2)/.55))}return b}
 // Walls, railings and hedges. Whatever stands beside a street in the middle of town is iron on a stone kerb; boards are for back greens further out.
 export function bars(scene,map){const R=rng(61),hedge=[];W.railf=[];
@@ -45,7 +47,7 @@ export function bars(scene,map){const R=rng(61),hedge=[];W.railf=[];
   // the cope: weathered stone in lengths of nine tenths of a metre, with a joint between them
   {const m=M.cope=M.smooth.clone();m.defines={...M.smooth.defines};m.vertexColors=true;const k0=M.smooth.customProgramCacheKey?M.smooth.customProgramCacheKey():'smooth';m.customProgramCacheKey=()=>k0+'cope';m.onBeforeCompile=(q,r)=>{M.smooth.onBeforeCompile(q,r);q.fragmentShader=q.fragmentShader.replace('#include <lights_physical_fragment>','{float u=vMapUv.x*3./.9,f=fract(u),e=min(f,1.-f)*.9,fw=max(fwidth(u)*.9,.0004);diffuseColor.rgb*=.84+.30*fract(sin(floor(u)*12.9898)*4375.5);diffuseColor.rgb*=1.-.62*(1.-smoothstep(.003,.006+fw,e))*clamp(.012/fw,.0,1.);}\n#include <lights_physical_fragment>')}}
   const street=(x,z)=>{for(const r of[2,4,6])for(let k=0;k<8;k++)if(cell(x+Math.cos(k*.785)*r,z+Math.sin(k*.785)*r)===1)return true;return false};
-  for(const[bi,b]of(map.bars||[]).entries()){const l=b.l;const tone=[[.92,.86,.76],[.70,.69,.66],[.60,.58,.55]][Math.floor(R()*3)],wood=[[1.5,1.25,.95],[1.1,.95,.8],[.8,.95,.75]][Math.floor(R()*3)],town=Math.hypot(TILE.o[0]+l[0]-2588,TILE.o[1]+l[1]+1493)<1700,md=(l.length>>2)*2,col=b.k==='f'&&(R()<.45||town||street(l[0],l[1])||street((l[md]+l[md-2]||l[md]*2)/2,(l[md+1]+l[md-1]||l[md+1]*2)/2)),g0=(tone[0]+tone[1]+tone[2])/3,grey=[g0*.58,g0*.70,g0*.84];if(Math.hypot(TILE.o[0]+l[0]-3059,TILE.o[1]+l[1]+1771)<9)continue;
+  for(const[bi,b]of(map.bars||[]).entries()){const l=b.l;R.at(l[0],l[1]);const tone=[[.92,.86,.76],[.70,.69,.66],[.60,.58,.55]][Math.floor(R()*3)],wood=[[1.5,1.25,.95],[1.1,.95,.8],[.8,.95,.75]][Math.floor(R()*3)],town=Math.hypot(TILE.o[0]+l[0]-2588,TILE.o[1]+l[1]+1493)<1700,md=(l.length>>2)*2,col=b.k==='f'&&(R()<.45||town||street(l[0],l[1])||street((l[md]+l[md-2]||l[md]*2)/2,(l[md+1]+l[md-1]||l[md+1]*2)/2)),g0=(tone[0]+tone[1]+tone[2])/3,grey=[g0*.58,g0*.70,g0*.84];if(Math.hypot(TILE.o[0]+l[0]-3059,TILE.o[1]+l[1]+1771)<9)continue;
     for(let i=0;i<l.length-2;i+=2){const ax=l[i],az=l[i+1],L0=Math.hypot(l[i+2]-ax,l[i+3]-az);if(L0<.3)continue;const dx=(l[i+2]-ax)/L0,dz=(l[i+3]-az)/L0,n=Math.max(1,Math.round(L0/3)),L=L0/n,h=Math.min(1.7,b.h);
       // a wall of the map out over the river, in front of a bridge that has a parapet of its own: it would hang in the air and hide the arch
       const hang=W.lake&&(b.k==='w'||b.k==='r')&&(map.spans||[]).length?j=>{const x=ax+dx*L*(j+.5),z=az+dz*L*(j+.5);return map.spans.some(o=>o.spare(x,z,dx,dz))&&W.lake(x,z)!==null}:()=>false;

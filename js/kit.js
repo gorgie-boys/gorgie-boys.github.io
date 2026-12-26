@@ -1,8 +1,9 @@
 // Street furniture, each piece where the survey of the city says it stands: signals, zebra beacons, bus stops, pillar boxes, benches, bins, racks, statues.
 // Everything in one 110 m square of town is baked into a single mesh, so a busy corner costs one draw call.
+import {inBlock,BLOCK} from './strip.js';
 import {numbers} from './trips.js';
 import {halts,plates,REGS,shapes as haltKit} from './halt.js';
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {mergeGeometries} from '../vendor/jsm/utils/BufferGeometryUtils.js';
 import {dress,U} from './render.js';
 import {W,H,cell,rng,mb,drop} from './world.js';
@@ -100,7 +101,7 @@ function bake(scene,mat,list,far,sd,noShadow){const C=110,by={};for(const e of l
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,4,true));g.setAttribute('color',new THREE.BufferAttribute(Cc,4,true));g.setAttribute('uv',new THREE.BufferAttribute(Uu,2));g.setAttribute('ph',new THREE.BufferAttribute(A,1));if(X)g.setIndex(new THREE.BufferAttribute(X,1));g.computeBoundingSphere();if(LITE)drop(g,1);
     const m=new THREE.Mesh(g,mat);m.castShadow=!noShadow;m.receiveShadow=true;m.matrixAutoUpdate=false;if(!noShadow){m.userData.sh=true;m.userData.sd=sd}scene.add(m);W.lod.push([m,far])}}
 export function kit(scene,map){shapes();const R=rng(515),A=[],B=[],C=[],solid=(x,z,l,w,yaw=0)=>W.cars.push({x,z,ux:Math.cos(yaw),uz:-Math.sin(yaw),l,w});
-  const put=(g,x,z,yaw=0,s=1,ph=0,y)=>A.push([typeof g==='string'?KIT[g]:g,x,y??H(x,z),z,yaw,s,ph]),fine=(x,z)=>cell(x,z)===0;
+  const put=(g,x,z,yaw=0,s=1,ph=0,y)=>inBlock(x,z)&&A.push([typeof g==='string'?KIT[g]:g,x,y??H(x,z),z,yaw,s,ph]),fine=(x,z)=>cell(x,z)===0;
   // ---- tram stops first: nothing else may stand on them
   if((map.rails||[]).some(r=>r.k==='tram'))halts(scene,map,{A,B,C,solid,pic,reg,KIT,lens:haltKit({KIT,G,J,box,cyl})});
   // ---- traffic lights
@@ -128,7 +129,7 @@ export function kit(scene,map){shapes();const R=rng(515),A=[],B=[],C=[],solid=(x
     for(const[u,v,l]of[[0,1,a0],[1,0,b0],[0,-1,a0],[-1,0,b0]]){const d=v?b0:a0,R=(o,h,i)=>v?P(o*v,h,(d-i)*v):P((d-i)*u,h,-o*u);q(R(-l,-.2,0),R(l,-.2,0),R(l,t-e,0),R(-l,t-e,0),[u,0,v],l,.35);q(R(-l,t-e,0),R(l,t-e,0),R(l-e,t,e),R(-l+e,t,e),[u*.7,.7,v*.7],l,.03)}
     q(P(-a0+e,t,b0-e),P(a0-e,t,b0-e),P(a0-e,t,-b0+e),P(-a0+e,t,-b0+e),[0,1,0],.48,.28)};
   const room=(x,z,r)=>fine(x,z)&&fine(x+r,z)&&fine(x-r,z)&&fine(x,z+r)&&fine(x,z-r);
-  for(let[k,x,z,d,v]of map.fur){if(!fine(x,z))continue;const n=toRoad(x,z,22);
+  for(let[k,x,z,d,v]of map.fur){if(!fine(x,z))continue;R.at(x,z);const n=toRoad(x,z,22);
     // half a metre clear of the kerb, and a telephone cabinet with its back to the wall
     if(n&&k!==4&&k!==2&&k!==10&&n[2]<.65){x-=n[0]*(.65-n[2]);z-=n[1]*(.65-n[2])}if(k===8&&n&&n[2]<8){for(let q=.2;q<6;q+=.1)if(cell(x-n[0]*q,z-n[1]*q)===2){x-=n[0]*(q-.34);z-=n[1]*(q-.34);break}}
     if(k===4?!fine(x,z):!room(x,z,.3)||k===5&&!room(x,z,.55))continue;if(W.cars.some(c=>c.l<3&&Math.hypot(c.x-x,c.z-z)<.55))continue;const face=d>=0?Math.atan2(Math.sin(d*Math.PI/180),-Math.cos(d*Math.PI/180)):n?Math.atan2(n[0],n[1]):0,back=face+Math.PI;

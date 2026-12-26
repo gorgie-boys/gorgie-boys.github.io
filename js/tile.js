@@ -1,5 +1,5 @@
 // Edinburgh is stored in districts, each 910 by 670 metres of streets with a margin round it. This loads one and knows where the others are.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {read} from './pix.js';
 import {layer,lay} from './streetdata.js';
 import {decks} from './deck.js';
@@ -7,10 +7,13 @@ import {byHand} from './byhand.js';
 import {morePubs} from './pubdata.js';
 import {levels} from './water.js';
 export const CORE=[-425,485,-335,335];
+const CORE0=[...CORE];
 // a file two of us want while a district loads: the first keeps it for the second
 const KEPT=new Map();
 export async function gz(u){if(KEPT.has(u)){const b=KEPT.get(u);KEPT.delete(u);return b}const r=await read(u);const b=new Uint8Array(await r.arrayBuffer());if(b[0]!==0x1f||b[1]!==0x8b)return b.buffer;return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
 export let INDEX=null,T=null;
+// how far the district you are in lies from the one whose metres the page counts in: nothing, unless you rode out of that (js/ahead.js). What is written down in a save is in the district's own metres
+export const off=(k=T.k)=>INDEX&&INDEX[k]?[INDEX[k].o[0]-T.o[0],INDEX[k].o[1]-T.o[1]]:[0,0];
 const qs=new URLSearchParams(location.search);
 // which district this is: known straight away, before its streets have arrived
 export const where=(async()=>{INDEX=await(await read('data/t/index.json')).json();let k=qs.get('d');if(!k&&!qs.has('test'))try{k=JSON.parse(localStorage.getItem('gorgie-boys-1')).at.k}catch{}return INDEX[k]?k:'0_0'})();where.catch(()=>0);
@@ -39,6 +42,8 @@ function onRim(J,R,buf){if(!R.length)return;const[ox,oz]=J.o,b=J.b,H=heights(J),
   const two=v=>Math.round(v*100)/100;
   // where the file has the street right to within a metre it is left as it is
   for(const[q,e]of R){const{hi,lo,m}=corners(q,at);if(Math.abs(hi-q.y)<1&&Math.abs(lo-q.y0)<1)continue;q.y=two(hi);q.y0=two(lo);q.h=two(Math.max(2,e-(hi-m)))}}
+// a block that was cut out beforehand (js/strip.js) takes the place of the district's file
+export const stand=o=>(T=o,o.J);
 export async function loadTile(){const k=await where,st=layer(k,gz),hills=gz(HILLS).then(b=>(KEPT.set(HILLS,b),b)).catch(()=>null);
   const td=b=>JSON.parse(new TextDecoder().decode(b)),[J,land,L,mt,bays,ways,wl]=await Promise.all([gz(`data/t/${k}.json.gz`).then(td),gz(`data/t/${k}.land.gz`).then(td).catch(()=>({})),read('data/lines.json').then(r=>r.json()).catch(()=>null),read('data/trees.json').then(r=>r.json()).then(j=>j[k]?Uint8Array.from(atob(j[k]),c=>c.charCodeAt(0)):null).catch(()=>null),read(`data/t/${k}.bays`).then(r=>r.ok?r.arrayBuffer():null).then(b=>b&&new Int16Array(b)).catch(()=>null),gz('data/ways.gz').then(td).catch(()=>null),read('data/water.json').then(r=>r.json()).then(j=>j[k]).catch(()=>null)]);J.bays=bays;J.ways=nearWays(ways,J);for(const i in land)if(J.B[i]&&J.B[i].k!=='stand')J.B[i].L=land[i];if(J.trees)J.trees.forEach((t,i)=>{t[3]=!mt||i>>3>=mt.length?1:mt[i>>3]>>(i&7)&1});T={k,o:J.o,name:INDEX[k].n,J,L};
   const pair=(v,s)=>{const o=new Float32Array(v.length);let a=0,b=0;for(let i=0;i<v.length;i+=2){a+=v[i];b+=v[i+1];o[i]=a/s;o[i+1]=b/s}return o};
@@ -64,7 +69,10 @@ export function rasters(J){const[x0,x1,z0,z1]=J.b,w=x1-x0,h=z1-z0,cv=()=>{const 
   {const sum=f=>{const a=new Float64Array((w+1)*(h+1));for(let j=0;j<h;j++){let c=0;for(let i=0;i<w;i++){c+=f(j*w+i);a[(j+1)*(w+1)+i+1]=a[j*(w+1)+i+1]+c}}return(i,j,k)=>{const x0=Math.max(0,i-k),x1=Math.min(w,i+k+1),y0=Math.max(0,j-k),y1=Math.min(h,j+k+1);return(a[y1*(w+1)+x1]-a[y0*(w+1)+x1]-a[y1*(w+1)+x0]+a[y0*(w+1)+x0])/((x1-x0)*(y1-y0))}},G=sum(i=>l[i*4+3]>127?1:0),D=sum(i=>d[i]===1?1:0);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const o=j*w+i;g[o*4+2]=D(i,j,4)<.01&&G(i,j,6)>.24&&!(sl&&sl[o*4+3]>90)?255:0}}
   const t=new THREE.DataTexture(g,w,h,THREE.RGBAFormat);t.unpackAlignment=1;t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;return{d,w,h,green:t,wet}}
 /* ---------- the way from one district to the next ---------- */
-const inside=(o,x,z)=>Math.min(x-o[0]-CORE[0],o[0]+CORE[1]-x,z-o[1]-CORE[2],o[1]+CORE[3]-z);
+const inside=(o,x,z)=>Math.min(x-o[0]-CORE0[0],o[0]+CORE0[1]-x,z-o[1]-CORE0[2],o[1]+CORE0[3]-z);
 // the district that shows a place best: whichever has it furthest from an edge
 export function best(x,z,not){let b=[-2,null];for(const k in INDEX){if(k===not)continue;const q=inside(INDEX[k].o,x,z),s=INDEX[k].s,m=q+(s?60:0);if(q>(s?4:-1.5)&&m>b[0])b=[m,k]}return b[1]}
+// whose file a block of streets is made from (?ahead; the box in the city's metres): the district round its middle, one of the four with a file of its own before the others, as long as the block
+// lies wholly on the ground of that file
+export function fileFor(x0,x1,z0,z1){let b=0,m=-1e9;const x=(x0+x1)/2,z=(z0+z1)/2;for(const k in INDEX){const o=INDEX[k].o;if(x0<o[0]+CORE0[0]-180||x1>o[0]+CORE0[1]+180||z0<o[1]+CORE0[2]-180||z1>o[1]+CORE0[3]+180)continue;const q=Math.min(x-o[0]-CORE0[0],o[0]+CORE0[1]-x,z-o[1]-CORE0[2],o[1]+CORE0[3]-z),s=INDEX[k].s&&q>4?q+600:q;if(s>m){m=s;b=k}}return b||null}
 export function go(k,x,z,yaw,extra={}){try{sessionStorage.setItem('gb-at',JSON.stringify({k,x:x-INDEX[k].o[0],z:z-INDEX[k].o[1],yaw,...extra}))}catch{}const u=new URL(location.href);u.searchParams.set('d',k);if(window.LD)LD.leaving=1;location.replace(u)}

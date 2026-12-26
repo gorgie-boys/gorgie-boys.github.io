@@ -2,6 +2,8 @@
 // is standing on them; how they join round corners and over the mouths of side streets; and where the crossings are.
 import {W,H,cell,pushOut,near} from './world.js';
 import {sigState} from './kit.js';
+import {AHEAD} from './strip.js';
+import {square,home} from './plots.js';
 import {U} from './render.js';
 const R=Math.random,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),STEP=2.4,q={x:0,z:0};
 export const strips=[],cross=[],clock={t:0};let ends=[],todo=[],xs=[],job=null,used=new Map();
@@ -10,11 +12,21 @@ const DEN={primary:13,trunk:13,secondary:10,tertiary:8,pedestrian:12,unclassifie
 const free=(x,z,r)=>{if(cell(x,z)!==0||W.lawnAt&&W.lawnAt(x,z))return false;q.x=x;q.z=z;pushOut(q,r);return Math.abs(q.x-x)+Math.abs(q.z-z)<.03};
 // does a short step go through a wall or a fence?
 const thru=(ax,az,bx,bz)=>{for(const s of near(bx,bz)){const p=(ax-s.ax)*s.nx+(az-s.az)*s.nz,r=(bx-s.ax)*s.nx+(bz-s.az)*s.nz;if(p*r>0)continue;const u=(bx-s.ax)*s.dx+(bz-s.az)*s.dz;if(u<-.1||u>s.L+.1)continue;const f=H(ax,az);if(s.y1<f+.3||s.y0>f+1.8)continue;return true}return false};
-export function begin(map){strips.length=cross.length=0;ends=[];todo=[];job=null;used=new Map();for(const r of map.roads){if(r.in||!DEN[r.c]||/Approach Road/.test(r.n||''))continue;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<r.l.length;i+=2){x0=Math.min(x0,r.l[i]);x1=Math.max(x1,r.l[i]);z0=Math.min(z0,r.l[i+1]);z1=Math.max(z1,r.l[i+1])}todo.push({r,x0,x1,z0,z1})}
+/* Streets that come and go by blocks (?ahead): every stretch of road is measured with the block it lies in, and forgotten with it. '' is the core of the district the page was opened in */
+let cur='';const core=q=>q.a||q.b||!home.on?q.id:'';
+const pieces=(l,f)=>{const o=[];let id=null,c=null;for(let i=0;i<l.length-2;i+=2){const ax=l[i],az=l[i+1],dx=l[i+2]-ax,dz=l[i+3]-az,L=Math.hypot(dx,dz),n=Math.max(1,Math.ceil(L/4));for(let k=0;k<n;k++){const q=f(square(ax+dx*(k+.5)/n,az+dz*(k+.5)/n));if(q!==id){id=q;c=[ax+dx*k/n,az+dz*k/n];o.push([id,c])}if(k===n-1)c.push(ax+dx,az+dz);else if(f(square(ax+dx*(k+1.5)/n,az+dz*(k+1.5)/n))!==id)c.push(ax+dx*(k+1)/n,az+dz*(k+1)/n)}}return o};
+const boxed=(l,o)=>{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<l.length;i+=2){x0=Math.min(x0,l[i]);x1=Math.max(x1,l[i]);z0=Math.min(z0,l[i+1]);z1=Math.max(z1,l[i+1])}return{...o,x0,x1,z0,z1}};
+const line9=(map,f,only)=>{for(const r of map.roads){if(r.in||!DEN[r.c]||/Approach Road/.test(r.n||''))continue;for(const[id,l]of pieces(r.l,f))if(only===undefined||id===only)todo.push(boxed(l,{r:{...r,l},id}))}for(const w of map.ways||[])for(const[id,l]of pieces(w.l,f))if(only===undefined||id===only)todo.push(boxed(l,{w:{...w,l},id}))};
+const xing=(l,f)=>{for(const x of l)xs.push({k:x[0],a:[x[1],x[2]],b:[x[3],x[4]],t:-1,id:f((x[1]+x[3])/2,(x[2]+x[4])/2)})};
+export function take(id,m){forget(id);line9(m,q=>q.id,id);xing(m.x||[],()=>id)}
+export function forget(id){const out=s=>s.id===id;if(job&&cur===id)job=null;todo=todo.filter(t=>t.id!==id);if(!strips.some(out)&&!xs.some(x=>x.id===id))return;for(const s of strips)if(out(s))for(let i=0;i<s.n;i++)used.delete(Math.floor(s.x[i]/2)*8192+Math.floor(s.z[i]/2));
+  for(const s of strips)s.xs=s.xs.filter(q=>q[1].id!==id&&!out(q[1].A.s)&&!out(q[1].B.s));let k=0;for(const x of cross)if(x.id!==id&&!out(x.A.s)&&!out(x.B.s))cross[k++]=x;cross.length=k;xs=xs.filter(x=>{if(x.id===id)return false;if(x.on&&(out(x.A.s)||out(x.B.s)))x.on=0;return true});
+  k=0;for(const s of strips)if(!out(s))strips[k++]=s;strips.length=k;ends=ends.filter(E=>!out(E.s));for(const E of ends)if(E.l.some(l=>out(l.t.s)))E.l=E.l.filter(l=>!out(l.t.s))}
+export function begin(map){if(AHEAD){strips.length=cross.length=0;ends=[];todo=[];xs=[];job=null;used=new Map();line9(map,core);xing(map.mk&&map.mk.x||[],(x,z)=>core(square(x,z)));return}strips.length=cross.length=0;ends=[];todo=[];job=null;used=new Map();for(const r of map.roads){if(r.in||!DEN[r.c]||/Approach Road/.test(r.n||''))continue;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<r.l.length;i+=2){x0=Math.min(x0,r.l[i]);x1=Math.max(x1,r.l[i]);z0=Math.min(z0,r.l[i+1]);z1=Math.max(z1,r.l[i+1])}todo.push({r,x0,x1,z0,z1})}
   for(const w of map.ways||[]){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<w.l.length;i+=2){x0=Math.min(x0,w.l[i]);x1=Math.max(x1,w.l[i]);z0=Math.min(z0,w.l[i+1]);z1=Math.max(z1,w.l[i+1])}todo.push({w,x0,x1,z0,z1})}
   xs=(map.mk&&map.mk.x||[]).map(x=>({k:x[0],a:[x[1],x[2]],b:[x[3],x[4]],t:-1}))}
 // measure whatever is still missing round a place, a few milliseconds at a time
-export function work(x,z,rad,ms){const t0=performance.now();do{if(!job){let b=-1,bd=rad;for(let i=0;i<todo.length;i++){const t=todo[i],d=Math.hypot(Math.max(t.x0-x,0,x-t.x1),Math.max(t.z0-z,0,z-t.z1));if(d<bd){bd=d;b=i}}if(b<0)return true;const t=todo.splice(b,1)[0];job=t.w?trail(t.w):lay(t.r)}if(job.next().done){job=null;hook()}}while(performance.now()-t0<ms);return false}
+export function work(x,z,rad,ms){const t0=performance.now();do{if(!job){let b=-1,bd=rad;for(let i=0;i<todo.length;i++){const t=todo[i],d=Math.hypot(Math.max(t.x0-x,0,x-t.x1),Math.max(t.z0-z,0,z-t.z1));if(d<bd){bd=d;b=i}}if(b<0)return true;const t=todo.splice(b,1)[0];cur=t.id;job=t.w?trail(t.w):lay(t.r)}if(job.next().done){job=null;hook()}}while(performance.now()-t0<ms);return false}
 // beside the roads of the park the bank often climbs like a roof: nobody walks along that
 const steep=(x,z)=>!!W.hill&&Math.hypot(H(x+.7,z)-H(x-.7,z),H(x,z+.7)-H(x,z-.7))>.48;
 function*lay(r){const l=r.l,hw=r.w/2;let n=0;for(const sd of[1,-1]){let c=null,gap=0,s=.8;const end=()=>{if(c&&c.x.length>2)finish(c);c=null;gap=0};
@@ -37,7 +49,7 @@ function*trail(w){const l=w.l,sq=w.c>9?(w.c-10)/2:0,den=busy(w);let n=0,s=.5,c=n
       m+=(a-b)/2;if(!c)c={r:{n:w.n,c:'path'},sd:1,x:[],z:[],nx:[],nz:[],h:[],i:0,open:1,way:1,den};px=X+nx*m;pz=Z+nz*m;c.x.push(px);c.z.push(pz);c.nx.push(nx);c.nz.push(nz);c.h.push(Math.max(.2,(a+b)/2-(sq?0:.15)))}s-=L}end()}
 // a street without traffic: people have the whole of it. (points, half its width, people on a hundred metres)
 export function open(p,hw,den,n){const c={r:{n,c:'open'},sd:1,x:[],z:[],nx:[],nz:[],h:[],i:0,open:1,den};let s=0;for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L;for(;s<L;s+=STEP){c.x.push(a[0]+dx*s);c.z.push(a[1]+dz*s);c.nx.push(-dz);c.nz.push(dx);c.h.push(hw)}s-=L}finish(c);return c}
-function finish(c){const n=c.n=c.x.length;if(c.i/n>.6)return;if(!c.open){let dup=0;const K=(x,z)=>Math.floor(x/2)*8192+Math.floor(z/2);for(let i=0;i<n;i++){const g=used.get(K(c.x[i],c.z[i]));if(g&&Math.abs(g[0]*c.nx[i]+g[1]*c.nz[i])>.8)dup++}if(dup>n*.45)return;for(let i=0;i<n;i++)used.set(K(c.x[i],c.z[i]),[c.nx[i],c.nz[i]])}
+function finish(c){c.id=cur;const n=c.n=c.x.length;if(c.i/n>.6)return;if(!c.open){let dup=0;const K=(x,z)=>Math.floor(x/2)*8192+Math.floor(z/2);for(let i=0;i<n;i++){const g=used.get(K(c.x[i],c.z[i]));if(g&&Math.abs(g[0]*c.nx[i]+g[1]*c.nz[i])>.8)dup++}if(dup>n*.45)return;for(let i=0;i<n;i++)used.set(K(c.x[i],c.z[i]),[c.nx[i],c.nz[i]])}
   c.d=[];c.L=0;c.x0=c.z0=1e9;c.x1=c.z1=-1e9;for(let i=0;i<n;i++){if(i<n-1){const d=Math.hypot(c.x[i+1]-c.x[i],c.z[i+1]-c.z[i])||.01;c.d.push(d);c.L+=d}c.x0=Math.min(c.x0,c.x[i]);c.x1=Math.max(c.x1,c.x[i]);c.z0=Math.min(c.z0,c.z[i]);c.z1=Math.max(c.z1,c.z[i])}
   // shops bring people out
   let sh=0;const m=n>>1;for(const s of W.shopf||[]){const p=s.P((s.a+s.z)/2,0,1);if(p[0]<c.x0-6||p[0]>c.x1+6||p[2]<c.z0-6||p[2]>c.z1+6)continue;for(let i=0;i<n;i+=2)if(Math.hypot(c.x[i]-p[0],c.z[i]-p[2])<5){sh+=s.closed?.4:1;break}}

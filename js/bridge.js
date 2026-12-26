@@ -2,11 +2,21 @@
 // what it is, and whatever crosses underneath goes through a proper arch that you can walk through.
 import {W,H,mb,cell} from './world.js';
 import {PL} from './state.js';
+import {inBlock,BLOCK} from './strip.js';
 import {wc0,CUT} from './stone.js';
 let D=[],T=[],base=null,LOW=null;
 // where on a deck a point lies: [height, how far across, piece, how far along it]
 function on(d,x,z){if(x<d.b[0]||x>d.b[1]||z<d.b[2]||z>d.b[3])return null;const s=d.s;for(let i=0;i<s.length-1;i++){const a=s[i],b=s[i+1],p=-(x-a[0])*a[3]+(z-a[1])*a[2],q=(x-b[0])*b[3]-(z-b[1])*b[2];if(p<-1e-6||q<-1e-6||p+q<1e-6)continue;const f=p/(p+q),g=1-f,o=(x-a[0]*g-b[0]*f)*(a[2]*g+b[2]*f)+(z-a[1]*g-b[1]*f)*(a[3]*g+b[3]*f);if(o<=a[4]*g+b[4]*f&&o>=-a[5]*g-b[5]*f)return[a[6]*g+b[6]*f,o,i,f]}return null}
 export const deckAt=(x,z)=>{for(const d of D){const a=on(d,x,z);if(a)return a}return null};
+/* ?ahead: a block of streets brings the ways through its own bridges along (mason.js sends what under() gives; js/ahead.js), in its own metres; they go again with it */
+let D9=[];const anyDeck=(x,z)=>{const a=deckAt(x,z);if(a)return a;for(const d of D9){const a=on(d,x,z);if(a)return a}return null},O9=[-1,-.7,-.4,-.15,.15,.4,.7,1];
+export const under=()=>({D:D.filter(d=>d.b[1]>BLOCK[0]&&d.b[0]<BLOCK[1]&&d.b[3]>BLOCK[2]&&d.b[2]<BLOCK[3]),T:T.filter(t=>inBlock((t.A[0]+t.B[0])/2,(t.A[1]+t.B[1])/2)).map(o=>({A:o.A.slice(0,4),B:o.B.slice(0,4),u:o.u,n:o.n,L:o.L,wl:o.wl,wr:o.wr,rw:o.rw,f:O9.map(q=>o.f0(q<0?q*o.wr:q*o.wl)),walls:o.walls.map(c=>({...c})),open:o.open.map(c=>({...c}))}))});
+export function under9(id,q,dx,dz){for(const d of q.D){for(const s of d.s){s[0]+=dx;s[1]+=dz}d.b=[d.b[0]+dx,d.b[1]+dx,d.b[2]+dz,d.b[3]+dz];d.id=id;D9.push(d)}
+  for(const t of q.T){for(const P of[t.A,t.B]){P[0]+=dx;P[1]+=dz}t.id=id;const X=O9.map(q=>q<0?q*t.wr:q*t.wl),f=t.f;t.fl=(o,k)=>{let i=0;while(i<X.length-2&&o>X[i+1])i++;const g=Math.max(0,Math.min(1,(o-X[i])/(X[i+1]-X[i]||1))),a=f[i][0]*(1-g)+f[i+1][0]*g,b=f[i][1]*(1-g)+f[i+1][1]*g;return a+(b-a)*k/7};
+    for(const c of[...t.walls,...t.open]){if(c.X!==undefined){c.X+=dx;c.Z+=dz}if(c.x<1e8){c.x+=dx;c.z+=dz}W.cars.push(c)}T.push(t)}arch()}
+export function noUnder(id){if(LOW&&LOW.id===id)LOW=null;D9=D9.filter(d=>d.id!==id);const O=new Set();T=T.filter(t=>{if(t.id!==id)return true;for(const c of[...t.walls,...t.open])O.add(c);return false});if(O.size){let k=0;const A=W.cars;for(const c of A)if(!O.has(c))A[k++]=c;A.length=k}}
+let made=0;function arch(){if(made)return;made=1;W.under=()=>{if(W.room||!T.length)return;const p=PL;let l=null;for(const t of T){const a=p.x-t.A[0],b=p.z-t.A[1],s=a*t.u[0]+b*t.u[1],o=a*t.n[0]+b*t.n[1];if(s<-9||s>t.L+9||o<-t.wr-6||o>t.wl+6)continue;const dk=anyDeck(p.x,p.z);if(dk?LOW===t:H(p.x,p.z)<Math.min(t.A[3],t.B[3])-2.5){l=t;break}}if(l===LOW)return;for(const[t,v]of[[LOW,0],[l,1]])if(t){for(const c of t.walls){c.x=v?c.X:1e9;c.z=v?c.Z:1e9}for(const c of t.open){c.x=v?1e9:c.X;c.z=v?1e9:c.Z}}LOW=l};
+  const d0=W.deck;W.deck=(x,z)=>{if(LOW){const t=LOW,a=x-t.A[0],b=z-t.A[1],s=a*t.u[0]+b*t.u[1],o=a*t.n[0]+b*t.n[1];if(s>-t.L&&s<t.L*2&&o>-t.wr-.7&&o<t.wl+.7&&anyDeck(x,z)){const k=Math.max(0,Math.min(7,s/t.L*7));return t.fl(o,k)-(Math.abs(o)<t.rw?.12:0)}}return d0(x,z)}}
 // the ground as it is under the bridges
 export const low=(x,z)=>D.length&&deckAt(x,z)?base(x,z):H(x,z);
 // a street does not drop by a step. Where one piece of a deck lies more than 1 in 8 below the one before it, the survey caught what is underneath: the pit is filled with a straight line
