@@ -8,6 +8,9 @@ export const PAD=globalThis.BPAD||36;
    to one block of one neighbour, so that it can go when the real block comes. Blocks end on whole metres: 4 by 3 to a district */
 export const CX=[-425,-198,30,258,485],CZ=[-335,-112,112,335];
 export const AHEAD=!BLOCK&&/[?&]ahead\b/.test(typeof location==='undefined'?'':location.search);
+// a block and the page that takes it in pack every paint, also one with few corners: else the block asks for the same paint in a form the page has never mixed, and mixing
+// one in play stops the picture for a tenth of a second and more
+export const ONE=!!BLOCK||AHEAD;
 const slot=(v,L)=>{let i=0;while(i<L.length-2&&v>=L[i+1])i++;return i};
 // '' for the district itself, else 'dx_dz:i_j': which neighbour, and which block of it
 export const region=(x,z)=>{const a=Math.floor((x+425)/910),b=Math.floor((z+335)/670);return a||b?a+'_'+b+':'+slot(x-a*910,CX)+'_'+slot(z-b*670,CZ):''};

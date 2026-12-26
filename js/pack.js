@@ -4,6 +4,7 @@
 import * as THREE from '../vendor/three.module.js';
 import {SCALE} from './stone.js';
 import {PACKED,letgo,cut} from './bricks.js';
+import {ONE} from './strip.js';
 const G2=1/65536;
 const fig=v=>v.toFixed?v.toFixed(1):v,HEAD=(K,wall)=>`attribute vec4 pq,qq;
 vec3 pP_(){vec3 s=floor(vec3(modelMatrix[0][0],modelMatrix[1][1],modelMatrix[2][2])*(65536./32767.)+.5)*${G2};return floor(pq.xyz*32767.+.5)*s+modelMatrix[3].xyz;}
@@ -182,7 +183,7 @@ export function coatFor(m,K,swap){const k=m.customProgramCacheKey(),wall=WALLS.h
   v.customProgramCacheKey=()=>k+(K?'#p':'');return v}
 // and at the end whatever else stands still: the town's smaller things, made in other files
 export function packRest(scene){const by=new Map();scene.updateMatrixWorld();scene.traverse(o=>{if(!fit(o))return;const m=o.material,e=by.get(m)||{l:[],n:0};by.set(m,e);e.l.push(o);e.n+=o.geometry.attributes.position.count});
-  for(const[m,e]of by){const k=m.customProgramCacheKey(),all=e.n>=15000||COATS.has(m);for(const o of e.l)if(!(all&&packOne(o,o.userData.sliver)))flap(o,k,o.userData.sliver)}
+  for(const[m,e]of by){const k=m.customProgramCacheKey(),all=ONE||e.n>=15000||COATS.has(m);for(const o of e.l)if(!(all&&packOne(o,o.userData.sliver)))flap(o,k,o.userData.sliver)}
   info.coats=[...COATS].map(([m,l])=>[m.customProgramCacheKey(),...l.keys()]);recoat();info.ms=Math.round(info.ms);return info}
 const st=new Float64Array(3),mid=new Float64Array(3);
 function one(g,K,wall,out=sent){const a=g.attributes,n=a.position.count,P=a.position.array,U=a.uv.array,C=a.color.array,N=a.normal,NI=N.isInterleavedBufferAttribute,NA=NI?N.data.array:N.array,ns=NI?N.data.stride:N.itemSize,nk=NA instanceof Int8Array?1/127:1;

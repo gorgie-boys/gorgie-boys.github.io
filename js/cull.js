@@ -18,7 +18,7 @@ const open=o=>{for(;o&&o!==S;o=o.parent)if(!o.visible)return false;return true};
 let R0=null;const cold=new Set(),ready=o=>{let y=true;for(const m of[].concat(o.material))if(m&&m.visible){const p=R0.properties.get(m).currentProgram;if(!p)cold.add(o);if(!p||!p.isReady())y=false}return y};
 function fix(o){if(o.fx_!==undefined)return;const i=n++;if(n*4>B.length){const b=new Float32Array(Math.max(1024,B.length*2));b.set(B);B=b}F[i]=o;o.fx_=i;o.fc_=o.frustumCulled;const g=o.geometry,b=o.isInstancedMesh?(o.boundingSphere||(o.computeBoundingSphere(),o.boundingSphere)):(g.boundingSphere||(g.computeBoundingSphere(),g.boundingSphere));
   if(o.frustumCulled&&b&&b.radius>=0&&isFinite(b.radius)){sp.copy(b).applyMatrix4(o.matrixWorld);B[i*4]=sp.center.x;B[i*4+1]=sp.center.y;B[i*4+2]=sp.center.z;B[i*4+3]=sp.radius+.05}else B[i*4+3]=1e9;if(V&&B[i*4+3]<1e8)V.put(i,o);o.frustumCulled=false}
-let sheet=null;function loose(o){const i=o.fx_;if(i===undefined)return;if(sheet&&o.castShadow)sheet.stale();F[i]=null;if(V)V.drop(i);o.fx_=undefined;o.frustumCulled=o.fc_}
+let sheet=null;const late=i=>{const q=i*4;if(B[q+3]<1e8)sheet.staleAt(B[q],B[q+1],B[q+2],B[q+3]);else sheet.stale()};function loose(o){const i=o.fx_;if(i===undefined)return;if(sheet&&o.castShadow&&(o.visible||o.userData.rg===undefined))late(i);F[i]=null;if(V)V.drop(i);o.fx_=undefined;o.frustumCulled=o.fc_}
 // places: only what can move, and a look at a few of the still ones in turn in case one of them has started to
 function places(force){S.children=all;for(const r of rest)if(r.visible)r.updateMatrixWorld(force);
   for(let k=0;k<160&&n;k++){at=(at+1)%n;const o=F[at];if(!o||o.parent!==S)continue;if(o.matrixAutoUpdate)o.updateMatrix();const a=o.matrix.elements,b=o.matrixWorld.elements;if(Math.abs(a[12]-b[12])+Math.abs(a[13]-b[13])+Math.abs(a[14]-b[14])+Math.abs(a[0]-b[0])+Math.abs(a[10]-b[10])>1e-3){loose(o);rest.push(o);count.loose++;o.updateMatrixWorld(true)}}}
@@ -41,5 +41,7 @@ export function settle(scene,sun,main,live){if(main&&!/[?&]veil=0/.test(location
 // have the chip mix these paints before anybody sees them
 export const mix=o=>cold.add(o),mixed=(o,r)=>{const p=r.properties.get(o.material).currentProgram;return!!p&&p.isReady()};
 // put a new, still thing (paint on a wall) with the still ones
-export const still=o=>{const i=rest.indexOf(o);if(i<0||!S)return;rest.splice(i,1);o.updateMatrixWorld(true);fix(o);if(sheet&&o.castShadow)sheet.stale()};
+export const still=o=>{const i=rest.indexOf(o);if(i<0||!S)return;rest.splice(i,1);o.updateMatrixWorld(true);fix(o);if(sheet&&o.castShadow&&o.visible)late(o.fx_)};
+// it comes into sight, or goes out of it: the shadow sheets it can reach are drawn afresh
+export const reshade=o=>{if(!sheet)return;if(o.fx_===undefined)sheet.stale();else late(o.fx_)};
 export{see,cast};

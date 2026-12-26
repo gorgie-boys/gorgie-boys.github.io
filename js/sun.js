@@ -97,6 +97,8 @@ export class Sun{
     this.copy=i=>{const P=r.properties,a=P.get(this.kept[i].shadow.map).__webglFramebuffer,b=P.get(this.lights[i].shadow.map).__webglFramebuffer,q=this.size;if(!a||!b)return;r.state.bindFramebuffer(g.READ_FRAMEBUFFER,a);r.state.bindFramebuffer(g.DRAW_FRAMEBUFFER,b);g.blitFramebuffer(0,0,q,q,0,0,q,q,g.DEPTH_BUFFER_BIT,g.NEAREST);r.state.bindFramebuffer(g.READ_FRAMEBUFFER,null);r.state.bindFramebuffer(g.FRAMEBUFFER,b)}}
   // something that stood still was put up, taken away or set going: the sheets are out of date
   stale(){for(const l of this.kept)l.ok=false}
+  // the same for one thing (its ball): only a sheet it can throw a shadow into. The sheet is a square as the sun sees it
+  staleAt(x,y,z,r){const X=this.X,Y=this.Y;this.kept.forEach((l,i)=>{if(!l.ok)return;const a=x-l.at.x,b=y-l.at.y,c=z-l.at.z,R=this.r[i]+r+1;if(Math.abs(a*X.x+b*X.y+c*X.z)<R&&Math.abs(a*Y.x+b*Y.y+c*Y.z)<R)l.ok=false})}
   near(i,p,look,quick){const q=V().copy(p);if(look)q.addScaledVector(look,FWD[i]);const k=this.kept[i];if(k.ok&&k.at.distanceTo(q)<SLACK[i])return this.lights[i].shadow.needsUpdate=true;if(quick)return false;
     k.at.copy(q);k.ok=true;this.put(i,q);this.pose(k,i,q);return k.shadow.needsUpdate=true}
   // stand light l where map i has to be for somebody at p; gives back what the pictures need to know about the map

@@ -10,7 +10,7 @@ import {GREEN,LAND} from './yard.js';
 import {sig,parted} from './names.js';
 import {coatFor} from './pack.js';
 import {aimed} from './turn.js';
-import {still,mix,mixed} from './cull.js';
+import {still,mix,mixed,reshade} from './cull.js';
 import {take,letOut} from './occlude.js';
 import {letgo,sentOff} from './bricks.js';
 import {CX,CZ} from './strip.js';
@@ -60,7 +60,7 @@ function bring(G,n){const L={...n,at:Math.round(performance.now()),from:[Math.ro
     function change(){const t=performance.now(),O=new Set(old),p=G.cam.position;let k=0;for(const l of W.lod)if(!O.has(l[0]))W.lod[k++]=l;W.lod.length=k;for(const o of old)o.visible=false;letOut(O);
       for(const m of S.meshes){m.visible=true;const b=m.bx;if(!(b.max.x-b.min.x>700))take(m,[b.min.x,b.max.x,b.min.y,b.max.y,b.min.z,b.max.z]);if(m.far){const l=[m,m.far];W.lod.push(l);one(l,p)}}
       const x0=n.box[0]+dx,x1=n.box[1]+dx,z0=n.box[2]+dz,z1=n.box[3]+dz,A=W.parked;let j=0;for(const a of A)if(!(a.x>=x0&&a.x<x1&&a.z>=z0&&a.z<z1))A[j++]=a;L.carsOut=A.length-j;A.length=j;for(const a of S.cars){a.x+=dx;a.z+=dz;a.m[12]+=dx;a.m[14]+=dz;a.p[12]+=dx;a.p[14]+=dz;A.push(a)}L.carsIn=S.cars.length;
-      const s=G.csm;s.stale();for(const i of[2,3])if(s.at[i].x<9e5)s.at[i].x+=s.r[i]*.2;L.out=old.length;L.mb=+S.mb.toFixed(1);L.changeMs=+(performance.now()-t).toFixed(1);L.shownAt=performance.now();mark('stands')}
+      const s=G.csm;for(const l of[old,S.meshes])for(const m of l)if(m.castShadow)reshade(m);for(const i of[2,3])if(s.at[i].x<9e5)s.at[i].x+=s.r[i]*.2;L.out=old.length;L.mb=+S.mb.toFixed(1);L.changeMs=+(performance.now()-t).toFixed(1);L.shownAt=performance.now();mark('stands')}
     function*sweep(){const keep=new Set();for(let i=0;i<old.length;i++){const o=old[i];o.removeFromParent();if(o.isInstancedMesh)o.dispose();else o.geometry.dispose();if(i%14===13)yield 1}old=[];S.geo.length=0}
   })}
 const NIL=new Int16Array(0);
