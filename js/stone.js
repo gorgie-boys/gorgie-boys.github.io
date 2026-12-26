@@ -71,14 +71,14 @@ let ready;export function wallMat(r){const N=SMALL?512:1024;
           vec2 e=smoothstep(vec2(.013),vec2(.003),d)*(vec2(step(lo.x,hi.x),step(lo.y,hi.y))*-2.+1.)*clamp(.006/fw,0.,1.);wb_=vec3(e*.8+(bk-.5)*.03,1.);u=q*WS[li]+bk*7.3;}
         else u=q*WS[li];}
       if(st<.5&&pc<.5){ // no two stretches of a rubble wall are alike: the picture jumps to another part of itself every few steps, and slides only along the courses where there are courses
-        vec2 q=vec2(wx,wy);float k=textureLod(sootMap,q/17.+vWn.zx*.37+hb,3.6-LV).g*15.,ix=floor(k),f=k-ix,sy=li==6||li==7||li==8||li==9||li==10||li==13?1.:0.;vec2 oa=vec2(h1_(ix,3.7),h1_(ix,7.1)*sy),ob=vec2(h1_(ix+1.,3.7),h1_(ix+1.,7.1)*sy),gx=dFdx(u),gy=dFdy(u);
+        vec2 q=vec2(wx,wy);float k=ct>.5?textureLod(sootMap,q/7.3+vWn.zx*.37+hb,2.6-LV).g*22.:textureLod(sootMap,q/17.+vWn.zx*.37+hb,3.6-LV).g*15.,ix=floor(k),f=k-ix,sy=li==6||li==7||li==8||li==9||li==10||li==13?1.:0.;vec2 oa=vec2(h1_(ix,3.7),h1_(ix,7.1)*sy),ob=vec2(h1_(ix+1.,3.7),h1_(ix+1.,7.1)*sy),gx=dFdx(u),gy=dFdy(u);
         vec3 ca=textureGrad(wA,vec3(u+oa,L),gx,gy).rgb,cb=textureGrad(wA,vec3(u+ob,L),gx,gy).rgb;float w=smoothstep(.36,.64,f+dot(ca-cb,vec3(.33))*.8);c=mix(ca,cb,w)/.30;wn_=mix(textureGrad(wB,vec3(u+oa,L),gx,gy),textureGrad(wB,vec3(u+ob,L),gx,gy),w);}
       else{c=texture(wA,vec3(u,L)).rgb/.30;wn_=texture(wB,vec3(u,L));}
       c=mix(vec3(dot(c,vec3(.3,.6,.1))),c,WK[li]);if(pc>1.5)c=mix(vec3(1.),c,.30);else if(pc>.5)c*=(.76+.42*bk.x)*mix(vec3(1.07,.98,.90),vec3(.94,1.,1.06),bk.y)*(1.-.38*step(.93,bk.y));
       if(st>.5){c*=(.87+.26*bk.x)*mix(vec3(1.035,1.,.95),vec3(.975,1.,1.04),bk.y);c*=1.-.17*step(.93,bk.y);c*=1.-(st>2.5?.62:.36)*jn;
 }
       // no two of its stones match: buff, grey, liver and slate. A black crust, chipped at the edges, holds on some of them in patches; the lime between them is pale
-      if(ct>.5){float l=dot(c,vec3(.3,.6,.1));vec3 w=c/max(l,.05);w*=vec3(1.10,1.,.80);c=l*mix(vec3(1.),w,li==14?.85:1.05);c*=pow(max(l,.08),li==14?.20:.10)*(li==14?1.04:1.0);
+      if(ct>.5){float l=dot(c,vec3(.3,.6,.1));vec3 w=c/max(l,.05);w*=vec3(1.07,1.,.87);c=l*mix(vec3(1.),w,li==14?.85:1.05);c*=pow(max(l,.08),li==14?.20:.10)*(li==14?1.04:1.0);
         vec2 cq=vec2(wx,wy);float k1=texture2D(sootMap,cq/2.9+hb).g,k2=texture2D(sootMap,cq/1.7+.4).r,k3=textureLod(sootMap,cq/19.+hb,4.-LV).g,cr=smoothstep(.31,.235,k1*.62+k2*.38+(k3-.30)*.75+(l-.8)*.05)*clamp(S*2.1-.15,0.,1.)*(li==14?1.:.55)*(1.-.5*smoothstep(.006,.035,fw));c=mix(c,vec3(.17,.165,.165)*(.6+.55*l),cr*.88);}
       // up close the photograph runs out of grain: a finer one takes over
       {vec2 gq=vec2(wx,wy)*2.6,ga=dFdx(gq),gb_=dFdy(gq);float nr=smoothstep(.0085,.0025,length(ga)+length(gb_))*(pc>.5||li==9||li==11||li==12?0.:1.);if(nr>.02){float d=dot(textureGrad(wA,vec3(gq,13.),ga,gb_).rgb,vec3(1.11));c*=mix(1.,d,nr*.85);wn_.xy+=(textureGrad(wB,vec3(gq,13.),ga,gb_).xy-.5)*nr*.7;}}

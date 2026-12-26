@@ -135,11 +135,11 @@ export const GUNS={argyle:[[-139.2,-10.8],[-144,-10.5],[-148.9,-10.2],[-153.8,-9
 // the castle's rubble as it looks in sunlight: brown, more ochre at the gate, little of it black any more
 // (the walls that take the full sun, to the south and west, are of darker stone, or they would bleach beside the shaded ones)
 // and what was picked by eye as brown is grey-brown in photographs, with ochre at the gate only; close by, rubble (layers 7 and 14) is drawn block by block, layer 55 (62 is the highest the packed corners can hold)
-const AGED=(r,g,b)=>{if(r<g*1.08)return[r,g,b];if(r>g*1.6)return D.near?[r*1.12,g*1.48,b*1.90]:[r,g,b];const y=(.3*r+.6*g+.1*b)*(D.near?.84:1);return[y*1.125,y*.98,y*.765]};
+const AGED=(r,g,b)=>{if(r<g*1.08)return[r,g,b];if(r>g*1.6)return D.near?[r*1.04,g*1.34,b*1.74]:[r,g,b];const y=(.3*r+.6*g+.1*b)*(D.near?.84:1);if(!D.near)return[y*1.125,y*.98,y*.765];const k=Math.min(1,Math.max(0,(y-.115)/.09));return[y*(1.08+.03*k),y,y*(.84-.05*k)]};
 const SUNNY=(n,c,m)=>{const w=m==='wall'||m==='round';if(!w&&m!=='smooth'&&m!=='trim')return c;const k=n[1]>.7?0:Math.max(0,n[2]*.853-n[0]*.522),f=1/(1+2.4*k),L=w?Math.floor(c[0]/4+.01):0,S=w?Math.floor(c[1]/4+.01):0,[r,g,b]=AGED(c[0]-4*L,c[1]-4*S,c[2]);return[r*f+4*(m==='wall'&&L===7?55:L===14?62:L),g*f+4*(r>g*1.3?Math.min(S,1):S),b*f]};
-const CS=(r,g,b,s=2,l=7)=>wc0(l,[r,g,b],s),wall=(id,o={})=>{const w=D.W?.[id];if(w)rampart(w.p,{i:w.i,o:w.o,c:CS(.345,.258,.142),cope:[.37,.275,.185],cc:[.40,.275,.165],...o})},way=(x,z,hw,h,y,arch)=>Object.assign([x,z],{hw,h,y,arch});
-function walls(){const moon=CS(.214,.202,.176,4,14),fore=CS(.31,.213,.130,3,14),lowr=CS(.345,.258,.142),gate=CS(.335,.245,.150,2),es=CS(.36,.255,.155);
-  wall(4,{top:135.5,c:moon,batter:.035,ports:GUNS.moon,gap:1.6,pw:.6,courses:[[2.05,.22,.12]],from:1.4,low:CS(.285,.195,.122,3),at:124});
+const CS=(r,g,b,s=2,l=7)=>wc0(l,[r,g,b],s),wall=(id,o={})=>{const w=D.W?.[id];if(w)rampart(w.p,{i:w.i,o:w.o,c:CS(.150,.120,.082,4),cope:[.21,.165,.12],cc:[.22,.165,.112],...o})},way=(x,z,hw,h,y,arch)=>Object.assign([x,z],{hw,h,y,arch});
+function walls(){const moon=CS(.190,.176,.150,4),fore=CS(.200,.150,.098,4),lowr=CS(.150,.120,.082,4),gate=CS(.335,.245,.150,2),es=CS(.168,.130,.088,3);
+  wall(4,{top:135.5,c:moon,batter:.035,ports:GUNS.moon,gap:1.6,pw:.6,courses:[[2.05,.22,.12]],from:1.4,low:CS(.200,.150,.105,3),at:124});
   wall(37,{top:134.7,c:fore,sill:132.75,ports:GUNS.fore,batter:.02,courses:[[1.5,.2,.13]]});
   wall(31,{to:34.4,top:122.5,c:lowr,batter:.03,courses:[[1.1,.18,.12]]});wall(31,{from:34.4,to:86,top:121,c:lowr,batter:.03,ports:GUNS.argyle.map(p=>[p[0],p[1]]),gap:.72,pw:.75,courses:[[1.0,.18,.12]]});
   for(const k of[33,38,1])wall(k,{c:lowr});wall(2,{c:lowr,hi:125.6});wall(3,{c:lowr,hi:125.4});wall(0,{c:lowr,hi:116});wall(39,{c:lowr,hi:111.6});wall(40,{c:lowr,hi:119});
