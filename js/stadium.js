@@ -31,6 +31,7 @@ export function planStadium(map){const lk=look();if(!lk)return;const inn=(x,z,c)
     if(tyn&&s.main){const m0=s.c,N=q.length/2,loc=i=>{const x=q[i%N*2]-m[0],z=q[i%N*2+1]-m[1];return[x*U[0]+z*U[1],x*V[0]+z*V[1]]};let z=0;for(let i=0;i<N;i++){const A=loc(i),B=loc(i+1);if((A[0]-m0)*(B[0]-m0)<=0&&Math.abs(A[0]-B[0])>.01)z=Math.max(z,A[1]+(B[1]-A[1])*(m0-A[0])/(B[0]-A[0]))}
       if(z>vs[7]+4){const a=vs[7];s.tun={m:m0,w:1.5,h:2.6,a,z,y0:H(...P(m0,a-1))+.09,y1:H(...P(m0,z+1))+.06};for(let v=a;v<z+.4;v+=.4)for(let u=m0-1.6;u<m0+1.61;u+=.4)paintCell(...P(u,v),0)}}
     for(let v=v0;v<vs[n]+.8;v+=.5)for(let u=u0+.3;u<u1-.3;u+=.5){const p=P(u,v);paintCell(p[0],p[1],0)}}
+  {const a=F.find(s=>s.main);if(a)GROUND.p.main={u0:a.u0,u1:a.u1,v1:a.v1,U:a.U,V:a.V}}
   W.deck=(x,z)=>{const X=x-m[0],Z=z-m[1];for(const s of F){const u=X*s.U[0]+Z*s.U[1];if(u<s.u0||u>s.u1)continue;const v=X*s.V[0]+Z*s.V[1],T=s.tun;if(T&&Math.abs(u-T.m)<T.w+.12&&v>T.a-.02&&v<T.z+.25)return T.y0+(T.y1-T.y0)*(v-T.a)/(T.z-T.a);if(v<s.rv||v>s.v0+s.D)continue;for(const c of s.cut)if(u>c[0]&&u<c[1]&&v<s.vs[c[2]+1])return;let i=0;while(i<s.n-1&&v>=s.vs[i+1])i++;return s.rows[i]}};
   // under the roofs or on the grass: the sound of the place may ask (sound.js knows a 'bowl')
   W.bowlAt=(x,z)=>GROUND.on(x,z,22);
