@@ -30,10 +30,10 @@ export let C=null;export const npcs=[];
 const SIDE={shug:'hearts',isla:'hearts',tam:'hearts',deek:'hearts',kit:'hearts',jean:null,gran:'hearts',eck:'hibs',big:'celtic'},TOP={deek:1,kit:1,eck:1,big:1};
 // how each of them stands about when nobody is talking to them
 const OWN={shug:'lookabout',isla:'text',tam:'stand',deek:'phone',kit:'wait',jean:'wait',gran:'idle',eck:'angry',big:'angry'};
-export class Npc{constructor(key,x,z,yaw=0){const[n,b,s]=WHO[key];Object.assign(this,{key,name:n,body:b,tall:s||1,x,z,yaw,home:yaw,stay:1,d:99,p:null,act:'idle',v:0,path:null,a:V()});this.act=OWN[key]||'stand';npcs.push(this)}
+export class Npc{constructor(key,x,z,yaw=0){const[n,b,s,w]=WHO[key];/* w: clothes of his own */Object.assign(this,{key,name:n,body:b,look:w||null,tall:s||1,x,z,yaw,home:yaw,stay:1,d:99,p:null,act:'idle',v:0,path:null,a:V()});this.act=OWN[key]||'stand';npcs.push(this)}
   // walk a line of points; done() when there
   walk(pts,sp=1.45,done){this.path=pts.slice();this.sp=sp;this.done=done}
-  update(dt){const d=this.d=gap(this,PL);if(this.hide||d>150){if(this.p){this.p.dispose();this.p=null}if(this.hide)return}else if(!this.p&&d<125&&!ready(this.body))need(this.body);else if(!this.p&&d<125){this.p=new Person(this.body,SIDE[this.key],X.scene,!!TOP[this.key]);this.p.g.scale.setScalar(.01*this.tall)}
+  update(dt){const d=this.d=gap(this,PL);if(this.hide||d>150){if(this.p){this.p.dispose();this.p=null}if(this.hide)return}else if(!this.p&&d<125&&!ready(this.body))need(this.body);else if(!this.p&&d<125){this.p=new Person(this.body,SIDE[this.key],X.scene,!!TOP[this.key],false,this.look);this.p.g.scale.setScalar(.01*this.tall)}
     const ox=this.x,oz=this.z;if(this.path&&!this.wait){const t=this.path[0],dx=t[0]-this.x,dz=t[1]-this.z,l=Math.hypot(dx,dz),m=Math.min(l,this.sp*dt);this.x+=dx/(l||1)*m;this.z+=dz/(l||1)*m;this.yaw+=turn(Math.atan2(dx,dz),this.yaw)*Math.min(1,dt*7);if(l<.25){this.path.shift();if(!this.path.length){this.path=null;this.home=this.yaw;const f=this.done;this.done=null;f&&f()}}}
     else{const w=X.talk===this||(d<6||d<14&&PL.mode==='fists')&&!this.still?Math.atan2(PL.x-this.x,PL.z-this.z):this.home;this.yaw+=turn(w,this.yaw)*Math.min(1,dt*4)}
     if(d<.75&&d>.01&&PL.down<=0&&!this.path){const k=(.75-d)/d;PL.x-=(this.x-PL.x)*k;PL.z-=(this.z-PL.z)*k}
