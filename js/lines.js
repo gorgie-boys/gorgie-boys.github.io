@@ -19,7 +19,7 @@ export const JOBS=[
   say:['There\u2019s six of the boys out there wi\u2019 nae scarf on and it\u2019s baltic. August, and it\u2019s baltic.','Take ma bike. The brakes are a bit shan, so, ken, plan ahead.','And just lob them. Dinnae stop and talk or wee Davie\u2019ll show you his scar. He shows everybody his scar.'],
   end:['That\u2019s all of them! You should\u2019ve been a postie, eh. Ma uncle was a postie.']},
  {id:'thief',act:1,k:'0_0',who:'isla',at:[-16.5,116.8],t:'thief',title:'Stop, thief!',pay:25,need:['shutter'],bit:1,
-  say:['Some Hibby\u2019s just chored ma flag! I put it down for two seconds!','Ma gran sewed that. She\u2019s ninety-one and she\u2019s looking for her shoes.','Take Shug\u2019s bike. You need to get to him before she does.'],
+  say:['Some Hibby\u2019s just chored ma flag! I put it down for two seconds!','Ma gran sewed that. She\u2019s ninety-one and she\u2019s looking for her shoes.','Take Shug\u2019s bike. He\u2019ll no get far, he smokes.'],
   end:['You got it! Wait, see this patch in the middle? That\u2019s no Gran\u2019s.','It says 1914. That\u2019s her gran\u2019s stitching. And somebody\u2019s cut it, like on purpose.','Ask Tam. He\u2019ll go on about it, but he\u2019ll ken.']},
  {id:'guard',act:1,k:'0_0',who:'tam',at:[-190,165],t:'guard',title:'Hold the wall',pay:30,need:['shutter'],
   say:['I\u2019ve painted this wall every season since 1962. I could dae wi\u2019 a seat.','They come every derby. A couple o\u2019 laddies. And then Norrie.','Dinnae let them near it. I\u2019ll haud yer jaiket.'],

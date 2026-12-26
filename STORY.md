@@ -98,7 +98,7 @@ Isla’s flag is running down the road on the back of a Hibs fan. You chase him 
 >
 > **Wee Isla:** Ma gran sewed that. She’s ninety-one and she’s looking for her shoes.
 >
-> **Wee Isla:** Take Shug’s bike. You need to get to him before she does.
+> **Wee Isla:** Take Shug’s bike. He’ll no get far, he smokes.
 
 *After it:*
 
