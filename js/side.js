@@ -29,6 +29,14 @@ const Q=new URLSearchParams(location.search);
 export const LIVE=!Q.has('noside');
 const want=LIVE?[...new Set([...ON,...(Q.get('packs')||'').split(',').flatMap(p=>p==='all'?ALL:ALL.includes(p)?[p]:[])])]:[];
 export const IN=[-385,445,-295,295];
+// ?ahead: the streets come and go with you, so 'this part of town' is what stands round about you. It is looked at again when you have gone a good way from the middle of it, with nothing going on and the
+// blocks round you here (or not coming: ten seconds is long enough); whoever had something for you back there has gone in
+let mid9=null,part=0,pend=0,rv9=0,see9=0,rt9=0;
+// what was worked out from the streets that stand is worked out again when more of them have come (see9); who has something for you hangs on the place alone, or he would be another man with every block
+const spot9=()=>X.roam?TILE.k+':'+part:TILE.k;export const area=()=>X.roam?spot9()+':'+see9:TILE.k;
+function moveOn(){if(!X.roam)return;const rv=X.rev?X.rev():0;if(rv!==rv9&&++rt9>5){rv9=rv;rt9=0;see9++;if(!(X.side||[]).length)fresh=1}
+  mid9||={x:30,z:0,r:[415,295]};const x=PL.x,z=PL.z;if(Math.abs(x-mid9.x)<mid9.r[0]-150&&Math.abs(z-mid9.z)<mid9.r[1]-150){pend=0;return}if(++pend<11&&![[130,0],[-130,0],[0,130],[0,-130]].every(([a,b])=>X.roam(x+a,z+b)))return;
+  pend=0;part++;mid9={x,z,r:[250,250]};IN[0]=x-250;IN[1]=x+250;IN[2]=z-250;IN[3]=z+250;const old=(X.side||[]).filter(j=>j.xz&&hypot(j.xz[0]-x,j.xz[1]-z)>230);X.side=(X.side||[]).filter(j=>!old.includes(j));for(const j of old){const n=JB.who(j.who);if(n&&n.d>90&&PEOPLE[j.who])n.remove()}todo=null;fresh=1}
 const {hypot}=Math;
 const oops=(what,e)=>console.error('side '+what,e&&e.stack||e);
 
@@ -113,7 +121,7 @@ export function trail(a,b){
   return o}
 const CLASS=/primary|secondary|tertiary/;
 export function D(){
-  if(DG&&DG.k===TILE.k)return DG;const m=W.map,by=new Map();fields.length=0;F=null;
+  if(DG&&DG.k===area())return DG;const m=W.map,by=new Map();fields.length=0;F=null;
   for(const r of m.roads)if(r.n){let g=by.get(r.n);if(!g)by.set(r.n,g={n:r.n,c:r.c,w:r.w,ways:[]});if(CLASS.test(r.c)&&!CLASS.test(g.c))g.c=r.c;g.w=Math.max(g.w,r.w);g.ways.push(r.l)}
   const streets=[];for(const g of by.values()){const st={n:g.n,c:g.c,w:g.w,len:0,p:[]};
     // its pieces end to end, so that the points run along it
@@ -124,7 +132,7 @@ export function D(){
       for(let t=0;t<c;t++){const x=l[i][0]+dx*(t+.5)/c,z=l[i][1]+dz*(t+.5)/c;if(!inIN(x,z)||cell(x,z)===2)continue;st.len+=n/c;const L=st.p.at(-1);if(!L||hypot(L[0]-x,L[1]-z)>7)st.p.push([x,z,dx/n,dz/n])}}
     if(st.len>=60&&st.p.length>3)streets.push(st)}
   streets.sort((a,b)=>b.len-a.len);
-  const d=DG={k:TILE.k,name:TILE.name,streets,main:streets.find(s=>CLASS.test(s.c))||streets[0]||null,shops:[],stops:[],benches:[],boxes:[],ground:null};
+  const d=DG={k:area(),name:TILE.name,streets,main:streets.find(s=>CLASS.test(s.c))||streets[0]||null,shops:[],stops:[],benches:[],boxes:[],ground:null};
   for(const s of W.shopf||[]){if(s.closed||!s.kind)continue;const p=s.P((s.a+s.z)/2,0,1.6);if(!inIN(p[0],p[2]))continue;const q=safe(p[0],p[2],2.5);if(q)d.shops.push({kind:s.kind,x:q[0],z:q[1],nx:s.nx,nz:s.nz,street:streetOf(q[0],q[1])})}
   for(const s of W.stopAt||[]){if(!inIN(s.x,s.z))continue;const q=safe(s.x,s.z,4);if(q)d.stops.push({x:q[0],z:q[1],shelter:s.k==='b'&&s.r>3,street:streetOf(q[0],q[1])})}
   for(const f of m.fur||[])if((f[0]===0||f[0]===2)&&inIN(f[1],f[2])){const q=safe(f[1],f[2],3);if(q)(f[0]?d.boxes:d.benches).push({x:q[0],z:q[1],dir:f[3],street:streetOf(q[0],q[1])})}
@@ -244,7 +252,7 @@ export function ring(v,label){X.ring=v>0?[v,'#ffd267',label]:null}
 
 /* ---------- who has something for you, and when the phone goes ---------- */
 let fresh=0,quiet=90,T1=0,last='',auto=!X.test,todo=null,fit=[],wait=null;const rung={};
-const seedOf=(K,x='')=>`${TILE.k}|${K.id}|${SV.side.n[K.id]||0}|${x}`;
+const seedOf=(K,x='')=>`${spot9()}|${K.id}|${SV.side.n[K.id]||0}|${x}`;
 function planFor(K,spot,x){try{return K.plan?K.plan(D(),rng(seedOf(K,x)),spot):{}}catch(e){oops('plan '+K.id,e);return null}}
 // every one of them pays in full, the tenth time as well as the first: it is a new street and new work
 const paid=(K,v)=>Math.max(1,Math.round(v));
@@ -259,7 +267,7 @@ function setStands(){
   // somebody whose body has not come yet does not keep the rest off the street: with three to put out, five more looks are enough
   if(fit.length>2&&todo.every(K=>K.tries>5))todo=[];const K=todo.shift();
   if(K){try{const s=body(K.who)&&K.spot&&K.spot(D(),rng(seedOf(K,'spot')));if(s){const p=planFor(K,s);if(p)fit.push([K,s,p])}else if(!body(K.who)&&(K.tries=(K.tries||0)+1)<90)todo.push(K)}catch(e){oops('spot '+K.id,e)}return}
-  todo=null;const n=SV.side.n,r=SV.side.r,o=X.side||[];fit.sort((a,b)=>(n[a[0].id]||0)-(n[b[0].id]||0)||hash(TILE.k+a[0].id+r)-hash(TILE.k+b[0].id+r));
+  todo=null;const n=SV.side.n,r=SV.side.r,o=X.side||[];fit.sort((a,b)=>(n[a[0].id]||0)-(n[b[0].id]||0)||hash(spot9()+a[0].id+r)-hash(spot9()+b[0].id+r));
   const far=(s,l,d)=>l.every(q=>hypot(q.x-s.x,q.z-s.z)>d);
   for(const[K,s,p]of fit){if(o.length>=(PHN?2:3))break;if(!far(s,o.map(j=>({x:j.xz[0],z:j.xz[1]})),60)||!far(s,JB.npcs.filter(n=>!PEOPLE[n.key]&&!n.extra),25)||o.some(j=>j.who===K.who))continue;o.push(stand(K,s,p))}
   X.side=o}
@@ -305,7 +313,7 @@ export function tick(dt){
   if((T1+=dt)<1)return;T1=0;
   if(LATE&&!OUT&&!playing()&&(X.t>LATE.gone))late();if(RUN&&RUN===X.job&&!playing())chaseUp(RUN);if(RUN&&RUN!==X.job)RUN=null;
   for(const n of[...EXTRA])if((!wait||wait.n!==n)&&!playing()&&!HUD.talking()&&!OUT)shoo(n);
-  if(W.room||!(X.test||SV.done.shutter))return;if(fresh||todo)setStands();
+  if(W.room||!(X.test||SV.done.shutter))return;if(calm())moveOn();if(fresh||todo)setStands();
   if(!auto||wait||!calm())return;if(quiet>0)quiet--;if(quiet>0||!free())return;quiet=150+Math.random()*120;let soon=0;
   // every one of them has its turn before any comes again; one with no place for it here goes to the back for a while
   const l=Object.values(KINDS).filter(K=>K.form!=='stand'&&K.id!==last).map(K=>[(rung[K.id]||0)+Math.random()*.9,K]).sort((a,b)=>a[0]-b[0]).slice(0,3);

@@ -5,6 +5,8 @@ import * as THREE from '../vendor/three.module.js';
 import {W,addSeg,setRoom,cell,rng} from './world.js';
 import {Person,ready} from './people.js';
 const E=[.988,-.154],F=[.154,.988],O=[410.7,-55.75],Y=86.9,LEN=61;
+// (these are the castle district's metres: the page may count in those of another)
+export const stands=([x,z])=>{O[0]=410.7+x;O[1]=-55.75+z};
 const at=(a,b)=>[O[0]+E[0]*a+F[0]*b,O[1]+E[1]*a+F[1]*b],loc=(x,z)=>[(x-O[0])*E[0]+(z-O[1])*E[1],(x-O[0])*F[0]+(z-O[1])*F[1]];
 let grp=null,room=null,saved=null,vis=[],G,busy=0;export const door=()=>{const[x,z]=at(-3.4,0);return{x,z}};
 const NAVE=[0,5,10,15,20,25],CHOIR=[33,38.5,44,49.5,55,61],KIRK=[13,19,25,33,39.5,46];

@@ -85,7 +85,7 @@ let CHK=null;
 const rub=()=>{if(!CHK)return;const{m,p}=CHK;CHK=null;m.removeFromParent();m.geometry.dispose();m.material.map.dispose();m.material.dispose();if(!p.won)wipe(p)};
 const lay=p=>{tag(p);if(CHK&&CHK.p===p)return;rub();CHK={p,m:chalkMesh(p.m),k:TILE.k,t:0};CHK.m.userData.dyn=1;X.scene.add(CHK.m)};
 always.push(function chalk(dt){if(!CHK)return;const J=X.job;
-  if(CHK.k!==TILE.k||(CHK.t=J&&J.plan===CHK.p||HUD.talking()||X.shot?0:CHK.t+(dt||0))>4)rub()});
+  if(!X.roam&&CHK.k!==TILE.k||(CHK.t=J&&J.plan===CHK.p||HUD.talking()||X.shot?0:CHK.t+(dt||0))>4)rub()});
 
 /* ---------- the camera in your hands: four corners, a dark surround, a flash and a print ---------- */
 let VF=null,PRINT=null;
@@ -209,7 +209,7 @@ const SAYS=[['GORGIE BOY','S'],['MON THE HEART','S'],['JAMBOS EVERY','WHERE']];
 let SITES=null;const LAST=[];
 // every stretch of parapet, wall or railing beside a street that is long, straight, low and clear enough. Once per district
 function sites(){
-  if(SITES&&SITES.k===TILE.k)return SITES.l;const out=[],key=(x,z)=>round(x*4)+','+round(z*4),rail=new Set((W.railf||[]).map(r=>key(r[0],r[2])));
+  if(SITES&&SITES.k===SD.area())return SITES.l;const out=[],key=(x,z)=>round(x*4)+','+round(z*4),rail=new Set((W.railf||[]).map(r=>key(r[0],r[2])));
   for(const b of W.map.bars||[]){
     const l=b.l;if(!/^[pwrf]$/.test(b.k)||b.h<1||b.h>1.75||l.length<4||b.k==='f'&&!rail.has(key(l[0],l[1])))continue;
     const pt=[];for(let i=0,rest=0;i<l.length-2;i+=2){const dx=l[i+2]-l[i],dz=l[i+3]-l[i+1],n=hypot(dx,dz);if(n<.01)continue;let t=rest;for(;t<n;t++)pt.push([l[i]+dx*t/n,l[i+1]+dz*t/n]);rest=t-n}
@@ -225,7 +225,7 @@ function sites(){
         from=-1}
     }
   }
-  SITES={k:TILE.k,l:out};return out}
+  SITES={k:SD.area(),l:out};return out}
 function add(A,B,b,out){
   const L=hypot(B[0]-A[0],B[1]-A[1]);let rx=(B[0]-A[0])/L,rz=(B[1]-A[1])/L,nx=-rz,nz=rx;const mx=(A[0]+B[0])/2,mz=(A[1]+B[1])/2;
   // the side the pavement is on; seen from there, A is the left-hand end
@@ -299,7 +299,8 @@ class Sheet{
 // the one that is up: it stays till the next one goes up or you leave the district
 let UP=null;
 const down=()=>{if(UP){UP.sheet.drop();UP=null}};
-always.push(function banner(){if(UP&&UP.k!==TILE.k)down()});
+// (?ahead: it hangs there when you ride out of the district, till the street it is in has gone)
+always.push(function banner(){if(UP&&(X.roam?UP.x!==undefined&&Math.hypot(UP.x-PL.x,UP.z-PL.z)>330:UP.k!==TILE.k))down()});
 
 /* ---------- your hands: round the roll while you carry it, at the string while you tie ---------- */
 // from outside (the measure of the holds in people.js: cm from the hips, then elbow, fingers, palm)
@@ -422,7 +423,7 @@ SD.kind('banner',{
     for(const[u,o]of[[s.L+1.5,1.5],[-1.5,1.5],[s.L+1.2,2.4],[-1.2,2.4]]){const q=SD.safe(...by(s,u,o),.8);
       if(q&&SD.reach([PL.x,PL.z],q,40)<Infinity){PL.x=q[0];PL.z=q[1];PL.fy=undefined;PL.vx=PL.vz=0;PL.yaw=atan2(s.n[0],s.n[1]);break}}
     const A=by(s,s.L*.42,0),B=by(s,s.L*.62,0),ya=y(s.L*.4)+s.h*.55;SD.cut(J,{from:T[0],to:T[1],look:k=>[A[0]+(B[0]-A[0])*k,ya,A[1]+(B[1]-A[1])*k],dur:4.2,fov:50,fov2:44},()=>{
-      if(SD.J()!==J)return;J.st=4;const v=SV.side.n.banner||0,j=J.sheet;J.sheet=null;UP={sheet:j,k:TILE.k};SD.done(J,{pay:9+min(3,J.time/20),banner:'It\u2019s up',line:SD.L('banner','win'+v%2,null,0)})})},
+      if(SD.J()!==J)return;J.st=4;const v=SV.side.n.banner||0,j=J.sheet;J.sheet=null;UP={sheet:j,k:TILE.k,x:PL.x,z:PL.z};SD.done(J,{pay:9+min(3,J.time/20),banner:'It\u2019s up',line:SD.L('banner','win'+v%2,null,0)})})},
   end(J,ok){SD.ring(0);offArms();X.empty=false;if(J.sheet){J.sheet.drop();J.sheet=null}if(!ok&&UP)down()},
   words:{
     offer0:['It\u2019s a bedsheet, it\u2019s ma mum\u2019s, and she kens all about it. She doesnae ken.','So it\u2019s one end here, and the other end there, and then you go along the top. I think.','And there\u2019s two lads\u2019ll come and try and rip it doon. They always do. Every time.'],

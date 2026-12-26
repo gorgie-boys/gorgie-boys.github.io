@@ -17,6 +17,7 @@ import {T as TILE} from './tile.js';
 import {setSeen} from './body.js';
 import {GROUND} from './stadium.js';
 import {spot as clockAt} from './memorial.js';
+import {inPage,knights,pitchOf} from './places.js';
 import {patches} from './paint.js';
 let S=null;const v3=new THREE.Vector3(),v4=new THREE.Vector3(),RO={x:0,y:0,z:0},RD={x:0,y:0,z:0},LK=[0,0,0],ME={x:0,z:0,tall:1};
 export const playing=()=>!!S;
@@ -100,7 +101,7 @@ const gunAt=()=>{const g=cas(-180.2,-15.6);return Math.hypot(g[0]-PL.x,g[1]-PL.z
 const sat9=()=>{let b=null,bd=40;for(const f of fans)if(f.state==='sit'&&f.d<bd){bd=f.d;b=f}return b};
 const sat=(r=2.4,fov=30,h=.1)=>{const b=sat9();if(!b)return null;const f=face(b.p,b.x,b.z,.55);return{at:[f[0],f[1]-.12,f[2]],dir:[Math.sin(b.yaw),Math.cos(b.yaw)],r,h,fov,push:.04,bg:[b.x,b.z]}};
 /* ---------- the scenes of the first act ---------- */
-const TAG=[-90.9,131.4];   // the green word on the shutter (OPEN.wall in jobs.js)
+let TAG=[-90.9,131.4];   // the green word on the shutter (OPEN.wall in jobs.js), in Gorgie's metres: looked up again each time, for the page may count in another's
 // along the street from where you are, towards the east or the west end of it
 const down=(sg=1)=>{const d=W.dirAt?W.dirAt(PL.x,PL.z):[1,0],k=(d[0]*sg<0?-1:1)*70;return[PL.x+d[0]*k,PL.z+d[1]*k]};
 const heart=()=>{let b=null,bd=14;for(const p of patches){if(p.team!=='hearts')continue;const d=Math.hypot(p.px-PL.x,p.pz-PL.z);if(d<bd){bd=d;b=p}}return b&&{at:[b.px,b.y,b.pz],dir:[b.s.nx,b.s.nz],r:Math.max(4.2,Math.min(7,bd+2.4)),h:.1,fov:42,push:.04}};
@@ -109,7 +110,7 @@ const floored=()=>{let b=null,bd=13;for(const f of fans)if(f.state==='down'&&f.d
 const seen=k=>{const n=npc(k);if(!n||!n.p||n.d>120)return null;const f=face(n.p,n.x,n.z,n.tall);return{at:[f[0],f[1]-.03,f[2]],dir:[Math.sin(n.yaw),Math.cos(n.yaw)],r:1.7,h:-.04,fov:27,push:.05}};
 const SCENES={
   // the first words of the whole thing
-  shutter_say:c=>[c.L(0,'ots',{cut:[.42,'at',{at:[TAG[0],H(TAG[0],TAG[1])+1.5,TAG[1]],r:3.4,h:0,fov:36}]}),c.L(1,'est',{o:{bg:down(1)}}),c.L(2,'cu',{cut:[.6,'me']}),c.man('pie','[A wee man. A pie. Unrelated.]'),c.L(3,'two')],
+  shutter_say:c=>(TAG=inPage('0_0',-90.9,131.4),0)||[c.L(0,'ots',{cut:[.42,'at',{at:[TAG[0],H(TAG[0],TAG[1])+1.5,TAG[1]],r:3.4,h:0,fov:36}]}),c.L(1,'est',{o:{bg:down(1)}}),c.L(2,'cu',{cut:[.6,'me']}),c.man('pie','[A wee man. A pie. Unrelated.]'),c.L(3,'two')],
   shutter_end:c=>[c.L(0,'cu',{cut:[.55,'at',heart()]}),c.L(1,'ots',{cut:[.6,'me']})],
   scarves_say:c=>[c.L(0,'two'),c.L(1,'ots',{cut:Math.hypot(BK.x-PL.x,BK.z-PL.z)<30&&!BK.on?[.38,'at',{at:[BK.x,gy(BK.x,BK.z)+.62,BK.z],r:2.3,h:.3,fov:38}]:null}),c.man('roll','[The wee man again. A roll.]'),c.L(2,'cu')],
   // a story of Shug's that has no end: the camera gives up on it
@@ -128,7 +129,7 @@ const SCENES={
   clock_say:c=>{const k=clockAt(),q={at:[k[0],H(k[0],k[1])+4.3,k[1]],r:9,h:-2.6,fov:40,push:.03};return[c.L(0,'est',{o:{bg:[k[0],k[1]]},cut:[.5,'cu']}),c.L(1,'at',{o:q,cut:[.55,'cu']}),c.L(2,'two')]},
   clock_end:c=>{const k=clockAt(),q={at:[k[0],H(k[0],k[1])+4.3,k[1]],r:9,h:-2.6,fov:40,push:.03};return[c.L(0,'cu',{cut:[.55,'at',q]}),c.L(1,'ots',{cut:[.6,'me']}),c.L(2,'cu')]},
   // he was never here: by the end of it the name under his words agrees
-  derby_say:c=>{const g=GROUND.p&&GROUND.p.m;return[c.L(0,'low'),c.L(1,'est',{o:{bg:g||down(1),fov:48}}),c.man('pie','[The wee man. Pie. Derby day.]'),c.L(2,'cu',{cut:[.55,'me'],who:'A man about some socks'})]},
+  derby_say:c=>{const g9=pitchOf(X.job&&X.job.g.k||'0_0',GROUND.p),g=g9&&g9.m;return[c.L(0,'low'),c.L(1,'est',{o:{bg:g||down(1),fov:48}}),c.man('pie','[The wee man. Pie. Derby day.]'),c.L(2,'cu',{cut:[.55,'me'],who:'A man about some socks'})]},
   derby_end:c=>[c.L(0,'est',{o:heart()?{bg:[heart().at[0],heart().at[2]]}:{},cut:[.5,'cu'],who:'Naebody'}),c.L(1,'ots',{who:'Naebody at all'})],
   /* ---------- the second act: Murrayfield, the tram, the Old Town, the castle ---------- */
   rugby_say:c=>[c.L(0,'est',{o:{bg:geo(55.9422,-3.2408)},cut:[.5,'cu']}),c.man('piece','[The wee man. A sandwich. Crusts on.]'),c.L(1,'ots'),c.L(2,'cu',{cut:[.55,'me']})],
@@ -143,7 +144,7 @@ const SCENES={
   heart_end:c=>[c.L(0,'cu',{cut:[.5,'me']}),c.L(1,'ots',{cut:[.45,'sky',{dir:toward(cas(-21,40.4))}]})],
   tour_say:c=>[c.L(0,'est',{o:{bg:cas(-88,26)},cut:[.5,'cu']}),c.L(1,'two',{cut:c.wee('ice')?[.5,'man',{},'[The wee man. An ice cream. Woolly hat on.]']:[.55,'me',{},'[You look cold. You are not acting.]'],tail:.8}),c.L(2,'cu',{cut:[.5,'me',{},'[Practise your cough.]'],tail:.7})],
   // Tam's stops on the way round: one line each, and a look at the thing
-  tour_stop_gate:c=>{const k=W.knights,q=k&&k[1]&&{at:[(k[0].x+k[1].x)/2,k[0].y+1,(k[0].z+k[1].z)/2],r:10,h:-1.7,fov:40,push:.04};return[c.L(0,'ots',{cut:q&&[.3,'at',q]})]},
+  tour_stop_gate:c=>{const k=W.knights||X.roam&&knights(),q=k&&k[1]&&{at:[(k[0].x+k[1].x)/2,(k[0].y===undefined?H(PL.x,PL.z)+4.6:k[0].y)+1,(k[0].z+k[1].z)/2],r:10,h:-1.7,fov:40,push:.04};return[c.L(0,'ots',{cut:q&&[.3,'at',q]})]},
   tour_stop_port:c=>[c.L(0,'cu',{cut:[.6,'me']})],
   tour_stop_gun:c=>{const q=gunAt();return[c.L(0,'cu',{cut:q?[.45,'at',q,'[You looked at it.]']:[.5,'me',{},'[You looked at it.]'],tail:.5})]},
   tour_stop_meg:c=>[c.L(0,'at',{o:{at:P3(cas(-137.2,19.9),.9),r:5,h:.7,fov:38},cut:[.5,'sky',{dir:[0,-1]},'[The Botanics. That way. Duck.]'],tail:.8})],
