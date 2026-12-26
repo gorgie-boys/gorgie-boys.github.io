@@ -35,7 +35,7 @@ const WINS=`float win(float u,float h){vec2 f=vec2(fract(u/2.9),fract((h-.5)/3.3
 `;
 /* Where blocks of streets come and go (?ahead) the far city makes room for each and takes its place again: one point of a small picture for every square, set while a block
    stands there; the very first point says whether the district the page was opened in is still there. */
-const STOOD={value:null},HR={value:new THREE.Vector4()},SL=AHEAD?`uniform sampler2D farM;uniform vec4 homeR;bool homeHas(){return texelFetch(farM,ivec2(0),0).r>.5;}bool stood(vec2 p){return texelFetch(farM,clamp(ivec2(floor((p+vec2(425.,335.))/vec2(227.5,223.33333)))+64,ivec2(1),ivec2(127)),0).r>.5||homeHas()&&p.x>homeR.x&&p.x<homeR.y&&p.y>homeR.z&&p.y<homeR.w;}
+const STOOD={value:null},HR={value:new THREE.Vector4()},SL=AHEAD?`uniform sampler2D farM;uniform vec4 homeR;bool homeHas(){return texelFetch(farM,ivec2(0),0).r>.5;}bool stood(vec2 p){ivec2 c_=ivec2(floor((p+vec2(425.,335.))/vec2(227.5,223.33333)));if(texelFetch(farM,clamp(c_+64,ivec2(1),ivec2(127)),0).r>.5)return true;if(c_.x>=-1&&c_.x<=4&&c_.y>=-1&&c_.y<=3)return false;return homeHas()&&p.x>homeR.x&&p.x<homeR.y&&p.y>homeR.z&&p.y<homeR.w;}
 `:'',SU=AHEAD?{farM:STOOD,homeR:HR}:{};
 export function room(a,b,i,j,on){const t=STOOD.value;if(!t)return;t.image.data[(b*3+j+64)*128+a*4+i+64]=on?255:0;t.needsUpdate=true}
 export function homeStands(on){const t=STOOD.value;if(!t)return;t.image.data[0]=on?255:0;t.needsUpdate=true}

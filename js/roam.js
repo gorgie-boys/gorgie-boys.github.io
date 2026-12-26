@@ -30,7 +30,7 @@ export function*stand(n){const t=n.truth.town,{dx,dz}=n,mine=(x,z)=>x>=n.x0&&x<n
   // (what is walked on is measured by the block's own stretches of road, as you come near)
   if(t.castle)castleStands(t.castle);if(t.hill)W.hill||={};if(t.ground){const p=t.ground;p.m=[p.m[0]+dx,p.m[1]+dz];PITCH.set(Math.round(p.m[0]/9)+','+Math.round(p.m[1]/9),p);pitch()}if(n.k==='castle'&&mine(399.4+dx,-59.6+dz))heartIs([399.4+dx,-59.6+dz]);K.take(n.id,{roads:t.roads,ways:t.ways,x:t.x});yield 1;restreets(W.map);roam.rev++}
 export function*drop(n){const id=n?n.id:'home',mine=n?(x,z)=>x>=n.x0&&x<n.x1&&z>=n.z0&&z<n.z1:(x,z)=>!plots.has(square(x,z).id);for(const[k,e]of by)if(e.at.delete(id)&&!e.at.size)by.delete(k);long();yield 1;
-  for(const[o,k,f]of outside(mine)){put(o,k,f,[]);yield 1}W.map.B=W.map.B.filter(b=>!b.off&&!(n&&b.pl===id));W.seats=null;if(n){const B=n.S.plot.n;for(const k in W.map.shops)if(+k>=B&&+k<B+1e5)delete W.map.shops[k]}yield 1;
+  for(const[o,k,f]of outside(mine)){put(o,k,f,[]);yield 1}W.map.B=W.map.B.filter(b=>!b.off&&!(n&&b.pl===id));W.seats=null;if(n&&n.S){const B=n.S.plot.n;for(const k in W.map.shops)if(+k>=B&&+k<B+1e5)delete W.map.shops[k]}yield 1;
   if(n)K.forget(id);else{K.forget('');for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(let i=0;i<4;i++)for(let j=0;j<3;j++){const k=a+'_'+b+':'+i+'_'+j;if(!plots.has(k))K.forget(k)}}if(rockIn(...(n?[n.x0,n.x1,n.z0,n.z1]:[-425,485,-335,335]))&&!(n===null&&plots.has(square(...rockAt()).id)))castleStands(null);yield 1;restreets(W.map);roam.rev++}
 // the way round houses is worked out on a sheet of its own round you: a new one when you have gone a good way, in the middle of a job or a chase only when you have nearly run off it
 // The same with the lanes the traffic goes by
