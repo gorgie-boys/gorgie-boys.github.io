@@ -19,10 +19,10 @@ const WORDS={hibs:['HIBEES','LEITH','HFC'],celtic:['HOOPS','BHOYS']},BONUS=6,DAY
 // the design, how many of them, what to call them, and the seconds one takes
 const DARES={heart:[3,'three hearts',3],tag:[4,'four tags',2.2],throw:[2,'two lots o\u2019 bubble writing',9.5],stencil:[3,'three stencils',4]};
 const LINES={
-  one:['They were oot last night. {a}. That\u2019s your street.','Somebody\u2019s been at {a} in the night. Paint over it.','{a}. Their paint, your street. Since when?'],
-  two:['Two marks in one night: {a} and {b}. They think we sleep.','They were oot last night. {a} and {b}. Your streets, baith.'],
-  dare:['The day\u2019s dare: {n}, {s}, {t} seconds.','Deek says he can dae {n} on {s} in {t} seconds. Show him.','{s}. {N} in {t} seconds. That\u2019s the day\u2019s dare.'],
-  fast:['That\u2019s the dare done.','Quicker than Deek.','Deek\u2019s away hame in the huff.'],slow:['Too slow. Go again.','Deek\u2019s laughing. Go again.','No quite. Shake the can and go again.']};
+  one:['They were out last night. They\u2019ve done {a}, and that\u2019s your street.','Somebody\u2019s been at {a} in the night. Get over there and paint over it, eh?','Have you seen {a}? They\u2019ve been at it again.'],
+  two:['There\u2019s two new marks up, {a} and {b}. In one night!','They were out last night, on {a} and {b}, and those are both yours!'],
+  dare:['So today\u2019s dare is {n} on {s} in {t} seconds.','Deek says he can do {n} on {s} in {t} seconds, and he\u2019ll no shut up about it.','Right, today\u2019s is {s}. {N} in {t} seconds.'],
+  fast:['That\u2019s the dare done.','That\u2019s quicker than Deek!','Deek\u2019s went home in a huff.'],slow:['Too slow. Go again.','Deek\u2019s laughing. Go again.','No quite. Shake the can and go again.']};
 const say=(l,o,v)=>l[Math.floor(v*l.length)].replace(/\{(\w)\}/g,(m,k)=>o[k]);
 const hearts=()=>SV.hearts.filter(h=>(h.k||'0_0')===TILE.k&&h.st&&!h.boss&&!h.top);
 
@@ -57,7 +57,7 @@ function call(o,hello){
   o.s=(o.s||0)|(d?1:0)|(m.length?2:0);keep();if(hello&&!o.h){o.h=1;l.push(hello)}
   if(m.length)l.push(say(m.length>1?LINES.two:LINES.one,{a:m[0].st,b:m[1]&&m[1].st},dice(o.k,'say')));
   if(d)l.push(say(LINES.dare,{n:d.what,N:d.what[0].toUpperCase()+d.what.slice(1),s:d.st,t:d.par},dice(o.k,'dare')));S.alert();
-  JB.talk('isla','day',l.map((t,i)=>({who:'Wee Isla',t,id:'day_'+i})),{far:1,end(){show();HUD.toast(m.length?`${m.length>1?'Their marks are':'Their mark is'} on your map.`:'The dare\u2019s on your map.');if(d)HUD.toast('The dare\u2019s clock starts when ye paint.')}})}
+  JB.talk('isla','day',l.map((t,i)=>({who:'Wee Isla',t,id:'day_'+i})),{far:1,end(){show();HUD.toast(m.length?`${m.length>1?'Their marks are':'Their mark is'} on your map.`:'The dare\u2019s on your map.');if(d)HUD.toast('The clock starts when you paint.')}})}
 
 /* ---------- their marks ---------- */
 function look(o){
@@ -66,7 +66,7 @@ function look(o){
     if(!m.p||!P.patches.includes(m.p)){if(d<90&&(!m.p||d>14)){m.p=P.rivalTag({s:w.s,u:w.u,y:w.y},m.team,m.word);P.newStroke()}continue}
     if(d<9&&(m.p.team==='hearts'||P.patches.some(p=>p.s===w.s&&p.team==='hearts'&&p.box&&Math.abs(p.box.u-w.u)<.8)||(SV.graf||[]).some(g=>g.k===TILE.k&&g.st===undefined&&Math.hypot(g.x-w.x,g.z-w.z)<1))){
       m.done=true;(o.d2||(o.d2=[])).push(m.st);SV.quid+=BONUS;keep();show();S.coin();
-      const n=marks.filter(m=>!m.done).length;HUD.toast(`+\u00a3${BONUS}  ${n?'One doon. One tae go.':marks.length>1?'That\u2019s them baith away.':'That\u2019s them telt.'}`)}}}
+      const n=marks.filter(m=>!m.done).length;HUD.toast(`+\u00a3${BONUS}  ${n?'One doon, one to go.':marks.length>1?'That\u2019s both of them gone.':'That\u2019s them telt.'}`)}}}
 
 /* ---------- the dare ---------- */
 let seen=new WeakSet(),chk=0;

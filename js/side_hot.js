@@ -202,16 +202,16 @@ SD.kind('supper',{
   close:(p,J)=>{const q=close('supper',()=>({dir:[p.nx,p.nz],r:1.25,h:.3,fov:30,note:J.w>HOT[1]?'[He does not offer you a chip.]':'[He is eating it anyway.]'}));return q()||SD.at(...step(p),{dir:[p.nx,p.nz]})},
   speak:{hot:'sd_punter',tepid:'sd_punter',door:'sd_punter',ask:'sd_chiplad',ta:'sd_chiplad'},
   words:{
-    offer0:['One fish supper. He likes it hot and he likes it yesterday.','No on the bike. The wind gets in at the batter and that\u2019s it deid.','And if two lads ask for a chip: ye\u2019ve never seen a chip in yer life.'],
-    offer1:['Same again. Different door, same carry-on aboot the vinegar.','Keep it flat. Keep yer fingers oot it. Ye\u2019ll only start, and then where are we.','He times me, mind. He\u2019s got a wee book.'],
-    ask:['Is that a fish supper?','Gie\u2019s a chip, pal. Just the one.','Here! Whit\u2019s in the paper?'],
+    offer0:['Right, that\u2019s one fish supper, salt and sauce, and he\u2019s phoned twice already.','Dinnae take it on the bike. The wind gets at the batter and it\u2019s like eating a wet sock.','There\u2019s two lads hang aboot oot there, and see if they ask you for a chip? You\u2019ve no got any chips.'],
+    offer1:['Same again, son, different door. And he\u2019ll tell you he asked for vinegar. He didnae ask for vinegar.','Hold it flat, and dinnae you be picking at it. I can count chips.','He times me, ken. He writes it doon. In a book.'],
+    ask:['Is that a fish supper?','Gie\u2019s a chip, pal. One chip. Two chips.','Here! What\u2019s in the paper?'],
     ta:['Cheers for the chip!','Needs vinegar, that.','Magic. Still warm.'],
     door:['Is that it? Is it hot?','I can smell it. Hurry up.'],
-    hot:['That\u2019s roastin\u2019. It\u2019s took the roof aff ma mooth. Perfect.','Hot. Actually hot. I\u2019ve naebody tae complain tae noo.'],
-    tepid:['Lukewarm. It\u2019s aye lukewarm. I\u2019ll eat the paper and a\u2019.','I\u2019ve had warmer fish oot the Forth. Same time the morn?']}});
+    hot:['Oh, that\u2019s roasting! That\u2019s taken the roof off ma mouth! That\u2019s perfect, that!','It\u2019s hot. What am I meant to write in ma book now?'],
+    tepid:['It\u2019s lukewarm. It\u2019s always lukewarm. Naw, naw, leave it, I\u2019ll eat it.','I\u2019ve had warmer fish oot the Forth, son. Did I say vinegar? I said vinegar.']}});
 
 /* ---------- the pie and the hot cup ---------- */
-SD.person('sd_pie',{n:'Pie Davie',no:16,met:'Has yet to see a first half.',g:'m',b:['Male_Adult_07']});
+SD.person('sd_pie',{n:'Pie Davie',no:16,met:'Never once seen the first half.',g:'m',b:['Male_Adult_07']});
 SD.person('sd_queue',{n:'Dougie in the Queue',g:'m',s:1.02});SD.person('sd_crowd',{n:'A lad in a hurry',g:'m'});SD.person('sd_passer',{n:'A passer-by',g:'m'});
 // nobody in maroon queues outside anybody else's ground: everywhere but home it is the queue for the bus
 const home=d=>d.k==='0_0'&&d.ground;
@@ -302,11 +302,11 @@ SD.kind('pie',{
   close:(p,J)=>{const e=p.line.at(-1);return SD.at((p.x+e[0])/2,(p.z+e[1])/2,{y:1.2,r:5,h:.45,fov:40,...from(p),note:J.left>.6?'[The queue has moved up one.]':'[The queue is pretending not to know him.]'})},
   speak:{full:'sd_queue',mid:'sd_queue',crowd:'sd_crowd',spilt:'sd_queue',spot:'sd_queue',bump:'sd_passer'},
   words:{
-    offer0:['Ma pal\u2019s been in that queue since noon. He\u2019ll no leave it.','One pie. One hot cup. Carry it like it\u2019s somebody\u2019s bairn.','Kick-off\u2019s when it\u2019s kick-off. He gets loud on an empty stomach.'],
-    offer1:['It\u2019s him again. Different queue, same face on him.','The pie can look efter itsel. It\u2019s the cup that hates ye.','Dinnae run. Dinnae birl. Dinnae meet anybody ye ken.'],
+    offer0:['Ma pal Dougie\u2019s in that queue and he\u2019ll no come oot it. He\u2019s been there since twelve.','So can you take him a pie and a Bovril? And dinnae spill it, it\u2019s right to the top.','And be quick, eh? He starts singing if he\u2019s hungry, and he cannae sing.'],
+    offer1:['It\u2019s Dougie again. I dinnae even think he kens what this queue\u2019s for.','The pie\u2019ll be fine. It\u2019s the cup you\u2019ve got to watch.','So nae running, nae jumping, and dinnae stop and wave at anybody.'],
     bump:['Watch where ye\u2019re going!','That\u2019s ma good jaiket!','Hot! Hot! Hot!'],
-    spot:['Here! That\u2019s mine! That\u2019s ma pie!','Dinnae stop tae wave, just walk!'],
-    full:['No a drop spilt. Safest a cup\u2019s been roon here in years.','Full tae the brim. Did ye walk it? Who brought you up?'],
-    mid:['That\u2019ll dae. Ye had a wee sup yersel, though. I can tell.','Near enough a cup. I\u2019ve been handed worse ower a bar.'],
-    crowd:['Mind yer backs! Naw: mind oors!','Wrong way, pal! The pub\u2019s this way!','Is that a pie? Where\u2019d ye get a pie?'],
-    spilt:['Is that a drink or is it weather?','Half a cup. So I\u2019m meant tae be half happy, is it?']}});
+    spot:['Here! That\u2019s mine! That\u2019s ma pie!','Dinnae wave back! Just walk! Walk!'],
+    full:['Look at that, no a drop spilt! Are you a waiter? You should be a waiter.','That\u2019s still full! Cheers, pal. Hold ma place while I drink it?'],
+    mid:['That\u2019ll do me. You\u2019ve had a drink of that, though, eh? You have.','There\u2019s a good bit left in that. Cheers, pal.'],
+    crowd:['Mind yer backs, coming through!','Wrong way, pal! The pub\u2019s this way!','Is that a pie? Where\u2019d ye get a pie?'],
+    spilt:['Where\u2019s the rest of it?','Half a cup. Aw, that\u2019s shan, that. That\u2019s shan.']}});

@@ -259,14 +259,14 @@ export function tick(dt,b){
   live=b>-90&&b<END+20?1:0;/* 2: from the count to the end of the tune */X.bells=live&&b>-12&&b<LASTS+1?2:live;
   // before
   if(b>DARK+55&&b<-90&&!quiet())once('dark',()=>HUD.toast('That\u2019s it dark. The bells are at midnight.'));
-  if(b>-62&&b<-20&&!quiet())once('minute',()=>HUD.toast(s.d<700?'A minute tae the bells. Look up at the Castle.':'A minute tae the bells. Can ye see the Castle?'));
+  if(b>-62&&b<-20&&!quiet())once('minute',()=>HUD.toast(s.d<700?'A minute tae the bells. Look up at the Castle.':'A minute to the bells! Can you see the Castle?'));
   if(b>-40&&b<-12){const k=Object.keys(MAKE)[Math.floor((b+40)/4)];if(k&&!buf[k])made(k)}
   if(b>=-10&&b<0){const c=Math.ceil(-b);once('c'+c,()=>{if(!W.room)figure(c);S.tap();if(!shout(COUNT[c],1))S.tick()})}
   if(fig&&(b>=0||b<-10)&&fig.style.display!=='none')figure(0);
   // midnight
   if(b>=0&&b<12)once('bells',()=>{HUD.banner('Happy New Year!','A guid New Year tae ane an\u2019 a\u2019.',6);S.cheer(1);S.once('roar',.55);S.swell(.8,6);setTimeout(()=>shout('A guid New Year!'),6300)});
   if(live&&(look-=dt)<=0){look=.4;gather(s);folkAt(b,s)}
-  if(b>5&&b<END&&(wt-=dt)<0){wt=8+R()*7;if(!quiet())shout(pick(b<40?['Happy New Year!','A guid New Year tae ye!','Happy New Year, pal!','Come here, you!']:b<LASTS?['We\u2019ll tak a cup o\u2019 kindness yet!','For auld lang syne!','I only ken the first verse!']:['Wid ye look at that!','That yin wis a heart!','Oooh.','Ma council tax, that.']));if(R()<.4)S.cheer(.35)}
+  if(b>5&&b<END&&(wt-=dt)<0){wt=8+R()*7;if(!quiet())shout(pick(b<40?['Happy New Year!','A guid New Year tae ye!','Happy New Year, pal!','Come here, you!']:b<LASTS?['We\u2019ll tak a cup o\u2019 kindness yet!','For auld lang syne!','I only ken the first verse!']:['Wid ye look at that!','That one was a heart!','Oooh.','Ma council tax, that.']));if(R()<.4)S.cheer(.35)}
   // the strokes, a low one and the rest of the town a little behind it
   for(let i=0;i<12;i++){const t=i*2.5;for(const[k,d,g,p,r]of[['bell',0,.62,-.1,1],['bell2',.55,.17,.5,1],['bell3',.95,.11,-.55,.944]])if(t+d>from&&t+d<=b)sound(k,g,0,p,r,.5)}
   for(let i=0;i<44;i++){const t=31+i*.9+(i%3)*.06;if(t<33.6&&t>from&&t<=b)sound(['bell3','bell2','bell'][i%3],.12,0,.4-i%3*.4,1,.5)}

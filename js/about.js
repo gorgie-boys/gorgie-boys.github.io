@@ -16,7 +16,7 @@ import {keepOff} from './shut.js';
 const R=Math.random;
 // what they say: words on the screen only, no voice. The same lines are in newlines.json
 const SAY=[['Is that a famous one?','The council\u2019ll have a meeting about that.','I\u2019d have gone bigger.','Well. It\u2019s maroon, anyway.','Somebody\u2019s keen.','It\u2019s no squint, I\u2019ll give them that.','That\u2019s a heart, right enough.'],
-  ['That wasnae there this morning.','Aye. That\u2019ll do.','Maroon suits that wall.','No bad. No bad at all.','About time somebody did.','My gran\u2019ll want a look at that.','Tidier than the last yin.','Good.'],
+  ['That wasnae there this morning.','Aye. That\u2019ll do.','Maroon suits that wall.','No bad. No bad at all.','About time somebody did.','My gran\u2019ll want a look at that.','Tidier than the last one.','Good.'],
   ['That\u2019ll no see Monday.','Bold. I\u2019ll give them that.','Aye, very good.','Somebody\u2019s brave.']];
 // 1: round Tynecastle they like it. 2: down Leith and round Easter Road nobody admires a maroon heart. 0: the rest of the town
 const temper=()=>{const n=TILE.name||'';return/^(Gorgie|Dalry|Shandon|Slateford|Saughtonhall|Stenhouse|Chesser|Balgreen|Roseburn|Polwarth|Longstone)/.test(n)?1:/Leith|Shore|Easter Road|Pilrig|Lochend|Bonnington|Restalrig|Abbeyhill|Meadowbank|Newhaven|Redbraes|Seafield/.test(n)?2:0};
