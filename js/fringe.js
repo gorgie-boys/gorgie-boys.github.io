@@ -92,12 +92,12 @@ let pp=null;function pipes(d,pan){const D=S.desk&&S.desk();if(!D)return;const A=
 /* ---------- setting it all up ---------- */
 const ACTS=[{s:17,lat:-7.2,kind:'pipe',n:'Male_Adult_09',r:3.3,c:13,half:1,up:0},{s:70,lat:.3,kind:'jug',n:'Male_Adult_17',r:4.1,c:27,up:.45},{s:101,lat:6.6,kind:'stat',n:'Male_Adult_07',r:2.5,c:9,half:1,up:.5},{s:132,lat:-.3,kind:'chair',n:'Male_Adult_12',r:4.3,c:36,up:.9},{s:214,lat:0,kind:'fire',n:'Male_Adult_08',r:4.6,c:32,up:.7},{s:262,lat:.4,kind:'jug',n:'Female_Adult_14',r:3.8,c:22,up:.45}];
 // (?ahead: when the page was opened somewhere else, the festival goes up a bit at a time once the whole of the Mile stands round about you)
-let lay8=null,wide8=null,t8=2,by8=null;const all8=m=>m.p.every(q=>X.roam(q[0],q[1]));
+let lay8=null,wide8=null,t8=2,by8=false;const all8=m=>m.p.every(q=>X.roam(q[0],q[1]));
 export function initFringe(g,c){G=g;({bubble,toast,PL,SV,save}=c);wide8=()=>wider(g,{...c,old:{acts,flyers,rings,hats}});const m=mile();if(m||!AHEAD){wide8();wide8=null}if(!m)return;for(const _ of raise(m));}
 function later8(dt){if(lay8){const t=performance.now();try{do{if(lay8.next().done){lay8=null;return}}while(performance.now()-t<3)}catch(e){lay8=null;console.warn('fringe.js',e)}return}if((t8-=dt)>0)return;t8=1.5;
   const m=mile();const c=m&&m.at(m.len/2);const near=!!c&&Math.hypot(c.x-PL.x,c.z-PL.z)<m.len/2+90;if(near!==by8){by8=near;day.max=near?FEW.crowd:0}/* (derby day in Gorgie has a crowd of its own: match.js) */if(own8[0].length){if(rv8!==roam.rev)back8();return}if(!m||G.fringe||W.room||!all8(m))return;rv8=roam.rev;if(wide8){wide8();wide8=null}lay8=raise(m)}
 function*raise(m){const g=G;const sc=g.scene,R=rng(808);tex=sheet();yield 1;mat=dress(new THREE.MeshStandardMaterial({map:tex,vertexColors:true,roughness:.72,side:2}),{key:'fest'});
-  day.max=FEW.crowd;
+  day.max=FEW.crowd;by8=true;
   // people have the roadway to themselves
   open(m.p.map((q,i)=>i===0?Object.values(m.at(11)).slice(0,2):i===m.p.length-1?Object.values(m.at(m.len-11)).slice(0,2):q).filter((q,i)=>i===0||m.s[i]>14&&(i===m.p.length-1||m.s[i]<m.len-14)),3.3,104,'High Street');
   for(const r of W.map.roads)if(r.n==='Lawnmarket'&&r.c==='pedestrian'){const p=[];for(let i=0;i<r.l.length;i+=2)p.push([r.l[i],r.l[i+1]]);open(p,2.1,24,'Lawnmarket')}
