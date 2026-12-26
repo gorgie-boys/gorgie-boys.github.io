@@ -5,7 +5,7 @@ import './js/menv.js';
 const t0=performance.now(),say=(o,l)=>postMessage({...o,t:Math.round(performance.now()-t0)},l||[]),steps=[];let tl=t0;
 globalThis.STEP=n=>{const t=performance.now();if(t-tl>40)steps.push([n,Math.round(t-tl)]);tl=t};
 self.addEventListener('unhandledrejection',e=>say({rej:String(e.reason&&e.reason.stack||e.reason).slice(0,600)}));
-let more=0,ask=null;self.onmessage=()=>{more++;if(ask){const f=ask;ask=null;f()}};const wanted=async()=>{if(!more)await new Promise(f=>ask=f);more--};
+let more=0,ask=null,how=null;self.onmessage=e=>{if(e.data&&e.data.want){how(e.data.want);return}more++;if(ask){const f=ask;ask=null;f()}};const wanted=async()=>{if(!more)await new Promise(f=>ask=f);more--};
 try{
   // the lettering of the shop signs
   if(self.FontFace&&self.fonts)await Promise.all([['Heros','700','heros-bold'],['Heros','400','heros-regular'],['Barlow Condensed','600','BarlowCondensed-600'],['Barlow Condensed','800','BarlowCondensed-800']].map(([n,w,f])=>{const F=new FontFace(n,`url(font/${f}.woff2)`,{weight:w});self.fonts.add(F);return F.load()})).catch(e=>say({font:String(e)}));else say({font:'none'});
@@ -23,6 +23,8 @@ try{
   // how its ground lies, and what stands on it: for the feet and wheels of the page (js/plots.js)
   const Q=truth();STEP('ground asked');say({truth:Q},[...new Set([Q.d,Q.t,Q.dir,Q.g.a,Q.deck,Q.lake].filter(Boolean).map(a=>a.buffer))]);
   say({built,paints,sheets:sh,sign,cars:W.parked.map(a=>({v:a.v,x:a.x,y:a.y,z:a.z,m:a.m,c:a.c,s:a.s,p:a.p})),pieces:L.length,left,steps,corners:W.packed.corners},[...new Set([sh.hgt,sh.open,sh.dir,sh.green,sh.land].map(s=>s.a.buffer))].concat(sign?[sign.pic]:[]));
+  // how the paints are made that the page asks for
+  how=async l=>{const{write}=await import('./js/recipe.js'),T=[],o={};for(const i of l){const m=[...id.keys()][i];try{o[i]=await write(m,T)}catch(e){say({font:'paint '+paints[i].s+' '+e})}}say({how:o},[...new Set(T)])};
   // the pieces, by what is near the middle first is of no use: they appear all at once
   let gi=0;const send=[],T=[];let bytes=0;const whole=a=>{const b=a.buffer;if(used.get(b)===1&&a.byteLength===b.byteLength){T.push(b);bytes+=a.byteLength;return a}const c=a.slice();T.push(c.buffer);bytes+=c.byteLength;return c};
   const shape=g=>{const A={},D=[],seen=new Map();for(const k in g.attributes){const a=g.attributes[k],q=buf(a);let d=seen.get(q);if(d===undefined){seen.set(q,d=D.length);D.push({a:whole(q.array),st:q.stride||0,z:q.itemSize||0,n:!!a.normalized})}A[k]=[d,a.itemSize,a.offset||0,!!a.normalized]}

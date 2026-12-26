@@ -49,8 +49,8 @@ function arrive(){const a=TILE.at||(!X.test&&SV.at&&SV.at.k===TILE.k?SV.at:null)
 /* ---------- over the edge of a district you are in the next one ---------- */
 // (?ahead: the streets go on. Only where the next block is not here yet do you stop, and if it does not come within a few seconds the old way is taken)
 let okx=0,okz=0,held=0,heldAt=-9;
-A.hook.edge=(p,yaw)=>{if(gone)return;if(X.roam){const out=p.x<CORE[0]||p.x>CORE[1]||p.z<CORE[2]||p.z>CORE[3];if(!out||!X.job&&X.roam(p.x,p.z)){okx=p.x;okz=p.z;held=0;return}
-    if(!X.job){if(X.t-heldAt>.5)held=0;{const d=X.t-heldAt<.5?X.t-heldAt:0;held+=d;X.waited=(X.waited||0)+d}heldAt=X.t;if(held<7){p.x=okx;p.z=okz;if(BK.on)BK.v=0;if(held>.4&&warned<X.t){warned=X.t+6;HUD.toast('Haud on. The next street\u2019s coming.')}return}}}
+A.hook.edge=(p,yaw)=>{if(gone)return;if(X.roam){const out=p.x<CORE[0]||p.x>CORE[1]||p.z<CORE[2]||p.z>CORE[3];if(!out||X.roam(p.x,p.z)){okx=p.x;okz=p.z;held=0;return}
+    {if(X.t-heldAt>.5)held=0;{const d=X.t-heldAt<.5?X.t-heldAt:0;held+=d;X.waited=(X.waited||0)+d}heldAt=X.t;if(held<7||X.job){p.x=okx;p.z=okz;if(BK.on)BK.v=0;if(held>.4&&warned<X.t){warned=X.t+6;HUD.toast('Haud on. The next street\u2019s coming.')}return}}}
   const o=Math.max(CORE[0]-p.x,p.x-CORE[1],CORE[2]-p.z,p.z-CORE[3]),wx=p.x+TILE.o[0],wz=p.z+TILE.o[1];
   if(o<0){// the castle has a district of its own
     if(X.inCastle&&TILE.k!=='castle'&&INDEX.castle&&!X.job&&!X.test){gone=1;leave('castle',wx,wz,yaw)}return}
@@ -63,7 +63,7 @@ const got={};function ahead(){if(X.test)return;const o=160,x=PL.x+TILE.o[0]-Math
 const keep=()=>{if(!X.test&&PL.down<=0&&!W.room)SV.at={k:TILE.k,x:+(PL.x-off()[0]).toFixed(1),z:+(PL.z-off()[1]).toFixed(1),yaw:+PL.yaw.toFixed(2),bike:BK.on?1:0,tp:PL.tp,/* bars filled for one go are not kept */hp:Math.max(1,Math.round(X.job&&X.job.lent?Math.min(PL.hp,X.job.cap):PL.hp)),st:place,t:Date.now()}};
 // ridden into the next district (?ahead): the streets went on, and what changes is whose they are. The page goes on counting in the metres it began with (tile.js, off)
 export function into(k){if(k===TILE.k||!INDEX[k])return;keep();save();TILE.k=k;TILE.name=INDEX[k].n;const o=off();CORE[0]=-425+o[0];CORE[1]=485+o[0];CORE[2]=-335+o[1];CORE[3]=335+o[1];W.map.b=[CORE[0]-229,CORE[1]+235,CORE[2]-229,CORE[3]+229];X.win=CL.wanted(W.map.roads,CORE);CL.count9();
-  if(X.on&&!X.job&&!X.talk&&!fans.some(f=>f.state==='chase'&&f.tg===PL))HUD.banner(TILE.name,PLACE(),2.6);JB.arrived();keep();save()}
+  /* (no word of it: the city is one place. A job goes on over the line) */if(!X.job)JB.arrived();keep();save()}
 /* ---------- in and out of St Giles' ---------- */
 function kirk(k){if(k==='out'){KK.leave();X.quiet=false;room='';return}if(BK.on||X.job&&!X.job.kirk)return HUD.toast(X.job?'Finish the job first.':'Leave the bike outside.');scatter(true);for(const f of[...folk])f.remove();S.siren(false);A.drop();PL.mode='none';S.crowdAt(0);X.quiet=true;PL.heat=0;KK.enter(G);HUD.banner('St Giles\u2019','No fighting and no paint in here.',3);JB.entered&&JB.entered('kirk')}
 /* ---------- playing, pausing ---------- */

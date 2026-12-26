@@ -156,7 +156,7 @@ export function pack(scene,only,g,foot){const t0=performance.now(),by=new Map(),
   return Object.assign(info,{ms:Math.round(performance.now()-t0),corners,meshes,rows})}
 // how long one repeat of the picture is, across and up: for the walls by the stone (stone.js), for the plain materials by their picture's own repeat; null for whatever uses its numbers otherwise
 const RUN=SCALE.map(s=>s.map(v=>1/+(1/v).toFixed(4)));
-const whole=(k,m)=>{if(k==='wall')return RUN;if(k==='lead')return[[5,20]];if(!/^(std|sootd|sootdcope|slate)$/.test(k))return null;const T=[m.map,m.normalMap,m.roughnessMap,m.aoMap,m.metalnessMap,m.alphaMap].filter(t=>t);if(!T.length)return null;const r=T[0].repeat;return T.every(t=>t.repeat.x===r.x&&t.repeat.y===r.y&&!t.rotation)?[[1/r.x,1/r.y]]:null};
+const tiled=t=>t.wrapS===1000&&t.wrapT===1000,whole=(k,m)=>{if(k==='wall')return RUN;if(k==='lead')return[[5,20]];if(!/^(std|sootd|sootdcope|slate)$/.test(k))return null;const T=[m.map,m.normalMap,m.roughnessMap,m.aoMap,m.metalnessMap,m.alphaMap].filter(t=>t);if(!T.length)return null;/* (a picture that ends at its edge, like the sheet with the shop names, cannot be moved by a repeat) */if(!T.every(tiled))return null;const r=T[0].repeat;return T.every(t=>t.repeat.x===r.x&&t.repeat.y===r.y&&!t.rotation)?[[1/r.x,1/r.y]]:null};
 // every run of corners that hang together is moved by whole repeats until it lies round zero: the picture stays where it was, and the rounding falls from centimetres to millimetres
 function near0(U,X,n,C,R){const J=new Uint8Array(n+1);for(let i=0;i<X.length;i+=3){let a=X[i],b=a,v=X[i+1];if(v<a)a=v;else if(v>b)b=v;v=X[i+2];if(v<a)a=v;else if(v>b)b=v;if(b-a>600)return;for(;a<b;a++)J[a]=1}
   for(let s=0;s<n;){let e=s,lo=U[2*s],hi=lo,l2=U[2*s+1],h2=l2;while(J[e]){e++;const u=U[2*e],v=U[2*e+1];if(u<lo)lo=u;else if(u>hi)hi=u;if(v<l2)l2=v;else if(v>h2)h2=v}
@@ -175,7 +175,7 @@ export function packOne(o,thin){if(!fit(o))return false;const t0=performance.now
   if(k==='civic1wall'){let lo=1e9,hi=-1e9;for(let i=0;i<n*2;i+=2){const v=U[i];if(v<lo)lo=v;if(v>hi)hi=v}const s=Math.round((lo+hi)/2);if(Math.abs(s)>8)for(let i=0;i<n*2;i+=2)U[i]-=s}
   else{const q=whole(k,m);if(q)near0(U,g.index.array,n,C,q)}
   let um=0,cm=0,lo=0;for(let i=0;i<n*2;i++){const v=U[i]<0?-U[i]:U[i];if(v>um)um=v}if(!wall)for(let i=0;i<n*3;i++){const v=C[i];if(v>cm)cm=v;else if(v<lo)lo=v}
-  if(!wall&&(cm>4||lo<-.001)||um>2047)return false;const F=LEAST[k]||2,V=um*1.0001,K={u:V<=F?F:up2(V),c:wall?.25:Math.max(PALE[k]||1,up2(cm*1.0001))},q=one(g,K,wall,gone);if(!q)return false;cut(g.index);
+  if(!wall&&(cm>4||lo<-.001)||um>2047)return false;const F=m.map&&!tiled(m.map)?2:LEAST[k]||2,V=um*1.0001,K={u:V<=F?F:up2(V),c:wall?.25:Math.max(PALE[k]||1,up2(cm*1.0001))},q=one(g,K,wall,gone);if(!q)return false;cut(g.index);
   o.wS=q.w;o.geometry=q.g;o.matrix.copy(q.m);o.matrixWorld.copy(q.m);o.material=coat(m,k,K,wall);info.corners=(info.corners||0)+n;info.meshes=(info.meshes||0)+1;info.ms=(info.ms||0)+performance.now()-t0;return true}
 // the same paint once more for a block of the next district: packed the same way (K; null for what is not packed), with that block's own sheets put in by swap
 export function coatFor(m,K,swap){const k=m.customProgramCacheKey(),wall=WALLS.has(k),v=m.clone();v.defines={...m.defines};v.userData={...m.userData,packed:K};
