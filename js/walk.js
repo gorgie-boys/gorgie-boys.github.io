@@ -12,8 +12,8 @@ const DEN={primary:13,trunk:13,secondary:10,tertiary:8,pedestrian:12,unclassifie
 const free=(x,z,r)=>{if(cell(x,z)!==0||W.lawnAt&&W.lawnAt(x,z))return false;q.x=x;q.z=z;pushOut(q,r);return Math.abs(q.x-x)+Math.abs(q.z-z)<.03};
 // does a short step go through a wall or a fence?
 const thru=(ax,az,bx,bz)=>{for(const s of near(bx,bz)){const p=(ax-s.ax)*s.nx+(az-s.az)*s.nz,r=(bx-s.ax)*s.nx+(bz-s.az)*s.nz;if(p*r>0)continue;const u=(bx-s.ax)*s.dx+(bz-s.az)*s.dz;if(u<-.1||u>s.L+.1)continue;const f=H(ax,az);if(s.y1<f+.3||s.y0>f+1.8)continue;return true}return false};
-/* Streets that come and go by blocks (?ahead): every stretch of road is measured with the block it lies in, and forgotten with it. '' is the core of the district the page was opened in */
-let cur='';const core=q=>q.a||q.b||!home.on?q.id:'';
+/* Streets that come and go by blocks (?ahead): every stretch of road is measured with the block it lies in, and forgotten with it. so is the district the page was opened in */
+let cur='';const core=q=>q.id;
 const pieces=(l,f)=>{const o=[];let id=null,c=null;for(let i=0;i<l.length-2;i+=2){const ax=l[i],az=l[i+1],dx=l[i+2]-ax,dz=l[i+3]-az,L=Math.hypot(dx,dz),n=Math.max(1,Math.ceil(L/4));for(let k=0;k<n;k++){const q=f(square(ax+dx*(k+.5)/n,az+dz*(k+.5)/n));if(q!==id){id=q;c=[ax+dx*k/n,az+dz*k/n];o.push([id,c])}if(k===n-1)c.push(ax+dx,az+dz);else if(f(square(ax+dx*(k+1.5)/n,az+dz*(k+1.5)/n))!==id)c.push(ax+dx*(k+1)/n,az+dz*(k+1)/n)}}return o};
 const boxed=(l,o)=>{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<l.length;i+=2){x0=Math.min(x0,l[i]);x1=Math.max(x1,l[i]);z0=Math.min(z0,l[i+1]);z1=Math.max(z1,l[i+1])}return{...o,x0,x1,z0,z1}};
 const line9=(map,f,only)=>{for(const r of map.roads){if(r.in||!DEN[r.c]||/Approach Road/.test(r.n||''))continue;for(const[id,l]of pieces(r.l,f))if(only===undefined||id===only)todo.push(boxed(l,{r:{...r,l},id}))}for(const w of map.ways||[])for(const[id,l]of pieces(w.l,f))if(only===undefined||id===only)todo.push(boxed(l,{w:{...w,l},id}))};
