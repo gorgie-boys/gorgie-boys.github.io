@@ -23,6 +23,7 @@ let scene,cam,roads=[],flow;
 // what the rest of the game does when somebody lands one on you, squares up, or goes down
 export const on={hurt(){return'hit'},wind(){},ko(){},scrubbed(){},knock(){return false}};
 export function initCrew(s,c,map){scene=s;cam=c;roads=map.roads;graph();flow=X.flow=new Flow();beginFolk(map)}
+export function reflow(){flow=X.flow=new Flow()}
 /* ---------- streets ---------- */
 export function streetAt(x,z){let b=[1e9,''];for(const r of roads){if(!r.n)continue;for(let i=0;i<r.l.length-2;i+=2){const dx=r.l[i+2]-r.l[i],dz=r.l[i+3]-r.l[i+1],l=dx*dx+dz*dz||1,t=cl(((x-r.l[i])*dx+(z-r.l[i+1])*dz)/l,0,1),d=Math.hypot(r.l[i]+dx*t-x,r.l[i+1]+dz*t-z);if(d<b[0])b=[d,r.n]}}
   if(b[0]>38)return null;let n=b[1];if(n==='Gorgie Road'&&TILE.k==='0_0')n+=x<-120?' West':x<90?'':' East';return n}

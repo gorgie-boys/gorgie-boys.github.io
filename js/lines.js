@@ -71,7 +71,7 @@ export const JOBS=[
   say:['Three walls, and they\u2019ve got twa laddies that never stop running roon them. Ye paint yin, they paint yin.','Shug and Deek\u2019ll stand where ye put them. For a while, onywey. Shug\u2019ll want a pie.'],
   end:['They\u2019re away hame on the bus, the pair o\u2019 them. That\u2019s you earned yer tea.','Leith Walk Eck wants a word. He\u2019s bringing the drum.']},
  {id:'hibs',act:3,k:'easter-road',who:'eck',t:'boss',title:'Easter Road, away day',pay:150,need:['walk','every'],hp:420,team:'hibs',bit:4,
-  say:['What the hell is this?','A Jambo, on oor park? Are you no well?','Seven\u2013nil, New Year\u2019s Day, 1973. Ma da had it painted on his van. He sold the van, but he kept the door, eh.','I\u2019ve had this drum since I was nine. The neighbours have moved. Twice.'],line:'Has never paid for a pie.',text:['Shug','SAY FIVE\u2013ONE. SAY 2012.'],
+  say:['What the hell is this?','A Jambo, on oor park? Are you no well?','Seven\u2013nil, New Year\u2019s Day, 1973. Ma da had it painted on his van. He sold the van, but he kept the door.','I\u2019ve had this drum since I was nine. The neighbours have moved. Twice.'],line:'Has never paid for a pie.',text:['Shug','SAY FIVE\u2013ONE. SAY 2012.'],
   end:['Awright, awright! One heart. A wee one.','And take this. It was ma great-granda\u2019s. He was Hibs. He stood next to yours.','Now get off ma park.']},
  {id:'climb',act:4,k:'arthurs-seat',who:'jean',t:'climb',title:'Mind your footing',pay:40,need:['hibs'],
   say:['Race you to the top.','I\u2019ve been up twice already this morning, so I shall go easy on you.','Do mind your footing. The last chap didn\u2019t.'],
