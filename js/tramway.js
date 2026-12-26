@@ -10,7 +10,10 @@ const RUN=[-69,-4878,4765,-100,0,10,-100,0,9,-100,0,9,-100,0,9,-100,0,7,-100,0,4
 const WL=4.9,WR=5.3,SPAN=[[596,628],[1071,1099]],S0=240,BED=.16,A0=466,A1=505,PL=523;// between A0 and A1 lies the stop, level with the ground; its platforms reach to PL
 let P=[],B=[1e9,-1e9,1e9,-1e9],built=false;
 const hyp=Math.hypot,mul=(c,k)=>c.map(v=>v*k);
-function plan(){P=[];built=true;if(TILE.k!=='murrayfield')return;let x=0,z=0,y=0;for(let i=0;i<RUN.length;i+=3){x+=RUN[i];z+=RUN[i+1];y+=RUN[i+2];P.push({x:x/10-TILE.o[0],z:z/10-TILE.o[1],y:y/100,s:S0+i/3*10})}
+let any=false;
+// ?ahead: the page rode here from somewhere else, and the tram wants to know how high its line lies on the bank that came with the blocks
+export const again=()=>{if(P.length&&!any)return;any=true;built=false};
+function plan(){P=[];built=true;if(TILE.k!=='murrayfield'&&!any)return;let x=0,z=0,y=0;for(let i=0;i<RUN.length;i+=3){x+=RUN[i];z+=RUN[i+1];y+=RUN[i+2];P.push({x:x/10-TILE.o[0],z:z/10-TILE.o[1],y:y/100,s:S0+i/3*10})}
   P.forEach((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],l=hyp(b.x-a.x,b.z-a.z);p.ux=(b.x-a.x)/l;p.uz=(b.z-a.z)/l;B[0]=Math.min(B[0],p.x-9);B[1]=Math.max(B[1],p.x+9);B[2]=Math.min(B[2],p.z-9);B[3]=Math.max(B[3],p.z+9)});
   // never under the ground it lies on, and no steps
   for(let i=0;i<P.length;i++){let m=-1e9;for(let t=-.5;t<=.5;t+=.25){const q=P[t<0?Math.max(0,i-1):Math.min(P.length-1,i+1)],f=Math.abs(t),X=P[i].x+(q.x-P[i].x)*f,Z=P[i].z+(q.z-P[i].z)*f;for(let o=-WL;o<=WR;o+=1.7)m=Math.max(m,H(X-P[i].uz*o,Z+P[i].ux*o))}P[i].g=m+.03}

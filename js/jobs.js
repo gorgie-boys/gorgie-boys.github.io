@@ -155,7 +155,7 @@ const tales=[];
 const settle9=()=>{for(const t of tales)if(!t.ok&&Math.hypot(t.x-PL.x,t.z-PL.z)<200&&standing(t.x,t.z)){t.ok=1;if(cell(t.x,t.z)!==0)[t.x,t.z]=openAt(t.x,t.z,34)}};
 // what a district brings when it comes in by itself (?ahead): the paths over the castle, the banner on it, the way into the kirk, the green word on the shutter
 let cs9=null;function brought(){settle9();if(!X.roam)return;if(W.castle!==cs9){cs9=W.castle;if(cs9){visit();if(SV.banner||did('randolph'))TYPES.scale.hang()}}
-  if(!W.kirk&&standing(...inPage('castle',407.3,-55.2))){KK.stands(off('castle'));W.kirk=KK.door();KK.prep()}if(!did('shutter')&&!TYPES.shutter.p&&standing(...OPEN.wall))TYPES.shutter.tag()}
+  if(!did('shutter')&&!TYPES.shutter.p&&standing(...OPEN.wall))TYPES.shutter.tag()}
 export function nearTale(){if(X.job)return null;const t=tales.find(t=>Math.hypot(t.x-PL.x,t.z-PL.z)<4);return t?[SV.tales[t.id]?`Hear about ${t.name} again`:`Hear about ${t.name}`,()=>{const f=!SV.tales[t.id];talk('tam','s_'+t.id,t.l,{far:1,look:{x:t.x,z:t.z,tall:1.6},end(){if(!f)return;SV.tales[t.id]=1;SV.quid+=2;S.coin();save();const n=Object.keys(SV.tales).length;HUD.toast(`+\u00a32  ${n} of ${TALES.length} stories heard.`)}})}]:null}
 /* ---------- taxis and buses take their fare here ---------- */
 export function fare(n){if(SV.quid<n)return false;SV.quid-=n;save();return true}
