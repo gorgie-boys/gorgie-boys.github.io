@@ -15,6 +15,7 @@ import {BK} from './bike.js';
 import * as S from './sound.js';
 import {SU} from './sun.js';
 import {write, pace, rng} from './strokefont.js';
+import {Hand, due, offAt} from './hand.js';
 
 const OFF = new URLSearchParams(location.search).has('oneheart');
 const SZ = 2.6, N = LITE ? 512 : 768, K = N / SZ, HALF = SZ / 2, CAP = LITE ? 20 : 40, MAROON = [57, 13, 32];
@@ -317,7 +318,8 @@ function begin(h) {
     open.push(job); if (open.length > 6) open.shift();
   }
   const D = job.plan.stages[job.st].dabs, d0 = D[Math.min(job.i, D.length - 1)] || [0, 0];
-  X.sten = {h: job.h, t: D.length ? job.i / D.length : 0, size: Math.max(job.plan.w, job.plan.h), g: .2, c: at(job.h), at: at(job.h, d0[0], d0[1]), T: of(k.T, job.st), p: null, run, done, cost: of(k.cost, job.st), job};
+  const tm = job.plan.time;
+  X.sten = {h: job.h, t: tm ? tm.tt[job.i] / tm.T : D.length ? job.i / D.length : 0, size: Math.max(job.plan.w, job.plan.h), g: .2, c: at(job.h), at: at(job.h, d0[0], d0[1]), T: tm ? tm.T : of(k.T, job.st), hand: tm && tm.legs.length ? job.hand ||= new Hand(tm.legs) : null, p: null, run, done, cost: of(k.cost, job.st), job};
   return true;
 }
 // the dabs for the progress made since the last frame; the paint never falls behind the hand, the hand waits for it
@@ -327,11 +329,22 @@ function run(s, was) {
   const ht = of(s.job.kind.heat, s.job.st) - 8, more = ht * (ht > 0 ? .28 : .09) * (s.t - was) * s.T;
   if (more) for (const f of folk) if (f.pw > 0) f.pw = Math.max(.01, f.pw + more);
   const J = s.job, D = J.plan.stages[J.st].dabs, n = D.length;
-  let i1 = s.t >= 1 ? n : Math.min(n, Math.floor(s.t * n));
-  if (i1 - J.i > CAP) { i1 = J.i + CAP; s.t = Math.min(s.t, i1 / n); }
+  const tm = J.plan.time;
+  let i1 = s.t >= 1 ? n : Math.min(n, tm ? due(tm.tt, s.t * tm.T) : Math.floor(s.t * n));
+  if (i1 - J.i > CAP) { i1 = J.i + CAP; s.t = Math.min(s.t, tm ? tm.tt[i1] / tm.T : i1 / n); }
+  if (J.hand) steer(s, J, was, i1);
   if (i1 <= J.i) return;
   lay(J, J.st, J.i, i1);
   const q = D[i1 - 1]; s.at = at(J.h, q[0], q[1]); s.p = J.sheets[0]; J.i = i1;
+}
+// Where the can has gone since the last frame, for every dab it lays in this one
+function steer(s, J, was, i1) {
+  const h = J.hand, {tt, fr, T} = J.plan.time, t0 = was * T, t1 = s.t * T, [a, b] = h.e, x = J.ex ||= new Float32Array(fr.length * 2);
+  h.step(t1, t1 - t0); s.tint = h.on < 0 || !h.steered ? '' : h.now > .8 ? '#ffd267' : h.now > .5 ? '#f3efe4' : '#b9b4ab';
+  for (let i = J.i; i < i1; i++) {
+    if (fr[i] < 0) continue; const k = t1 > t0 ? Math.min(1, Math.max(0, (tt[i] - t0) / (t1 - t0))) : 1;
+    if (h.legs.some(l => i >= l.a && i < l.b)) { x[i * 2] = a + (h.e[0] - a) * k; x[i * 2 + 1] = b + (h.e[1] - b) * k; } else { const o = offAt(J.hd = h.notes(), fr[i]); x[i * 2] = o[0]; x[i * 2 + 1] = o[1]; }
+  }
 }
 let weather = 0;
 // A design that is a heart, finished: claims.js has the rest of it, as for any heart. The sheet that stands for it is the one its middle is on, unless that
@@ -342,8 +355,8 @@ function claim(J) {
   const p = J.sheets.filter(q => P.patches.includes(q) && q.team !== 'hearts').sort((a, b) => d(a) - d(b))[0] || newSheet(s, u, y); let cover = 0;
   for (const q of J.sheets) if (q !== p && q.team && q.team !== 'hearts' && Math.abs(q.u - u) < w / 2 - .2 && Math.abs(q.y - y) < h / 2) { q.team = 'hearts'; cover = 1; }
   const i = open.indexOf(J); if (i >= 0) open.splice(i, 1);
-  const l = k.looks[J.v % 100], g = {kd: k.id, v: J.v, sd: J.seed, c: J.c || 'maroon', o: J.has || undefined, z: J.z === 1 ? undefined : J.z};
-  finish(p, true, {...stand(J.h, w, h), g, pay: l.pay, said: l.said, cover, again: count[k.id + J.v % 100] | 0});
+  const l = k.looks[J.v % 100], g = {kd: k.id, v: J.v, sd: J.seed, c: J.c || 'maroon', o: J.has || undefined, z: J.z === 1 ? undefined : J.z, hd: J.hand ? J.hand.notes() : undefined};
+  finish(p, true, {...stand(J.h, w, h), g, pay: l.pay, said: l.said, cover, again: count[k.id + J.v % 100] | 0}, J.hand ? {m: J.hand.score()} : undefined);
   const e = yours().find(q => q.g === g); if (e) shown.set(e, p);
   up.push({s, u, y, w, h, p}); count[k.id + J.v % 100] = (count[k.id + J.v % 100] | 0) + 1; next = null;
 }
@@ -374,6 +387,37 @@ function done(s) {
     toast(`+\u00a3${k.pay}  ${k.done && k.done(J) || k.name + ' up.'}`);
   } else toast(`${st.name || 'That bit'} done. ${J.plan.stages.length - J.st} to go.`);
   save();
+}
+
+/* ---------- the hand ---------- */
+// The plain heart is act.js's own: given a line to steer the first time round, before its first paint. The second lap follows the first, and the filling follows both
+function byHand(s) {
+  const size = s.size, p = P.lap(size), v = 1.45 * size, L = p.reduce((a, q, i) => i ? a + Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) : 0, 0), t0 = .12, t1 = t0 + L / v, A = .21 * p.length / (p.length + P.TAIL);
+  const T = t1 + .1 + .42 + 1.15, marks = [[0, 0], [t0, 0], [t1, A], [t1 + .1, .21], [t1 + .52, .42], [T, 1]];
+  const u = t => { let i = 1; while (i < marks.length - 1 && marks[i][0] < t) i++; const [a, b] = marks[i - 1], [c, d] = marks[i]; return b + (d - b) * Math.min(1, Math.max(0, (t - a) / (c - a || 1))); };
+  const h = s.hand = new Hand([{p, t0, t1, v}]), q = P.heartStep(size); s.T = T; let k = 0, notes = null;
+  s.run = (z, was) => {
+    const a = was * T, b = z.t * T, [x, y] = h.e; h.step(b, b - a); z.tint = h.on < 0 || !h.steered ? '' : h.now > .8 ? '#ffd267' : h.now > .5 ? '#f3efe4' : '#b9b4ab';
+    const end = Math.min(1, u(b)), k0 = k; if (end > A && !notes) notes = h.notes() || [];
+    for (; k < end; k += q) z.p = P.heartStroke(z.h, k, size, 'hearts', .62, k <= A ? t => { const f = (t - k0) / (end - k0 || 1); return [x + (h.e[0] - x) * f, y + (h.e[1] - y) * f]; } : notes.length ? notes : null);
+    const [cx, cy] = P.heartAt(Math.min(.999, Math.max(0, end - 1e-4)), size); z.at = at(z.h, cx * size / 2 + h.e[0], (cy + .06) * size / 2 + h.e[1]);
+  };
+  s.done = z => { did('heart'); if (z.p) finish(z.p, true, null, {m: h.score(), e: h.notes()}); };
+}
+// A string of chalk dots on the wall, running ahead of the can: the way the line goes for the next half second
+let dots = null; const DOTS = 11, M9 = new THREE.Matrix4(), BX = new THREE.Vector3(), BZ = new THREE.Vector3(), UP9 = new THREE.Vector3(0, 1, 0), SC9 = new THREE.Vector3();
+function tickHand() {
+  const s = X.sten; if (s && !s.off && !s.run && !s.job && !s.hand && !(s.t > 0)) byHand(s);
+  const h = s && !s.off && s.hand, t = h ? s.t * s.T : 0, next = h && h.legs.find(l => l.t1 > t); if (!next || next.t0 - t > .7) { if (dots) dots.visible = false; return; }
+  if (!dots) { dots = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 14), new THREE.MeshBasicMaterial({color: 0xfffdf2, transparent: true, opacity: .95, depthTest: false, depthWrite: false, toneMapped: false}), DOTS); dots.frustumCulled = false; dots.renderOrder = 6; X.scene.add(dots); }
+  const q = s.h.s, o = (s.job ? s.job.off || 0 : 0) + .03; BX.set(q.dx, 0, q.dz); BZ.set(q.nx, 0, q.nz);
+  for (let j = 0; j < DOTS; j++) {
+    const a = Math.max(t, next.t0 - .02) + .05 + j * .052, over = a > next.t1, [x, y] = h.spot(next, Math.min(a, next.t1)), r = over ? 0 : (j ? .021 - j * .0011 : .030) * (s.size > 1.2 ? 1 : .8), e = Math.max(0, 1 - j * .3);
+    M9.makeBasis(BX, UP9, BZ).scale(SC9.setScalar(r || 1e-5)).setPosition(q.ax + q.dx * (s.h.u + x + h.e[0] * e) + q.nx * o, s.h.y + y + h.e[1] * e, q.az + q.dz * (s.h.u + x + h.e[0] * e) + q.nz * o); dots.setMatrixAt(j, M9);
+  }
+  dots.instanceMatrix.needsUpdate = true; dots.visible = true;
+  // said while there is still nobody steering: the first three times, as the first line begins
+  const c = SV.once ||= {}; if (!h.told && (c.hand9 | 0) < 1 && t > next.t0 - .2) { h.told = 1; nag(touch() ? 'Slide that thumb the way the dots go.' : 'Move the mouse the way the dots go.', 0, 20); }
 }
 
 /* ---------- the chalk guide: one quad, shown where the work would go ---------- */
@@ -593,7 +637,7 @@ function heartsOver(j) {
       for (let i = 2; i < p.length; i += 2) { const x = p[i - 2], y = p[i - 1], X9 = p[i] - x, Y9 = p[i + 1] - y, l = Math.hypot(X9, Y9), n = l < 50 ? Math.max(1, Math.ceil(l / g - 1e-6)) : 1; for (let k = 1; k <= n; k++) q.push([x + X9 * k / n, y + Y9 * k / n]); }
       const a = Math.min(1.6, Math.max(.5, h.d.a * p.length / 2 / q.length));
       for (const [x, y] of q) o.push([w.u + x / 100, h.y + y / 100, S9, a]);
-    } else for (let t = 0, d = P.heartStep(z) * 2; t < 1; t += d) { const [x, y, r] = P.heartAt(t, z); o.push([w.u + x * z / 2, h.y + (y + .06) * z / 2, r * .46, .52 * 1.24 * (t < .42 ? .62 : .9)]); }
+    } else for (let t = 0, d = P.heartStep(z) * 2; t < 1; t += d) { const [x, y, r] = P.heartAt(t, z), [a9, b9] = h.e ? P.heartOff(h.e, t, z) : [0, 0]; o.push([w.u + x * z / 2 + a9, h.y + (y + .06) * z / 2 + b9, r * .46, .52 * 1.24 * (t < .42 ? .62 : .9)]); }
   }
   return o;
 }
@@ -612,8 +656,8 @@ function owed() {
   for (let i = up.length - 1; i >= 0; i--) if (up[i].p && (up[i].p.team !== 'hearts' || !P.patches.includes(up[i].p))) up.splice(i, 1);
   for (let i = todo.length - 1; i >= 0; i--) if (todo[i].h && !l.includes(todo[i].h)) todo.splice(i, 1);
   for (const h of l) if (!shown.has(h) && !todo.some(g => g.h === h)) {
-    if (byId(h.g.kd)) { todo.push({kd: h.g.kd, v: h.g.v, sd: h.g.sd, c: h.g.c, o: h.g.o, size: h.g.z, x: h.x, z: h.z, y: h.y, nx: h.nx, nz: h.nz, h}); continue; }
-    const w = wallOf(h); if (w) { const p = P.wholeHeart({s: w.s, u: w.u, y: h.y}, h.sz || 1.3); p.settle(); shown.set(h, p); }      // its module did not come: a plain one, rather than a bare wall
+    if (byId(h.g.kd)) { todo.push({kd: h.g.kd, v: h.g.v, sd: h.g.sd, c: h.g.c, o: h.g.o, size: h.g.z, hd: h.g.hd, x: h.x, z: h.z, y: h.y, nx: h.nx, nz: h.nz, h}); continue; }
+    const w = wallOf(h); if (w) { const p = P.wholeHeart({s: w.s, u: w.u, y: h.y}, h.sz || 1.3, undefined, h.e); p.settle(); shown.set(h, p); }      // its module did not come: a plain one, rather than a bare wall
   }
 }
 const near9 = q => (q.x - PL.x) ** 2 + (q.z - PL.z) ** 2;
@@ -883,6 +927,7 @@ if (!OFF) {
   hook.begin = begin; hook.same = same;
   if (!KEYS.some(k => k[0] === 'kind')) KEYS.splice(KEYS.findIndex(k => k[0] === 'shake') + 1, 0, ['kind', 'KeyT', 'Another kind of paint work'], ['look', 'KeyY', 'Another design of that kind']);
   ticks.push(function designs(dt) { tickGuide(dt); tickBack(dt); });
+  ticks.push(function handOnCan(dt) { tickHand(dt); });
   ticks.push(function wallUnderPaint() { tickWall(); });
   always.push(function designCard(dt) { tickCard(dt); });
   always.push(function theirMarks(dt) { tickMarks(dt); });

@@ -4,6 +4,7 @@ import {dress} from './render.js';
 import {rayWall,W} from './world.js';
 import {LITE} from './pix.js';
 import {PACKED,letgo} from './bricks.js';
+import {offAt} from './hand.js';
 export const patches=[];const QN=96,SZ=2.6,N=LITE?512:768,K=N/SZ,Z=N/768,ZZ=Z*Z,MOST=LITE?22:44,GR=LITE?.62:1;let scene,nm,chip;const box=new THREE.Box2(),spot=new THREE.Vector2();   // Z: how many of these points to one of the 768 the numbers below were tuned on
 export function initPaint(s,r){scene=s;chip=r;nm=W.M.stone.normalMap;if(PACKED)W.back=e=>{for(const p of patches)if(p.off&&Math.hypot(p.px-e.x,p.pz-e.z)<FAR)p.back()}}
 const heartIn=(x,y)=>{x*=1.22;y=y*1.18+.13;const a=x*x+y*y-.62;return a*a*a-x*x*y*y*y*1.55<=0}; // x,y in -1..1
@@ -155,10 +156,15 @@ function heartPath(k){const id=k.toFixed(2);if(PATHS[id])return PATHS[id];const 
   for(let row=0;row<13;row++)for(let i=0;i<=40;i++){const f=i/40,y=.72-row/13*1.5-f*.06,x=row%2?1-f*2:f*2-1;if(inside(x,y)&&gap(x,y)>.10/k)fill.push([x,y,.10])}
   return PATHS[id]={line,fill}}
 export const heartAt=(t,size)=>{const{line,fill}=heartPath(size/2),L=t<.42?line:fill,u=t<.42?(t/.21)%1:(t-.42)/.58;return L[Math.min(L.length-1,Math.floor(u*L.length))]};
-export function heartStroke(h,t,size,team='hearts',flow=1){const k=size/2,[x,y,r]=heartAt(t,size);return sprayAt({s:h.s,u:h.u+x*k,y:h.y+(y+.06)*k},team,r,flow*(t<.42?.62:.9))}
+export function heartStroke(h,t,size,team='hearts',flow=1,off=null){const k=size/2,[x,y,r]=heartAt(t,size);let a=0,b=0;if(off)[a,b]=typeof off==='function'?off(t):heartOff(off,t,size);return sprayAt({s:h.s,u:h.u+x*k+a,y:h.y+(y+.06)*k+b},team,r,flow*(t<.42?.62:.9))}
+// One that was steered (hand.js): how far off its line the can was, from the notes, wherever it is by now. The second time round follows the first, and the
+// filling is pulled along with the outline beside it, less and less towards the middle. TAIL: the dabs at the end of a lap that only go down the point
+export const TAIL=25,lap=size=>heartPath(size/2).line.slice(0,-TAIL).map(([x,y])=>[x*size/2,(y+.06)*size/2]);
+const RAYS={};function rays(size){const id=size.toFixed(2);if(RAYS[id])return RAYS[id];const L=heartPath(size/2).line,n=L.length-TAIL,o=[];for(let a=0;a<72;a++){const c=Math.cos(a/72*6.28319),s=Math.sin(a/72*6.28319);let b=0,m=-9;for(let i=0;i<n;i++){const x=L[i][0],y=L[i][1]+.05,l=Math.hypot(x,y)||1,q=(x*c+y*s)/l;if(q>m){m=q;b=i}}o.push([b/n,Math.hypot(L[b][0],L[b][1]+.05)])}return RAYS[id]=o}
+export function heartOff(n,t,size){if(t<.42){const m=heartPath(size/2).line.length,i=(t/.21)%1*m;return offAt(n,i<m-TAIL?i/(m-TAIL):.5)}const[x,y]=heartAt(t,size),[f,R]=rays(size)[(Math.round(Math.atan2(y+.05,x)/6.28319*72)+72)%72],o=offAt(n,f),k=Math.min(1,Math.hypot(x,y+.05)/R);return[o[0]*k,o[1]*k]}
 // dabs needed: big hearts take more
 export const heartStep=size=>.0009*Math.pow(1.5/size,2);
-export function wholeHeart(h,size,flow=1.24){const d=heartStep(size)*2;let p;for(let t=0;t<1;t+=d)p=heartStroke(h,t,size,'hearts',flow);p.heart();p.team='hearts';newStroke();return p}
+export function wholeHeart(h,size,flow=1.24,off=null){const d=heartStep(size)*2;let p;for(let t=0;t<1;t+=d)p=heartStroke(h,t,size,'hearts',flow,off);p.heart();p.team='hearts';newStroke();return p}
 // what the wall is made of at one spot, front-most first
 const areaAt=(s,u,y)=>{if(!s.ar||!s.ar.length)return u>0&&u<s.L&&y>s.y0&&y<s.y1?[0,s.L,s.y0,s.y1,0,'rubble']:null;let b=null;for(const a of s.ar)if(u>=a[0]&&u<=a[1]&&y>=a[2]&&y<=a[3]&&(!b||a[4]>b[4]))b=a;return b};
 // somewhere near where you are aiming that is flat enough for a heart this size: 21 tries, the calmest bit of wall wins
