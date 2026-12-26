@@ -1,7 +1,7 @@
 // The printed map of Edinburgh. The whole city is drawn once, from the game's own data and in the game's own colours, for the big map (M)
 // and for the little one in the corner. ground.js says whose each part of it is. Nothing here is drawn again until something has changed.
 import {always} from './plug.js';
-import {gz,T as TILE,INDEX,best} from './tile.js';
+import {gz,T as TILE,INDEX,best,CORE} from './tile.js';
 import {unpack} from './park.js';
 import {PL,X} from './state.js';
 import {W} from './world.js';
@@ -199,7 +199,7 @@ function dom(){el=document.querySelector('#big');if(!el)return false;const st=do
 function zoom(f,px,py,smooth){const k0=g.k,wx=g.x+(px-innerWidth/2)/k0,wz=g.z+(py-innerHeight/2)/k0;g.k=cl(k0*f,kmin,KMAX);g.x=wx-(px-innerWidth/2)/g.k;g.z=wz-(py-innerHeight/2)/g.k;fit(g);anc=smooth?[px,py,wx,wz]:null;calm=0;
   // far enough in, over the streets that are loaded, and it is the street itself
   if(f>1&&g.k>=KLIVE&&core(g.x-TILE.o[0],g.z-TILE.o[1]))toLive()}
-const core=(x,z)=>x>-425&&x<485&&z>-335&&z<335;
+const core=(x,z)=>x>CORE[0]&&x<CORE[1]&&z>CORE[2]&&z<CORE[3];
 function hover(e){const X0=v.x+(e.clientX-innerWidth/2)/v.k,Z0=v.z+(e.clientY-innerHeight/2)/v.k,h=placeAt(X0,Z0),p=pubAt(X0,Z0,11),t=p?p.t+': a pint, and full health':h?says(h):'';if(tipE.t!==t){tipE.t=t;tipE.textContent=t}tipE.style.display=t&&!MAP.v().sel?'block':'none';if(t){tipE.style.left=Math.min(e.clientX,innerWidth-tipE.offsetWidth-24)+'px';tipE.style.top=e.clientY+'px'}}
 function pickAt(e){const ox=TILE.o[0],oz=TILE.o[1],x=v.x+(e.clientX-innerWidth/2)/v.k-ox,z=v.z+(e.clientY-innerHeight/2)/v.k-oz;let L=null;for(const t of JB.targets())if(t.label&&Math.hypot(t.x-x,t.z-z)*v.k<16){L={t:t.label,k:t.pin?'pin':'job',x:t.x,z:t.z};break}
   if(!L){const p=pubAt(x+ox,z+oz,e.pointerType==='mouse'?12:22);if(p)L={t:p.t,k:'pub',x:p.x-ox,z:p.z-oz}}

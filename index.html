@@ -27,7 +27,11 @@ try{at=JSON.parse(sessionStorage.getItem('gb-at')||'null')}catch(e){}
 let kk=Q.get('d'),shut=0;try{kk=kk||JSON.parse(LS.getItem('gorgie-boys-1')).at.k}catch(e){}kk=kk||'0_0';try{const u=JSON.parse(LS.getItem('gb-up')||'null');if(u&&u.k===kk&&Date.now()-u.t<36e5)shut=u.n}catch(e){}
 let sorry='';if(shut>1&&kk!=='0_0'&&!Q.has('test')){shut=0;kk='0_0';at=null;sorry='Your phone ran out of room there. Back in Gorgie, with everything you had. ';try{SS.removeItem('gb-at');const u=new URL(location.href);u.searchParams.set('d','0_0');history.replaceState(null,'',u)}catch(e){}Q.set('d','0_0')}
 const note=n=>{try{n?LS.setItem('gb-up',JSON.stringify({k:kk,n:n,t:Date.now()})):LS.removeItem('gb-up')}catch(e){}};
-const apple=/iPhone|iPad|iPod/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1,LD=window.LD={lean:shut>0,
+// one big map (Settings): off unless it was asked for. While it plays it leaves a note every ten seconds, and a page that is left takes the note away; one that is still there, not an hour old,
+// means that the phone closed the page. Twice, and the switch goes back to off by itself
+let big=0,bign=0;try{const s=(JSON.parse(LS.getItem('gorgie-boys-1')||'{}').set||{}),u=JSON.parse(LS.getItem('gb-big')||'null');big=+s.ahead||0;if(big&&u){bign=(u.n|0)+(u.up&&Date.now()-u.t<36e5?1:0);LS.setItem('gb-big',JSON.stringify({n:bign,t:Date.now()}))}}catch(e){}
+const bigoff=big&&bign>1;if(bigoff){big=0;try{LS.removeItem('gb-big')}catch(e){}sorry='One big map was too much for this phone, so it is switched off again. You still have everything you had. '}
+const apple=/iPhone|iPad|iPod/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1,LD=window.LD={lean:shut>0,big:!!big,bign,bigoff:!!bigoff,
   // a phone or a tablet: the light build, thumbs, and nothing fetched until you say so
   phone:Q.has('touch')||apple||/Android|Mobile|Silk/i.test(ua)||matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches,
   // pictures of half the size: when asked for, on a small machine, or after things went wrong; the phone's build when they went wrong twice
@@ -48,7 +52,19 @@ const apple=/iPhone|iPad|iPod/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouc
   keep(){LD.up=1;setTimeout(()=>{if(!LD.leaving)try{SS.removeItem('gb-at')}catch(e){}},8000);setTimeout(()=>note(0),60000);setTimeout(()=>nn(SS,'gb-try',0),20000);setTimeout(()=>nn(LS,'gb-lost',Math.max(0,nn(LS,'gb-lost')-1)),600000);const w=navigator.serviceWorker;if(!w||location.protocol!=='https:'&&!Q.has('sw'))return;setTimeout(()=>w.register('sw.js').then(()=>w.ready).then(r=>setTimeout(()=>r.active.postMessage({have:performance.getEntriesByType('resource').map(e=>e.name)}),12000)).catch(()=>0),3000)},
   // something has gone wrong: say so, and offer one thing to do about it
   fail(t,b,word,fn){m.className='stop';m.style.display='';const h=q('#menu h1');h.style.fontSize='';h.textContent=t;const w=h.scrollWidth,a=innerWidth*.62;if(w>a)h.style.fontSize=parseFloat(getComputedStyle(h).fontSize)*a/w+'px';q('#menu .ld').textContent=b;const n=q('#menu nav');n.innerHTML='<button class="on"></button>';n.firstChild.textContent=word||'Try again';n.firstChild.onclick=fn||(()=>location.reload())}};
-addEventListener('pagehide',()=>{nn(SS,'gb-try',0);note(0)});
+addEventListener('pagehide',()=>{nn(SS,'gb-try',0);note(0);try{const u=JSON.parse(LS.getItem('gb-big')||'null');if(u&&u.up){delete u.up;LS.setItem('gb-big',JSON.stringify(u))}}catch(e){}});
+// a page out of sight may be closed for good reasons
+document.addEventListener('visibilitychange',()=>{if(document.hidden)try{const u=JSON.parse(LS.getItem('gb-big')||'null');if(u&&u.up){delete u.up;LS.setItem('gb-big',JSON.stringify(u))}}catch(e){}});
+// From the Home Screen of an iPhone the page can come up shorter than the screen by the height of the clock's strip, and stay so when the phone is turned. ui.css (.home) asks for the whole screen; iOS may
+// answer late, or change the measures and not say so: they are looked at again for two seconds after every turn
+{const home=navigator.standalone===true,vv=window.visualViewport,now=()=>innerWidth+'x'+innerHeight,land=()=>innerWidth>innerHeight;let was=now(),tm=0;
+  LD.gap=()=>home&&screen.height?Math.round((land()?Math.min:Math.max)(screen.width,screen.height)-innerHeight):0;
+  const env=()=>{const d=document.createElement('div');d.style.cssText='position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';document.body.append(d);const c=getComputedStyle(d),r=[c.paddingTop,c.paddingRight,c.paddingBottom,c.paddingLeft].map(parseFloat).join(' ');d.remove();return r},tall=u=>{const d=document.createElement('div');d.style.cssText='position:fixed;visibility:hidden;height:100'+u;document.body.append(d);const h=Math.round(d.getBoundingClientRect().height);d.remove();return h};
+  LD.view=()=>`screen ${screen.width}x${screen.height} page ${now()} seen ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'+'+Math.round(vv.offsetTop):'-'} lvh ${tall('lvh')} dvh ${tall('dvh')} edges ${env()} ${home?'home':'tab'}`;
+  const look=()=>{clearInterval(tm);let n=0;tm=setInterval(()=>{if(now()!==was){was=now();dispatchEvent(new Event('resize'))}
+    // still short a second after a turn: the page is laid out once more
+    if(n===10&&LD.gap()>24){de.classList.remove('home');void de.offsetHeight;requestAnimationFrame(()=>de.classList.add('home'))}if(++n>24)clearInterval(tm)},100)};
+  addEventListener('resize',()=>{was=now()});if(home){de.classList.add('home');const c=q('meta[name=theme-color]');if(c)c.content='#000000';addEventListener('orientationchange',look);addEventListener('pageshow',look);if(vv)vv.addEventListener('resize',look);look()}}
 addEventListener('error',e=>{const t=e.target;if(!t)return;
   // part of the program would not start: if nothing has moved ten seconds later, say so
   if(t===window){if(!LD.up&&!bad){const p=top;bad=setTimeout(()=>{bad=0;if(!LD.up&&top===p)LD.fail('Haar.','Edinburgh is in there somewhere, but it would not start.')},10000)}return}

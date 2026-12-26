@@ -6,7 +6,7 @@ import {W,H,cell,footY,pushOut} from './world.js';
 import {Person,ready,need} from './people.js';
 import {top as hillTop} from './hill.js';
 import {GROUND} from './stadium.js';
-import {T as TILE,INDEX} from './tile.js';
+import {T as TILE,INDEX,off} from './tile.js';
 import * as P from './paint.js';
 import * as S from './sound.js';
 import * as HUD from './hud.js';
@@ -48,7 +48,11 @@ export const castleAt=(x,z)=>{const o=W.castle&&W.castle.o||[2087-TILE.o[0],-112
 // where somebody stands: a set place, a spot on a street, or somewhere only the job knows
 const FIX={'0_0':{shutter:()=>OPEN.shug},castle:{tour:()=>castleAt(-21,40.4),gun:()=>castleAt(-171,-1.5),randolph:()=>FOOT()},'easter-road':{hibs:()=>GROUND.p?[GROUND.p.m[0]+GROUND.p.e[0]*3,GROUND.p.m[1]+GROUND.p.e[1]*3]:[0,0]},'arthurs-seat':{climb:()=>[-86,96],celtic:()=>{const t=hillTop();return[t[0]+5,t[1]-4]}},'1_-1':{clock:()=>{const g=clockAt();return openAt(g[0]-2.5,g[1]+.6,5)}}};
 export const FOOT=()=>castleAt(-204,-88);
-function place(j){const f=FIX[j.k]&&FIX[j.k][j.id];if(f)return f();if(j.at)return openAt(...j.at);const n=who(j.who);if(!j.on)return n?[n.x,n.z]:openAt(...(TILE.k==='0_0'?OPEN.shug:[PL.x+3,PL.z]),30);const q=along(j.on[0],j.on[1]);if(!q)return openAt(30,0,60);const s=[1,-1].map(k=>[q[0]+Math.cos(q[2])*k*(q[3]/2+2),q[1]-Math.sin(q[2])*k*(q[3]/2+2)]).find(p=>cell(...p)===0)||[q[0],q[1]];return openAt(...s,30)}
+// One big map (js/ahead.js): the places of the jobs are written in the metres of their own district, and what a job needs is set up when a page is opened there. In a district you rode into
+// whoever has the job stands about where he should, and saying yes to a word with him takes you to him by the old way, once. Jobs in the district the page was opened in are as they always were
+const rode=j=>{if(j.t==='side')return false;const o=off(j.k);return!!(o[0]||o[1])};
+const over=j=>{const n=who(j.who);C.leave(j.k,n.x+TILE.o[0],n.z+TILE.o[1],PL.yaw,{n:part(j),meet:j.id,bike:0})};
+function place(j){if(rode(j)){const[x,z]=about(j);return openAt(x-TILE.o[0],z-TILE.o[1],40)}const f=FIX[j.k]&&FIX[j.k][j.id];if(f)return f();if(j.at)return openAt(...j.at);const n=who(j.who);if(!j.on)return n?[n.x,n.z]:openAt(...(TILE.k==='0_0'?OPEN.shug:[PL.x+3,PL.z]),30);const q=along(j.on[0],j.on[1]);if(!q)return openAt(30,0,60);const s=[1,-1].map(k=>[q[0]+Math.cos(q[2])*k*(q[3]/2+2),q[1]-Math.sin(q[2])*k*(q[3]/2+2)]).find(p=>cell(...p)===0)||[q[0],q[1]];return openAt(...s,30)}
 /* ---------- the start in Gorgie: you, the bike, Shug and a green shutter ---------- */
 export const OPEN={me:[-86.2,134.2,1.42],bike:[-84.4,133.3,1.24],shug:[-94.9,134.3],wall:[-90.9,131.4],cam:[-83.6,137.8]};
 /* ---------- what is open, and what is next ---------- */
@@ -58,7 +62,7 @@ const here=()=>JOBS.filter(j=>j.k===TILE.k&&openJob(j)).concat(X.side||[]);
 function givers(){const w=new Map();for(const j of here()){if(did(j.id)&&(j.t==='gran'||j.t==='spit'||j.t==='quiet'||j.t==='boss'&&!0||j.id==='gun')&&j.id!==redo)continue;const o=w.get(j.who);/* the one that is being done again comes before anything else he has for you */if(!o||j.id===redo||o.id!==redo&&did(o.id)&&!did(j.id))w.set(j.who,j)}return[...w.values()]}
 let gv=[],gT=0,redo='';
 // put everybody where they should be standing
-function gather(){gv=givers();const want=new Set(gv.map(j=>j.who));for(const n of[...npcs])if(!want.has(n.key)&&!n.keep&&n.job!==undefined&&(!X.job||n.job!==X.job.g.id))n.remove();for(const j of gv){let n=who(j.who);const[x,z]=j.xz||(j.xz=place(j));if(!n){n=new Npc(j.who,x,z,Math.atan2(PL.x-x,PL.z-z));const d=W.dirAt(x,z);n.home=Math.atan2(d[1],-d[0]);if(j.id==='shutter')n.home=2.2}if(n.job!==j.id&&!X.job){if(n.ends>X.t)continue;n.x=x;n.z=z;n.path=null}n.job=j.id}
+function gather(){gv=givers();const want=new Set(gv.map(j=>j.who));for(const n of[...npcs])if(!want.has(n.key)&&!n.keep&&n.job!==undefined&&(!X.job||n.job!==X.job.g.id))n.remove();for(const j of gv){let n=who(j.who);/* (the ground he should stand on may not have been here yet) */const re=rode(j)&&!X.job&&j.xz&&cell(...j.xz)!==0;if(re)j.xz=null;const[x,z]=j.xz||(j.xz=place(j));if(re&&n&&n.job===j.id){n.x=x;n.z=z}if(!n){n=new Npc(j.who,x,z,Math.atan2(PL.x-x,PL.z-z));const d=W.dirAt(x,z);n.home=Math.atan2(d[1],-d[0]);if(j.id==='shutter')n.home=2.2}if(n.job!==j.id&&!X.job){if(n.ends>X.t)continue;n.x=x;n.z=z;n.path=null}n.job=j.id}
   // a mark that was put on somebody from the far side of town goes to where he really stands
   const p=SV.pin,q=p&&p[3]&&gv.find(j=>j.id===p[3]);if(q&&q.xz){p[0]=Math.round(q.xz[0]+TILE.o[0]);p[1]=Math.round(q.xz[1]+TILE.o[1])}}
 /* ---------- markers ---------- */
@@ -68,7 +72,7 @@ export function targets(){if(X.job)return X.job.t.map(t=>({main:1,...t}));if(X.s
 export function panel(){const J=X.job;if(!J)return X.again?{title:X.again.title,line:X.again.keep?'Try again?':`Try again? ${Math.ceil(X.again.t)}`}:X.dare||null;return{title:J.g.title,nm:J.nm||J.g.title,line:J.line,time:J.time,part:J.part,boss:J.boss>0?J.boss:0,low:J.time<10}}
 export function hint(){const{key,mouse:mb,known}=HUD;if(X.job){const h=X.job.hint;if(h)return typeof h==='function'?h():h;return''}if(X.chased)return'';if(X.again)return HUD.touch()?'':`${key('use')}Try again ${key('leave')}Leave it`;const n=who('shug');if(!did('shutter')&&TILE.k==='0_0'&&n)return known('walk',1)?'Big Shug wants a word.':HUD.touch()?'Big Shug wants a word. Left thumb walks, right thumb looks.':`Big Shug wants a word. ${key('fwd')}to walk.`;return''}
 // the thing G would do here, as [words, what happens, works from the bike too]
-export function near(){if(X.talk||X.shot)return null;if(X.again)return['Try again',retry,1];const J=X.job;if(J)return J.near?J.near():null;/* nobody chats in the middle of a fight */if(X.chased||fans.some(f=>f.state==='chase'&&f.tg===PL&&f.d<9))return null;for(const j of gv){const n=who(j.who);if(n&&n.p&&!n.hide&&!(n.ends>X.t)&&n.d<3.2&&Math.abs(BK.on?BK.v:0)<1.6)return[`Talk to ${n.name}`,()=>offer(j),1]}return null}
+export function near(){if(X.talk||X.shot)return null;if(X.again)return['Try again',retry,1];const J=X.job;if(J)return J.near?J.near():null;/* nobody chats in the middle of a fight */if(X.chased||fans.some(f=>f.state==='chase'&&f.tg===PL&&f.d<9))return null;for(const j of gv){const n=who(j.who);if(n&&n.p&&!n.hide&&!(n.ends>X.t)&&n.d<3.2&&Math.abs(BK.on?BK.v:0)<1.6)return[`Talk to ${n.name}`,()=>rode(j)?over(j):offer(j),1]}return null}
 export const doneJobs=()=>`${Object.keys(SV.done).filter(k=>JOBS.some(j=>j.id===k)).length} of ${JOBS.length}`;
 const part=j=>PLACES[j.k]?PLACES[j.k][0]:'Haymarket',half=j=>did(j.id)?Math.ceil(j.pay/2):j.pay;
 export function list(){const l=ACTS.map((a,i)=>({t:typeof a==='string'?a:a[0]||a.t,l:JOBS.filter(j=>j.act===i+1).map(j=>({id:j.id,title:j.title,sub:`${WHO[j.who][0]}, ${part(j)}`,done:did(j.id),shut:!openJob(j),best:figure(j,best(j)),pay:half(j)}))})),s=SIDE9.list();if(s.length)l.push({t:'On the side',side:1,l:s});return l}
@@ -91,7 +95,7 @@ const about=j=>{const o=INDEX[j.k].o,a=j.k==='castle'?[2155-o[0],-1138-o[1]]:j.a
 // pressed in the list. Words come back when it cannot be done now, and they say why; nothing comes back when it is under way
 export function choose(id){const j=JOBS.find(q=>q.id===id);if(j&&!openJob(j)){const l=j.need.filter(k=>!did(k)).map(k=>JOBS.find(q=>q.id===k).title);const s=l.length>1?l.slice(0,-1).join(', ')+' and '+l.at(-1):l[0];return`First: ${s}${/[.!?]$/.test(s)?'':'.'}`}const no=taken();if(no)return no;if(!j)return SIDE9.go(id);
   if(!did(id)){showMe(j);return''}
-  if(j.k!==TILE.k){paidOff();const[x,z]=about(j);C.leave(j.k,x,z,0,{n:part(j),go:j.id,bike:0});return''}C.begin();bring(j);return''}
+  if(j.k!==TILE.k||rode(j)||X.roam&&!X.roam(...(j.xz||(j.xz=place(j))))){paidOff();const[x,z]=about(j);C.leave(j.k,x,z,0,{n:part(j),go:j.id,bike:0});return''}C.begin();bring(j);return''}
 // the mark goes on whoever has it, and your eyes go round to him
 export function showMe(j){const h=j.k===TILE.k,[x,z]=h?(q=>[q[0]+TILE.o[0],q[1]+TILE.o[1]])(j.xz||(j.xz=place(j))):about(j),n=WHO[j.who][0];pinAt(x,z,h?n:`${n}, ${part(j)}`,j.id);C.begin();gather();const lx=x-TILE.o[0],lz=z-TILE.o[1];X.see={see:2.5,x:lx,z:lz};S.pick();
   HUD.toast(h?`${n}: ${Math.round(Math.hypot(lx-PL.x,lz-PL.z))} m. Follow the mark.`:`${n}, ${part(j)}. Take a bus, a cab or the bike.`,1)}
@@ -142,7 +146,7 @@ export const painted=(p,q,st)=>{const J=X.job;if(J&&TYPES[J.g.t].painted)TYPES[J
 export const first=()=>later(60);
 export function whole(){gather();scene('district',{})}
 export function entered(w){const J=X.job;if(J&&TYPES[J.g.t].entered)TYPES[J.g.t].entered(J,w)}
-export function arrived(){/* here to do one of them again: straight to it */const a=TILE.at,g=a&&a.go&&JOBS.find(j=>j.id===a.go&&j.k===TILE.k);if(g){a.go='';gather();bring(g);return}const nx=nextJob();if(nx&&nx.k===TILE.k&&nx.id==='shutter')return;gather()}
+export function arrived(){/* here to do one of them again: straight to it */const a=TILE.at,g=a&&a.go&&JOBS.find(j=>j.id===a.go&&j.k===TILE.k);if(g){a.go='';gather();bring(g);return}/* taken over to somebody you were about to speak to: you are beside him */const m=a&&a.meet&&JOBS.find(j=>j.id===a.meet&&j.k===TILE.k);if(m){a.meet='';gather();const n=who(m.who);if(n){const b=openAt(n.x+1.6,n.z+1.2);Object.assign(PL,{x:b[0],z:b[1],fy:undefined,cd:undefined,vx:0,vz:0,yaw:Math.atan2(-(n.x-b[0]),-(n.z-b[1]))});return}}const nx=nextJob();if(nx&&nx.k===TILE.k&&nx.id==='shutter')return;gather()}
 /* ---------- tales: old stories, told where they happened ---------- */
 const tales=[];
 export function nearTale(){if(X.job)return null;const t=tales.find(t=>Math.hypot(t.x-PL.x,t.z-PL.z)<4);return t?[SV.tales[t.id]?`Hear about ${t.name} again`:`Hear about ${t.name}`,()=>{const f=!SV.tales[t.id];talk('tam','s_'+t.id,t.l,{far:1,look:{x:t.x,z:t.z,tall:1.6},end(){if(!f)return;SV.tales[t.id]=1;SV.quid+=2;S.coin();save();const n=Object.keys(SV.tales).length;HUD.toast(`+\u00a32  ${n} of ${TALES.length} stories heard.`)}})}]:null}
