@@ -26,12 +26,12 @@ export const gateSpot=k=>{const a=AT[k||known(...GROUND.p.m)];return clear(a[3]-
 // anybody set down inside a ground is set down at its gates instead. (saved: where you stood when you left; a ground that is open lets you stay)
 export function away(x,z,saved){const k=within(x,z)?GROUND.p.gates.k:known(x,z);if(!k||saved&&k==='0_0'&&!live(k))return null;return gateSpot(k)}
 /* ---------- the gates: steel bars and a plate that says when, hung in pairs; or a pair of plain doors ---------- */
-let own0=null,cur=null,L=[],mesh=[],shapes=null,open=null,wait=0,own=0,cry=9,npcs=null;
+let own0=null,cur=null,curG=null,L=[],mesh=[],shapes=null,open=null,wait=0,own=0,cry=9,npcs=null;
 // a ground hands over its ways in: ends a and b, height h, door 1 for solid ones; box: how far its stands reach from the centre spot, along the pitch and across it
 export function gates(k,l,col,box,round=0){const p=GROUND.p,m=p.m,q=v=>[v[0]-m[0],v[1]-m[1]];l=l.filter(g=>Math.hypot(g.b[0]-g.a[0],g.b[1]-g.a[1])>.3);p.gates={k,L:l.map(g=>({...g,a:q(g.a),b:q(g.b)})),col,box,round};own0=p}
 function down(){for(const o of mesh){o.removeFromParent();o.geometry=null}for(const s of shapes||[])for(const g of s)g&&g.dispose();for(const g of L){const i=W.cars.indexOf(g.c);if(i>=0){W.cars.splice(i,1)}for(const[x,z,k]of g.p)paintCell(x,z,k)}mesh=[];shapes=null;L=[];open=null;cur=null}
 const foot=g=>Math.min(H(...g.a),H(...g.b));
-function hangAll(p){down();cur=p;const m=p.m,G=p.gates;L=G.L.map(g=>({...g,a:[g.a[0]+m[0],g.a[1]+m[1]],b:[g.b[0]+m[0],g.b[1]+m[1]]}));for(const g of L)g.y=foot(g);
+function hangAll(p){down();cur=p;curG=p.gates;if(!curG.L.length)return;const m=p.m,G=p.gates;L=G.L.map(g=>({...g,a:[g.a[0]+m[0],g.a[1]+m[1]],b:[g.b[0]+m[0],g.b[1]+m[1]]}));for(const g of L)g.y=foot(g);
   const parts=o=>{const B=[],P=[];for(const g of L){const D=Math.hypot(g.b[0]-g.a[0],g.b[1]-g.a[1]),u=[(g.b[0]-g.a[0])/D,(g.b[1]-g.a[1])/D],c=[(g.a[0]+g.b[0])/2,(g.a[1]+g.b[1])/2],i=(m[0]-c[0])*-u[1]+(m[1]-c[1])*u[0]>0?1:-1,h=g.h||2.7,y=g.y;
     for(const[p,s]of[[g.a,1],[g.b,-1]]){const d=o?[-u[1]*i,u[0]*i]:[u[0]*s,u[1]*s],w=D/2-.03,yaw=Math.atan2(-d[1],d[0]),box=(x0,x1,y0,y1,t=.03)=>{const q=new THREE.BoxGeometry(x1-x0,y1-y0,t).translate((x0+x1)/2,(y0+y1)/2,0).rotateY(yaw).translate(p[0],y,p[1]);q.deleteAttribute('uv');B.push(q)};
       if(D>1.6&&!g.door)box(-.06,.06,-.4,h+.12,.12);if(g.door){box(.02,w,.07,h,.06);box(w-.16,w-.13,.95,1.25,.14);continue}
@@ -48,9 +48,9 @@ function plate(){if(plateM)return plateM;const c=document.createElement('canvas'
 function hang(o){if(o===open)return;open=o;mesh.forEach((m,i)=>m.geometry=shapes[o?1:0][i]);for(const g of L){if(o)g.c.fy=1e6;else delete g.c.fy;for(const[x,z,k]of g.p)paintCell(x,z,o?k:2)}}
 export const isOpen=()=>open;
 function gateTick(dt){const p=GROUND.p,G=p&&p.gates;if(!G||!X.scene){if(cur)down();return}if(W.room)return;if(X.job&&X.job.g.id==='hame')base=0;
-  const d=Math.hypot(p.m[0]-PL.x,p.m[1]-PL.z);if(cur!==p||wait<=0&&L.some(g=>Math.abs(foot(g)-g.y)>.15)){if(d<340||cur)hangAll(p);else return}
+  const d=Math.hypot(p.m[0]-PL.x,p.m[1]-PL.z);if(cur!==p||curG!==G||wait<=0&&L.some(g=>Math.abs(foot(g)-g.y)>.15)){if(d<340||cur)hangAll(p);else return}
   const o=live(G.k),f=full.value;if(f!==o)full.value=o>f?Math.min(o,f+dt*.4):Math.max(o,f-dt*.4);
-  if((wait-=dt)>0)return;wait=.25;for(const g of L)if(!W.cars.includes(g.c))W.cars.push(g.c);
+  if((wait-=dt)>0)return;wait=.25;if(!L.length)return;for(const g of L)if(!W.cars.includes(g.c))W.cars.push(g.c);
   const J=X.job,want=within(PL.x,PL.z)||!o&&(G.k==='0_0'||!!(J&&(J.m&&within(...J.m)||(J.t||[]).some(t=>t&&within(t.x,t.z))))||!!(npcs&&npcs.some(n=>within(n.x,n.z))));hang(want);
   // what comes over the roofs while it is on
   const v=o?Math.round(.46*Math.max(0,1-Math.max(0,d-70)/210)*25)/25:0;if(!X.floor||X.floor===own||v>X.floor)X.floor=own=v;else own=0;
