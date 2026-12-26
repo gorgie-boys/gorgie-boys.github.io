@@ -110,7 +110,7 @@ const floored=()=>{let b=null,bd=13;for(const f of fans)if(f.state==='down'&&f.d
 const seen=k=>{const n=npc(k);if(!n||!n.p||n.d>120)return null;const f=face(n.p,n.x,n.z,n.tall);return{at:[f[0],f[1]-.03,f[2]],dir:[Math.sin(n.yaw),Math.cos(n.yaw)],r:1.7,h:-.04,fov:27,push:.05}};
 const SCENES={
   // the first words of the whole thing
-  shutter_say:c=>(TAG=inPage('0_0',-90.9,131.4),0)||[c.L(0,'ots',{cut:[.42,'at',{at:[TAG[0],H(TAG[0],TAG[1])+1.5,TAG[1]],r:3.4,h:0,fov:36}]}),c.L(1,'est',{o:{bg:down(1)}}),c.L(2,'cu',{cut:[.6,'me']}),c.man('pie','[A wee man. A pie. Unrelated.]'),c.L(3,'two')],
+  shutter_say:c=>(TAG=inPage('0_0',-90.9,131.4),0)||[c.L(0,'ots',{cut:[.42,'at',{at:[TAG[0],H(TAG[0],TAG[1])+1.5,TAG[1]],r:3.4,h:0,fov:36}]}),c.L(1,'est',{o:{bg:down(1)},cut:[.62,'cu']}),c.man('pie','[A wee man. A pie. Unrelated.]'),c.L(2,'two')],
   shutter_end:c=>[c.L(0,'cu',{cut:[.55,'at',heart()]}),c.L(1,'ots',{cut:[.6,'me']})],
   scarves_say:c=>[c.L(0,'two'),c.L(1,'ots',{cut:Math.hypot(BK.x-PL.x,BK.z-PL.z)<30&&!BK.on?[.38,'at',{at:[BK.x,gy(BK.x,BK.z)+.62,BK.z],r:2.3,h:.3,fov:38}]:null}),c.man('roll','[The wee man again. A roll.]'),c.L(2,'cu')],
   // a story of Shug's that has no end: the camera gives up on it
@@ -211,7 +211,7 @@ const plain=(c,n)=>Array.from({length:n},(_,i)=>c.L(i,i===0?'ots':i===n-1||i%2?'
 // whole body (WHOLE, below) and >thing: what it is about, looked at and, with point>thing, pointed at. > by itself is whatever the camera is about to show. By the number of the line, or the letter of a line
 // that is only here. You have a can in your right hand, so yours is the left. Quiet: what a person at that corner would do, once, and then stop
 const PLAY={
-  shutter_say:{0:'outrage point>tag lean | doubt>tag',1:'fond open>street | warm>street',2:'sad both shake | sad drop>floor',3:'firm point>tag beck | firm nod'},
+  shutter_say:{0:'outrage point>tag lean | doubt>tag',1:'fond open>street | warm>street',2:'sad shake point>tag beck | sad firm nod'},
   shutter_end:{0:'proud chest>heart | warm>heart',1:'ask open up | wow nod'},
   scarves_say:{0:'tired both shake | wry tilt',1:'wry point>bike | doubt>bike',2:'firm flick | firm nod'},
   scarves_end:{0:'glad open nod | glad',a:'wry chat tilt>off | doubt tilt'},
