@@ -1,6 +1,6 @@
 // What people point at from the top of the hill, each in its own place and at its own height above the sea (laser survey and published heights).
 // Hand-made and small: about a hundred triangles apiece, all in one mesh. Nothing here is drawn twice: a sight that stands in your own district is left out.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {farBowl} from './murrayfield.js';
 const ST=[.27,.235,.18],PALE=[.36,.33,.275],SOOT=[.150,.135,.112],BLACK=[.060,.056,.052],SL=[.062,.067,.077],GR=[.17,.33,.25],LEAD=[.13,.145,.15],RED=[.27,.135,.09],WHITE=[.62,.62,.60];
 class Mesh3{constructor(){this.p=[];this.n=[];this.c=[];this.x=this.z=this.y=0;this.k=1;this.s=0}
@@ -22,7 +22,7 @@ class Mesh3{constructor(){this.p=[];this.n=[];this.c=[];this.x=this.z=this.y=0;t
   tower(a,b,w,h,pin,spr,top,col,sp=col,n=8,win=1){this.box(a,b,w,w,-5,h,col,win);if(pin)for(const i of[-1,1])for(const j of[-1,1])this.fr(a+i*w*.86,b+j*w*.86,w*.2,.05,h,h+pin,4,col);if(top)this.fr(a,b,spr,.05,h,top,n,sp)}
   // four sides of a square block round a court
   court(l,w,d,e,r,col,roof=SL){this.gab(0,w-d,l,d,e,r,col,roof,1);this.gab(0,d-w,l,d,e,r,col,roof,1);for(const s of[-1,1]){const b=this.P(s*(l-d),0,0),k=this.k,q=this.s,x=this.x,z=this.z;this.x=b[0];this.z=b[2];this.k=-q;this.s=k;this.gab(0,0,w-d*1.2,d,e,r-.05,col,roof,1);this.k=k;this.s=q;this.x=x;this.z=z}}
-  geo(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(this.n),4,true));g.setAttribute('tint',new THREE.BufferAttribute(new Uint8Array(this.c),4,true));return g}}
+  geo(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(this.n),4,true));g.setAttribute('tint',new THREE.BufferAttribute(new Uint8Array(this.c),4,true));if(this.ctr&&this.ctr.length===this.p.length)g.setAttribute('ctr',new THREE.Float32BufferAttribute(this.ctr,3));return g}}
 // name: [x, z, clear of ordinary houses within, how to build it]. x and z are the city's own metres
 const S={
  hub:[2413,-1149,34,(t,y)=>{t.at(2392,-1137,y,2.781).gab(0,0,21,10,14,24,SOOT);t.at(2413,-1149,y,2.781).tower(0,0,4.9,34,9,4.5,72,BLACK)}],
@@ -60,10 +60,10 @@ const S={
 const stand=(t,x,z,y,an,len,dep,h,seat,roof)=>{t.at(x,z,y,an);const l=len/2,P=(a,b,k)=>t.P(a,b,k);t.quad(P(l,-dep,-3),P(-l,-dep,-3),P(-l,-dep,h),P(l,-dep,h),[.26,.26,.26]);t.quad(P(-l,0,1.5),P(l,0,1.5),P(l,-dep,h*.72),P(-l,-dep,h*.72),seat);t.quad(P(-l,1,h),P(l,1,h),P(l,-dep,h+1.5),P(-l,-dep,h+1.5),roof);t.quad(P(l,1,h-.8),P(-l,1,h-.8),P(-l,-dep,h),P(l,-dep,h),[.10,.10,.105]);t.quad(P(-l,1,h-.9),P(l,1,h-.9),P(l,1,h+.6),P(-l,1,h+.6),roof);for(const s of[-1,1]){const q=[P(s*l,1,h),P(s*l,-dep,h+1.5),P(s*l,-dep,-3),P(s*l,0,1.5)];t.quad(...(s>0?q:q.reverse()),[.22,.22,.22])}};
 function ground(t,x,z,y,an,L,B,h,seat,roof){const c=Math.cos(an),s=Math.sin(an),at=(a,b)=>[x+c*a-s*b,z+s*a+c*b];stand(t,...at(0,-B/2-5),y,an,L+4,24,h[0],seat,roof);stand(t,...at(0,B/2+5),y,an+Math.PI,L+4,26,h[1],seat,roof);stand(t,...at(L/2+6,0),y,an+Math.PI/2,B+6,24,h[2],seat,roof);stand(t,...at(-L/2-6,0),y,an-Math.PI/2,B+6,24,h[3],seat,roof)}
 // everything that stands outside b, the box of the district: gives back its mesh and the circles where no ordinary house should be drawn
-export function sights(at,shown){const t=new Mesh3(),clear=[];for(const k in S){const[x,z,r,f]=S[k];if(shown(x,z))continue;f(t,at(x,z));clear.push([x,z,r*r])}
-  if(!shown(-466,-415)){farBowl(t,-466.1,-412.5,at(-466,-415)-1);clear.push([-466,-415,150**2])}
-  if(!shown(66,-51)){ground(t,78,-53,at(78,-53),1.376,104,66,[24,17,17,17],[.15,.022,.038],[.17,.17,.175]);clear.push([78,-53,96**2])}
-  if(!shown(4259,-2571)){ground(t,4259,-2571,at(4259,-2571),.969,104,66,[21,21,20,20],[.02,.11,.05],[.36,.37,.37]);clear.push([4259,-2571,108**2])}
+export function sights(at,shown){const t=new Mesh3(),clear=[],mid=(x,z)=>{for(t.ctr||=[];t.ctr.length<t.p.length;)t.ctr.push(x,z,1)};for(const k in S){const[x,z,r,f]=S[k];if(shown(x,z))continue;f(t,at(x,z));mid(x,z);clear.push([x,z,r*r])}
+  if(!shown(-466,-415)){farBowl(t,-466.1,-412.5,at(-466,-415)-1);mid(-466,-415);clear.push([-466,-415,150**2])}
+  if(!shown(66,-51)){ground(t,78,-53,at(78,-53),1.376,104,66,[24,17,17,17],[.15,.022,.038],[.17,.17,.175]);mid(66,-51);clear.push([78,-53,96**2])}
+  if(!shown(4259,-2571)){ground(t,4259,-2571,at(4259,-2571),.969,104,66,[21,21,20,20],[.02,.11,.05],[.36,.37,.37]);mid(4259,-2571);clear.push([4259,-2571,108**2])}
   return{geo:t.geo(),clear}}
 // far off: the three Forth bridges, the Bass Rock, Berwick Law and Inchkeith. Drawn with the horizon
 export function yonder(){const t=new Mesh3(),r=[.30,.075,.045],g=[.17,.18,.19],w=[.55,.56,.57];

@@ -1,5 +1,5 @@
 // Rails where the map has rails, wires over the tram lines, and a tram running along them. Also the Heart of Midlothian in the setts by St Giles'.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {mergeGeometries} from '../vendor/jsm/utils/BufferGeometryUtils.js';
 import {W,H,cell,mb,rng,MAT as M} from './world.js';
 import {grid,lane} from './marks.js';
@@ -12,9 +12,10 @@ import {dress,SIDE} from './render.js';
 import {SPEC,common,shineU} from './shine.js';
 import {LITE} from './pix.js';
 import {gong,tram as rumble} from './sound.js';
-import {fans,folk} from './state.js';
+import {fans,folk,PL} from './state.js';
+import {inBlock,AHEAD} from './strip.js';
 let L=[],S=[],LEN=0,car=[],pos=0,v=0,wait=4,box=[],ST=[],nx=0;
-const inb=(x,z,m=0)=>x>-560-m&&x<680+m&&z>-520-m&&z<530+m;
+let AT=[60,5];const inb=(x,z,m=0)=>x>AT[0]-620-m&&x<AT[0]+620+m&&z>AT[1]-525-m&&z<AT[1]+525+m;
 const STEEL=[.070,.073,.077],SLOT=[.012,.012,.014],BED=[.026,.0265,.028];let SUP=[];
 const flatten=p=>p.flat(),runs=map=>(map.rails||[]).filter(r=>r.k==='tram').flatMap(r=>{const o=[];let c=[];for(let i=0;i<r.l.length;i+=2){const p=[r.l[i],r.l[i+1]];if(c.length){const a=c.at(-1),l=Math.hypot(p[0]-a[0],p[1]-a[1]),n=Math.max(1,Math.ceil(l/8));for(let k=1;k<=n;k++){const q=[a[0]+(p[0]-a[0])*k/n,a[1]+(p[1]-a[1])*k/n];if(inb(...q))c.push(q);else{if(c.length>1)o.push(c);c=[]}}if(!c.length&&inb(...p))c=[p]}else if(inb(...p))c.push(p)}if(c.length>1)o.push(c);return o}).map(p=>{const s=[0];for(let i=1;i<p.length;i++)s.push(s[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return{p,s,L:s.at(-1)}});
 const on=(r,s)=>{let i=0;while(i<r.s.length-2&&r.s[i+1]<s)i++;const k=(s-r.s[i])/(r.s[i+1]-r.s[i]||1),a=r.p[i],b=r.p[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,(b[0]-a[0])/l,(b[1]-a[1])/l]};
@@ -42,7 +43,12 @@ export function rails(scene,map){grid(map);const wires=[],arms=[],flat=(p,q,o,w,
       const ins=new THREE.CylinderGeometry(.055,.055,.34,7).rotateZ(-Math.PI/2).rotateY(-Math.atan2(uz,ux)).translate(l.x+ux*.55,ya+(yb-ya)*.55/D,l.z+uz*.55);arms.push(G(ins,[.10,.045,.03],0,40));wires.push(x,yb,z,x,Y[i][1],z,l.x+ux*.1,ya+1.5,l.z+uz*.1,x,yb,z)})}
   if(arms.length&&W.kitMat){const m=new THREE.Mesh(pack(mergeGeometries(arms)),W.kitMat);m.geometry.computeBoundingSphere();m.matrixAutoUpdate=false;scene.add(m);W.lod.push([m,260])}
   if(wires.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(wires,3));scene.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x15161a,transparent:true,opacity:.5,depthWrite:false})))}
-  heart(scene);line(map);if(LEN>150)make(scene)}
+  heart(scene);SC=AHEAD?scene:null;line(map);if(LEN>150)make(scene)}
+/* ?ahead: other streets round about (js/roam.js), so another stretch of line. The tram goes on along it from where it is; where there is no line it is gone, and it waits at the start of the next one */
+let SC=null;export function reline(map){if(!SC)return;const had=car.length&&LEN?at(Math.min(pos,LEN-.02)):null,h0=had&&at(Math.max(0,Math.min(pos,LEN-.02)-3)),seen=had&&pos<LEN,o=[pos,wait,v];AT=[PL.x,PL.z];line(map);if(LEN<=150){L=[];S=[0];LEN=0;ST=[];pos=0;v=0;nx=0;for(const c of car)c.m.visible=false;for(const b of box)b.z=1e6;W.tram=[];return}
+  if(!car.length)make(SC);if(had&&seen){let b=9,s=0;const ux=had[0]-h0[0],uz=had[1]-h0[1];for(let i=0;i<L.length-1;i++){const dx=L[i+1][0]-L[i][0],dz=L[i+1][1]-L[i][1],l=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((had[0]-L[i][0])*dx+(had[1]-L[i][1])*dz)/l)),d=Math.hypot(L[i][0]+dx*t-had[0],L[i][1]+dz*t-had[1]);if(d<b&&dx*ux+dz*uz>0){b=d;s=S[i]+t*Math.sqrt(l)}}if(b<1.5){pos=s;wait=o[1];v=o[2];nx=0;while(nx<ST.length&&ST[nx]<pos-.5)nx++;return}}
+  // (never put down where you would see it come out of nothing)
+  pos=0;v=0;nx=0;wait=6;for(let k=0;k<12;k++){const p=LEN*(.05+k*.08),q=at(p);if(Math.hypot(q[0]-PL.x,q[1]-PL.z)>230){pos=p;wait=0;while(nx<ST.length&&ST[nx]<pos-.5)nx++;break}}}
 // the longest stretch of line that joins end to end
 function line(map){const T=(map.rails||[]).filter(r=>r.k==='tram').map(r=>{const p=[];for(let i=0;i<r.l.length;i+=2)p.push([r.l[i],r.l[i+1]]);return{p}}).filter(r=>r.p.length>1),D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);let best=[],bl=0;
   for(const s of T){const used=new Set([s]);let q=s.p.slice();for(const e of[0,1]){for(let g=0;g<30;g++){const a=q.at(-1),b=q.at(-2),nx=T.map(r=>used.has(r)?null:D(r.p[0],a)<1.2?{r,t:r.p}:D(r.p.at(-1),a)<1.2?{r,t:r.p.slice().reverse()}:null).filter(o=>o&&((a[0]-b[0])*(o.t[1][0]-o.t[0][0])+(a[1]-b[1])*(o.t[1][1]-o.t[0][1]))/D(a,b)/(D(o.t[1],o.t[0])||1)>.8)[0];if(!nx)break;used.add(nx.r);q.push(...nx.t.slice(1))}q.reverse()}
@@ -120,7 +126,7 @@ function see(pl){f0=1e9;fv=0;if(pos>=LEN-1)return;const n=at(pos),P=[],C=[];if(p
         return Math.abs(x*q.ux+z*q.uz)<q.l+1.33*s+.3&&Math.abs(x*q.uz-z*q.ux)<q.w+1.33*k+.1};
       if(!on(d))continue;let e=d;for(let h=1;d&&h>.03;h/=2)if(on(e-h))e-=h;
       if(e<f0){f0=e;fv=Math.max(0,c.v*(ux*q.ux+uz*q.uz))}}}}
-export function tickTram(dt,pl,ding){if(W.under)W.under();if(!car.length)return;const T=42.8;mum-=dt;pass-=dt;if(wait>0)f0=1e9;else see(pl);
+export function tickTram(dt,pl,ding){if(W.under)W.under();if(!car.length||!LEN)return;const T=42.8;mum-=dt;pass-=dt;if(wait>0)f0=1e9;else see(pl);
   // is somebody in front of it? (Once its nose has run off the end of the line there is no front to stand in, and it has to be let go)
   if(pl&&pos<LEN-1){const h=at(pos),k=at(Math.min(LEN,pos+3)),l=Math.hypot(k[0]-h[0],k[1]-h[1])||1,ux=(k[0]-h[0])/l,uz=(k[1]-h[1])/l,dx=pl.x-h[0],dz=pl.z-h[1],f=dx*ux+dz*uz,s=Math.abs(-dx*uz+dz*ux);if(ding&&v>.5&&v>fv&&f0<6+v*3)ring(pl,h,.7);
     if(v>2.4&&f>-.4&&f<1.5&&s<1.45&&!high(h)&&W.bump&&W.bump.struck(v,ux,uz)){v*=.6;W.bump.say({x:h[0]+ux*1.5,z:h[1]+uz*1.5,tall:1.1},'tram')}
@@ -141,8 +147,8 @@ export function tickTram(dt,pl,ding){if(W.under)W.under();if(!car.length)return;
 let ht=0,hv=0,push=0;function heard(pl){let d=999,b=null,X=0,Z=0;for(const q of box){if(q.z>9e5)continue;const dx=q.x-pl.x,dz=q.z-pl.z,u=Math.max(-q.l,Math.min(q.l,-(dx*q.ux+dz*q.uz))),x=dx+q.ux*u,z=dz+q.uz*u,e=Math.hypot(x,z,q.fy-(pl.fy??q.fy));if(e<d){d=e;b=q;X=x;Z=z}}
   push+=((v>hv+.01?1:0)-push)*.2;hv=v;if(!b){rumble(999);return}d=Math.max(1,d);const l=Math.hypot(X,Z)||1,side=(X*Math.cos(pl.yaw)-Z*Math.sin(pl.yaw))/l*.8;rumble(d,side,v,push,-((v*b.ux-pl.vx)*X+(v*b.uz-pl.vz)*Z)/d)}
 // the heart in the setts where the Tolbooth door stood. Folk spit on it for luck.
-export let HEART=null;
-function heart(scene){if(TILE.k!=='castle')return;const x0=399.4,z0=-59.6,c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),R=rng(1817),
+export let HEART=null;export const heartIs=v=>HEART=v;
+function heart(scene){if(TILE.k!=='castle'||!inBlock(399.4,-59.6))return;const x0=399.4,z0=-59.6,c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),R=rng(1817),
   hp=(t,s)=>[201*Math.sin(t)**3*s,-12.6*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)+2.5)*s];x.translate(256,256);
   // rows of small setts follow the outline inwards: a grey one, a brown one, then dull pink, quartered by a cross of paler stone; outside it the street's own setts go on
   x.fillStyle='#3b3531';x.beginPath();for(let i=0;i<120;i++)x.lineTo(...hp(i/120*6.2832,1.035));x.fill();const K=8,gap=1/8.6;

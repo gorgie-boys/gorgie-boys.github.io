@@ -1,5 +1,5 @@
 // Football grounds you can walk into. Every stand keeps its mapped footprint and surveyed roof height; the terracing, seats and roof inside are built to fit.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {W,H,mb,rng,addSeg,near,paintCell,MAT,kit,cell} from './world.js';
 import {dress,SUN} from './render.js';
 import {T as TILE} from './tile.js';
@@ -11,6 +11,8 @@ const LOOK={'0_0':{st:'tyn',sign:'TYNECASTLE PARK',col:[.10,.013,.017],bg:'#4a0a
  murrayfield:{st:'er',sign:'MURRAYFIELD',col:[.03,.05,.16],bg:'#0c1c4a',seat:[.012,.03,.13],let:[.85,.86,.85],hearts:{},steel:[.7,.7,.72],post:[.03,.05,.16],two:/./,main:/none/}};
 export const look=()=>LOOK[TILE.k];
 const F=[];export const GROUND={p:null,F,open:false};
+// ?ahead: the ground of a district you rode into (js/roam.js); its stands and terraces are in the blocks, this is where the grass is and which way it lies
+export function groundIs(p){const{m,e,f,L:l,W:w}=p;GROUND.p=p;GROUND.at=(x,z)=>{const X=x-m[0],Z=z-m[1];return[X*e[0]+Z*e[1],X*f[0]+Z*f[1]]};GROUND.on=(x,z,k=0)=>{const[a,b]=GROUND.at(x,z);return Math.abs(a)<l/2+k&&Math.abs(b)<w/2+k};W.bowlAt=(x,z)=>GROUND.on(x,z,22)}
 const L2=(p,q)=>Math.hypot(q[0]-p[0],q[1]-p[1]);
 export function planStadium(map){const lk=look();if(!lk)return;const inn=(x,z,c)=>{let a=false;for(let i=0,j=c.length-2;i<c.length;j=i,i+=2)if((c[i+1]>z)!==(c[j+1]>z)&&x<(c[j]-c[i])*(z-c[i+1])/(c[j+1]-c[i+1])+c[i])a=!a;return a};
   const st=map.stad.find(s=>new RegExp(lk.sign.split(' ')[0],'i').test(s.n))||map.stad[0];if(!st)return;const stands=map.B.filter(b=>{if(b.k!=='stand')return false;const c=b.r[0].c;let x=0,z=0;for(let i=0;i<c.length;i+=2){x+=c[i];z+=c[i+1]}return inn(x/c.length*2,z/c.length*2,st.c)});if(!stands.length)return;map.trees=map.trees.filter(t=>!inn(t[0],t[1],st.c));if(lk.st==='tyn'){map.bars=(map.bars||[]).filter(b=>!(b.k==='h'&&Math.hypot(b.l[0]-147,b.l[1]+127)<4));map.mk.p=map.mk.p.filter(([f,p])=>!(p[1]>-136&&p.at(-1)<-56&&p[0]>150&&p[0]<200&&p.at(-2)>150&&p.at(-2)<200))}GROUND.in=(x,z)=>inn(x,z,st.c);let cx=0,cz=0;for(const b of stands){const c=b.r[0].c;cx+=c.filter((_,i)=>!(i%2)).reduce((a,v)=>a+v,0)/(c.length/2);cz+=c.filter((_,i)=>i%2).reduce((a,v)=>a+v,0)/(c.length/2)}cx/=stands.length;cz/=stands.length;

@@ -1,6 +1,6 @@
 // Holyrood Park's ground, from the public half-metre laser survey (tools/park3.py): one-metre heights on the summit and round every cliff,
 // laid into whichever district you are standing in, and one picture of what covers it: worn earth, gorse, bare rock. hill.js stands things on it.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {gz,T as TILE} from './tile.js';
 import {pic,load,DIR} from './pix.js';
 import {ready,carve} from './crag.js';
@@ -20,6 +20,8 @@ function clouds(){const N=256,d=new Uint8Array(N*N*4);for(let c=0;c<4;c++){const
 export const L={parkT:{value:null},cloudT:{value:null},dolT:{value:null},dolN:{value:null},parkO:{value:new THREE.Vector4()}};
 // lite: seen from a mile off the rock needs its tone, not its photograph
 export function looks(lite){if(L.parkT.value)return L;L.parkT.value=load(DIR+'park.webp',{flip:0,wrap:0,an:4,then:(t,im)=>{if(!onHill())return;const c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});c.width=c.height=1024;x.drawImage(im,0,0,1024,1024);L.px=x.getImageData(0,0,1024,1024).data}});L.cloudT.value=clouds();if(lite){const t=L.dolT.value=new THREE.DataTexture(new Uint8Array([52,52,52,255]),1,1);t.needsUpdate=true}else{L.dolT.value=pic('dolerite_c',{an:4});L.dolN.value=pic('dolerite_n',{an:4})}L.parkO.value.set(TILE.o[0]-PX,TILE.o[1]-PZ,TOP[0]-TILE.o[0],TOP[1]-TILE.o[1]);return L}
+// (?ahead: a page that had the hill only from afar rides up to it: the rock's own pictures come then)
+export const near=()=>{looks();if(!L.dolN.value){L.dolT.value=pic('dolerite_c',{an:4});L.dolN.value=pic('dolerite_n',{an:4})}};
 // what everything on the hill is coloured with. hillC(place, face, distance): the ground; dolC: the rock itself
 export const PARS=`uniform sampler2D parkT,cloudT,dolT;uniform vec4 parkO;float pkR=0.,pkP=0.,pkC=-1.;vec3 pkN=vec3(0.,1.,0.),pkT=vec3(0.);
 // dark red-brown whinstone, greyer where it broke off last, black where water runs down it, pale lichen on the ledges

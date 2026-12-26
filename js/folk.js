@@ -144,7 +144,7 @@ const howMany=()=>{const r=R();return r<.76?1:r<.94?2:r<.985?3:4};
 export function beginFolk(map){K.begin(map);fresh=1;walks=null;W.seats=null}
 // every bench in town, and both sides of the tables
 const seats=()=>{const l=[];for(const c of W.cars){if(c.dyn)continue;const yaw=Math.atan2(-c.uz,c.ux);if(c.l===.86&&c.w===.26)l.push({x:c.x,z:c.z,yaw,f:.02});else if(c.l===.9&&c.w===.75){l.push({x:c.x+c.uz*-.62*-1,z:c.z+c.ux*-.62*1,yaw,f:0});l.push({x:c.x+c.uz*.62*-1,z:c.z+c.ux*.62,yaw:yaw+Math.PI,f:0})}}return l};
-export const castleNet=()=>{const C=W.castle;if(walks||!C||!C.paths.length)return walks;walks=[];const N=(x,z)=>{for(const n of walks)if(Math.hypot(n.x-x,n.z-z)<1.6)return n;const n={x,z,e:[]};walks.push(n);return n};for(const p of C.paths){let q=null;for(const[a,b]of p){const n=N(a+C.o[0],b+C.o[1]);if(q&&q!==n){q.e.push([n,-2.2]);n.e.push([q,-2.2])}q=n}}return walks};
+let ofC=null;export const castleNet=()=>{const C=W.castle;if(ofC!==C){ofC=C;walks=null}if(walks||!C||!C.paths.length)return walks;walks=[];const N=(x,z)=>{for(const n of walks)if(Math.hypot(n.x-x,n.z-z)<1.6)return n;const n={x,z,e:[]};walks.push(n);return n};for(const p of C.paths){let q=null;for(const[a,b]of p){const n=N(a+C.o[0],b+C.o[1]);if(q&&q!==n){q.e.push([n,-2.2]);n.e.push([q,-2.2])}q=n}}return walks};
 // how far in front of you something is
 const ahead=(x,z)=>(x-PL.x)*-Math.sin(PL.yaw)+(z-PL.z)*-Math.cos(PL.yaw);
 // is there a wall between a spot and your eyes, one that hides a whole person?
