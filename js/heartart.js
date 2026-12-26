@@ -422,10 +422,10 @@ const DRAW = {midlothian, solid, ribbon, tartan, crowned, winged, hoops, rainbow
 export const art = (name, o) => DRAW[name](o);
 
 /* ---------- on to a sheet ---------- */
-// Dab i of a on sheet p, whose points are K to the metre, the middle of the work at cx, cy. hold: the cards as they lie over this sheet, one kept at a time
-export function dab(p, a, i, K, cx, cy, seed, hold) {
+// Dab i of a on sheet p, whose points are K to the metre, the middle of the work at cx, cy. hold: the cards as they lie over this sheet, one kept at a time. ax, ay: how far astray, in points
+export function dab(p, a, i, K, cx, cy, seed, hold, ax = 0, ay = 0) {
   const d = a.dabs[i]; K *= a.z; if (!(d[3] > 0)) return;
-  const st = a.styles[d[4]], X = cx + d[0] * K, Y = cy + d[1] * K, S = d[5] * K; let card = null;
+  const st = a.styles[d[4]], X = cx + d[0] * K + ax, Y = cy + d[1] * K + ay, S = d[5] * K; let card = null;
   if (st.card) { if (hold.of !== st.card) { hold.of = st.card; hold.is = st.card.on(K, cx, cy); } card = hold.is; }
   p.puff(X, Y, S, d[3], st.c, seed + i * 613, cx, cy, card);
   // what misses: a wide haze round every puff, half as often and twice as much, and a few droplets that fly further

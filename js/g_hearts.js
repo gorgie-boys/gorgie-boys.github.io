@@ -61,7 +61,7 @@ function paint(job, stage, i0, i1, back) {
     astray(job, i, back, off);
     if (d[3] > 0) for (const p of sheetsAt(job, on[i][0] + off[0], on[i][1] + off[1], reach(a, d))) {
       let h = mine.get(p); if (!h) mine.set(p, h = {of: null, is: null, at: px(p, job, 0, 0)});
-      p.wake(); p.first(a.styles[0].c); p.fine.value = 1; dab(p, a, i, K, h.at[0] + off[0] * K, h.at[1] + off[1] * K, job.seed & 0xffff, h); p.wetT = 26; p.last = job.team || 'hearts';
+      p.wake(); p.first(a.styles[0].c); p.fine.value = 1; dab(p, a, i, K, h.at[0], h.at[1], job.seed & 0xffff, h, off[0] * K, off[1] * K); p.wetT = 26; p.last = job.team || 'hearts';
     }
     for (const r of a.runs) if (r.i === i) { astray(job, Math.max(0, r.i - 4), back, off); for (const p of sheetsAt(job, r.x * a.z + off[0], r.y * a.z + off[1], .01)) drip(job, p, r, K * a.z, off); }
     // The runs go on by the dab, so that what goes over a run and what a run goes over are the same when it is put back. Stop for a moment and they go by the clock

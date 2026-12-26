@@ -392,8 +392,8 @@ function done(s) {
 /* ---------- the hand ---------- */
 // The plain heart is act.js's own: given a line to steer the first time round, before its first paint. The second lap follows the first, and the filling follows both
 function byHand(s) {
-  const size = s.size, p = P.lap(size), v = 1.45 * size, L = p.reduce((a, q, i) => i ? a + Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) : 0, 0), t0 = .12, t1 = t0 + L / v, A = .21 * p.length / (p.length + P.TAIL);
-  const T = t1 + .1 + .42 + 1.15, marks = [[0, 0], [t0, 0], [t1, A], [t1 + .1, .21], [t1 + .52, .42], [T, 1]];
+  const size = s.size, p = P.lap(size), v = 1.5 * size, L = p.reduce((a, q, i) => i ? a + Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) : 0, 0), t0 = .12, t1 = t0 + L / v, A = .21 * p.length / (p.length + P.TAIL);
+  const T = t1 + .1 + .38 + 1.0, marks = [[0, 0], [t0, 0], [t1, A], [t1 + .1, .21], [t1 + .48, .42], [T, 1]];
   const u = t => { let i = 1; while (i < marks.length - 1 && marks[i][0] < t) i++; const [a, b] = marks[i - 1], [c, d] = marks[i]; return b + (d - b) * Math.min(1, Math.max(0, (t - a) / (c - a || 1))); };
   const h = s.hand = new Hand([{p, t0, t1, v}]), q = P.heartStep(size); s.T = T; let k = 0, notes = null;
   s.run = (z, was) => {
@@ -402,7 +402,7 @@ function byHand(s) {
     for (; k < end; k += q) z.p = P.heartStroke(z.h, k, size, 'hearts', .62, k <= A ? t => { const f = (t - k0) / (end - k0 || 1); return [x + (h.e[0] - x) * f, y + (h.e[1] - y) * f]; } : notes.length ? notes : null);
     const [cx, cy] = P.heartAt(Math.min(.999, Math.max(0, end - 1e-4)), size); z.at = at(z.h, cx * size / 2 + h.e[0], (cy + .06) * size / 2 + h.e[1]);
   };
-  s.done = z => { did('heart'); if (z.p) finish(z.p, true, null, {m: h.score(), e: h.notes()}); };
+  s.done = z => { did('heart'); if (z.p) finish(z.p, true, null, {m: h.score(), e: h.notes(), at: {u: z.h.u, y: z.h.y, size}}); };
 }
 // A string of chalk dots on the wall, running ahead of the can: the way the line goes for the next half second
 let dots = null; const DOTS = 11, M9 = new THREE.Matrix4(), BX = new THREE.Vector3(), BZ = new THREE.Vector3(), UP9 = new THREE.Vector3(0, 1, 0), SC9 = new THREE.Vector3();

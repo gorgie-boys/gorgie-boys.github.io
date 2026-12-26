@@ -9,7 +9,7 @@ export const markOf = (off, tol, turn) => { const a = Math.max(0, off / tol - .1
 
 // legs: the lines that are steered, one after another, each {p: [[x, y]...], t0, t1: seconds, v: metres a second}. keep: how many places along them are written down
 export class Hand {
-  constructor(legs, keep = 48) {
+  constructor(legs, keep = 64) {
     this.legs = legs; this.keep = keep; this.k = [0, 0]; this.e = [0, 0]; this.sum = this.len = this.used = 0; this.was = null; this.on = -1; this.clean = 0; this.mark = 0;
     let L = 0; for (const l of legs) { l.d = [0]; for (let i = 1; i < l.p.length; i++) l.d.push(l.d[i - 1] + hyp(l.p[i][0] - l.p[i - 1][0], l.p[i][1] - l.p[i - 1][1])); l.L = l.d.at(-1) || .01; l.at0 = L; L += l.L; l.s = l.n = 0; }
     this.L = L || 1; this.log = [];
