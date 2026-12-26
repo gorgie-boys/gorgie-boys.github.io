@@ -32,12 +32,12 @@ function*places(d){
 // the district's places, found while you walk about: a bit every few frames, and all that is left at once if the phone goes before that
 let PL9=null;
 function warm(whole){
-  if(!PL9||PL9.k!==TILE.k)PL9={k:TILE.k,g:places(SD.D()),l:null};
+  if(!PL9||PL9.k!==SD.area())PL9={k:SD.area(),g:places(SD.D()),l:null};
   while(!PL9.l){const r=PL9.g.next();if(r.done)PL9.l=r.value;if(!whole)break}return PL9.l}
 let wt=0;
 if(SD.LIVE)ticks.push(function clues(dt){
   // (nothing to look for while the kind is switched off)
-  if(!SD.LL('clues','slow0').length||PL9&&PL9.k===TILE.k&&PL9.l||!X.on||X.job||X.talk||X.shot||!(X.test||SV.done.shutter)){wt=0;return}
+  if(!SD.LL('clues','slow0').length||PL9&&PL9.k===SD.area()&&PL9.l||!X.on||X.job||X.talk||X.shot||!(X.test||SV.done.shutter)){wt=0;return}
   if((wt+=dt)>6){wt-=.1;warm()}});
 // the next place from where you will be standing: another sort of thing on another street if there is one, 60 to 350 m on foot
 function pick(all,got,at,rnd){
