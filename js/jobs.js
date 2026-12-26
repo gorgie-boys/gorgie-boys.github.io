@@ -8,7 +8,6 @@ import {top as hillTop} from './hill.js';
 import {GROUND} from './stadium.js';
 import {T as TILE,INDEX,off} from './tile.js';
 import {spotOf,waysOf,inPage,here as standing} from './places.js';
-import * as KK from './stgiles.js';
 import * as P from './paint.js';
 import * as S from './sound.js';
 import * as HUD from './hud.js';
