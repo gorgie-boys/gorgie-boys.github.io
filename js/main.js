@@ -22,7 +22,7 @@ const G=window.G={scene,cam,r,fin,THREE,W,H,test,LITE,sunDir:SUN,scale:1};
 // a page that is left lets go of everything at once, or the browser keeps it beside the next one
 addEventListener('pagehide',()=>{LD.leaving=1;G.hold=1;G.live=0;r.forceContextLoss()});addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 // the graphics chip gave up: keep what there is, and come back with less to carry
-r.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();G.hold=1;if(LD.leaving)return;LD.leaving=1;try{G.JB&&G.JB.save&&G.JB.save()}catch{}LD.gone();LD.fail('Lost the picture','The graphics chip was reset, or ran out of room. Your hearts and your money are safe.','Carry on')});
+r.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();G.hold=1;if(LD.leaving)return;LD.leaving=1;try{G.JB&&G.JB.save&&G.JB.save()}catch{}LD.gone();LD.dark&&LD.dark();LD.fail('Lost the picture','The graphics chip was reset, or ran out of room. Your hearts and your money are safe.','Carry on')});
 const mk=G.mk={},tm=(k,p)=>{const t=performance.now();return p.then(v=>{mk[k]=[Math.round(t),Math.round(performance.now())];return v})},nap=()=>new Promise(f=>document.hidden?setTimeout(f,0):requestAnimationFrame(f));
 /* ---------- how big the picture is drawn: as sharp as the machine can keep smooth ---------- */
 const PX=LITE?900000:2600000,ratio=()=>Math.min(devicePixelRatio,1.5,Math.sqrt(PX/(innerWidth*innerHeight)));

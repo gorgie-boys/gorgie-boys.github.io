@@ -478,7 +478,7 @@ function chalked(plan,k){
 SD.kind('sprint',{
   form:'stand',who:'sd_courier',title:'Round the block',pay:8,food:'bridie',
   spot(d,rnd){
-    const m=d.main,l=[];if(!m)return null;const mid=(x,z)=>Math.abs(x-30)<330&&Math.abs(z)<235,by=(x,z)=>m.p.some(p=>gap(p[0],p[1],x,z)<13);
+    const m=d.main,l=[];if(!m)return null;const o9=[(SD.IN[0]+SD.IN[1])/2,(SD.IN[2]+SD.IN[3])/2],mid=(x,z)=>Math.abs(x-o9[0])<Math.min(330,SD.IN[1]-o9[0]-25)&&Math.abs(z-o9[1])<235,by=(x,z)=>m.p.some(p=>gap(p[0],p[1],x,z)<13);
     for(const s of d.stops)if(mid(s.x,s.z)&&by(s.x,s.z)&&own(s.x,s.z))l.push([s.x,s.z]);
     m.p.forEach((p,i)=>{if(i%5===2&&mid(p[0],p[1])){const k=SD.kerb(m,i,rnd()<.5?1:-1);if(k&&own(...k))l.push(k)}});
     if(!l.length)m.p.forEach((p,i)=>{if(i%4===1){const k=SD.kerb(m,i,1)||SD.kerb(m,i,-1);if(k)l.push(k)}});

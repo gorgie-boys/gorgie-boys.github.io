@@ -4,6 +4,9 @@
 // can be seen from any one place always lies in one run, and one run is still one call. Nothing that could be seen is left out.
 import * as THREE from '../vendor/three.module.js';
 import {PACKED} from './bricks.js';
+import {BLOCK,AHEAD} from './strip.js';
+// (what a block's worker sends is in rows as well, and the page that takes it in has to read them)
+const ROW=PACKED||AHEAD||!!BLOCK;
 const EPS=.03,LOW=2.4;
 export const turned={n:0,ms:0,off:0};
 // what the sorting is worked out on: on the phone the same slate every time, wiped by writing over it
@@ -35,11 +38,11 @@ export function order(g,H){if(!g.index||g.index.count<900||g.groups.length||g.dr
       R.push({n,top,hy,p:Float32Array.from([...pm.values()].flat())});s=e}return{l,R,n}});
   const hz=HZ.reduce((s,u)=>s+q[u],0),n=Q[0].n+Q[1].n+Q[2].n+Q[3].n+hz,Y=new X.constructor(n*2);let o=0;const put=u=>{const i=nu[u];for(let j=0;j<q[u];j++)Y[o++]=X[i+j]},up=l=>{for(let i=0;i<l.length;i++)put(l[i])},dn=l=>{for(let i=l.length-1;i>=0;i--)put(l[i])};
   dn(Q[3].l);dn(Q[0].l);up(HZ);up(Q[1].l);up(Q[2].l);dn(Q[1].l);dn(Q[2].l);up(HZ);up(Q[3].l);up(Q[0].l);
-  const R=Q.map(q=>q.R);return{index:Y,n,hz,R:PACKED?row(R):R,N:Q.map(q=>q.n),cx,cz}}
+  const R=Q.map(q=>q.R);return{index:Y,n,hz,R:ROW?row(R):R,N:Q.map(q=>q.n),cx,cz}}
 // how much of each quarter is in sight from x,y,z
 const vis=(R,x,y,z,far)=>{for(let i=R.length-1;i>=0;i--){const r=R[i];if(r.top){if(y>r.hy+far)return r.n;continue}const p=r.p;for(let k=0;k<p.length;k+=4)if(p[k]*x+p[k+1]*y+p[k+2]*z>p[k+3]-EPS)return r.n}return 0},A4=[0,0,0,0];
 // the run to draw: [start, count]
-export function run(o,x,y,z,out){const far=.05*Math.max(0,Math.hypot(x-o.cx,z-o.cz)-45),N=o.N,V=A4;if(PACKED)for(let c=0;c<4;c++)V[c]=seen(o.R.V,o.R.S[c],x,y,z,far);else for(let c=0;c<4;c++)V[c]=vis(o.R[c],x,y,z,far);
+export function run(o,x,y,z,out){const far=.05*Math.max(0,Math.hypot(x-o.cx,z-o.cz)-45),N=o.N,V=A4;if(ROW)for(let c=0;c<4;c++)V[c]=seen(o.R.V,o.R.S[c],x,y,z,far);else for(let c=0;c<4;c++)V[c]=vis(o.R[c],x,y,z,far);
   // first writing: 3 back, 0 back, flat ones, 1 on, 2 on. Second: 1 back, 2 back, flat ones, 3 on, 0 on
   const s=V[3]?N[3]-V[3]:N[3]+N[0]-V[0],j=N[3]+N[0]+o.hz,e=V[2]?j+N[1]+V[2]:j+V[1],s2=V[1]?N[1]-V[1]:N[1]+N[2]-V[2],j2=N[1]+N[2]+o.hz,e2=V[0]?j2+N[3]+V[0]:j2+V[3];
   if(e-s<=e2-s2){out.start=s;out.count=e-s}else{out.start=o.n+s2;out.count=e2-s2}return out}

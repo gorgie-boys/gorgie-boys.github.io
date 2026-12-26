@@ -22,7 +22,7 @@ try{
   const sheet=t=>t.image?{a:t.image.data,w:t.image.width,h:t.image.height}:t,sh={gb:U.gb.value.toArray(),hgt:sheet(U.hgt.value),open:sheet(U.openMap.value),dir:sheet(U.dirMap.value),green:sheet(GREEN.value),land:sheet(OPEN.value)};
   // how its ground lies, and what stands on it: for the feet and wheels of the page (js/plots.js)
   const Q=truth();STEP('ground asked');say({truth:Q},[...new Set([Q.d,Q.t,Q.dir,Q.g.a,Q.deck,Q.lake].filter(Boolean).map(a=>a.buffer))]);
-  say({built,paints,sheets:sh,sign,cars:W.parked.map(a=>({v:a.v,x:a.x,y:a.y,z:a.z,m:a.m,c:a.c,s:a.s,p:a.p})),pieces:L.length,left,steps,corners:W.packed.corners},[...new Set([sh.hgt,sh.open,sh.dir,sh.green,sh.land].map(s=>s.a.buffer))].concat(sign?[sign.pic]:[]));
+  say({built,paints,sheets:sh,sign,cars:W.parked.map(a=>({v:a.v,x:a.x,y:a.y,z:a.z,m:a.m,c:a.c,s:a.s,p:a.p})),pieces:L.length,left,steps,corners:W.packed.corners,wires:W.wires||null},[...new Set([sh.hgt,sh.open,sh.dir,sh.green,sh.land].map(s=>s.a.buffer))].concat(sign?[sign.pic]:[]));
   // how the paints are made that the page asks for
   how=async l=>{const{write}=await import('./js/recipe.js'),T=[],o={};for(const i of l){const m=[...id.keys()][i];try{o[i]=await write(m,T)}catch(e){say({font:'paint '+paints[i].s+' '+e})}}say({how:o},[...new Set(T)])};
   // the pieces, by what is near the middle first is of no use: they appear all at once

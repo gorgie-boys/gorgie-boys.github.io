@@ -8,6 +8,7 @@ import {T as TILE} from './tile.js';
 import {dress} from './render.js';
 import {GROUND} from './stadium.js';
 import {speak} from './say.js';
+import {built,home} from './plots.js';
 import {day,more,fanLook,faces} from './folk.js';
 import * as K from './walk.js';
 import * as S from './sound.js';
@@ -18,7 +19,9 @@ const VEST={a:[.62,.74,.03],am:1,b:[.62,.74,.03],bot:[.016,.017,.02],bm:.9,hair:
 const some=l=>{const a=l.filter(ready),b=a.length?a:[...['Male_Adult_08','Male_Adult_07','Male_Adult_20','Male_Adult_09','Male_Adult_11'],...faces().filter(n=>!isFem(n))].filter(ready);return b.length?pick(a.length?a:[b[0]]):l[0]};
 let gates=[],shop=null,spot=null,n0=-1,clk=0,own=0,said=0;const knots=new Set();
 // the doors of the main stand, worked out from the wall itself
-function find(){const s=GROUND.F.find(f=>f.main);if(!s)return false;const hu=(s.u0+s.u1)/2,c=s.P(hu,s.v1+11),set=new Set();for(let a=s.u0;a<s.u1;a+=6)for(const v of[s.v1-6,s.v1,s.v1+4]){const p=s.P(a,v);for(const g of W.segs.get(Math.floor(p[0]/10)+','+Math.floor(p[1]/10))||[])if(g.nx*s.V[0]+g.nz*s.V[1]>.9&&g.L>6)set.add(g)}
+// (?ahead: the ground may have come as a block, and then what is known of the stand is where it lies)
+const main=()=>{const p=GROUND.p,a=p&&p.main;return GROUND.F.find(f=>f.main)||(a?{...a,P:(u,v)=>[p.m[0]+a.U[0]*u+a.V[0]*v,p.m[1]+a.U[1]*u+a.V[1]*v]}:null)};
+function find(){const s=main();if(!s)return false;const hu=(s.u0+s.u1)/2,c=s.P(hu,s.v1+11),set=new Set();for(let a=s.u0;a<s.u1;a+=6)for(const v of[s.v1-6,s.v1,s.v1+4]){const p=s.P(a,v);for(const g of W.segs.get(Math.floor(p[0]/10)+','+Math.floor(p[1]/10))||[])if(g.nx*s.V[0]+g.nz*s.V[1]>.9&&g.L>6)set.add(g)}
   for(const g of set)for(let u=3;u<g.L-6;u+=6)if((u/6|0)%4===1){const x=g.ax+g.dx*(u+1.95),z=g.az+g.dz*(u+1.95);if(cell(x+g.nx*2.2,z+g.nz*2.2)===0)gates.push({x,z,nx:g.nx,nz:g.nz,dx:g.dx,dz:g.dz,y:H(x+g.nx*.8,z+g.nz*.8)})}
   gates.sort((a,b)=>Math.hypot(a.x-c[0],a.z-c[1])-Math.hypot(b.x-c[0],b.z-c[1]));gates=gates.slice(0,3);spot={s,c,hu,road:s.P(hu,s.v1+23)};return gates.length>0}
 // open turnstiles in the closed maroon doors: dark ways in, steel posts and a sign over them. One mesh for all of them
@@ -26,7 +29,7 @@ function build(){const c=document.createElement('canvas');c.width=c.height=512;c
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;const P=[],N=[],U=[],I=[];const quad=(g,a,b,y0,y1,o,uv,n)=>{const k=P.length/3,q=(u,y,o2)=>P.push(g.x+g.dx*u+g.nx*o2,g.y+y,g.z+g.dz*u+g.nz*o2);const r=g.dx*-g.nz+g.dz*g.nx;q(a,y0,o);q(b,y0,o);q(b,y1,o);q(a,y1,o);for(let i=0;i<4;i++)N.push(g.nx,0,g.nz);U.push(uv[0],.5+uv[1]/2,uv[2],.5+uv[1]/2,uv[2],.5+uv[3]/2,uv[0],.5+uv[3]/2);I.push(k,k+1,k+2,k,k+2,k+3)};
   gates.forEach((g,i)=>{const fl=g.dx*g.nz-g.dz*g.nx>0?1:-1;const v1=1-(i*42)/256,v0=1-(i*42+42)/256;quad(g,-2.05*fl,2.05*fl,2.68,3.16,.10,[0,v0,1,v1]);for(const o of[-1.25,0,1.25]){quad(g,(o-.40)*-fl,(o+.40)*-fl,0,2.05,.075,[.02,.02,.48,.48]);for(const e of[-.46,.46])for(const d of[.05,.62])quad(g,(o+e-.035)*-fl,(o+e+.035)*-fl,0,d<.1?2.15:1.05,d+.05,[.6,.1,.7,.4]);quad(g,(o-.46)*-fl,(o+.46)*-fl,2.05,2.15,.10,[.6,.1,.7,.4])}});
   stall(P,N,U,I);
-  const b=new THREE.BufferGeometry();b.setAttribute('position',new THREE.Float32BufferAttribute(P,3));b.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));b.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));b.setIndex(I);const m=new THREE.Mesh(b,dress(new THREE.MeshStandardMaterial({map:t,roughness:.7,side:2}),{key:'gates'}));m.castShadow=m.receiveShadow=true;X.scene.add(m)}
+  const b=new THREE.BufferGeometry();b.setAttribute('position',new THREE.Float32BufferAttribute(P,3));b.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));b.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));b.setIndex(I);const m=new THREE.Mesh(b,dress(new THREE.MeshStandardMaterial({map:t,roughness:.7,side:2}),{key:'gates'}));m.castShadow=m.receiveShadow=true;if(home.b)/* (put up while you play: not drawn before the chip knows how) */m.userData.dyn=1;X.scene.add(m)}
 // scarves, eight ways, on the lower half of the sheet: bars, halves, a plain one with a word on it. No crests
 function scarves(x){const M='#5e0d20',L='#e6e1d6',bar=(X,h,a,b)=>{for(let y=0;y*h<256;y++){x.fillStyle=y%2?a:b;x.fillRect(X,256+y*h,64,h)}},word=(X,t,c)=>{x.save();x.translate(X+32,384);x.rotate(-Math.PI/2);x.fillStyle=c;x.font='800 34px "Barlow Condensed",Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,0,2,200);x.restore()};bar(0,24,M,L);x.fillStyle=M;x.fillRect(64,256,64,256);word(64,'GORGIE',L);x.fillStyle=L;x.fillRect(128,256,64,256);x.fillStyle=M;for(const y of[14,26,38,206,218,230])x.fillRect(128,256+y,64,6);word(128,'JAM TARTS',M);x.fillStyle=M;x.fillRect(192,256,32,256);x.fillStyle=L;x.fillRect(224,256,32,256);x.fillStyle=M;x.fillRect(256,256,64,256);x.fillStyle=L;x.fillRect(262,256,4,256);x.fillRect(310,256,4,256);word(256,'DERBY DAY',L);bar(320,12,M,'#b9b4aa');x.fillStyle='#4c0b1b';x.fillRect(384,256,64,256);x.fillStyle='#e9e5da';x.fillRect(448,256,64,256);x.fillStyle='rgba(0,0,0,.10)';for(let i=0;i<384;i+=8)x.fillRect(i,256,2,256)}
 // a stall on the bricks by the road: a gazebo, a table, scarves on every rail
@@ -47,7 +50,7 @@ more.push(put=>{if(!spot)return;const s=spot.s,on=(a,b)=>s.P(spot.hu+a,s.v1+b);
   for(const[a,b,k]of[[-17,8,3],[13,14,4],[-6,17,2],[24,9,3],[4,6,2]]){const p=on(a,b);put('meet',p[0],p[1],a*1.3,{g:k,team:'hearts',from:FANS,does:['chat','talk','pocket','laugh','cross','photo','wave']})}
   for(const[a,b]of[[31,19],[-27,17]]){const p=on(a,b);put('police',p[0],p[1],Math.atan2(s.V[0],s.V[1])+a*.02,{must:1,g:2,names:['Police_Male_03','Police_Male_03'],own:1,does:['stand','idle','lookabout','wait'],stay:1,line:1})}});
 day.knot=knot}
-export function matchTick(dt){if(TILE.k!=='0_0'||W.room)return;clk+=dt;if(n0<0){if(!GROUND.F.length)return;n0=0;if(!find())return;hook();build();day.share=.5;day.from=[...new Set([...FANS,...faces()])];day.sing=1;X.busy=1.25}
+export function matchTick(dt){if(TILE.k!=='0_0'||W.room)return;clk+=dt;if(n0<0){if(!GROUND.F.length&&!(GROUND.p&&GROUND.p.main&&built(GROUND.p.m[0],GROUND.p.m[1],60)))return;n0=0;if(!find())return;hook();build();day.share=.5;day.from=[...new Set([...FANS,...faces()])];day.sing=1;X.busy=1.25}
   if(!spot)return;
   // learn the streets between here and the ground, then how far it is from each corner
   if(K.work(spot.c[0],spot.c[1],270,.9)&&n0!==K.strips.length){n0=K.strips.length;for(const s of K.strips)if(!s.md&&/McLeod Street|Gorgie Road/.test(s.r.n||'')&&Math.min(Math.hypot(s.x0-spot.c[0],s.z0-spot.c[1]),Math.hypot(s.x1-spot.c[0],s.z1-spot.c[1]))<330){s.md=1;s.den=Math.max(s.den*1.35,15)}day.goal=K.aim(spot.road[0],spot.road[1])}
