@@ -414,8 +414,10 @@ export function outOf(x,z,r=.4,far=60){const q={x,z};for(let d=.5;d<=far;d+=.5)f
 /* ---------- blocks that come and go (js/ahead.js) ---------- */
 // what the district the page was opened in answers for its own ground; from the end of build() on the questions go to whoever stands at the spot (js/plots.js)
 let OWN=null;
-function spread(){OWN={H,wet:W.wet,turf:W.turf,lawnAt:W.lawnAt,dirAt:W.dirAt,deck:W.deck,onDeck:W.onDeck,lake:W.lake,grassy:W.grassy,yardAt:W.yardAt};const O=OWN,no=()=>undefined,ask=(k,h)=>(x,z)=>{const p=plotAt(x,z);return p?p[k](x,z):h(x,z)};
-  nowhere.H=(x,z)=>W.city&&W.city.at?W.city.at(x,z):0;H=W.H=ask('H',O.H);W.wet=ask('wet',O.wet);W.turf=ask('turf',O.turf);W.dirAt=ask('dir',O.dirAt);W.lawnAt=ask('lawn',(x,z)=>O.lawnAt(x,z));W.deck=ask('deck',O.deck||no);W.onDeck=ask('over',O.onDeck||no);W.lake=ask('lake',O.lake||(()=>null));W.grassy=ask('grassy',O.grassy);W.yardAt=ask('yard',O.yardAt);HOMEL.b=gb.slice();moved()}
+function spread(){OWN={H,wet:W.wet,turf:W.turf,lawnAt:W.lawnAt,dirAt:W.dirAt,deck:W.deck,onDeck:W.onDeck,lake:W.lake,grassy:W.grassy,yardAt:W.yardAt};const O=OWN,no=()=>undefined;O.deck||=no;O.onDeck||=no;O.lake||=()=>null;const ask=(k,h)=>(x,z)=>{const p=plotAt(x,z);return p?p[k](x,z):O[h](x,z)};
+  nowhere.H=(x,z)=>W.city&&W.city.at?W.city.at(x,z):0;H=W.H=ask('H','H');W.wet=ask('wet','wet');W.turf=ask('turf','turf');W.dirAt=ask('dir','dirAt');W.lawnAt=ask('lawn','lawnAt');W.deck=ask('deck','deck');W.onDeck=ask('over','onDeck');W.lake=ask('lake','lake');W.grassy=ask('grassy','grassy');W.yardAt=ask('yard','yardAt');HOMEL.b=gb.slice();moved()}
+// it is gone, all of it: its rasters go too (from here on a block answers everywhere, or nobody)
+export function leftHome(){if(!OWN)return;const n=nowhere;Object.assign(OWN,{H:n.H,wet:n.wet,turf:n.turf,lawnAt:n.lawn,dirAt:n.dir,deck:n.deck,onDeck:n.over,lake:n.lake,grassy:n.grassy,yardAt:n.yard});gd=new gd.constructor(1)}
 const ringOf=b=>{const c=b.r[0].c;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<c.length;i+=2){x0=Math.min(x0,c[i]);x1=Math.max(x1,c[i]);z0=Math.min(z0,c[i+1]);z1=Math.max(z1,c[i+1])}return[x0,x1,z0,z1]};
 let LAST=0;
 // one block's ground, walls, houses and solid things take the place of whatever answered for that square, a little at a time; and go again. (p: js/plots.js, plot; q: what mason.js sent)

@@ -6,7 +6,7 @@ import * as THREE from '../vendor/three.module.js';
 import {later} from './people.js';
 import {PL,X} from './state.js';
 import {U} from './render.js';
-import {W,OPEN,MAT,one,settleIn,clearOut} from './world.js';
+import {W,OPEN,MAT,one,settleIn,clearOut,leftHome} from './world.js';
 import {built,plots,home,square,plot,at as plotAt,moved,DX,DZ,RING} from './plots.js';
 import {room,homeStands} from './city.js';
 import {BK} from './bike.js';
@@ -26,7 +26,7 @@ import {under9,noUnder} from './bridge.js';
 import {cook} from './recipe.js';
 import {hang} from './tram.js';
 // ?ahead=2 lets two blocks come and no more; ?ahead=1:1_0 only blocks of that district
-const REACH=260,KEEP=350,ASK=/[?&]ahead=(\d+)(?::([-\w]+))?/.exec(location.search)||[0,0],MOST=+ASK[1]||1e9,ONLY=ASK[2],here=new Map(),bad=new Map();let busy=0,came=0,HB=null;
+const REACH=260,KEEP=305,ASK=/[?&]ahead=(\d+)(?::([-\w]+))?/.exec(location.search)||[0,0],MOST=+ASK[1]||1e9,ONLY=ASK[2],here=new Map(),bad=new Map();let busy=0,came=0,HB=null;
 export const log={blocks:[],parted,gone:[],here,now:()=>NOW};
 const gap=(v,a,b)=>Math.max(a-v,0,v-b),away=(x,z,q)=>Math.hypot(gap(x,q.x0,q.x1),gap(z,q.z0,q.z1));
 const NAMES=new Map(),named=q=>{let k=NAMES.get(q.id);if(k===undefined)NAMES.set(q.id,k=fileFor(q.x0+T.o[0],q.x1+T.o[0],q.z0+T.o[1],q.z1+T.o[1]));return k};
@@ -52,7 +52,7 @@ async function ownSheets(G){const H=HOLD(),own=new Map(H.map(h=>[h,{value:h.valu
   G.scene.traverse(o=>{if(!o.isMesh||o.userData.rg===undefined||o.userData.noocc||Array.isArray(o.material))return;const m=o.material;if(!m.onBeforeCompile||!m.customProgramCacheKey||m.isShaderMaterial||m.type==='MeshBasicMaterial')return;(by.get(m)||by.set(m,[]).get(m)).push(o)});
   await later((function*(){const all=[];for(const[m,l]of by){const v=coatFor(m,null,swap);v.userData.packed=m.userData.packed;v.of=m.of||m;const one=new Map();for(const o of l){const k=!!o.isInstancedMesh+'|'+!!o.instanceColor+'|'+o.receiveShadow;if(!one.has(k))one.set(k,o)}
       for(const o of one.values()){const c=o.isInstancedMesh?new THREE.InstancedMesh(o.geometry,v,1):new THREE.Mesh(o.geometry,v);c.instanceColor=o.instanceColor||null;c.receiveShadow=o.receiveShadow;c.frustumCulled=false;c.dispose2=1;all.push([c,l,v]);mix(c)}yield 1}
-    log.paints=by.size;for(let t=0;t<200&&!all.every(a=>mixed(a[0],G.r));t++)yield 1;let n=0;for(const[,l,v]of all){for(const o of l)o.material=v;if(++n%20===0)yield 1}log.ownSheets=n})())}
+    log.paints=by.size;for(let t=0;t<200&&!all.every(a=>mixed(a[0],G.r));t++)yield 1;let n=0;for(const[,l,v]of all){for(const o of l)o.material=v;if(++n%20===0)yield 1}log.ownSheets=n;/* (the way a paint finds its sheets lives as long as the paint does: what it need not hold on to is let go here) */by.clear();all.length=0})())}
 function sheets9(){if(!MINE||W.room)return;const p=plotAt(PL.x,PL.z),id=p?p.id:'';if(id===NOW||id==='-')return;const q=p?here.get(id):null,s=p?q&&q.S&&q.S.own:MINE;if(!s)return;NOW=id;for(const h of HOLD()){const v=s.get(h);if(v)h.value=v.value}}
 
 // indoors (St Giles', a pub) the page's walls, cars and heights are those of the room: whatever is being taken in or put away waits until you are out again
@@ -71,7 +71,7 @@ function*dropOwn(G,q){home.sq.delete(q.id);moved();room(q.a,q.b,q.i,q.j,false);c
 // the last of it, when none of its blocks is left: what lies about in the strips round it, its sheets of the ground and the lists that were its own
 function*leaveHome(G){home.on=false;moved();homeStands(false);const l=[];G.scene.traverse(o=>{if((o.isMesh||o.isLine)&&o.userData.rg!==undefined&&!o.userData.noocc&&!/\+$/.test(o.userData.rg))l.push(o)});log.gone.push('home '+l.length);yield*rid(G,l);const mine=(x,z)=>x>=HB[0]-400&&x<HB[1]+400&&z>=HB[2]-400&&z<HB[3]+400&&!plots.has(square(x,z).id);yield*clearOut(mine);const A=W.parked;let j=0;for(const a of A)if(!mine(a.x,a.z))A[j++]=a;A.length=j;noUnder(undefined);blockOut(mine);yield*roamDrop(null);
   // its sheets of the ground and its board of shop names: 40 MB that nothing asks for again (when its blocks come back they bring their own)
-  sheets9();const H=new Set(HOLD().map(h=>h.value));for(const v of new Set(MINE.values()))if(v.value&&v.value.isTexture&&!H.has(v.value))v.value.dispose();if(MAT.sign&&MAT.sign.map)MAT.sign.map.dispose()}
+  sheets9();const H=new Set(HOLD().map(h=>h.value));for(const v of new Set(MINE.values()))if(v.value&&v.value.isTexture&&!H.has(v.value))v.value.dispose();if(MAT.sign&&MAT.sign.map)MAT.sign.map.dispose();leftHome()}
 
 const cam=new THREE.OrthographicCamera(),dock=new THREE.Scene(),plain=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});dock.overrideMaterial=plain;dock.matrixWorldAutoUpdate=false;let tray=null;
 // onto the chip without drawing any of it (many pieces share one shape: each shape is put back to what it was once)
@@ -91,6 +91,7 @@ function bring(G,n){const L={...n,at:Math.round(performance.now()),from:[Math.ro
     function*sheets(m){const s=m.sheets,like=(q,o)=>{const t=new THREE.DataTexture(q.a,q.w,q.h,o.format,o.type);t.magFilter=o.magFilter;t.minFilter=o.minFilter;t.unpackAlignment=o.unpackAlignment;t.needsUpdate=true;return sentOff(t)},own=S.own=new Map();
       const g=s.gb;own.set(U.gb,{value:new THREE.Vector4(g[0]+dx,g[1]+dx,g[2]+dz,g[3]+dz)});
       for(const[u,q]of[[[U.hgt],s.hgt],[[U.openMap],s.open],[[U.dirMap],s.dir],[[GREEN],s.green],[[OPEN,LAND],s.land]]){const t=like(q,u[0].value),v={value:t};r.initTexture(t);for(const x of u)own.set(x,v);yield 1}
+      m.sheets=null;
       const swap=u=>{for(const k in u){const v=own.get(u[k]);if(v)u[k]=v}};
       const here=KNOWN;yield 1;L.lack=[];
       for(const p of m.paints){let b=here.get(p.s);if(!b){L.lack.push(p.s+(p.own?' '+p.own:''));b=p.K?MAT.paint:MAT.smooth}const v=coatFor(b,p.K,swap);if(p.s==='sign'&&m.sign){const t=new THREE.Texture(m.sign.pic),o=b.map;t.flipY=false;t.colorSpace=o.colorSpace;t.anisotropy=4;t.repeat.y=m.sign.k;t.offset.y=m.sign.o;t.needsUpdate=true;t.onUpdate=()=>{t.onUpdate=null;t.image={width:m.sign.w,height:m.sign.h};m.sign.pic.close()};v.map=t;L.sign=[m.sign.w,m.sign.h];S.signs.add(t);yield 1;r.initTexture(t);yield 1}v.of=b;S.paints.push(v)}}
