@@ -9,6 +9,7 @@ import {SV,save} from './save.js';
 import {BK} from './bike.js';
 import {TALK} from './lines.js';
 import {told} from './say.js';
+import {away} from './fixture.js';
 export const FARE=2,CAB=4;
 let C=null,at=null,st=0,talk=0,said=0;
 export const init=c=>{C=c};
@@ -37,7 +38,7 @@ function ride(q,i){const s=net().S[q.ids[i]],a=q.here,names=q.ids.slice(Math.min
 /* ---------- arriving: on this side of town in a blink, anywhere else by the page with the line on it ---------- */
 export function to(gx,gz,o={}){const x=gx-TILE.o[0],z=gz-TILE.o[1],k=inCore(x,z)?null:best(gx,gz,TILE.k);if(!k){HUD.card(o.n,o.word||'',1.1,()=>{put(cl(x,CORE[0]+12,CORE[1]-12),cl(z,CORE[2]+12,CORE[3]-12));C.moved()},()=>C.go());return}C.leave(k,gx,gz,PL.yaw,{n:o.n,word:o.word,line:o.line,stop:1,bike:0})}
 // somewhere good to step off: room to stand, nothing in your face, and looking along the street
-export function spot(x,z,open=C.open){const[a,b]=open(x,z),O=W.cars.filter(c=>!c.dyn&&Math.abs(c.x-a)+Math.abs(c.z-b)<22),free=(X,Z,m)=>!O.some(c=>{const dx=X-c.x,dz=Z-c.z,p=Math.max(0,Math.abs(dx*c.ux+dz*c.uz)-c.l),q=Math.max(0,Math.abs(dx*c.uz-dz*c.ux)-c.w);return p*p+q*q<m*m});let best=[-1e9,a,b,0];
+export function spot(x,z,open=C.open){const g=away(x,z);if(g)return g;const[a,b]=open(x,z),O=W.cars.filter(c=>!c.dyn&&Math.abs(c.x-a)+Math.abs(c.z-b)<22),free=(X,Z,m)=>!O.some(c=>{const dx=X-c.x,dz=Z-c.z,p=Math.max(0,Math.abs(dx*c.ux+dz*c.uz)-c.l),q=Math.max(0,Math.abs(dx*c.uz-dz*c.ux)-c.w);return p*p+q*q<m*m});let best=[-1e9,a,b,0];
   for(let i=0;i<60;i++){const r=i?.7*Math.sqrt(i)+.4:0,t=i*2.4,X=a+Math.cos(t)*r,Z=b+Math.sin(t)*r;if(cell(X,Z)!==0||!free(X,Z,.55))continue;const d=W.dirAt(X,Z);for(const s of[1,-1]){const ux=d[0]*s,uz=d[1]*s;let q=-r*.35;for(let k=.8;k<9;k+=.8){const c=cell(X+ux*k,Z+uz*k);if(c===2||!free(X+ux*k,Z+uz*k,.35)){q-=9-k;break}if(c===0)q+=.12}for(let g=0;g<8;g++){const h=g*Math.PI/4;if(cell(X+Math.cos(h)*1.3,Z+Math.sin(h)*1.3)===2)q-=1.2}for(let k=1;k<4;k++)if(cell(X+(ux*.8+uz*.6)*k,Z+(uz*.8-ux*.6)*k)===2)q-=.8;if(q>best[0])best=[q,X,Z,Math.atan2(-ux,-uz)]}}return best.slice(1)}
 export function put(x,z){const[a,b,yaw]=spot(x,z);Object.assign(PL,{x:a,z:b,yaw,pitch:0,vx:0,vz:0,fy:undefined,cd:undefined});BK.on=false;const[p,q]=[a+Math.cos(yaw)*1.3,b-Math.sin(yaw)*1.3];BK.x=cell(p,q)===0?p:a;BK.z=cell(p,q)===0?q:b;BK.yaw=yaw;BK.v=0}
 /* ---------- cabs ---------- */

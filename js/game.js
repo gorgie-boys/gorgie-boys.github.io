@@ -7,6 +7,7 @@ import {W,H,cell,footY,rng,rayWall,go as walk} from './world.js';
 import {inCastle} from './castle.js';
 import {onHill,inPark} from './hill.js';
 import {bakeCrowd} from './stadium.js';
+import {away} from './fixture.js';
 import {tickTram} from './tram.js';
 import * as FR from './fringe.js';
 import {initTouch,isTouch} from './touch.js';
@@ -45,7 +46,7 @@ function face(x,z){let b=[-1,0],w=[-1,0];for(let i=0;i<24;i++){const a=i*Math.PI
   const p=walk({x:x+ux*10,z:z+uz*10},x,z,.36);let d=(p.x-x)*ux+(p.z-z)*uz;for(let r=1;r<=10;r++)if(W.wet&&W.wet(x+ux*r,z+uz*r)){d=Math.min(d,r-1);break}if(d>w[0])w=[d,a];if(d>8.5&&s>b[0])b=[s,a]}return b[0]<0?w[1]:b[1]}
 // where you come round after a doing: in Gorgie, the door of the pub
 function home(){if(TILE.k==='0_0')return[-93.1,148,.345];const s=TILE.k==='arthurs-seat'?[-300,215]:TILE.k==='easter-road'?[-115,-10]:TILE.k==='castle'?[190,-22]:TILE.k==='murrayfield'?[259,17]:W.route&&W.route.length?W.route[W.route.length>>1]:[30,0],[x,z]=open(...s);return[x,z,face(x,z)]}
-function arrive(){const a=TILE.at||(!X.test&&SV.at&&SV.at.k===TILE.k?SV.at:null);let x,z,yaw;if(a){[x,z]=[cl(a.x,CORE[0]+6,CORE[1]-6),cl(a.z,CORE[2]+6,CORE[3]-6)];yaw=a.yaw||0;if(a.stop)[x,z,yaw]=TR.spot(x,z,open);if(cell(x,z)===2||!a.bike&&cell(x,z)!==0)[x,z]=open(x,z);PL.tp=a.tp||0;PL.hp=a.hp||100;PL.heat=a.heat||0}else[x,z,yaw]=home();PL.x=x;PL.z=z;PL.yaw=yaw;BK.x=x+1.4;BK.z=z+.6;BK.yaw=yaw;if(cell(BK.x,BK.z)===2){BK.x=x;BK.z=z}if(a&&a.bike){BK.x=x;BK.z=z;BK.on=true}}
+function arrive(){const a=TILE.at||(!X.test&&SV.at&&SV.at.k===TILE.k?SV.at:null);let x,z,yaw;if(a){[x,z]=[cl(a.x,CORE[0]+6,CORE[1]-6),cl(a.z,CORE[2]+6,CORE[3]-6)];yaw=a.yaw||0;if(a.stop)[x,z,yaw]=TR.spot(x,z,open);const o=away(x,z,1);if(o)[x,z,yaw]=o;if(cell(x,z)===2||!a.bike&&cell(x,z)!==0)[x,z]=open(x,z);PL.tp=a.tp||0;PL.hp=a.hp||100;PL.heat=a.heat||0}else[x,z,yaw]=home();PL.x=x;PL.z=z;PL.yaw=yaw;BK.x=x+1.4;BK.z=z+.6;BK.yaw=yaw;if(cell(BK.x,BK.z)===2){BK.x=x;BK.z=z}if(a&&a.bike){BK.x=x;BK.z=z;BK.on=true}}
 /* ---------- over the edge of a district you are in the next one ---------- */
 A.hook.edge=(p,yaw)=>{if(gone)return;const o=Math.max(CORE[0]-p.x,p.x-CORE[1],CORE[2]-p.z,p.z-CORE[3]),wx=p.x+TILE.o[0],wz=p.z+TILE.o[1];
   if(o<0){// the castle has a district of its own
