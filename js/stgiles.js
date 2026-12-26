@@ -4,7 +4,8 @@ import {DIR,load} from './pix.js';
 import * as THREE from '../vendor/three.module.js';
 import {W,addSeg,setRoom,cell,rng} from './world.js';
 import {Person,ready} from './people.js';
-const E=[.988,-.154],F=[.154,.988],O=[410.7,-55.75],Y=86.9,LEN=61;
+import {off} from './tile.js';
+const E=[.988,-.154],F=[.154,.988],O=[410.7,-55.75],K9=[...O],Y=86.9,LEN=61;
 const at=(a,b)=>[O[0]+E[0]*a+F[0]*b,O[1]+E[1]*a+F[1]*b],loc=(x,z)=>[(x-O[0])*E[0]+(z-O[1])*E[1],(x-O[0])*F[0]+(z-O[1])*F[1]];
 let grp=null,room=null,saved=null,vis=[],G,busy=0;export const door=()=>{const[x,z]=at(-3.4,0);return{x,z}};
 const NAVE=[0,5,10,15,20,25],CHOIR=[33,38.5,44,49.5,55,61],KIRK=[13,19,25,33,39.5,46];
@@ -66,7 +67,8 @@ function mats(){const T=(f,s,srgb=1)=>{const t=load(DIR+f+(/_n$/.test(f)?'.jpg':
     for(let i=0;i<420;i++){const a=r()*512,b=r()*512,z=4+r()*r()*40;x.fillStyle=r()<.55?`rgba(84,70,58,${.012+r()*.03})`:`rgba(255,248,236,${.01+r()*.03})`;for(const s of[0,-512,512]){x.beginPath();x.ellipse(a+s,b,z*(1+r()),z*.6,r()*.6-.3,0,7);x.fill()}}
     const d=x.getImageData(0,0,512,512);for(let i=0;i<d.data.length;i+=4){const k=(r()-.5)*13;d.data[i]+=k;d.data[i+1]+=k;d.data[i+2]+=k*.9}x.putImageData(d,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=1000;t.repeat.set(1/2.7,1/2.7);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t})();
   return{wall:mk(ash,'w10_n',2.7,[2.55,2.48,2.42],.35),rib:mk('w10_c','w10_n',1.8,[2.0,1.82,1.52],.5),stonev:mk('w13_c','w13_n',2.2,[2.2,2.02,1.80],.8),plaster:mk('w10_c','w10_n',2.4,[2.5,2.3,1.95],.4),blue:mk('w10_c','w10_n',2.4,[.06,.24,1.25],.5),floor:mk(ft,null,1,[1,1,1],0,1.4),gold:mk(null,null,1,[.95,.62,.17],0,.8),oak:mk('wood_planks_grey_c',null,1,[.62,.42,.24],0,.3),marble:mk(null,null,1,[.92,.90,.86],0,.4),black:mk(null,null,1,[.035,.035,.04],0,2),red:mk('wood_planks_grey_c',null,1,[.42,.05,.05],0,.4),pipe:mk(null,null,1,[.62,.64,.68],0,1.6),teal:mk(null,null,1,[.05,.30,.31],0,.2),iron:mk(null,null,1,[.05,.045,.04],0,.6)}}
-let MT=null;export const prep=()=>{MT=MT||mats()};
+// (with ?ahead the page may have been opened somewhere else: the church stands in the castle district's metres)
+let MT=null;export const prep=()=>{const f=off('castle');O[0]=K9[0]+f[0];O[1]=K9[1]+f[1];MT=MT||mats()};
 function make(){R=rng(1124);prep();grp=new THREE.Group();grp.position.set(O[0],Y,O[1]);grp.rotation.y=Math.asin(.154);
   const arc=(bays,top)=>bays.slice(1).map((b,i)=>({b:[bays[i],b],h:{c:(bays[i]+b)/2-bays[0],w:(b-bays[i])/2-.68,y:0,s:5.2,r:3}})),win=(c,w,y,s,r,g='saint')=>({c,w,y,s,r,g});
   // lamps first: everything after is lit by them
