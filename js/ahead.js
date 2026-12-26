@@ -7,7 +7,7 @@ import {later} from './people.js';
 import {PL,X} from './state.js';
 import {U} from './render.js';
 import {W,OPEN,MAT,one,settleIn,clearOut,leftHome} from './world.js';
-import {built,plots,home,square,plot,at as plotAt,moved,DX,DZ,RING} from './plots.js';
+import {built,plots,home,square,plot,at as plotAt,moved,DX,DZ,RING,KEEP,SKIP,away} from './plots.js';
 import {room,homeStands} from './city.js';
 import {BK} from './bike.js';
 import {begin as roamBegin,stand as roamStand,drop as roamDrop,follow,district,roam} from './roam.js';
@@ -28,9 +28,9 @@ import {under9,noUnder} from './bridge.js';
 import {cook} from './recipe.js';
 import {hang} from './tram.js';
 // ?ahead=2 lets two blocks come and no more; ?ahead=1:1_0 only blocks of that district
-const REACH=260,KEEP=305,ASK=/[?&]ahead=(\d+)(?::([-\w]+))?/.exec(location.search)||[0,0],MOST=+ASK[1]||1e9,ONLY=ASK[2],here=new Map(),bad=new Map();let busy=0,came=0,HB=null;
+const REACH=260,ASK=/[?&]ahead=(\d+)(?::([-\w]+))?/.exec(location.search)||[0,0],MOST=+ASK[1]||1e9,ONLY=ASK[2],here=new Map(),bad=new Map();let busy=0,came=0,HB=null;
 export const log={blocks:[],parted,gone:[],here,now:()=>NOW};
-const gap=(v,a,b)=>Math.max(a-v,0,v-b),away=(x,z,q)=>Math.hypot(gap(x,q.x0,q.x1),gap(z,q.z0,q.z1));
+
 const NAMES=new Map(),named=q=>{let k=NAMES.get(q.id);if(k===undefined)NAMES.set(q.id,k=fileFor(q.x0+T.o[0],q.x1+T.o[0],q.z0+T.o[1],q.z1+T.o[1]));return k};
 // where the next few seconds lead
 const goal=()=>{const v=BK.on?Math.max(0,BK.v||0):Math.hypot(PL.vx||0,PL.vz||0),y=BK.on?BK.yaw:PL.yaw;return[PL.x-Math.sin(y)*Math.min(60,v*5),PL.z-Math.cos(y)*Math.min(60,v*5)]};
@@ -40,7 +40,7 @@ function nearest(px,pz,gx,gz,d0){let best=null;const A=Math.floor((px-CX[0])/DX)
     for(let i=0;i<4;i++)for(let j=0;j<3;j++){const id=a+'_'+b+':'+i+'_'+j;if(here.has(id)||!a&&!b&&home.sq.has(id)||bad.get(id)>performance.now())continue;const q={x0:CX[i]+a*DX,x1:CX[i+1]+a*DX,z0:CZ[j]+b*DZ,z1:CZ[j+1]+b*DZ},d=Math.min(away(px,pz,q),away(gx,gz,q)+20);if(d<d0){q.id=id;const k=named(q);if(!k||ONLY&&k!==ONLY)continue;const dx=INDEX[k].o[0]-T.o[0],dz=INDEX[k].o[1]-T.o[1];d0=d;best={...q,k,a,b,i,j,box:[q.x0-dx,q.x1-dx,q.z0-dz,q.z1-dz],dx,dz}}}}return best}
 // may one go there? Where a block stands, and on the rim of the page's own district, up to a few metres from its end
 export const firm=(x,z)=>{const k=square(x,z).id,h=home.b;return plots.has(k)||home.on&&home.sq.has(k)&&!!h&&x>h[0]+9&&x<h[1]-9&&z>h[2]+9&&z<h[3]-9};
-export function start(G){window.AHEAD=log;HB=home.b.slice();log.G=G;roam.home=home.k=T.k;roamBegin();X.roam=firm;X.trip=(t,C,old)=>TP.trip(t,G,C,old);import('./meter.js').then(m=>m.start(log));{const g=new THREE.BoxGeometry(),i=new THREE.InstancedMesh(g,plain,1);load(G.r,[new THREE.Mesh(g,plain),i]);i.dispose();g.dispose()}busy=1;ownSheets(G).catch(e=>console.error(e)).then(()=>busy=0);
+export function start(G){window.AHEAD=log;HB=home.b.slice();log.G=G;roam.home=home.k=T.k;roamBegin();X.roam=firm;X.trip=(t,C,old)=>TP.trip(t,G,C,old);import('./meter.js').then(m=>m.start(log));{const g=new THREE.BoxGeometry(),i=new THREE.InstancedMesh(g,plain,1);load(G.r,[new THREE.Mesh(g,plain),i]);i.dispose();g.dispose()}busy=1;ownSheets(G).then(()=>later((function*(){/* what was left out from the start: what the lists still say of it */for(const q of RING)if(SKIP.has(q.id))yield*dropOwn(G,q);SKIP.clear()})())).catch(e=>console.error(e)).then(()=>busy=0);
   setInterval(()=>{sheets9();if(!W.room&&!X.leaving){const k=district();if(k){log.into=[...(log.into||[]),k];G.into(k)}follow();kirkUp()}if(busy||W.room)return;const f=e=>{console.error(e);log.fail=String(e&&e.stack||e).slice(0,600)},F=TP.focus(),off9=q=>Math.min(away(PL.x,PL.z,q)*(F?1.35:1),F?away(F.x,F.z,q):1e9),far=[...here.values()].filter(q=>q.S&&off9(q)>KEEP).sort((p,q)=>off9(q)-off9(p))[0];
     if(far){busy=1;slowly(drop(G,far)).catch(f).then(()=>busy=0);return}
     if(home.on){const q=RING.filter(q=>home.sq.has(q.id)&&off9(q)>KEEP).sort((p,q)=>off9(q)-off9(p))[0];if(q||!home.sq.size){busy=1;slowly(q?dropOwn(G,q):leaveHome(G)).catch(f).then(()=>busy=0);return}}
