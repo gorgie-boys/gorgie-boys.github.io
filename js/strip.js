@@ -26,7 +26,8 @@ const runs=(l,p)=>{if(!line(l,p))return false;for(let i=0;i<l.length-3;i+=2){con
 const tris=(g,keep)=>{const{v,i}=g,o=[],m=new Map(),V=[];for(let k=0;k<i.length;k+=3){const a=i[k]*2,b=i[k+1]*2,c=i[k+2]*2;if(!keep(v[a],v[a+1],v[b],v[b+1],v[c],v[c+1]))continue;for(const e of[a,b,c]){let n=m.get(e);if(n===undefined){m.set(e,n=V.length/2);V.push(v[e],v[e+1])}o.push(n)}}return{v:Float32Array.from(V),i:Int32Array.from(o)}};
 export function cutTo(J){J.B.forEach((b,i)=>{b.ix??=i});if(!BLOCK)return;const P=PAD,at=(x,z,p=P)=>near(x,x,z,z,p);
   J.B=J.B.filter(b=>{const c=b.r[0].c;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<c.length;i+=2){x0=Math.min(x0,c[i]);x1=Math.max(x1,c[i]);z0=Math.min(z0,c[i+1]);z1=Math.max(z1,c[i+1])}if(!near(x0,x1,z0,z1,P))return false;b.ctx=!inBlock((x0+x1)/2,(z0+z1)/2);return true});
-  for(const k in J.G)if(J.G[k]&&J.G[k].i)J.G[k]=tris(J.G[k],(a,b,c,d,e,f)=>near(Math.min(a,c,e),Math.max(a,c,e),Math.min(b,d,f),Math.max(b,d,f),P));if(J.slab)J.slab=tris(J.slab,(a,b,c,d,e,f)=>near(Math.min(a,c,e),Math.max(a,c,e),Math.min(b,d,f),Math.max(b,d,f),P));
+  // (the water stays whole: its levels and the two banks under every bridge go by the number of a corner. What lies outside is thrown away as it is laid)
+  for(const k in J.G)if(k!=='water'&&J.G[k]&&J.G[k].i)J.G[k]=tris(J.G[k],(a,b,c,d,e,f)=>near(Math.min(a,c,e),Math.max(a,c,e),Math.min(b,d,f),Math.max(b,d,f),P));if(J.slab)J.slab=tris(J.slab,(a,b,c,d,e,f)=>near(Math.min(a,c,e),Math.max(a,c,e),Math.min(b,d,f),Math.max(b,d,f),P));
   J.kerb=J.kerb.filter(k=>runs(k,P));J.roads=J.roads.filter(r=>runs(r.l,P));J.bars=J.bars.filter(r=>runs(r.l,8));J.rails=(J.rails||[]).filter(r=>runs(r.l,P));J.ways=(J.ways||[]).filter(r=>runs(r.l,P));
   J.lamps=J.lamps.filter(l=>at(l[0],l[1]));J.trees=J.trees.filter(l=>at(l[0],l[1]));J.stops=J.stops.filter(l=>at(l[0],l[1]));J.fur=J.fur.filter(l=>at(l[1],l[2]));
   J.pitches=(J.pitches||[]).filter(l=>line(l.slice(0,8),0));if(J.rb)J.rb=J.rb.filter(a=>runs(a[13],P));
@@ -46,7 +47,7 @@ function atLines(g){const{v,i}=g,V=Array.from(v),I=[];for(let k=0;k<i.length;k+=
     let L=[T];for(const[c,l]of[[0,X],[1,Z]])for(const q of l)L=L.flatMap(P=>part(P,c,q)).filter(P=>P.length>2&&size(P)>1e-5);
     for(const P of L){const n=V.length/2;for(const p of P)V.push(p[0],p[1]);for(let q=1;q<P.length-1;q++)I.push(n,n+q,n+q+1)}}return{v:Float32Array.from(V),i:Int32Array.from(I)}}
 const lineAt=l=>{const o=[l[0],l[1]];for(let i=0;i<l.length-2;i+=2){const x=l[i],z=l[i+1],u=l[i+2],w=l[i+3],t=[];for(const q of LX)if((x-q)*(u-q)<0)t.push((q-x)/(u-x));for(const q of LZ)if((z-q)*(w-q)<0)t.push((q-z)/(w-z));for(const k of t.sort((a,b)=>a-b))o.push(x+(u-x)*k,z+(w-z)*k);o.push(u,w)}return o};
-export function ownGround(J){if(!BLOCK&&!AHEAD)return;for(const k in J.G)if(k!=='water'&&J.G[k]&&J.G[k].i&&J.G[k].i.length)J.G[k]=atLines(J.G[k]);J.kerb=J.kerb.map(lineAt);if(AHEAD)return;for(const k in J.G)if(J.G[k]&&J.G[k].i&&k!=='setts')J.G[k]=tris(J.G[k],(a,b,c,d,e,f)=>inBlock((a+c+e)/3,(b+d+f)/3))}
+export function ownGround(J){if(!BLOCK&&!AHEAD)return;for(const k in J.G)if(k!=='water'&&J.G[k]&&J.G[k].i&&J.G[k].i.length)J.G[k]=atLines(J.G[k]);J.kerb=J.kerb.map(lineAt);if(AHEAD)return;for(const k in J.G)if(J.G[k]&&J.G[k].i&&k!=='setts'&&k!=='water')J.G[k]=tris(J.G[k],(a,b,c,d,e,f)=>inBlock((a+c+e)/3,(b+d+f)/3))}
 
 /* A block on file: what cutTo leaves, plain, with lists of numbers as they lie in memory (base64). ?cut=name reads data/b/name.gz */
 const KIND={f:Float32Array,i:Int32Array,s:Int16Array,b:Uint8Array},tag=a=>a instanceof Float32Array?'f':a instanceof Int32Array?'i':a instanceof Int16Array?'s':a instanceof Uint8Array?'b':'';
