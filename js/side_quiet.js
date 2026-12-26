@@ -190,16 +190,16 @@ SD.kind('stencil',{
   },
   end(){X.nopolis=false},
   words:{
-    offer0:['See this stencil? Five wee hearts, five walls. In and oot.',
-      'Naebody watching, mind. Folk see a can and think it\u2019s vandalism.',
-      'It is vandalism. But it\u2019s neat.'],
-    offer1:['Same stencil, fresh walls. The last lot got a letter in the paper.',
-      '\u201cA blight,\u201d it said. My mum\u2019s got it framed.',
-      'Five mair. And naebody sees ye.'],
-    seen:['Is that a stencil?','I\u2019m no looking. I am, though.','That\u2019s awfy neat, son.','Here. What are ye daein’?'],
-    seenwin:'Five, and half the street watched. That\u2019s no a stencil run, that\u2019s a show.',
-    win0:'Five, and no a soul saw ye. I did, but I\u2019m an artist.',
-    win1:'Another letter in the paper. It\u2019s my mum. She\u2019s writing them hersel.'
+    offer0:['So I\u2019ve cut this stencil. It\u2019s five wee hearts on five walls, and you\u2019re in and out.',
+      'And naebody can see you do it, because folk see a spray can and, like, assume.',
+      'I mean, they\u2019re right. But it\u2019s really neat.'],
+    offer1:['Same stencil, five new walls. Did you see we got a letter in the paper?',
+      'It said we were a blight! My mum\u2019s had it framed.',
+      'So, five more. And don\u2019t get seen this time.'],
+    seen:['Is that a stencil?','Ooh, what\u2019s that you\u2019re doing?','That\u2019s awfy neat, son.','Here. What are ye doing?'],
+    seenwin:'That\u2019s all five, but about half the street was watching you.',
+    win0:'All five and nobody saw a thing. That was so good. Were you nervous? I was nervous.',
+    win1:'There\u2019s been another letter. I think it\u2019s my mum. I think she\u2019s been writing them.'
   },
   speak:{seen:'Somebody passing'}
 });
@@ -283,7 +283,7 @@ SD.kind('sweep',{
     // it is over in a minute and a half, whatever they do: nobody runs for ever, and their piece is in the van
     J.all+=dt;if(st==='chase'||st==='search')J.run+=dt;const left=Math.ceil(Math.max(0,Math.min(ALL-J.all,J.run>0?CHASE-J.run:ALL)));
     if(left<=0&&!(PL.nab>0)){
-      if(!J.saw&&J.far<STILL)SD.fail(J,'That\u2019s no hiding. That\u2019s standing.');else over(J);return}
+      if(!J.saw&&J.far<STILL)SD.fail(J,'You\u2019re just standing there. Get oot of sight.');else over(J);return}
     if(st!=='idle')J.c=0;
     if(st==='coming'){
       J.line=`Get off this street. ${Math.max(1,Math.ceil(LAW.eta-LAW.t))}`;J.part=1;
@@ -309,20 +309,20 @@ SD.kind('sweep',{
       if(!J.on&&J.far<45&&!J.own){J.own=1;if(bring(J))return}
       if((J.c+=dt)>1){
         if(!J.on&&J.far<45){SD.fail(J,'They drove right past.');return}
-        if(!J.saw&&J.far<STILL){SD.fail(J,'That\u2019s no hiding. That\u2019s standing.');return}
+        if(!J.saw&&J.far<STILL){SD.fail(J,'You\u2019re just standing there. Get oot of sight.');return}
         over(J);
       }
     }
   },
   end(J){lawOff();if(J.put&&PL.mode==='fists')PL.mode='can'},
   words:{
-    cue0:['It\u2019s Deek. The polis are daein\u2019 yer street. Lifting anybody wi\u2019 paint on their hands.',
-      'So that\u2019s you. Get oot o\u2019 sight and stay oot o\u2019 sight.'],
-    cue1:['Deek here. Two polis coming roon yer corner. One\u2019s Brian. Brian\u2019s fine.',
-      'The other one\u2019s new. Hide.'],
+    cue0:['It\u2019s Deek. The polis are going doon your street lifting anybody wi\u2019 paint on their hands.',
+      'I\u2019m fine, I\u2019m in ma mum\u2019s. But you want to get oot of sight.'],
+    cue1:['Deek here. There\u2019s two polis coming round your corner. One\u2019s Brian, and Brian\u2019s fine, Brian bought a print off me.',
+      'I dinnae ken the other one, though. So hide, eh.'],
     round:['Try round there.','He\u2019ll no have gone far.','Check the closes.'],
-    win0:'That\u2019s them away. They lifted a painter and decorator. He\u2019s raging.',
-    win1:'They\u2019ve gone. Brian says hello. He saw ye the whole time.'
+    win0:'That\u2019s them away. They\u2019ve lifted a painter and decorator, and he\u2019s raging.',
+    win1:'You\u2019re fine, they\u2019ve gone. Brian says he could see you the whole time, by the way.'
   },
   speak:{round:'The polis'}
 });
@@ -500,19 +500,19 @@ SD.kind('tail',{
   },
   end(){X.nopolis=false},
   words:{
-    offer0:['Got him. The boy that keeps going ower oor hearts. He\u2019s walking past ye right noo.',
-      'Dinnae chase him. Follow him. I want tae see which wall he goes for.',
-      'Keep well back. If he looks roon, ye\u2019re a tree.'],
-    offer1:['He\u2019s oot again. New trainers, same nonsense.',
-      'No too close. Last time ye were breathing on the boy.',
+    offer0:['I\u2019ve got him! That\u2019s the boy that keeps going over our hearts, and he\u2019s walking past you right now.',
+      'Dinnae chase him. Just follow him, I want to see which wall he goes for.',
+      'Stay well back, and if he looks round, I dinnae ken, be a tree.'],
+    offer1:['He\u2019s out again. He\u2019s got new trainers. He looks ridiculous.',
+      'No so close this time, though, you were basically chumming him.',
       'When he stops at a wall, he\u2019s yours.'],
-    mum:['Aye, Mum. I\u2019m at the library.','Naw, Mum. It\u2019s just a can o\u2019 juice.','I\u2019ll be hame for ma tea, Mum.'],
+    mum:['Aye, Mum. Naw. I\u2019m at the library.','It\u2019s just a can of juice, Mum.','What\u2019s for tea? Again?'],
     back:['Is it this road? It\u2019s that road.','Wait. I\u2019ve left ma\u2026 naw. Got it.'],
-    peer:['Whae\u2019s that?','Hello?','Is that somebody?'],
+    peer:['Who\u2019s that?','Hello?','Is that somebody?'],
     clocked:['Are you following me? You\u2019re following me!','Hoi! I ken that face!'],
-    caught:['It\u2019s no what it looks like. It\u2019s water based.','I was just\u2026 fixing it.'],
-    win0:'A tree. Ye were actually a tree. I\u2019ve got it on video.',
-    win1:'He ran right oot his new trainers. Size six. I\u2019ve got the left one.'
+    caught:['I wasnae doing anything! It washes off! Most of it washes off!','I was just\u2026 fixing it.'],
+    win0:'You were actually a tree. I\u2019ve got it on video. I\u2019ve sent it to everybody.',
+    win1:'He ran that fast he lost a trainer! I\u2019ve got his trainer! It\u2019s a size six!'
   },
   speak:{peer:'The tagger',mum:'The tagger',back:'The tagger',clocked:'The tagger',caught:'The tagger'}
 });

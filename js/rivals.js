@@ -44,34 +44,34 @@ export const KINDS={
     lines:['Wrong end of town, pal.','Gorgie? Never heard of it.','That your paint, aye? Shame.','We\u2019ll have that wall back by full time.','Maroon\u2019s just brown that gave up.']},
   casual:{name:'The Casual',bodies:['Male_Adult_12','Male_Adult_17','Male_Adult_07','Male_Adult_20'],tall:[.98,1.04],wide:[.97,1.0],top:()=>({a:INK,b:WH,pat:8}),long:1,legs:DARK,way:[0],hat:[['cap','d','d'],['cap','k','k'],['cap','g','w']],soft:1,more:['collar'],walk:'walkpk',rest:'pocket',lean:.04,
     hp:[60,75],sp:4.9,reach:1.7,dmg:[5,8],cour:[.55,.75],wind:.7,rec:.5,slip:1.5,role:'quick jabs, one after the other; swing at him from too far off and he is not there',
-    lines:['Hands oot the pockets for you. Feel honoured.','Nice jaiket. Did yer mum pick it?','Careful. I\u2019ve just had this pressed.','Ye swing like a linesman flags.','Blink and ye\u2019ll miss me. Ye did.']},
+    lines:['I\u2019ve took ma hands oot ma pockets for this.','Nice jaiket. Did yer mum pick it?','Mind the jacket, mind the jacket!','Ye swing like a linesman flags.','Too slow! Again? Too slow!']},
   lump:{name:'The Big Lump',bodies:['Male_Adult_11','Male_Adult_08','Male_Adult_06'],tall:[1.06,1.10],wide:[1.15,1.21],top:kit,way:[3,0],walk:'walk',rest:'cross',lean:-.09,
     hp:[110,130],sp:3.6,reach:1.85,dmg:[18,23],cour:[.75,.9],wind:2.2,rec:1.8,heavy:1,firm:1,role:'one slow swing you can see coming, that hits like a bus; soaks up three punches more; cannot be shoved',
-    lines:['I had a pie the size of you at half time.','Come ahead. I\u2019ve no got all day, I\u2019ve got till the chippy shuts.','You\u2019ll need a bigger tin, son.','Shove away. The turnstile couldnae shift me either.','I only swing the once. Mind it.']},
+    lines:['I had a pie the size of you at half-time, and I\u2019m still hungry.','Hurry up, eh? The chippy shuts at ten.','You\u2019ll need a bigger tin, son.','You shoving me? Are you shoving me?','Dinnae move. Naw, stay there. Right there.']},
   bucket:{name:'The Bucket Hat',bodies:['Male_Adult_01','Male_Adult_16','Male_Adult_09'],tall:[.96,1.03],wide:[.98,1.04],top:S=>S.pat?kit(S):{a:S.g,b:WH,pat:5},way:[0],hat:[['bucket','w','g'],['bucket','g','w']],more:['cup'],hold:HOLD.cup,grip:.5,walk:'stagger',rest:'stand',
     hp:[50,65],sp:4.3,reach:1.7,dmg:[7,11],cour:[.5,.7],pie:6,role:'throws his pie or his cup from across the road before he comes',
-    lines:['Haud ma cup. Naw, wait: catch.','Ninety-one called. It wants its hat back and it cannae have it.','That pie cost me three pound and you\u2019re wearing it.','Heads!','Best throw-in ye\u2019ll see the day.']},
+    lines:['Here, hold this for me!','Do you like the hat? Naebody ever says if they like the hat.','That pie cost me three pound and you\u2019re wearing it.','Heads!','Oh, that was barry! Did you see that?']},
   flag:{name:'The Flag Man',bodies:['Male_Adult_06','Male_Adult_11','Male_Adult_16'],tall:[1.0,1.06],wide:[1.0,1.05],top:kit,way:[1],more:['flag'],hold:POLE,grip:.9,walk:'walk',rest:'stand',
     hp:[60,80],sp:4.0,reach:2.3,dmg:[9,13],cour:[.6,.75],wind:1.3,rec:1.9,jab:1,role:'the pole gives him the longest reach on the street; slow to get it back; knock him down and the flag lies where it fell',
-    lines:['Mind the flag. It\u2019s been to more away games than you\u2019ve had dinners.','Six foot of pole says you go round.','It\u2019s no a flag, it\u2019s a boundary.','Corner flag\u2019s that way. This yin\u2019s mine.','Stay oot ma technical area.']},
+    lines:['Mind the flag, it\u2019s ma dad\u2019s! Mind the flag!','You\u2019ll have to go round! I cannae see a thing!','Is that tangled? Has that got tangled?','I carried this fae Leith! On a bus!','Get back or I\u2019ll wave it at you!']},
   chant:{name:'The Chant Leader',bodies:['Male_Adult_09','Male_Adult_06','Male_Adult_01'],tall:[.97,1.03],wide:[.98,1.02],top:kit,way:[3],hat:[['bobble','g','w']],hold2:UP,walk:'walk',rest:'cheer',mad:'cheer',
     hp:[10,12],sp:4.2,reach:1.6,dmg:[4,6],cour:[.1,.2],role:'no fight in him: while he stands and sings the others are at you sooner; one punch, and they waver',
-    lines:['Right, lads, after me. One, two, wait, I\u2019ve forgot it.','Louder! He can still hear himself think.','I just do the singing. Take it up wi\u2019 the committee.','Same again, but like ye mean it!','Second verse! Naebody kens the second verse!']},
+    lines:['Right, lads, after me. One, two, wait, I\u2019ve forgot it.','Louder! He can still hear himself think.','I just do the singing. Talk to them, eh?','Same again, but like ye mean it!','What\u2019s the second verse? Does anybody ken the second verse?']},
   runner:{name:'The Runner',bodies:['Male_Adult_20','Male_Adult_02','Male_Adult_16'],tall:[.96,1.02],wide:[.90,.94],top:S=>({a:S.g,b:S.g,pat:0}),long:1,legs:[BLK],shoes:1,way:[0],more:['hood'],walk:'walk',rest:'lookabout',lean:.10,
     hp:[38,48],sp:5.3,reach:1.6,dmg:[5,8],cour:[.15,.3],wind:.85,role:'snatches your can and legs it: fifteen seconds to catch him, or it is lying down the road',
-    lines:['Cheers for the tin, big man.','Ye\u2019ll no catch me, I\u2019ve a bus pass and everything.','Finders keepers.','Quickest winger ye never signed.','It\u2019s away for a wee walk, yer can.']},
+    lines:['Cheers for the tin, big man.','You\u2019ll no catch me! Naw, you will no!','Finders keepers.','Nash, boys, nash!','Chored it! I chored it!']},
   painter:{name:'The Painter',bodies:['Delivery_Male_01','Male_Adult_11','Male_Adult_16'],tall:[.97,1.03],wide:[.98,1.03],top:S=>({a:[.50,.50,.47],b:S.g,pat:7}),long:1,legs:[[.44,.44,.41]],way:[0],hat:[['beanie','k','k'],['beanie','d','d']],soft:1,more:['can'],grip:.8,walk:'walk',rest:'wait',
     hp:[48,60],sp:4.4,reach:1.7,dmg:[6,10],cour:[.35,.5],role:'goes for your hearts with a green tin, not for you; runs when he sees you; catch him and the wall is yours again',
-    lines:['It\u2019s no vandalism, it\u2019s a second coat.','Green covers maroon in one. Says so on the tin.','I\u2019m an artist. You\u2019re a primer.','Wet paint! Dinnae touch. Dinnae touch me either.','I do walls. I dinnae do fighting.']},
+    lines:['Give us two minutes, I\u2019m nearly done.','I\u2019ve only got the green, so dinnae ask.','Do you mind? I\u2019m trying to work here.','That\u2019s wet, that! Watch ma good trousers!','I\u2019m no a fighter, I just do the walls!']},
   auld:{name:'The Auld Heid',bodies:['Business_Male_07','Male_Adult_08','Male_Adult_02'],tall:[.94,.98],wide:[1.0,1.05],top:(S,n)=>n==='Business_Male_07'?{am:0}:{a:[.085,.08,.066],b:[.085,.08,.066],pat:0,am:.9},long:1,legs:[[.10,.10,.105],[.045,.047,.052]],grey:1,way:[1],hat:[['bunnet','t']],walk:'stroll',rest:'stand',mad:'taunt',lean:.2,
     hp:[35,45],sp:2.6,reach:1.5,dmg:[2,4],cour:[0,.1],role:'only argues: stands in your road, wags a finger and never swings; hit him and it is you that looks bad',
-    lines:['I saw the real thing, son, and it wasnae you.','In my day we painted wi\u2019 a brush and we were grateful.','Away hame and ask yer faither who won.','I mind when this was all terracing, son.','Ye call that a heart? I\u2019ve seen better on a butcher\u2019s tray.']},
+    lines:['I saw the real thing, son, and it wasnae you.','We had a brush, son, and one tin between the four of us.','Does your mother ken you\u2019re oot here wi\u2019 that?','I was at the seven\u2013nil, son. I was there. Ask anybody.','What is that, is it a heart? Is it meant to be a heart?']},
   wee:{name:'The Wee Team',bodies:['Male_Adult_16','Male_Adult_01','Male_Adult_02'],tall:[.85,.89],wide:[.86,.9],top:(S,n,v)=>({a:v.i%2?BLK:S.g,b:WH,pat:6}),long:1,legs:[BLK,[.016,.02,.034]],shoes:1,way:[0,0,1],hat:[['cap','k','w'],null,['cap','g','g']],walk:'cool',rest:'text',
     hp:[30,38],sp:4.8,reach:1.5,dmg:[3,5],cour:[.4,.55],wind:.7,rec:.55,orb:.9,kick:1,role:'two of them, round and round you, boots at your shins; gone when one drops',
-    lines:['Ma big brother does karate, mind.','Here, mister. Mister. Yer heart\u2019s squint.','We\u2019re wee, no young. There\u2019s a difference.','Mind yer shins.','Two against yin. That\u2019s just maths.']},
+    lines:['Ma big brother\u2019ll batter you, and he does karate!','Here, mister. Mister. Yer heart\u2019s squint.','Who are you calling wee?','Mind yer shins.','There\u2019s two of us, ken! Count them!']},
   top:{name:'The Top Boy',bodies:['Male_Adult_07','Male_Adult_12','Male_Adult_08'],tall:[1.04,1.08],wide:[1.03,1.07],top:()=>({a:BLK,b:BLK,pat:0}),long:1,legs:[BLK],way:[2],more:['mask'],walk:'cool',rest:'cross',lean:-.06,
     hp:[95,110],sp:4.7,reach:1.8,dmg:[10,14],cour:[1,1],wind:.8,rec:.75,guard:.5,role:'the leader and the best of them: his hands are up before yours, and he hits back; when he falls the rest scatter',
-    lines:['You\u2019ll have had your wee walk, then.','I don\u2019t run. I\u2019ve folk for that.','Tell Gorgie I was asking for it.','Is that you finished? I\u2019ve no started.','Nice try. Everybody gets the one.']},
+    lines:['Right. You\u2019ve had your fun.','Stand back, boys. I\u2019ll do this one.','You ken who I am, aye?','Is that it? Honestly, is that it?','That one was for free, pal.']},
   // the two big ones keep their bodies, their places and their fights; they dress like nobody else: a camel coat and a trilby; a bottle-green pinstripe suit
   eck:{name:'Leith Walk Eck',boss:1,bodies:[],top:()=>({a:CAMEL,b:CAMEL,pat:0}),long:1,way:[1],hat:[['trilby','g','w']],walk:'cool',rest:'idle',lean:-.05,hp:[240,240],sp:4.35,reach:1.7,dmg:[14,19],cour:[1,1],role:'Easter Road',lines:[]},
   bigman:{name:'The Big Man',boss:1,bodies:[],top:()=>({a:BOTTLE,b:PIN,pat:9}),long:1,legs:[BOTTLE],way:[1],walk:'walk',rest:'idle',lean:-.08,hp:[260,260],sp:4.35,reach:1.7,dmg:[14,19],cour:[1,1],role:'the top of the hill',lines:[]}};
@@ -203,9 +203,9 @@ function stance(p,k){p.style=k.walk;if(p.rv)return;p.rv=1;const up=p.update,an=p
    them does that nobody else does. fight(): every frame he is after somebody (true: he has done his own thing this frame). struck(): somebody lands one on
    him (an answer means it did not land). fell(): he goes down. shy(): he is about to square up (true: he does something else). took(): he has just painted
    over a heart. say(): one of his own lines. tick(): what flies, what lies on the ground, the can he ran off with and the wall to win back. */
-const LINE={shame:['That\u2019s somebody\u2019s grandad!','Hitting an auld man. In thae colours.','Pick on somebody yer ain age!','Shame on ye. He was only talking.'],
-  waver:['Who\u2019s got the words now?','It\u2019s gone awfy quiet.','I only ken the chorus.'],top:['That\u2019s the Top Boy down. I\u2019m away.','Naebody telt me this could happen.','Every man for himsel!'],
-  quit:['Ach. I\u2019ve a bus to catch.','Away ye go. I\u2019ve said ma piece.'],fetch:'Ye want it? Fetch.'};
+const LINE={shame:['That\u2019s somebody\u2019s grandad!','He\u2019s about eighty, ya radge!','Pick on somebody your own age!','That\u2019s a shan thing to do, eh. He was only talking.'],
+  waver:['Who\u2019s got the words? Has anybody got the words?','It\u2019s gone awfy quiet.','I only ken the chorus.'],top:['That\u2019s the Top Boy down. I\u2019m away.','Naebody telt me this could happen.','Every man for himsel!'],
+  quit:['Ach, I\u2019ve got a bus to catch.','Right. Well. I\u2019ve said it now.'],fetch:'Ye want it? Fetch.'};
 const pk=a=>a[Math.floor(R()*a.length)],NAMED={},BARE={};
 function tell(f,t,hold){bubble(f,t,hold);if(f.p)f.p.tk=1+t.length*.045;/* he who only argues does not bawl */if(!(f.kd&&f.kd.id==='auld'))S.shout(pan(f),.16*cl(1.3-f.d/30,.1,1),f.p?f.p.g.scale.x*100:1,f.d)}
 export function say(f){const k=f.kd;if(!k||k.boss||!k.lines.length||R()<.4)return false;tell(f,pk(k.lines));return true}
@@ -295,7 +295,7 @@ function bake(bit){const P=[[0,-.024],[.078,-.024],[.088,-.018],[.094,.02],[.092
   const g=new THREE.LatheGeometry(P.map(p=>new THREE.Vector2(p[0],p[1])),30),q=g.attributes.position,n=q.count,c=new Float32Array(n*3),m=P.length;for(let i=0;i<n;i++){const j=i%m,s=Math.floor(i/m)%30;let x=q.getX(i),z=q.getZ(i),k=.86+.28*Math.abs(Math.sin(s*2.4+j*1.7));if(j>2&&j<6)q.setY(i,q.getY(i)+Math.sin(s*2.1)*.0016);
     if(bit){const d=Math.hypot(x,z-.1);if(d<.06){const l=Math.hypot(x,z)||1,b=.1*z/l,e=b-Math.sqrt(Math.max(0,b*b-.0064));q.setX(i,x/l*e);q.setZ(i,z/l*e);k*=1.15}}c.set([C[j][0]*k,C[j][1]*k,C[j][2]*k],i*3)}
   g.setAttribute('color',new THREE.BufferAttribute(c,3));g.computeVertexNormals();return g}
-const GIVE=['Heid up. Macaroni.','Get that doon ye.','Catch. It\u2019s still hot.','Eat. That\u2019s an order.'],pieGeo=()=>pieG||(pieG=bake(0)),bitGeo=()=>bitG||(bitG=bake(1)),AT=new THREE.Vector3();
+const GIVE=['Heid up. Macaroni.','Here, get that doon you.','Catch. It\u2019s still hot.','Eat. That\u2019s an order.'],pieGeo=()=>pieG||(pieG=bake(0)),bitGeo=()=>bitG||(bitG=bake(1)),AT=new THREE.Vector3();
 export function feed(o,line,when=90){if(!(PL.hp<when)||PL.hp<=0||PL.down>0||SHOT.some(s=>s.gift))return false;const f=Array.isArray(o)?null:o;if(f){tell(f,line||pk(GIVE));if(f.p)f.p.punch(-1)}SHOT.push({gift:1,f,line:f?'':line,at:o,m:null,w:f?.3:0,t:0,T:1,a:null,rest:0});return true}
 // where you hold it: in front of your face, or of the man on the screen
 const inHand=(v,up)=>{const c=X.cam;if(c&&!PL.tp){c.getWorldDirection(v).multiplyScalar(.5).add(c.position);/* over the left fist, clear of the words in the middle */v.x-=Math.cos(PL.yaw)*.17;v.z+=Math.sin(PL.yaw)*.17;v.y+=up-.24}else v.set(PL.x-Math.sin(PL.yaw)*.36,footY(PL.x,PL.z)+1.2+up,PL.z-Math.cos(PL.yaw)*.36);return v};
@@ -350,7 +350,7 @@ export function robbed(f,n){if(X.job)return'';if(X.t-FLOOR<600)EASE=X.t+600;FLOO
   const h=HIM&&HIM.f===f?HIM:null,w=o.owes,v=f.vv||vary(0);if(HIM&&!h){HIM.f.stay=0;HIM=null}
   if(h&&w&&w.n===h.n)w.q+=n;else o.owes={n:h?h.n:pk(HANDLE),q:n,k:k.id,m:f.team,b:f.p.name,v:[v.i,v.r,v.s,v.t,v.h,v.q].map(q=>+(+q).toFixed(2)),w:0};
   /* singing, arguing and painting are no way to hold on to it */if(/chant|auld|painter/.test(k.id)){f.kd=KINDS.scarfer;f.kind='scarfer'}
-  HIM={f,n:o.owes.n,hard:h?h.hard:0,move:3,seen:0,t:180};f.stay=1;f.hard=1;save();tell(f,w&&h?'Cheers again, pal. Same time the morn?':`Cheers for the ${sum(n)}, pal.`,3.2);return o.owes.n}
+  HIM={f,n:o.owes.n,hard:h?h.hard:0,move:3,seen:0,t:180};f.stay=1;f.hard=1;save();tell(f,w&&h?'Cheers again, pal. Same time tomorrow?':`Cheers for the ${sum(n)}, pal.`,3.2);return o.owes.n}
 // who is due to turn up with the next lot, if anybody is
 export function comes(){if(HIM||!SV.done.derby||easy()||X.t<BACK)return null;const o=mem(),w=o.owes;if(w)return{n:w.n,k:KINDS[w.k]&&!KINDS[w.k].boss?w.k:'scarfer',m:w.m,b:ready(w.b)?w.b:undefined,w};
   if(X.win&&Object.keys(X.claims||{}).length>=Math.ceil(X.win*.6)&&!(o.hard&&o.hard[TILE.k])){let s=0;for(const c of TILE.k)s=(s*31+c.charCodeAt(0))%997;return{n:HARD[s%HARD.length],k:'top',hard:1}}return null}
@@ -366,7 +366,7 @@ function him(dt){const h=HIM;if(!h)return;const f=h.f,here=fans.includes(f);/* a
   if(h.move>0){if((h.move-=dt)>0)return;h.seen=1;h.t=180;toast(`${h.n} has your ${sum(w?w.q:10)}. Go and get it.`,1);return}
   // he comes round the corner at a walk, not looking for a fight till he sees you
   if(!h.seen&&(f.d>20||!f.los)&&(h.look=(h.look||0)-dt)<0&&/wander|scene|look/.test(f.state)){h.look=4;Object.assign(f,{state:'scene',t:0,to:[PL.x,PL.z],fl:X.flow,arr:4,pace:2.1})}
-  if(!h.seen&&f.los&&f.d<24){h.seen=1;h.t=Math.max(h.t,120);tell(f,h.hard?'So you\u2019re the one wi\u2019 the paint.':'Naw. Ye\u2019re thinking o\u2019 somebody else.');toast(h.hard?`${h.n}. Thinks he runs ${TILE.name||'the place'}.`:`${h.n}, in a new hat. He has your ${sum(w?w.q:10)}.`,1);f.alert()}
+  if(!h.seen&&f.los&&f.d<24){h.seen=1;h.t=Math.max(h.t,120);tell(f,h.hard?'So you\u2019re the one wi\u2019 the paint.':'Me? Naw, that was ma cousin.');toast(h.hard?`${h.n}. Thinks he runs ${TILE.name||'the place'}.`:`${h.n}, in a new hat. He has your ${sum(w?w.q:10)}.`,1);f.alert()}
   if((h.t-=dt)<0&&!(f.state==='chase'&&f.d<25)){if(h.seen)toast(h.hard?`${h.n} is away hame. He\u2019ll be back.`:`${h.n} is away wi\u2019 your ${sum(w?w.q:10)}.`);f.stay=0;HIM=null;BACK=X.t+240+R()*240}}
 /* ---------- now and then ---------- */
 // every frame: what flies, the can, the wall to win back. Now and then: whoever is sent to paint over a heart is the Painter and bolts when he sees you coming;

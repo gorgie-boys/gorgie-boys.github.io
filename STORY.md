@@ -52,93 +52,101 @@ You learn to paint, ride and fight, and win Gorgie back street by street. *Heart
 
 The kebab shop is shut. HIBEES is sprayed across the shutter. Shug is beside it with a pie. You paint your first heart over the top. The game teaches you to spray here, and nothing attacks you until it is done.
 
-> **Big Shug:** *What’s that?* On ma cousin’s shutter? In derby week?
+> **Big Shug:** Look at that. That’s ma cousin’s shutter, eh. He only went in for a pee!
 >
-> **Big Shug:** In May there was a heart on every shutter fae here tae Haymarket.
+> **Big Shug:** Mind in May, there was a heart on every shutter fae here to Haymarket? You couldnae buy a roll without somebody greetin’.
 >
-> **Big Shug:** *I don’t know.* We lost it on the last day, and folk scrubbed them aff.
+> **Big Shug:** Then we lost it on the last day and everybody scrubbed them off. Ma cousin used his wife’s toothbrush, and she’s no over it, ken, it was electric.
 >
-> **Big Shug:** *Right, come on.* Start wi’ that yin.
+> **Big Shug:** So start wi’ that one. I’d do it masel but I’ve a pie on the go.
 
 *During it:*
 
-> **Big Shug:** *You get marks for artistic impression.* Look at that. Ma cousin’s greetin’.
+> **Big Shug:** *You get marks for artistic impression.*
+>
+> **Big Shug:** That’s ma cousin greetin’. Dinnae worry about it, he greets at the weather.
 
 *After it:*
 
-> **Big Shug:** We were top two hunner and fifty days. A heart for every five.
+> **Big Shug:** So we were top for two hundred and fifty days. And I was lying in ma bed thinking, what if you did a heart for every five?
 >
-> **Big Shug:** That’s fifty hearts. Are ye up for it?
+> **Big Shug:** That’s fifty. I did it on ma phone, so it’s right. You up for it?
 
 ### 2. Scarves for the lads
 
 *Around Gorgie, on Shug’s bike*
 
-Six freezing Hearts fans are waving at you from six pavements. You ride past and throw a scarf to each one before kick-off.
+Six freezing Hearts fans are waving at you from six pavements. You ride past and throw a scarf to each one before kick-off. On the way there is a seventh with nothing on his neck, and he is a Hibs fan. Whether he gets one is up to you.
 
-> **Big Shug:** Six o’ the lads are oot wi’ nae scarf on, the dafties. Kick-off’s at three.
+> **Big Shug:** There’s six of the boys out there wi’ nae scarf on and it’s baltic. August, and it’s baltic.
 >
-> **Big Shug:** *Well, hold on.* Take ma bike. The brakes are a bit shan, mind.
+> **Big Shug:** Take ma bike. The brakes are a bit shan, so, ken, plan ahead.
 >
-> **Big Shug:** *That’s the easiest way.* Dinnae stop. Just lob them.
+> **Big Shug:** And just lob them. Dinnae stop and talk or wee Davie’ll show you his scar. He shows everybody his scar.
 
 *After it:*
 
-> **Big Shug:** *That’s what we like to hear!* That’s them a’ sorted. Ye should’ve been a postie.
+> **Big Shug:** That’s all of them! You should’ve been a postie, eh. Ma uncle was a postie.
 
 ### 3. Stop, thief!
 
 *Off McLeod Street*
 
-Isla’s flag is running down the road on the back of a Hibs fan. You chase him on the bike, get alongside and grab it. In the middle of the flag is a much older patch. It has been cut along one side.
+Isla’s flag is running down the road on the back of a Hibs fan. You chase him on the bike and get a hand on it, and he throws it to his pal, so you do it again. In the middle of the flag is a much older patch. It has been cut along one side.
 
-> **Wee Isla:** *Oh no!* Some Hibby’s away wi’ ma flag!
+> **Wee Isla:** Some Hibby’s just chored ma flag! I put it down for two seconds!
 >
-> **Wee Isla:** Ma gran sewed that. She’s ninety-one and she’s fumin’.
+> **Wee Isla:** Ma gran sewed that. She’s ninety-one and she’s looking for her shoes.
 >
-> **Wee Isla:** Take the bike. He’ll no get far, he smokes.
+> **Wee Isla:** Take Shug’s bike. He’ll no get far, he smokes.
 
 *After it:*
 
-> **Wee Isla:** *That’s it.* Ye got it! Haud on. See this patch in the middle? That’s auld.
+> **Wee Isla:** You got it! Wait, see this patch in the middle? That’s no Gran’s.
 >
-> **Wee Isla:** 1914. Ma gran’s gran’s stitching. And it’s been cut.
+> **Wee Isla:** It says 1914. That’s her gran’s stitching. And somebody’s cut it, like on purpose.
 >
-> **Wee Isla:** *Hmm, not entirely sure.* Ask Tam. He’ll ken.
+> **Wee Isla:** Ask Tam. He’ll go on about it, but he’ll ken.
 
 ### 4. Hold the wall
 
 *Tam’s wall*
 
-Three groups come to paint over the oldest heart in Gorgie. You stop them, and Shug and Deek fight beside you.
+A pair of laddies come to paint over the oldest heart in Gorgie, and you see them off. Then come Norrie, who is in his seventies and is Tam’s brother-in-law, and his pal Wullie. They cannot be hit. You stand in their way, one of you and two of them, till they have had enough.
 
-> **Auld Tam:** I’ve painted this wall every season since 1962.
+> **Auld Tam:** I’ve painted this wall every season since 1962. I could dae wi’ a seat.
 >
-> **Auld Tam:** *Oh dear, oh dear, oh dear. Not so good.* They come for it every derby. Three lots o’ them.
+> **Auld Tam:** They come every derby. A couple o’ laddies. And then Norrie.
 >
-> **Auld Tam:** *It’ll be fine.* Dinnae let them near it. I’ll haud yer jaiket.
+> **Auld Tam:** Dinnae let them near it. I’ll haud yer jaiket.
+
+*During it:*
+
+> **Auld Tam:** That’s Norrie. He’s ma wife’s brother, so dinnae hit him. Just stand in his road till he’s fed up.
 
 *After it:*
 
 > **Auld Tam:** *Very good, very good, very good.*
 >
-> **Auld Tam:** *I’m just curious.* That patch o’ Isla’s? Come and see me at the clock.
+> **Auld Tam:** He’ll be back next year, Norrie. He’s been coming since it was shillings.
+>
+> **Auld Tam:** That auld patch on Isla’s flag. Come and see me at the Haymarket clock.
 
 ### 5. The big yin
 
 *Deek’s gable end*
 
-One heart, twice your height, in one go. This is where you learn the wide cap and how to stop the paint running.
+One heart, twice your height, in one go of about seven seconds. Let go and there is a join, and Deek has it off again. They come for you while you are at it.
 
-> **Deek:** *Is everything going smooth?* I want it big.
+> **Deek:** I want it big. No big like last time. Big big.
 >
-> **Deek:** Big enough tae see fae Fife.
+> **Deek:** There’s folk in Fife wi’ their curtains open and nothing to look at. I think about that.
 >
-> **Deek:** *As long as it comes out in the end.* One go, mind. Folk can spot a join.
+> **Deek:** And it’s one go. You let up, you get a join, and I’ve to walk past that join every day wi’ ma reputation.
 
 *After it:*
 
-> **Deek:** *That’s what they’re getting!* Look at the size o’ that. That’s barry, that.
+> **Deek:** See the size of that? And nae join! That’s barry, that. That’s basically one of mine.
 
 ### 6. The clock at Haymarket
 
@@ -158,7 +166,7 @@ No fighting and no paint. The can goes in your pocket and the traffic goes quiet
 >
 > **Auld Tam:** There were five pals had a flag. The night afore they left, they cut it in five.
 >
-> **Auld Tam:** Whoever got hame was tae sew it back. Naebody did. This bit was ma granda’s.
+> **Auld Tam:** Whoever got hame was tae sew it back. It never got sewn. This bit was ma granda’s.
 
 ### 7. Derby day
 
@@ -166,17 +174,17 @@ No fighting and no paint. The can goes in your pocket and the traffic goes quiet
 
 You paint the biggest heart so far while the street fills up behind you. Hibs fans arrive in two waves. When it is done the whole street sings.
 
-> **The Kitman:** *Right then.* You’re the yin wi’ the can.
+> **The Kitman:** You’re him wi’ the can. Dinnae look at me, look at the bus stop.
 >
-> **The Kitman:** *Plain and simple, no bells, no whistles.* Biggest heart in the toon, on that wall, afore the teams come oot.
+> **The Kitman:** Biggest heart in the toon. That wall. Before the teams come oot.
 >
-> **The Kitman:** If anybody asks, I’m here aboot the socks.
+> **The Kitman:** And I was never here. I was counting socks.
 
 *After it:*
 
-> **The Kitman:** *It’s actually been great.* The whole street’s singing. Nothing tae dae wi’ me, mind.
+> **The Kitman:** That’s the whole street singing. Nothing to do wi’ me.
 >
-> **The Kitman:** Tam telt me aboot the flag. Three bits tae go. There’s yin up at the castle.
+> **The Kitman:** Tam was saying about the flag. Three bits to go, and there’s one up at the castle.
 
 ## Act 2. Up the toon
 
@@ -186,33 +194,39 @@ The map opens. The New Town, the Royal Mile, Murrayfield and the castle. *Hearts
 
 *Roseburn, outside Murrayfield*
 
-Three hearts around the rugby stadium without anyone calling the police. You wait for people to look away, and you walk rather than run.
+Three hearts around the rugby stadium without anyone calling the police. After the second, a man in red trousers asks if you are with the sponsors. Say yes and nobody minds you, but the real ones are on their way. Say you have never seen it before and he stays to find out who did it.
 
-> **Wee Isla:** *Oh God.* It’s the rugby the day. A’ wax jaikets and hip flasks.
+> **Wee Isla:** It’s the rugby, so they’re all called Fergus and they’ve all got a hip flask.
 >
-> **Wee Isla:** Three hearts roon the ground, and naebody phones the polis.
+> **Wee Isla:** I want three hearts round the ground and naebody phoning the polis, right?
 >
-> **Wee Isla:** If folk start staring, just walk away. Dinnae run.
+> **Wee Isla:** If they stare, just walk away. Dinnae run. Only football fans run.
+
+*During it:*
+
+> **Wee Isla:** I say. Is this for the sponsors?
+>
+> **Wee Isla:** It’s terribly good. My wife’s firm does the balloons.
 
 *After it:*
 
-> **Wee Isla:** They thought it was sponsorship.
+> **Wee Isla:** A man in red trousers just asked me who does our branding.
 
 ### 9. Wrong tram
 
 *Shandwick Place and Princes Street*
 
-A Hibs fan is going round on the tram, painting a tag at every stop. You have two and a half minutes to cover three of them before he comes back past.
+A Hibs fan is going round on the tram, painting a tag at every stop. Cover all three at once, or catch him when he gets off to do one of them again.
 
-> **Wee Isla:** *Oh no!* There’s a Hibby on the tram, tagging every stop. He’s done three already.
+> **Wee Isla:** There’s this Hibby on the tram, right, and he gets off, tags the stop and gets back on. He’s got a system.
 >
-> **Wee Isla:** And the trams are never late noo. Typical.
+> **Wee Isla:** And it’s on time! All that money, all those years, and it picks today.
 >
-> **Wee Isla:** Cover the lot afore he’s back roon.
+> **Wee Isla:** So cover them faster than he can. Or just grab him, I’m no fussy.
 
 *After it:*
 
-> **Wee Isla:** *There we go.* He got aff, saw it, and got back on.
+> **Wee Isla:** He got off, saw it, got straight back on. Never even tapped his card.
 
 ### 10. Whit we’re named for
 
@@ -222,41 +236,103 @@ A heart set in the cobbles marks the door of the old jail. People here have spat
 
 > **Auld Tam:** The auld jail stood here. The Heart of Midlothian.
 >
-> **Auld Tam:** They pulled it doon in 1817. Walter Scott took the door hame tae his hoose.
+> **Auld Tam:** They pulled it doon in 1817, and Walter Scott took the front door hame wi’ him. Just the door.
 >
-> **Auld Tam:** *Yes indeed.* So that’s us, named efter a jail.
+> **Auld Tam:** So that’s us, named efter a jail.
 >
-> **Auld Tam:** Ye spit on it for luck. Go on.
+> **Auld Tam:** Ye spit on it for luck. Go on. No on ma shoes.
 
 *After it:*
 
-> **Auld Tam:** *Well, there we go.* That’s you a local.
+> **Auld Tam:** There ye go. That’s you a local. Wipe yer chin.
 >
-> **Auld Tam:** *Right, right.* The castle. Meet me at the gate.
+> **Auld Tam:** Noo. The castle. Meet me at the gate.
 
 ### 11. Ye’ll have had yer tour
 
 *Edinburgh Castle, from the gate to Crown Square*
 
-You walk in over the drawbridge, between Bruce and Wallace, with Tam as the worst tour guide in Scotland. Up through the Portcullis Gate, past the guns, round by Mons Meg and St Margaret’s Chapel, to the square at the top. You are looking for a loose stone.
+You walk in over the drawbridge, between Bruce and Wallace, with Tam as your guide. At five stops he tells you something, and two or three of them are wrong. Cough and he puts it right. Say nothing and the real guide behind him does. Three mistakes and you are both put out. You are also looking for a loose stone.
 
 > **Auld Tam:** Yin o’ the five pals was a gunner up here. He hid his bit in the wall.
 >
-> **Auld Tam:** We’ll go roon like tourists. Point at things. Look cauld.
+> **Auld Tam:** We’ll go roon like a tour. I’ll dae the talking. If I get something wrong, cough.
 >
-> **Auld Tam:** Bruce and Wallace. They’ve been on the door since 1929.
+> **Auld Tam:** See her wi’ the umbrella? She’s a real guide. Watch her face. If it goes, I’ve got it wrong, so cough.
 >
-> **Auld Tam:** *It’s incredible how things have changed.* Three sets o’ doors and a spiked gate, this had. Noo ye get in wi’ yer phone.
+> **Auld Tam:** That’s Bruce and Wallace. They’ve been on that door since 1929.
 >
-> **Auld Tam:** *No, no, it’s all behind the scenes.* The one o’clock gun. Every day but Sunday. Never mind the gun. See that stone at the back?
+> *or, when he has it wrong:*
 >
-> **Auld Tam:** *It’s funny.* Mons Meg. Fired for Queen Mary’s wedding. The ball came doon in the Botanics.
+> **Auld Tam:** That’s Bruce and Wallace. They’ve been on that door since Bannockburn.
 >
-> **Auld Tam:** *Rubbish, absolute rubbish.* The Stone o’ Destiny was in there. Perth’s got it noo. We’re no good at hingin’ on tae things.
+> *you cough:*
+>
+> **Auld Tam:** 1929, they went up. They’re younger than ma mother.
+>
+> *you do not:*
+>
+> **The real guide:** Excuse me. Those statues went up in 1929.
+>
+> **Auld Tam:** Three sets o’ doors and a spiked gate, this yin had.
+>
+> *or, when he has it wrong:*
+>
+> **Auld Tam:** This is the gate Thomas Randolph came in by, in 1314.
+>
+> *you cough:*
+>
+> **Auld Tam:** He went up the back, Randolph. Up the rock, in the dark. Mind that. It might come in handy.
+>
+> *you do not:*
+>
+> **The real guide:** Excuse me. Randolph climbed the rock. He never came near this gate.
+>
+> **Auld Tam:** The one o’clock gun. Every day but Sunday.
+>
+> *or, when he has it wrong:*
+>
+> **Auld Tam:** The one o’clock gun. Every day o’ the week, Sundays and aw.
+>
+> *you cough:*
+>
+> **Auld Tam:** Right, no on a Sunday. So everybody jumps twice as high on a Monday.
+>
+> *you do not:*
+>
+> **The real guide:** Excuse me. It doesn’t fire on Sundays.
+>
+> **Auld Tam:** That’s Mons Meg. She was fired for Queen Mary’s wedding.
+>
+> *or, when he has it wrong:*
+>
+> **Auld Tam:** That’s Mons Meg. They built her for Culloden.
+>
+> *you cough:*
+>
+> **Auld Tam:** 1558, that was, for the wedding. The ball came doon in the Botanics.
+>
+> *you do not:*
+>
+> **The real guide:** Excuse me. She was built in 1449. Culloden was 1746.
+>
+> **Auld Tam:** The Stone o’ Destiny used tae be in there. It’s in Perth noo.
+>
+> *or, when he has it wrong:*
+>
+> **Auld Tam:** And the Stone o’ Destiny’s in there, behind the glass.
+>
+> *you cough:*
+>
+> **Auld Tam:** Perth’s got it. We’re no good at hingin’ on tae things.
+>
+> *you do not:*
+>
+> **The real guide:** Excuse me. The Stone is in Perth. It moved in 2024.
 
 *After it:*
 
-> **Auld Tam:** *That was nice and simple.* When that gun goes, every heid in here turns tae look.
+> **Auld Tam:** When that gun goes, every heid in here turns tae look.
 >
 > **Auld Tam:** No yours.
 
@@ -266,37 +342,37 @@ You walk in over the drawbridge, between Bruce and Wallace, with Tam as the wors
 
 The crowd gathers for the one o’clock gun. When it fires, everyone jumps and everyone looks at it. You have twelve seconds to pull out the stone and take the tin. Then the stewards see you. You run for the hole in the south wall that French prisoners escaped through in 1811, and go down the rock on a rope.
 
-> **Deek:** There’s a loose stone, left o’ the gun. The tin’s in behind it.
+> **Deek:** There’s a loose stone, left of the gun. The tin’s in behind it.
 >
-> **Deek:** *I don’t think you’ll be twiddling your thumbs, no.* When she goes aff ye’ve twelve seconds when naebody’s looking.
+> **Deek:** When she goes off you’ve got twelve seconds where naebody’s looking. I’ve timed it. I timed it for three summers.
 >
-> **Deek:** *Or you leave very quickly.* Oot the French way. There’s a hole in the south wall.
+> **Deek:** Then it’s oot the French way, there’s a hole in the south wall. Dinnae go by the gift shop. I’ve got history wi’ the gift shop.
 
 *During it:*
 
-> **Deek:** Forty-nine Frenchmen went oot there in 1811. On their washing lines.
+> **Deek:** Forty-nine Frenchmen got oot there in 1811, doon their own washing lines. In their pants, I’m assuming.
 
 *After it:*
 
-> **Deek:** Twelve seconds! Ye’re a radge, you.
+> **Deek:** Twelve seconds! You’re a total radge, eh.
 >
-> **Deek:** *Fine. Good.* That’s three bits. And ye’re barred fae the castle.
+> **Deek:** So that’s three bits, and you’re barred fae the castle. Join the club.
 
 ### 13. Sanctuary
 
 *The Royal Mile*
 
-Four big lads are after Tam. You draw them off down the Mile and through the doors of St Giles’, where nobody is allowed to fight.
+Four big lads are after Tam. You draw them off down the Mile and through the doors of St Giles’, where nobody is allowed to fight. Get too far ahead and they give up on you and go back for him.
 
-> **Auld Tam:** *Oh dear, oh dear, oh dear. Not so good.* See thae fower? They’ve been following me since the castle.
+> **Auld Tam:** See thae fower? They’ve been efter me since the castle. I’m seventy-nine. It’s no even a race.
 >
-> **Auld Tam:** Get doon the Mile and intae St Giles’. Naebody fights in a kirk.
+> **Auld Tam:** Get them tae chase you instead. Doon the Mile and intae St Giles’. Naebody fights in a kirk.
 >
-> **Auld Tam:** *It’ll be fine.* Go on. I’ll walk slow and complain.
+> **Auld Tam:** But dinnae lose them, or they’ll come back for me. I’ll be here. I’ll no have got far.
 
 *After it:*
 
-> **Auld Tam:** *And it’s really very handy.* Nine hunner years that’s worked.
+> **Auld Tam:** Nine hunner years that’s worked.
 
 ### 14. The way Randolph went
 
@@ -304,25 +380,25 @@ Four big lads are after Tam. You draw them off down the Mile and through the doo
 
 You are barred at the front gate, so you go up the way Thomas Randolph took the castle in 1314: straight up the rock. At the top you fight across the Half Moon Battery and drop an eight-metre heart banner over the wall. It stays there. You can see it from Princes Street for the rest of the game.
 
-> **Wee Isla:** *Oh... hello!* Gran’s made a banner and it’s massive. I want it up on the Half Moon Battery.
+> **Wee Isla:** So Gran’s made a banner. I said a wee one. It’s eight metres. I want it on the castle.
 >
-> **Wee Isla:** *Oh, OK, sorry.* Ye’re barred at the front. So was Randolph, in 1314.
+> **Wee Isla:** I ken you’re barred. So was Thomas Randolph, in 1314.
 >
-> **Wee Isla:** He took thirty men up the back in the dark. The lad that kent the road used it tae see his lassie.
+> **Wee Isla:** He took thirty men up the back in the dark. The boy that knew the way used to climb down it to see his girlfriend.
 >
-> **Wee Isla:** You’ve got daylight and a better jaiket.
+> **Wee Isla:** And you’ve got daylight and decent trainers, so nae excuses.
 
 *During it:*
 
-> **Wee Isla:** That’s the wall. Ower ye go.
+> **Wee Isla:** That’s the wall. Over you go.
 >
-> **A steward:** Hey! Whit’s that on yer back?
+> **A steward:** Hey! What’s that on yer back?
 
 *After it:*
 
-> **Wee Isla:** *Oh my God.* Look at that. Ye can see it fae Fife. Actually fae Fife.
+> **Wee Isla:** You can see it from Fife! Like, actually from Fife. Somebody tell Deek.
 >
-> **Wee Isla:** Leith’ll have seen it. Leith’ll no be happy.
+> **Wee Isla:** That means Leith’s seen it. Oh, Leith’s gonnae be raging.
 
 ## Act 3. Doon Leith
 
@@ -332,49 +408,51 @@ Over the old border into Hibs country. *Hearts to paint: Abbeyhill 4, Leith Walk
 
 *Leith Walk, top to bottom*
 
-A race against three Hibs fans on bikes, with Isla’s flag flying off your back. Halfway down you cross the old border between Edinburgh and Leith.
+Isla’s flag is on your back, and Zander is behind you on a racing bike. If he gets alongside for long enough he has it, and then you are the one chasing. Halfway down you cross the old border between Edinburgh and Leith.
 
-> **Wee Isla:** *What are we doing?* Leith Walk, end tae end, wi’ ma flag on yer back.
+> **Wee Isla:** Leith Walk, end to end, wi’ ma flag on your back.
 >
-> **Wee Isla:** *Don’t think so, no.* They’ll no like it.
+> **Wee Isla:** They’ll no like it. They’ve got this boy Zander on a racing bike. He shaves his legs.
 >
-> **Wee Isla:** So dinnae hang aboot.
+> **Wee Isla:** If he gets a hand on that flag I’ll be hearing about it for a year.
 
 *During it:*
 
-> **Wee Isla:** That’s you in Leith. They voted tae stay oot o’ Edinburgh in 1920. Edinburgh took them onywey.
+> **Wee Isla:** That’s you in Leith! They voted no to joining Edinburgh in 1920 and Edinburgh just took them.
 
 *After it:*
 
-> **Wee Isla:** *That’s you.* I could hear them swearing fae here.
+> **Wee Isla:** I could hear the swearing from here. There were words in there I’ve never even heard.
 
 ### 16. Three walls
 
 *Leith Walk*
 
-Three of your hearts are attacked at once. You decide which one to run to, and your mates hold the others.
+Three walls, and two painters going round them against you. Every wall that is maroon scores for you and every green one for them, first to a hundred. You are on the bike. Shug and Deek will guard a wall for you, until Shug wants a pie.
 
-> **Auld Tam:** *Right, right.* Three walls. They want them a’ back.
+> **Auld Tam:** Three walls, and they’ve got twa laddies that never stop running roon them. Ye paint yin, they paint yin.
 >
-> **Auld Tam:** *It’ll be fine.* Shug and Deek’ll stand wi’ ye. Dinnae expect miracles.
+> **Auld Tam:** Shug and Deek’ll stand where ye put them. For a while, onywey. Shug’ll want a pie.
 
 *After it:*
 
-> **Auld Tam:** A’ three still maroon. That’s you earned yer tea.
+> **Auld Tam:** They’re away hame on the bus, the pair o’ them. That’s you earned yer tea.
 >
-> **Auld Tam:** *Oh dear, oh dear, oh dear. Not so good.* Leith Walk Eck wants a word. He’s bringing the drum.
+> **Auld Tam:** Leith Walk Eck wants a word. He’s bringing the drum.
 
 ### 17. Easter Road, away day
 
 *Easter Road stadium*
 
-Leith Walk Eck and his drum, on the pitch, in front of a full stand. When he bangs the drum his pals come over the wall. When he misses with the big punch, that is your chance. At the end he hands over the fourth piece of the flag. One of the five pals supported Hibs.
+Leith Walk Eck and his drum, on the pitch, in front of a full stand. When he is hurt he runs for the drum, and three beats bring his pals over the wall. Hit him while he is at it, or paint the drum. At the end he hands over the fourth piece of the flag. One of the five pals supported Hibs.
 
-> **Leith Walk Eck:** *What the hell is this?* A jambo, on oor park? Are ye no well?
+> **Leith Walk Eck:** *What the hell is this?*
 >
-> **Leith Walk Eck:** *That was brilliant.* Seven–nil. New Year’s Day, 1973. Ma da had it on his van.
+> **Leith Walk Eck:** A Jambo, on oor park? Are you no well?
 >
-> **Leith Walk Eck:** I’ve had this drum since I was nine. Ye’ll hear it in yer sleep.
+> **Leith Walk Eck:** Seven–nil, New Year’s Day, 1973. Ma da had it painted on his van. He sold the van, but he kept the door, eh.
+>
+> **Leith Walk Eck:** I’ve had this drum since I was nine. The neighbours have moved. Twice.
 
 *During it:*
 
@@ -382,55 +460,63 @@ Leith Walk Eck and his drum, on the pitch, in front of a full stand. When he ban
 
 *After it:*
 
-> **Leith Walk Eck:** *That’s a fair comment.* Awright, awright! One heart. A wee yin.
+> **Leith Walk Eck:** Awright, awright! One heart. A wee one.
 >
-> **Leith Walk Eck:** *Oh, that’s right, I forgot about that.* And take this. Ma great-granda’s. He was Hibs. He stood next tae yours.
+> **Leith Walk Eck:** And take this. It was ma great-granda’s. He was Hibs. He stood next to yours.
 >
-> **Leith Walk Eck:** *And I really don’t like it.* Noo get aff ma park.
+> **Leith Walk Eck:** Now get off ma park.
 
 ## Act 4. The hill
 
 Holyrood, the Parliament and the hill. *Hearts to paint: Holyrood 4, Arthur’s Seat 1.*
 
-### 18. Mind yer footing
+### 18. Mind your footing
 
 *Arthur’s Seat*
 
-A race to the top with Jean, who is older than you and faster than you.
+A race to the top with Jean, who is older than you and faster than you. Fall behind and she comes back for you, twice.
 
-> **Hill Runner Jean:** *Right, listen, I’m just aware we’re getting cold standing about, right?* Race ye tae the top.
+> **Hill Runner Jean:** Race you to the top.
 >
-> **Hill Runner Jean:** I’ve been up twice the day already, so I’ll go easy on ye.
+> **Hill Runner Jean:** I’ve been up twice already this morning, so I shall go easy on you.
 >
-> **Hill Runner Jean:** Mind yer footing.
+> **Hill Runner Jean:** Do mind your footing. The last chap didn’t.
+
+*During it:*
+
+> **Hill Runner Jean:** You’ve stopped. We don’t stop. Come along.
 
 *After it:*
 
-> **Hill Runner Jean:** *So what have we got?* Still in one piece. Awfy colour, mind.
+> **Hill Runner Jean:** Still in one piece. Dreadful colour, though.
 >
-> **Hill Runner Jean:** Some laddies found seventeen wee coffins up here in 1836. Naebody kens why.
+> **Hill Runner Jean:** Some boys found seventeen tiny coffins up here in 1836. Nobody knows why. I think of it most mornings.
 >
-> **Hill Runner Jean:** *Ridiculous.* That big fella’s been digging in the same spot every derby day for ten year.
+> **Hill Runner Jean:** That large gentleman has been digging in the same spot every derby day for ten years. I’ve spoken to him about the grass.
 
 ### 19. King of the hill
 
 *The top of Arthur’s Seat*
 
-The Big Man has a rug, a flask and a spade. He charges, and there is a long drop behind you. When he is beaten he hands you the last piece. His great-grandfather was a Gorgie boy.
+The Big Man has a rug, a flask and a spade. He charges, and there is a long drop behind you. He stops for half-time and offers you a piece, and you can take it or not. When he is beaten he hands you the last bit of the flag. His great-grandfather was a Gorgie boy.
 
-> **The Big Man:** *Brilliantly done.* Two hundred and fifty days top. That’s some going, by the way.
+> **The Big Man:** Two hundred and fifty days top. That’s some going, by the way.
 >
-> **The Big Man:** *What can I say?* We only needed the one.
+> **The Big Man:** We only needed the one.
 >
-> **The Big Man:** *Are you finding it okay, or?* Sausage roll? No? Suit yersel.
+> **The Big Man:** You for a sausage roll? No? Suit yersel, pal, they’ll keep till half-time.
+
+*During it:*
+
+> **The Big Man:** That’s half-time, pal. You’ll have a piece. It’s egg, so it is.
 
 *After it:*
 
-> **The Big Man:** *And I’d say that that’s us for now.* Fair enough. Here. It was in a tin wi’ ma great-granda’s medals.
+> **The Big Man:** Fair enough. Here. It was in a tin wi’ ma great-granda’s medals.
 >
-> **The Big Man:** *It’s a bit of a pity.* Gorgie boy. We don’t talk about it.
+> **The Big Man:** He was a Gorgie boy. We don’t talk about it.
 >
-> **The Big Man:** *Can I just jump in slightly there?* Can I keep the rug?
+> **The Big Man:** Can I keep the rug?
 
 ## Act 5. Hame
 
@@ -442,47 +528,49 @@ Back to where it started. *Hearts to paint: Tynecastle 1.*
 
 Isla’s Gran sews the five pieces back together, a hundred and twelve years after they were cut.
 
-> **Wee Isla:** *There we go.* That’s the five. Gran’s had the needle threaded since six.
+> **Wee Isla:** That’s all five. Gran’s had the needle threaded since six this morning.
 
 *During it:*
 
-> **Isla’s Gran:** *And what was that?* Is that the painter? Stand where I can see ye.
+> **Isla’s Gran:** Is that the painter? There’s nothing o’ ye. Stand in the light.
 >
-> **Isla’s Gran:** *What’s all this?* They cut this in 1914. They could’ve cut it straight.
+> **Isla’s Gran:** They cut this in 1914. They could’ve cut it straight.
 
 *After it:*
 
-> **Isla’s Gran:** *Wheesht!* Cauld wash. And dinnae tumble it.
+> **Isla’s Gran:** *Wheesht!*
+>
+> **Isla’s Gran:** Cauld wash. It’s waited a hunner and twelve year, it’s no shrinking noo.
 
 ### 21. The biggest yin
 
 *Tynecastle*
 
-The pitch is empty and the gates are open. You paint one heart from box to box. Everyone you have met is in the stand. Eck and the Big Man are at the gate with a pie each, pretending they are not there. The flag goes up.
+The pitch is empty and the gates are open. You run the outline of a heart from box to box while everyone you have met shouts directions from the touchline, not all of them right. Then they come on and fill it in. The flag goes up.
 
-> **The Kitman:** *Right then.* Everybody’s here. Shug, Isla, Tam, Deek. Even Jean. Even him wi’ the drum.
+> **The Kitman:** Everybody’s here. Shug, Isla, Tam, Deek. Even Jean. Even him wi’ the drum.
 >
-> **The Kitman:** The groundsman’s away for his pie. He’s a slow eater.
+> **The Kitman:** The groundsman’s away for his pie, and he’s a slow eater.
 >
-> **The Kitman:** *Plain and simple, no bells, no whistles.* The biggest yin. Right across the pitch.
+> **The Kitman:** So you run the outline, right round the pitch, and they’ll fill it in. I never said that.
 
 *During it:*
 
-> **Hill Runner Jean:** *Honestly mate, I think this is what it’s really all about.* Ye’ll see that fae the hill.
+> **Hill Runner Jean:** *Honestly mate, I think this is what it’s really all about.*
 
 *After it:*
 
-> **The Kitman:** 1915. 1965. 1986. Last May. Fower times it was the end o’ the world.
+> **The Kitman:** 1915. 1965. 1986. Last May. Four times it was the end of the world.
 >
-> **The Kitman:** *Yes, well, I can remember that.* And folk still turned up on the Saturday.
+> **The Kitman:** And folk still turned up on the Saturday.
 
 ### The last two lines
 
 Everyone sits down in the stand. Shug gets his phone out.
 
-> **Big Shug:** *So is that it?* Can I watch the last ten minutes noo?
+> **Big Shug:** Can I watch the last ten minutes now?
 >
-> **Auld Tam:** *It’ll be fine.* Sit doon, son. It’s only a game.
+> **Auld Tam:** Sit doon, son. It’s only a game.
 
 ## Things you can do at any time
 
@@ -495,9 +583,9 @@ Everyone sits down in the stand. Shug gets his phone out.
 
 There is no painting on the castle, on churches or on war memorials. Try it and Tam has a word:
 
-> **Auld Tam:** *Oh dear, oh dear, oh dear. Not so good.* No on the castle. It’s suffered enough.
+> **Auld Tam:** No on the castle. It’s suffered enough.
 >
-> **Auld Tam:** *Rubbish, absolute rubbish.* No on a kirk. Yer granny would ken.
+> **Auld Tam:** No on a kirk. Yer granny would ken.
 >
 > **Auld Tam:** No on that. That’s for the lads that never came hame.
 
@@ -506,45 +594,45 @@ There is no painting on the castle, on churches or on war memorials. Try it and 
 | Where | What he says |
 |---|---|
 | **Tynecastle** | Hearts moved in here in 1886. The new stand was late in 2017. Somebody forgot tae order the seats. |
-| **The Diggers** | There’s a graveyard either side o’ this pub. *And it’s really very handy.* The gravediggers came in here when they were done. So it’s The Diggers. |
-| **Gorgie Farm** | *Oh, that’s a good idea.* Folk roon here cleared this yard theirsels and made a farm. It’s been shut mair than once. They keep fighting for it. |
-| **The clock** | Hearts were top when the team joined up. Soldiers a’ week, then a match on the Saturday. They came second. |
-| **Murrayfield** | 1975. Scotland against Wales. A hunner and fower thousand folk. *It’s funny.* Ma uncle Jim never got his airms doon. |
-| **The Witches’ Well** | They burned folk for witches up here. Maistly women. Hunners o’ them. This wee well’s a’ they got. |
-| **A box in the castle** | The crown jewels were lost for a hunner and eleven years. *It’s funny.* They were in a box. In here. Walter Scott opened it. Same Scott that wrote The Heart of Midlothian. |
-| **The ball and the gun** | A ball draps here at one, so the ships can set their clocks. *Oh, that’s a good idea.* Naebody could see it for the haar. So they got a gun. |
-| **Half-Hangit Maggie** | Maggie Dickson. Hanged here in 1724. *Well, there we go.* Woke up on the road hame. They let her aff. |
+| **The Diggers** | There’s a graveyard either side o’ this pub. The gravediggers came in here when they were done. So it’s The Diggers. |
+| **Gorgie Farm** | Folk roon here cleared this yard theirsels and made a farm. It’s been shut mair than once. They keep fighting for it. |
+| **The clock** | Hearts were top when the team joined up. Soldiers aw week, then a match on the Saturday. They came second. |
+| **Murrayfield** | 1975, Scotland against Wales. There were 104,000 folk in here. Ma uncle Jim couldnae get his airms doon till full time. |
+| **The Witches’ Well** | They burned folk for witches up here. Maistly women. Hundreds o’ them. This wee well’s aw they got. |
+| **A box in the castle** | The crown jewels were lost for a hundred and eleven years. They were in a box. In here. Walter Scott opened it. |
+| **The ball and the gun** | A ball draps here at one, so the ships can set their clocks. Naebody could see it for the haar. So they got a gun. |
+| **Half-Hangit Maggie** | Maggie Dickson. Hanged here in 1724. Woke up on the road hame. They let her aff. |
 | **Greyfriars** | A wee dug sat by his maister’s grave for fourteen year. And dinnae rub the statue’s nose. The cooncil’s sick o’ fixing it. |
-| **Deacon Brodie** | A cabinetmaker by day and a burglar at night. *No, no, it’s all behind the scenes.* He’d fit yer lock on the Monday and be back for yer silver. They hanged him in 1788. |
-| **The Nor’ Loch** | A’ this was a loch. The whole Old Town drained intae it. *It’s incredible how things have changed.* Noo folk sit on it and eat sandwiches. |
-| **The Scott Monument** | Two hunner and eighty-seven steps. For a writer. *Yes indeed.* But he wrote The Heart of Midlothian, so fair enough. |
-| **The Balmoral clock** | That clock’s three minutes fast, so ye dinnae miss yer train. *And it’s really very handy.* Every day but Hogmanay. |
-| **The ribbon** | That’s meant tae be a ribbon. *It’s not like it at all.* Naebody in Edinburgh has ever called it a ribbon. |
-| **The Fringe** | 1947. Eight theatre companies turned up that naebody had asked. *Oh, that’s a good idea.* It’s been like that ever since. |
-| **The trams** | They dug up half the toon for thae trams. Five years late. *Rubbish, absolute rubbish.* Shug still willnae get on yin. |
-| **The boundary** | Leith stopped here. The pubs shut later on the Leith side. *Oh, that’s a good idea.* At closing time the whole bar shuffled six feet. |
-| **Persevere** | 1920. Leith voted against joining Edinburgh, six tae one. Edinburgh took them onywey. Persevere, that’s their motto. |
-| **The Parliament** | *Oh dear, oh dear, oh dear. Not so good.* They said forty million. It was fower hunner and fourteen. Nice ceilings, mind. |
-| **Hutton’s rocks** | *I’m just curious.* So was James Hutton. He looked at thae rocks and kent the world was far aulder than folk said. They say he got the quarrymen tae leave that bit alone. |
-| **Seventeen coffins** | 1836. Laddies efter rabbits found seventeen wee coffins in a hole up here. Wee carved folk inside, dressed and a’. Naebody’s ever found oot why. |
-| **Oors** | The club near died in 2013. Folk paid in every month tae keep it. *Very good, very good, very good.* Since 2021 it’s belonged tae the folk in the seats. |
-| **Fower times** | 1965. Needed no tae lose by two. Lost by two. *Oh dear, oh dear, oh dear. Not so good.* 1986. Seven minutes left. 2026. Three. I’ve still got ma season ticket. |
+| **Deacon Brodie** | A cabinetmaker by day and a burglar at night. He’d fit yer lock on the Monday and be back for yer silver. They hanged him in 1788. |
+| **The Nor’ Loch** | Aw this was a loch. The whole Old Town drained intae it. Noo folk sit on it and eat sandwiches. |
+| **The Scott Monument** | That’s 287 steps. For a writer. But he wrote The Heart of Midlothian, so fair enough. |
+| **The Balmoral clock** | They keep that clock three minutes fast, so ye dinnae miss yer train. Every day but Hogmanay. |
+| **The ribbon** | That’s meant tae be a ribbon. Naebody in Edinburgh has ever called it a ribbon. |
+| **The Fringe** | 1947. Eight theatre companies turned up that naebody had asked. It’s been like that ever since. |
+| **The trams** | They dug up half the toon for thae trams. Five years late. Shug still willnae get on yin. |
+| **The boundary** | Leith stopped here. The pubs shut later on the Leith side. At closing time the whole bar shuffled six feet. |
+| **Persevere** | 1920. Leith voted against joining Edinburgh, six tae one. Persevere, that’s their motto. They’re still at it. |
+| **The Parliament** | They said it would be forty million. It was four hundred and fourteen. Nice ceilings, mind. |
+| **Hutton’s rocks** | James Hutton looked at thae rocks and kent the world was far aulder than folk said. They say he got the quarrymen tae leave that bit alone. |
+| **Seventeen coffins** | 1836. Laddies efter rabbits found seventeen wee coffins in a hole up here. Wee carved folk inside, dressed and aw. Naebody’s ever found oot why. |
+| **Oors** | The club near died in 2013. Folk paid in every month tae keep it. Since 2021 it’s belonged tae the folk in the seats. |
+| **Fower times** | 1965. Needed no tae lose by two. Lost by two. 1986. Seven minutes left. 2026. Three. I’ve still got ma season ticket. |
 
 ## Voices in the street
 
 What anybody in the street says out loud was really said by somebody, somewhere in Scotland, and recorded. Nobody repeats anything for ten minutes. These are the sentences, by the moment they fit:
 
-**While you paint:** That’s a shame. / That’s amazing. / Absolutely stunning. / That’s great, that’s lovely there. / That’s amazing, really, isn’t it? / It’s lovely. / It’s very good. / I absolutely love it. / That’s quite interesting. / That’s pretty good. / That would be evil! / I know. Doesn’t look great, does it? / Seems a bit stupid. / Complete mess. / That’s different. / I don’t know what’s gone on there. / Man, I don’t know what that is. / All right, you done that? / Oh, I see. / That’s cool. / I still like it. / Ah, is that what that is? / Okay, that’s cool. / Looks pretty complicated. / I don’t know what that stuff is. / That’s gonna cost us money! / I don’t know what this is, but it’s really, really annoying. / Was that you? / And that’s really irritating. / But I thought it was just completely pointless. / It doesn’t get much fancier. / I like it a lot. / If I were buying one, I’d go for purple. / Plus that’s a nice wee design touch. / Is it working? / And we don’t know how flexible the colour scheme is. / Uh, it looked a bit clunky. / Just remove them completely? / Easy to use? / Are you sure? / Well done. / Is that someone’s? / Is that okay? / Oh, good grief. / I think it’s outstandingly good. / Excellent. / It’s not a vampire bat, honestly. / Should we be making notes of this? / I would give that a three. / Two and three quarters? / I don’t understand. / We’ll just call it fancy, then. / Oh no, we don’t need that, no. / Yeah, I don’t really think that’s gonna work. / It is quite quirky, I think. / Yeah, but it’s kind of pointless, isn’t it? / Are we all gonna draw a cat? / Look at, look at this one. / Them, they’re terrible. / Great. / That’s a good idea. / Someone’s been cruel! / Ach, it’s meant to be straight! / Oh, right. / I’m not very good at drawing. / So it’s just... slightly off the vertical. / Is that how you say it? / Not sure what that is, ehm... / I think that’s probably that.
+**While you paint:** That’s a shame. / That’s amazing. / Absolutely stunning. / That’s great, that’s lovely there. / That’s amazing, really, isn’t it? / It’s lovely. / It’s very good. / I absolutely love it. / That’s quite interesting. / That’s pretty good. / That would be evil! / I know. Doesn’t look great, does it? / Seems a bit stupid. / Complete mess. / That’s different. / I don’t know what’s gone on there. / Man, I don’t know what that is. / All right, you done that? / Oh, I see. / That’s cool. / I still like it. / Ah, is that what that is? / Okay, that’s cool. / Looks pretty complicated. / I don’t know what that stuff is. / That’s gonna cost us money! / I don’t know what this is, but it’s really, really annoying. / Was that you? / And that’s really irritating. / But I thought it was just completely pointless. / It doesn’t get much fancier. / I like it a lot. / If I were buying one, I’d go for purple. / Plus that’s a nice wee design touch. / Is it working? / And we don’t know how flexible the colour scheme is. / Uh, it looked a bit clunky. / Just remove them completely? / Easy to use? / Are you sure? / Well done. / Is that someone’s? / Is that okay? / Oh, good grief. / I think it’s outstandingly good. / Excellent. / It’s not a vampire bat, honestly. / I would give that a three. / Two and three quarters? / I don’t understand. / We’ll just call it fancy, then. / Oh no, we don’t need that, no. / Yeah, I don’t really think that’s gonna work. / It is quite quirky, I think. / Yeah, but it’s kind of pointless, isn’t it? / Look at, look at this one. / Them, they’re terrible. / Great. / That’s a good idea. / Someone’s been cruel! / Ach, it’s meant to be straight! / Oh, right. / I’m not very good at drawing. / So it’s just... slightly off the vertical. / Is that how you say it? / Not sure what that is, ehm... / I think that’s probably that.
 
-**Two people talking as you pass:** Did you get a good deal? / Wouldn’t that be interesting? / It’s just down to common sense. / We’ll get there, little by little, hopefully. / We’re really, really lucky. / It’s a tough one, though. / Just a wee bit too far away. / What a lovely place that was! / Yeah, I’ve certainly not seen one, though. / Hopefully they get it sorted soon. / You always get a good deal, too. / What about yourself? / Well, not yet, anyway. / A blip in the road. / I’ll let you know how I get on. / Do you remember we used to play football out there? / Oh no, I forgot about that. / Do you think we’re gonna have time? / Yeah, I’m sure he had to deal with that last year. / Yeah, he did give us eight out of ten, though. / Yeah, we haven’t got that much to talk about, I don’t think. / I know, I was thinking that might be a problem. / Oh, for the beer, right, OK, yeah. / In fact, it’s like a saloon. / No, there’s no goat. / And that’s where I am. / We thought we were great. / He’s a tough cookie. / Whoops! It’s not working. / I dunno, fifteen pounds or so? / In which case, we are done. / OK, I might be wrong, though. / But I thought it was just completely pointless. / Programming them can be a right pain. / Is it working? / Where are we? / Just a thought. / Is that what you’re saying? / I know, and it becomes ridiculous. Yes, I know. / Should we be making notes of this? / They don’t look at themselves? / Sorry, could you repeat that last part? / A kind of dog? / Do we really have to go for everyone right away? / Isn’t that your job? / Should I do it again? / Yeah, but it’s kind of pointless, isn’t it? / Let’s delegate. / But then, that’s complicated. / What else have we got? / Aye, you forgot to tell me! / Oh hell, back I go. / Is that how you say it? / I don’t have any goats, any goats at all. / Right, I have no bus. / Well, I assumed it was a cafe. / OK, so is your beer three pounds? / OK, give me one moment, if it’s all right. / It hasn’t got a name, it’s just bed and breakfast. / Can’t think of anything else. / OK, and is your barbecue lit? / Yeah, I’m pretty sure we got them. / Uh-huh. Well, I got lamb chop, actually. / And... beef soup, one ninety-five. / OK, and that’s it. / I think that’s probably that.
+**Two people talking as you pass:** Did you get a good deal? / Wouldn’t that be interesting? / It’s just down to common sense. / We’ll get there, little by little, hopefully. / We’re really, really lucky. / It’s a tough one, though. / Just a wee bit too far away. / What a lovely place that was! / Yeah, I’ve certainly not seen one, though. / Hopefully they get it sorted soon. / You always get a good deal, too. / What about yourself? / Well, not yet, anyway. / A blip in the road. / I’ll let you know how I get on. / Do you remember we used to play football out there? / Oh no, I forgot about that. / Do you think we’re gonna have time? / Yeah, I’m sure he had to deal with that last year. / Yeah, he did give us eight out of ten, though. / Yeah, we haven’t got that much to talk about, I don’t think. / I know, I was thinking that might be a problem. / Oh, for the beer, right, OK, yeah. / In fact, it’s like a saloon. / No, there’s no goat. / And that’s where I am. / We thought we were great. / He’s a tough cookie. / Whoops! It’s not working. / I dunno, fifteen pounds or so? / In which case, we are done. / OK, I might be wrong, though. / But I thought it was just completely pointless. / Is it working? / Where are we? / Just a thought. / Is that what you’re saying? / I know, and it becomes ridiculous. Yes, I know. / Sorry, could you repeat that last part? / Do we really have to go for everyone right away? / Isn’t that your job? / Should I do it again? / Yeah, but it’s kind of pointless, isn’t it? / But then, that’s complicated. / What else have we got? / Aye, you forgot to tell me! / Oh hell, back I go. / Is that how you say it? / I don’t have any goats, any goats at all. / Right, I have no bus. / Well, I assumed it was a cafe. / OK, so is your beer three pounds? / OK, give me one moment, if it’s all right. / It hasn’t got a name, it’s just bed and breakfast. / Can’t think of anything else. / Yeah, I’m pretty sure we got them. / Uh-huh. Well, I got lamb chop, actually. / OK, and that’s it. / I think that’s probably that.
 
-**To you, or to nobody:** Edinburgh really is a lovely place. / I do really like Edinburgh. / What about yourself? / Personally, I prefer Edinburgh. / Edinburgh is absolutely lovely anyway. / Oh no, I forgot about that. / Excuse me. / Where are we? / I’ll just go this way. / Oh hell, back I go. / All right. / Right, I have no bus.
+**To you, or to nobody:** What about yourself? / Oh no, I forgot about that. / Excuse me. / Where are we? / I’ll just go this way. / Oh hell, back I go. / All right. / Right, I have no bus.
 
-**Answering somebody:** This is true. / That’s a fair point, actually. / Absolutely, yeah. / Well, that sounds really nice. / I think you might be right. / It sounds very nice, actually. / That sounds good. / That could be good, yeah. / Yeah, that’s true, I think. / Yeah, that sounds like an idea. / Yeah, that’d probably be quite good. / No, I don’t think so. / Yeah, that’s no problem. / Depends how it’s gonna work. / Yes, we can do that. / Yeah, I guess. / Yeah, we could do that. / Yeah, that’s it. / Correct, yeah. / All right. / That’s handy. / We hope so. / Okay, that’s cool. / Oh, good point. / OK, I might be wrong, though. / You’re not kidding. / Aye, that’s wrong. / That sounds pretty good, yeah. / Uh, I don’t mind. / Just a thought. / That’s a super idea. / Right, okay, got you. / I know, and it becomes ridiculous. Yes, I know. / Does it matter? / I know. / All right, well, that’s fine then. / But then, that’s complicated. / I don’t think so. / Yeah, maybe. / That’s a good idea. / Yes, same here. / Nope, I don’t think so. / Yeah, I’ve got that as well. / That’s fine, yeah. / Same here. / Yeah, think that’s probably it, is it? / I do, yeah. / I don’t know. / Yeah, that’s the same. / Yeah, kind of. / OK, yeah, that’s what I have. / Maybe.
+**Answering somebody:** This is true. / That’s a fair point, actually. / Absolutely, yeah. / Well, that sounds really nice. / I think you might be right. / It sounds very nice, actually. / That sounds good. / That could be good, yeah. / Yeah, that’s true, I think. / Yeah, that sounds like an idea. / Yeah, that’d probably be quite good. / No, I don’t think so. / Yeah, that’s no problem. / Depends how it’s gonna work. / Yes, we can do that. / Yeah, I guess. / Yeah, we could do that. / Yeah, that’s it. / Correct, yeah. / All right. / That’s handy. / We hope so. / Okay, that’s cool. / Oh, good point. / OK, I might be wrong, though. / You’re not kidding. / Aye, that’s wrong. / That sounds pretty good, yeah. / Uh, I don’t mind. / Just a thought. / Right, okay, got you. / I know, and it becomes ridiculous. Yes, I know. / Does it matter? / I know. / All right, well, that’s fine then. / But then, that’s complicated. / I don’t think so. / Yeah, maybe. / That’s a good idea. / Yes, same here. / Nope, I don’t think so. / Yeah, I’ve got that as well. / That’s fine, yeah. / Same here. / Yeah, think that’s probably it, is it? / I do, yeah. / I don’t know. / Yeah, that’s the same. / Yeah, kind of. / OK, yeah, that’s what I have. / Maybe.
 
-**Fans, about the football:** We’ll get there, little by little, hopefully. / It’s a tough one, though. / A blip in the road. / Do you remember we used to play football out there? / Do you think we’re gonna have time? / Yeah, he did give us eight out of ten, though. / Oh no! Oh, we’re back. It’s all right, we’re back, yeah! / Oh, for the beer, right, OK, yeah. / We hope so. / We thought we were great. / So just general thumbs up for all of us, then. / Champagne lunch, anyone? / You’re not kidding. / We’re not, we’re not bad. / I think we’ve got it! / Yeah, that’s us! Yeah, we’ve done it! / Aye, that’s wrong. / You should have said! / I’d say number one. / I’m seeing five, then. / Could it’ve been better, was it adequate? / Two and three quarters? / This is it, this is what we want! / Them, they’re terrible.
+**Fans, about the football:** We’ll get there, little by little, hopefully. / It’s a tough one, though. / A blip in the road. / Do you remember we used to play football out there? / Do you think we’re gonna have time? / Yeah, he did give us eight out of ten, though. / Oh no! Oh, we’re back. It’s all right, we’re back, yeah! / Oh, for the beer, right, OK, yeah. / We hope so. / We thought we were great. / Champagne lunch, anyone? / You’re not kidding. / We’re not, we’re not bad. / I think we’ve got it! / Yeah, that’s us! Yeah, we’ve done it! / Aye, that’s wrong. / You should have said! / I’d say number one. / I’m seeing five, then. / Could it’ve been better, was it adequate? / Two and three quarters? / This is it, this is what we want! / Them, they’re terrible.
 
-**Rivals:** Seems a bit stupid. / Complete mess. / You’re not kidding. / Whatever you like, it doesn’t matter. / This is... this is lousy! / Aye, that’s wrong. / You should have said! / Any further comments? / I’ll go first.
+**Rivals:** Seems a bit stupid. / Complete mess. / You’re not kidding. / Whatever you like, it doesn’t matter. / Aye, that’s wrong. / You should have said! / Any further comments? / I’ll go first.
 
 **Your own lot, in a fight:** We’re not, we’re not bad. / I think we’ve got it! / Yeah, that’s us! Yeah, we’ve done it! / That’s what they’re getting! / Yeah, exactly. / Oh, is he back? / Skip it. / I don’t think you’ll be twiddling your thumbs, no. / Well, hold on. / What’s that? / You get marks for artistic impression. / Sorry about that. / Come on.
 
@@ -558,7 +646,7 @@ What anybody in the street says out loud was really said by somebody, somewhere 
 
 **After you have taken a kicking:** That’s a shame. / Hopefully they get it sorted soon. / Oh dear. / I don’t know what’s gone on there. / Oh well, never mind. / How was that, was that fun? / Oops! Oh dear, what happened there?
 
-**Caught a scarf:** That’s amazing. / That’s great, that’s lovely there. / It’s lovely. / I absolutely love it. / That’s pretty good. / There we go. / That’s handy. / That’s cool. / Okay, that’s cool. / I think we’ve got it! / Yeah, that’s us! Yeah, we’ve done it! / Oh wow! Oh, groovy! / I like it a lot. / There we go, oh. / Thank you. / Well done. / Excellent. / Great.
+**Caught a scarf:** That’s amazing. / That’s great, that’s lovely there. / It’s lovely. / I absolutely love it. / That’s pretty good. / There we go. / That’s handy. / That’s cool. / Okay, that’s cool. / I think we’ve got it! / Yeah, that’s us! Yeah, we’ve done it! / I like it a lot. / There we go, oh. / Thank you. / Well done. / Excellent. / Great.
 
 **The scarf stall:** Yes, we can do that. / That’s handy. / I dunno, fifteen pounds or so? / That’s gonna cost us money! / Champagne lunch, anyone? / What else have we got? / And... beef soup, one ninety-five.
 
@@ -566,23 +654,23 @@ What anybody in the street says out loud was really said by somebody, somewhere 
 
 And these are written. They are only read, when nobody near you has anything of his own left to say:
 
-**Passers-by, while you paint:** Is that allowed? / That’s ma council tax, that. / C’mon the Hearts! / Nice heart, pal. / I’m phoning the polis. / That’s ma mum’s wall! / Bit squint, that, ken.
+**Passers-by, while you paint:** Is that allowed, eh? / That’s ma cooncil tax, that. / C’mon the Hearts! / Nice heart, likes. / I’m phoning the polis. What’s the number for the polis? / That’s ma mum’s wall! / Bit squint, that, eh? / Could you do ma gate? / That’s barry, that. / Does he ken there’s a camera there?
 
-**When you spit on the Heart:** Aye, that’s lucky, that. / I dae that every morning. / Did you just spit on that? / Good shot.
+**When you spit on the Heart:** Aye, that’s lucky, that. / I dae that every morning. / Did you just spit on that? / Good shot. / Ma auntie did that and won the bingo, honest.
 
-**The guide on the open-top bus:** *Hello everybody.* On your left, the castle. On your right, somebody with a spray can. / *It’s madness.* This castle’s been besieged twenty-six times. Now it’s coach parties. / *That’s lovely.* If you can see Fife, it’s going to rain. If you can’t, it’s raining. / *Strange.* People ask me what time the one o’clock gun goes off. / *We just do the best we can.* There are dozens of closes off the High Street. I’ve lost folk down most of them.
+**The guide on the open-top bus:** On your left, the castle. On your right, somebody with a spray can. / This castle’s been besieged twenty-six times. Now it’s coach parties. / Four hundred years of history on your left. Four hundred years of potholes underneath. / People ask me what time the one o’clock gun goes off. / There are dozens of closes off the High Street. I’ve lost folk down most of them.
 
-**Cab drivers:** *So there you are.* Where tae, pal? / *Not fast enough.* Twenty mile an hour. I’ve been overtaken by a pram. / Dinnae get me started on the Sheriffhall roundabout. / *That’s just grand.* Nice heart, that. Keep it aff ma cab. / I went tae the Fringe once. The boy was a tree for an hour. / *That’s just grand.* Quiet the day. Quiet every day.
+**Cab drivers:** Where to, pal? / Twenty mile an hour, and I got overtaken by a pram the other day. / Dinnae get me started on the Sheriffhall roundabout. / Nice heart, that. Keep it off ma cab. / I went to the Fringe once. The boy was a tree for an hour. / Quiet today. It’s been quiet since about 2009. / I had that Kitman in the back. He says to me, I’m no here. I says, well, that’s eight pound forty. / They’re digging that road up again. I think they’ve lost something.
 
-**Castle stewards:** Hey! You! That’s a scheduled monument! / Where’s your ticket? / Stop! There’s a queue!
+**Castle stewards:** Hey! You! That’s a scheduled monument! / Where’s your ticket? / Stop! There’s a queue! / That’s no the way to the toilets!
 
-**Hibs fans:** Hibees! Come on then! / Away back tae Gorgie! / That’s shan, that. / Get that jambo! / Hey! That was mine! / Seven–nil! Mind that?
+**Hibs fans:** Hibees! Come on then! / Away back to Gorgie! / That’s shan, that. / Get that Jambo! / Hey! That was mine! / Seven–nil! Mind that? / Who said you could do that? / Square go, then! Come on! / Deek at the state of that heart! / I’ve got work tomorrow, ken! / Ma da did that wall!
 
-**Celtic fans:** Haw, you! Get him! / Cheerio, cheerio, cheerio! / You’re on your own, pal. / C’mon the Hoops! / Eighty-seventh minute, by the way!
+**Celtic fans:** Haw, you! Get him! / Cheerio, cheerio, cheerio! / You’re on your own, pal. / C’mon the Hoops! / Eighty-seventh minute, by the way! / We came through on the train for this! / That’s a shocking wee heart, so it is!
 
-**Running away:** Ma good trainers! / I’m telling ma maw! / It’s only a shutter! / No the coupon! / Ma pie’s getting cauld!
+**Running away:** Ma good trainers! / I’m telling ma mum! / It’s only a shutter! / No the coupon! / Ma pie’s getting cold! / I was just chumming him! / I dinnae even like football! / That’s ma bus!
 
-**Police:** Oi! Put the can down! / Stop right there! / You’re getting lifted! / I’m Raith Rovers. I dinnae care.
+**Police:** Oi! Put the can down! / Stop right there! / You’re getting lifted! / I’m Raith Rovers. I dinnae care. / Do you know how long the form is for this? / I was two minutes fae ma break!
 
 ## What is true, and where it comes from
 

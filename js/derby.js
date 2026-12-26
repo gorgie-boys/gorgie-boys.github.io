@@ -47,7 +47,7 @@ ticks.push(function derby(dt){if((clk-=dt)>0)return;clk=1;const T=TILE;if(!T||!T
 // a scarf or the flag held up; m: your own two; road: how far out the camera stands
 let B=null;
 const PH=FEW.folk<40;
-const VERSE=['\u266a There\u2019s a heart up on the wa\u2019','\u266a An\u2019 it\u2019s no comin\u2019 doon','\u266a Ye can scrub it a\u2019 ye like','\u266a It\u2019ll aye be maroon!'];
+const VERSE=['\u266a There\u2019s a heart up on the wa\u2019','\u266a An\u2019 it\u2019s no coming doon','\u266a Ye can scrub it aw ye like','\u266a It\u2019ll aye be maroon!'];
 // a along the wall, b out from it
 const at=(h,a,b)=>[h.x+h.s.dx*a+h.s.nx*b,h.z+h.s.dz*a+h.s.nz*b];
 const out=h=>Math.atan2(h.s.nx,h.s.nz),to=(x,z,q)=>Math.atan2(q.x-x,q.z-z);
