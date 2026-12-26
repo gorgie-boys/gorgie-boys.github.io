@@ -88,7 +88,7 @@ function shot(L, i, make, ms = 13) {
   const l = L[i], own = P.COL.hearts, k = [l.art, own.join(), has()].join('|'), old = shots.get(l.art);
   if (old && old.k === k || !make) return old ? old.c : null;
   const n = 184; if (!wee || wee.k !== k) wee = {k, p: new P.Wee(n), a: art(l.art, {seed: 7, own, has: has() + (l.lock() && l.need || ''), turn: 0, z: 1})};
-  const {a, p} = wee, wide = L === TAGS, m = Math.max(a.w, a.h) * (wide ? 1.03 : 1.06), d = small(p, a, m, ms); if (!d) return null; wee = null;
+  const {a, p} = wee, wide = L === TAGS, m = Math.max(a.w, a.h) * (wide ? 1.04 : 1.11), d = small(p, a, m, ms); if (!d) return null; wee = null;
   const t = document.createElement('canvas'), c = document.createElement('canvas'), h = wide ? 82 : 144, sh = n * h / 144;
   t.width = t.height = n; t.getContext('2d').putImageData(new ImageData(d, n, n), 0, 0);
   c.width = 144; c.height = h; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(wall9 || stone9(), 0, 0); x.drawImage(t, 0, (n - sh) / 2, n, sh, 0, 0, 144, h);
