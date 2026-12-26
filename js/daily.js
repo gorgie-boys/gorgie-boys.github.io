@@ -4,7 +4,7 @@
 // first drop of paint in that street, so walking past costs nothing, and it may be tried as often as you like until it is won.
 import {X,PL} from './state.js';
 import {SV} from './save.js';
-import {T as TILE} from './tile.js';
+import {T as TILE,off} from './tile.js';
 import {streetAt} from './crew.js';
 import {H} from './world.js';
 import {KINDS,chosen} from './designs.js';
@@ -17,7 +17,7 @@ import * as S from './sound.js';
 
 const WORDS={hibs:['HIBEES','LEITH','HFC'],celtic:['HOOPS','BHOYS']},BONUS=6,DAY=864e5;
 // the design, how many of them, what to call them, and the seconds one takes
-const DARES={heart:[3,'three hearts',3],tag:[4,'four tags',2.2],throw:[2,'two lots o\u2019 bubble writing',9.5],stencil:[3,'three stencils',4]};
+const DARES={heart:[3,'three hearts',3.8],tag:[4,'four tags',2.2],throw:[2,'two lots o\u2019 bubble writing',9.5],stencil:[3,'three stencils',4]};
 const LINES={
   one:['They were out last night. They\u2019ve done {a}, and that\u2019s your street.','Somebody\u2019s been at {a} in the night. Get over there and paint over it, eh?','Have you seen {a}? They\u2019ve been at it again.'],
   two:['There\u2019s two new marks up, {a} and {b}. In one night!','They were out last night, on {a} and {b}, and those are both yours!'],
@@ -36,7 +36,7 @@ function begin(o,k){
   // the marks belong to the first district of yours that you come to on the day
   const h=hearts();if(o.a&&h.length>2&&(!o.n||o.n===TILE.k)){want=h.length>7?2:1;todo=h.map(q=>[dice(o.k,q.st),q]).sort((a,b)=>a[0]-b[0]).slice(0,7).map(q=>q[1])}else want=0}
 function mark(o){
-  const h=todo.shift();if(!h||marks.length>=want)return false;if(marks.some(m=>m.st===h.st))return true;
+  const q=todo.shift(),f=off(),h=q&&{...q,x:q.x+f[0],z:q.z+f[1]};if(!h||marks.length>=want)return false;if(marks.some(m=>m.st===h.st))return true;
   // with room for a whole heart on it, or it could not be painted over
   let w=SD.wall(h.x,h.z,2.8,45,1);if(!w||streetAt(w.x,w.z)!==h.st){w=SD.wall(h.x,h.z,2.8,34);if(w&&!P.fit({s:w.s,u:w.u,y:w.y},1.4,H(w.x+w.s.nx,w.z+w.s.nz)))w=null}if(!free(w)||streetAt(w.x,w.z)!==h.st||!SD.front(w))return true;
   const team=o.tm||(o.tm=SD.rivals()),l=WORDS[team];o.n=TILE.k;marks.push({st:h.st,w,team,word:l[Math.floor(dice(o.k,h.st,'w')*l.length)],p:null,done:(o.d2||[]).includes(h.st)});return true}
@@ -64,14 +64,14 @@ function look(o){
   for(const m of marks){if(m.done)continue;const w=m.w,d=Math.hypot(PL.x-w.x,PL.z-w.z);
     // one that the walls had no more room for is put up again before you get there
     if(!m.p||!P.patches.includes(m.p)){if(d<90&&(!m.p||d>14)){m.p=P.rivalTag({s:w.s,u:w.u,y:w.y},m.team,m.word);P.newStroke()}continue}
-    if(d<9&&(m.p.team==='hearts'||P.patches.some(p=>p.s===w.s&&p.team==='hearts'&&p.box&&Math.abs(p.box.u-w.u)<.8)||(SV.graf||[]).some(g=>g.k===TILE.k&&g.st===undefined&&Math.hypot(g.x-w.x,g.z-w.z)<1))){
+    if(d<9&&(m.p.team==='hearts'||P.patches.some(p=>p.s===w.s&&p.team==='hearts'&&p.box&&Math.abs(p.box.u-w.u)<.8)||(SV.graf||[]).some(g=>g.k===TILE.k&&g.st===undefined&&Math.hypot(g.x+off()[0]-w.x,g.z+off()[1]-w.z)<1))){
       m.done=true;(o.d2||(o.d2=[])).push(m.st);SV.quid+=BONUS;keep();show();S.coin();
       const n=marks.filter(m=>!m.done).length;HUD.toast(`+\u00a3${BONUS}  ${n?'One doon, one to go.':marks.length>1?'That\u2019s both of them gone.':'That\u2019s them telt.'}`)}}}
 
 /* ---------- the dare ---------- */
 let seen=new WeakSet(),chk=0;
 const works=()=>dare.kd==='heart'?P.patches.filter(p=>p.team==='hearts'&&!p.kind):(SV.graf||[]).filter(g=>g.k===TILE.k&&g.kd===dare.kd&&g.st===undefined);
-const place=w=>w.px===undefined?streetAt(w.x,w.z):streetAt(w.px,w.pz);
+const place=w=>w.px===undefined?streetAt(w.x+off(w.k)[0],w.z+off(w.k)[1]):streetAt(w.px,w.pz);
 function race(dt,o){
   const d=dare;if(!d||d.won||!told)return;if(X.job){d.on=0;X.dare=null;return}
   if(!d.on){if((slow-=dt)>0||(chk-=dt)>0)return;chk=.1;if(!(PL.on&&PL.wall)||chosen().id!==d.kd||streetAt(PL.x,PL.z)!==d.st)return;

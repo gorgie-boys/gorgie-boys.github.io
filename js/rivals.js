@@ -7,7 +7,7 @@ import {dress} from './render.js';
 import {pic} from './pix.js';
 import {CLUB,HOLD,ready,body,drape,fist} from './people.js';
 import {PL,X,fans,folk,R,cl} from './state.js';
-import {T as TILE} from './tile.js';
+import {T as TILE,off} from './tile.js';
 import {SV,save} from './save.js';
 import {footY,cell,near} from './world.js';
 import {BK} from './bike.js';
@@ -267,7 +267,7 @@ export function shy(f){const k=f.kd;if(f.quit>X.t)return true;if(k.id!=='painter
 // he has painted over one: mind whose it was, so it can be won back off him
 export function took(f,p){let st=null;for(const s in X.claims)if(X.claims[s]===p)st=s;const h=st&&SV.hearts.find(q=>q.st===st&&(q.k||'0_0')===TILE.k)||null;f.took={p,st,h}}
 function regain(f){const t=f.took,p=t.p,h=t.h;f.took=null;f.thief=0;if(PT&&PT.f===f)PT=null;if(p.team==='hearts')return;let q=null;
-  try{if(h){let b=null;for(const s of near(h.x,h.z)){const a=(h.x-s.ax)*s.dx+(h.z-s.az)*s.dz,e=Math.abs((h.x-s.ax)*s.nx+(h.z-s.az)*s.nz);if(s.nx*h.nx+s.nz*h.nz<.9||a<-.2||a>s.L+.2||e>.5)continue;if(!b||e<b.o)b={s,u:a,o:e}}if(b){const w={s:b.s,u:b.u,y:h.y};q=h.d?P.redraw(w,h.d):P.wholeHeart(w,h.sz||1.5)}}else q=P.wholeHeart({s:p.s,u:p.u,y:p.y},1.3)}catch{q=null}
+  try{if(h){let b=null;const o=off(h.k||'0_0'),x=h.x+o[0],z=h.z+o[1];for(const s of near(x,z)){const a=(x-s.ax)*s.dx+(z-s.az)*s.dz,e=Math.abs((x-s.ax)*s.nx+(z-s.az)*s.nz);if(s.nx*h.nx+s.nz*h.nz<.9||a<-.2||a>s.L+.2||e>.5)continue;if(!b||e<b.o)b={s,u:a,o:e}}if(b){const w={s:b.s,u:b.u,y:h.y};q=h.d?P.redraw(w,h.d):P.wholeHeart(w,h.sz||1.5,undefined,h.e)}}else q=P.wholeHeart({s:p.s,u:p.u,y:p.y},1.3)}catch{q=null}
   q=q||p;q.heart&&q.heart();q.team='hearts';p.team='hearts';P.newStroke&&P.newStroke();if(t.st&&!X.claims[t.st]){X.claims[t.st]=q;if(h&&!SV.hearts.includes(h))SV.hearts.push(h);if(Object.keys(X.claims).length>=X.win)X.over=true}
   SV.quid+=10;save();S.good();setTimeout(S.coin,300);if(t.st)banner(t.st+' is Hearts again','Caught wi\u2019 the tin in his hand. +\u00a310',3,1);else toast('+\u00a310  That wall\u2019s yours again.')}
 /* ---------- things in the air and on the ground ---------- */

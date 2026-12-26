@@ -13,8 +13,8 @@ export const AHEAD=!BLOCK&&typeof OffscreenCanvas!=='undefined'&&typeof Worker!=
 // one in play stops the picture for a tenth of a second and more
 export const ONE=!!BLOCK||AHEAD;
 const slot=(v,L)=>{let i=0;while(i<L.length-2&&v>=L[i+1])i++;return i};
-// '' for the district itself, else 'dx_dz:i_j': which neighbour, and which block of it
-export const region=(x,z)=>{const a=Math.floor((x+425)/910),b=Math.floor((z+335)/670);return a||b?a+'_'+b+':'+slot(x-a*910,CX)+'_'+slot(z-b*670,CZ):''};
+// '' for the district itself, else 'dx_dz:i_j': which neighbour, and which block of it. With ?ahead the page's own district is in blocks as well, 0_0:i_j, so that it can go piece by piece
+export const region=(x,z)=>{const a=Math.floor((x+425)/910),b=Math.floor((z+335)/670);return a||b||AHEAD?a+'_'+b+':'+slot(x-a*910,CX)+'_'+slot(z-b*670,CZ):''};
 export const inBlock=BLOCK?(x,z)=>x>=BLOCK[0]&&x<BLOCK[1]&&z>=BLOCK[2]&&z<BLOCK[3]:()=>true;
 // what a wall or a stone in somebody else's block is thrown into
 export const VOID={k:0,m:0,f:null,quad(){},tri(){},room(){},push(){}};VOID.f=VOID;
@@ -44,7 +44,7 @@ const LX=BLOCK?[BLOCK[0],BLOCK[1]]:[-1,0,1].flatMap(a=>CX.slice(0,-1).map(v=>v+a
 const part=(P,c,at)=>{const A=[],B=[];for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length],a=p[c]-at,b=q[c]-at;if(a<=0)A.push(p);if(a>=0)B.push(p);if(a<0&&b>0||a>0&&b<0){const t=a/(a-b),m=[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];m[c]=at;A.push(m);B.push(m)}}return[A,B]};
 const size=P=>{let s=0;for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length];s+=p[0]*q[1]-q[0]*p[1]}return Math.abs(s)/2};
 function atLines(g){const{v,i}=g,V=Array.from(v),I=[];for(let k=0;k<i.length;k+=3){const T=[0,1,2].map(n=>[v[i[k+n]*2],v[i[k+n]*2+1]]),x0=Math.min(T[0][0],T[1][0],T[2][0]),x1=Math.max(T[0][0],T[1][0],T[2][0]),z0=Math.min(T[0][1],T[1][1],T[2][1]),z1=Math.max(T[0][1],T[1][1],T[2][1]);
-    const X=LX.filter(q=>q>x0&&q<x1),Z=LZ.filter(q=>q>z0&&q<z1);if(!X.length&&!Z.length||AHEAD&&!region(x0,z0)&&!region(x1,z1)&&!region(x0,z1)&&!region(x1,z0)){I.push(i[k],i[k+1],i[k+2]);continue}
+    const X=LX.filter(q=>q>x0&&q<x1),Z=LZ.filter(q=>q>z0&&q<z1);if(!X.length&&!Z.length){I.push(i[k],i[k+1],i[k+2]);continue}
     let L=[T];for(const[c,l]of[[0,X],[1,Z]])for(const q of l)L=L.flatMap(P=>part(P,c,q)).filter(P=>P.length>2&&size(P)>1e-5);
     for(const P of L){const n=V.length/2;for(const p of P)V.push(p[0],p[1]);for(let q=1;q<P.length-1;q++)I.push(n,n+q,n+q+1)}}return{v:Float32Array.from(V),i:Int32Array.from(I)}}
 const lineAt=l=>{const o=[l[0],l[1]];for(let i=0;i<l.length-2;i+=2){const x=l[i],z=l[i+1],u=l[i+2],w=l[i+3],t=[];for(const q of LX)if((x-q)*(u-q)<0)t.push((q-x)/(u-x));for(const q of LZ)if((z-q)*(w-q)<0)t.push((q-z)/(w-z));for(const k of t.sort((a,b)=>a-b))o.push(x+(u-x)*k,z+(w-z)*k);o.push(u,w)}return o};
