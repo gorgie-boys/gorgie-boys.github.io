@@ -43,8 +43,8 @@ const LOOK=['lookabout','photo','pocket','photo','cross'],QUIET=['stand','pocket
 const SITES=[[2560.1,-1223.4,2.6,7,LOOK,3],[2631.1,-930.9,1.8,5.5,PIC,4],[2699.8,-1233.1,4,9,LOOK,3],[2614.4,-1217.6,3.3,6.5,PUZ,3],[2509.1,-1532.6,13,26,LOOK,4],[3059.2,-1771.1,6,14,PIC,4],[1060.5,-860.8,2.6,7,QUIET,3]];
 let sites=null,sp=0;
 // the ones in reach of this district, each with up to eight places round it to stand that are pavement, clear of everything and not the roadway
-function lay(){sites=[];const o=TILE.o,b=W.map.b;for(const q of SITES){const x=q[0]-o[0],z=q[1]-o[1];if(b&&(x<b[0]+30||x>b[1]-30||z<b[2]+30||z>b[3]-30))continue;const s={x,z,r0:q[2],r1:q[3],does:q[4],most:PHN?2:q[5],n:0,at:[]},m=q[5]>3?8:6;
-    for(let k=0;k<64&&s.at.length<m;k++){const a=k*2.4,r=q[2]+.4+(q[3]-q[2]-.4)*(k*.618%1),X1=x+Math.sin(a)*r,Z1=z+Math.cos(a)*r;if(cell(X1,Z1)!==0||!bare(X1,Z1,.35)||s.at.some(p=>Math.hypot(p.x-X1,p.z-Z1)<1.3))continue;s.at.push({x:X1,z:Z1,yaw:Math.atan2(x-X1,z-Z1),o:{g:s.at.length%3===1&&!PHN?2:1}})}
+function fill(s){for(let k=0;k<64&&s.at.length<s.want;k++){const a=k*2.4,r=s.r0+.4+(s.r1-s.r0-.4)*(k*.618%1),X1=s.x+Math.sin(a)*r,Z1=s.z+Math.cos(a)*r;if(cell(X1,Z1)!==0||!bare(X1,Z1,.35)||s.at.some(p=>Math.hypot(p.x-X1,p.z-Z1)<1.3))continue;s.at.push({x:X1,z:Z1,yaw:Math.atan2(s.x-X1,s.z-Z1),o:{g:s.at.length%3===1&&!PHN?2:1}})}}
+function lay(){sites=[];const o=TILE.o,b=W.map.b;for(const q of SITES){const x=q[0]-o[0],z=q[1]-o[1];if(b&&(x<b[0]+30||x>b[1]-30||z<b[2]+30||z>b[3]-30))continue;const s={x,z,r0:q[2],r1:q[3],does:q[4],most:PHN?2:q[5],n:0,at:[],want:q[5]>3?8:6};fill(s);
     sites.push(s)}}
 // folk.js asks for places to stand every 1.2 s: these go in with its own (the same crowd: nobody extra is made), unless enough stand there already
 more.push(function sights(put){if(!sites||!TILE||key!==TILE.k||W.room)return;for(const s of sites)if(s.n<s.most&&Math.hypot(s.x-PL.x,s.z-PL.z)<96)for(const p of s.at)put('view',p.x,p.z,p.yaw,p.o)});
@@ -66,6 +66,8 @@ function visit(){if(!sites||!sites.length)return;const s=sites[sp=(sp+1)%sites.l
   s.n=n;if(!c||n>=s.most)return;const T=12+R()*16;c.rest=T;c.does=s.does[Math.floor(R()*s.does.length)];c.ty=Math.atan2(s.x-c.x,s.z-c.z);c.want=0;c.lk=clock.t+T;c.lt=0;if(c.idle<T+10)c.idle=T+10}
 ticks.push(function about(dt){now+=dt;if((wait-=dt)>0)return;wait=.4;if(!X.on||W.room||!TILE)return;
   if(key!==TILE.k){key=TILE.k;mood=temper();old=1;lay()}
+  // (?ahead: one whose street had not come yet when you crossed into the district)
+  if(X.roam&&sites)for(const s of sites)if(s.at.length<2&&!(s.try9>now)&&Math.hypot(s.x-PL.x,s.z-PL.z)<130){s.try9=now+3;fill(s)}
   if(!X.chased)visit();
   let n=0,all=0;near[0]=near[1]=near[2]=null;
   for(let i=0;i<patches.length;i++){const p=patches[i];if(p.team!=='hearts'||!p.s)continue;let s=ST.get(p);if(!s){s={t:old?-1e9:now,a:null,b:null,next:0,q:null,qt:0,ql:''};ST.set(p,s)}

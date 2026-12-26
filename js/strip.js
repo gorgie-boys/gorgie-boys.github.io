@@ -8,7 +8,7 @@ export const PAD=globalThis.BPAD||36;
    to one block of one neighbour, so that it can go when the real block comes. Blocks end on whole metres: 4 by 3 to a district */
 export const CX=[-425,-198,30,258,485],CZ=[-335,-112,112,335];
 // (only where a worker can draw: Safari from 16.4. Anywhere older plays the way it always did)
-export const AHEAD=!BLOCK&&typeof OffscreenCanvas!=='undefined'&&typeof Worker!=='undefined'&&/[?&]ahead\b/.test(typeof location==='undefined'?'':location.search);
+export const AHEAD=!BLOCK&&typeof OffscreenCanvas!=='undefined'&&typeof Worker!=='undefined'&&!!(globalThis.LD&&LD.big);
 // a block and the page that takes it in pack every paint, also one with few corners: else the block asks for the same paint in a form the page has never mixed, and mixing
 // one in play stops the picture for a tenth of a second and more
 export const ONE=!!BLOCK||AHEAD;
@@ -57,5 +57,5 @@ export function ownGround(J){if(!BLOCK&&!AHEAD)return;for(const k in J.G)if(k!==
 const KIND={f:Float32Array,i:Int32Array,s:Int16Array,b:Uint8Array},tag=a=>a instanceof Float32Array?'f':a instanceof Int32Array?'i':a instanceof Int16Array?'s':a instanceof Uint8Array?'b':'';
 const b64=a=>{const u=new Uint8Array(a.buffer,a.byteOffset,a.byteLength),A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';let s='';for(let i=0;i<u.length;i+=3){const n=u[i]<<16|(u[i+1]||0)<<8|(u[i+2]||0);s+=A[n>>18]+A[n>>12&63]+(i+1<u.length?A[n>>6&63]:'=')+(i+2<u.length?A[n&63]:'=')}return s};
 export const packBlock=T=>JSON.stringify(T,(k,v)=>{if(typeof v==='function')throw Error('a block holds a function: '+k);const t=v&&ArrayBuffer.isView(v)&&tag(v);if(v&&ArrayBuffer.isView(v)&&!t)throw Error('list of another kind: '+k);return t?{$:t,d:b64(v)}:v});
-export async function readBlock(){const m=/[?&]cut=([-\w]+)/.exec(location.search);if(!m)return null;const f=await fetch('data/b/'+m[1]+'.gz');if(!f.ok)return null;const b=await f.arrayBuffer(),h=new Uint8Array(b,0,2),t=await new Response(h[0]===31&&h[1]===139?new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip')):b).text();
+export async function readBlock(){const m=/[?&]cut=([-\w]+)/.exec(location.search);if(!m)return null;const f=await fetch('data/b/'+m[1]+'.gz').catch(()=>null);if(!f||!f.ok)return null;const b=await f.arrayBuffer(),h=new Uint8Array(b,0,2),t=await new Response(h[0]===31&&h[1]===139?new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip')):b).text();
   return JSON.parse(t,(k,v)=>v&&v.$?new KIND[v.$](Uint8Array.from(atob(v.d),c=>c.charCodeAt(0)).buffer):v)}

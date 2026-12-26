@@ -7,6 +7,7 @@ import {W,H,cell,footY,rayWall,grid} from './world.js';
 import {X,PL,folk} from './state.js';
 import {T as TILE} from './tile.js';
 import {dress} from './render.js';
+import {roam} from './roam.js';
 import {PHN} from './few.js';
 import {BK} from './bike.js';
 import {clear} from './say.js';
@@ -72,7 +73,9 @@ let gm=null,dm=null,key=null,roof=null,rw=0,first=0,slow=0,tg=0,tf=0,now=0,spd=0
 
 /* ---------- gulls ---------- */
 // what is here for a gull: the chip shops that are open, the edge of any water, and how high every roof is (so that none is flown through)
-function survey(){const g=grid();B[0]=g.x;B[1]=g.x+g.w;B[2]=g.z;B[3]=g.z+g.h;anch.length=0;
+// (?ahead: that round about you, and again when you have gone on or a street has come)
+let rv=0,sx9=0,sz9=0,old9=0;const moved9=()=>X.roam&&(Math.hypot(PL.x-sx9,PL.z-sz9)>130||rv!==roam.rev&&now-old9>9);
+function survey(){const g=X.roam?{x:Math.round(PL.x)-330,z:Math.round(PL.z)-330,w:660,h:660}:grid();sx9=PL.x;sz9=PL.z;rv=roam.rev;old9=now;B[0]=g.x;B[1]=g.x+g.w;B[2]=g.z;B[3]=g.z+g.h;anch.length=0;
   for(const s of W.shopf||[])if(!s.closed&&/fast_food|chip/.test(s.kind||'')){const p=s.P((s.a+s.z)/2,0,5);anch.push(p[0],p[2])}
   if(W.wet)for(let x=B[0]+40;x<B[1]-40;x+=36)for(let z=B[2]+40;z<B[3]-40;z+=36)if(W.wet(x,z)&&!(W.wet(x+36,z)&&W.wet(x-36,z)&&W.wet(x,z+36)&&W.wet(x,z-36)))anch.push(x,z);
   rw=Math.ceil(g.w/12);const rh=Math.ceil(g.h/12);roof=new Float32Array(rw*rh).fill(-1e3);
@@ -196,7 +199,7 @@ function arrive(){key=TILE.k;survey();first=4;for(const G of groups)perch(G,0);f
 ticks.push(function birds(dt){if(!X.scene||!X.cam||!H||!TILE||!W.map)return;if(!gm)hatch();if(gm.parent!==X.scene){X.scene.add(gm);X.scene.add(dm)}
   // indoors there is no sky
   if(W.room){gm.visible=dm.visible=false;return}
-  if(key!==TILE.k)arrive();now+=dt;
+  if(X.roam&&key!==null){if(moved9())survey()}else if(key!==TILE.k)arrive();now+=dt;
   // how fast you are going, from where you were a moment ago
   spd+=(Math.min(15,Math.hypot(PL.x-lx,PL.z-lz)/Math.max(dt,.004))-spd)*Math.min(1,dt*4);lx=PL.x;lz=PL.z;
   const A=gm.instanceMatrix.array,F=gm.fl.array;for(let i=0;i<groups.length;i++){const G=groups[i];G.x+=cl(G.tx-G.x,-2.2*dt,2.2*dt);G.z+=cl(G.tz-G.z,-2.2*dt,2.2*dt)}
