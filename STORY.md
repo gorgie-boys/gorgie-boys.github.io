@@ -572,6 +572,150 @@ Everyone sits down in the stand. Shug gets his phone out.
 >
 > **Auld Tam:** Sit doon, son. It’s only a game.
 
+## After the story: the last ten minutes
+
+Shug goes home and cannot press play. It is one each with ten minutes left, and for as long as it is paused, Hearts are champions. He manages one minute a day. Each day he texts, and somebody is waiting for you beside the green shutter.
+
+**Eighty minutes, paused.** *Text from Shug:* Got the football on here. Sort of. Come by the shutter.
+
+> **Big Shug:** I’ve no watched the end of it. I had it on pause.
+
+> **Big Shug:** It’s one each wi’ ten minutes left. So long as it’s paused, we’re champions.
+
+> **Big Shug:** Ma cousin needs his telly back, but. So I’ll do a minute a day. I cannae do it on an empty stomach.
+
+*After it:*
+
+> **Big Shug:** Right. Pressing play.
+
+> **Big Shug:** That’s eighty-one. Nothing happened! That’s the best minute of ma life.
+
+**Eighty-one.** *Text from Shug:* Eighty-one. Ma hands are sweating.
+
+> **Deek:** He’ll no press play unless there’s a new heart where he can see it from the telly. He says it’s science.
+
+> **Deek:** I’d do it, but I’m between styles.
+
+*After it:*
+
+> **Deek:** Eighty-two, and still one each.
+
+> **Deek:** I’ll be honest, the left side’s a bit commercial.
+
+**Eighty-two.** *Text from Shug:* Eighty-two. Bring naebody. Naw, bring everybody.
+
+> **Isla’s Gran:** There’s nine folk in that back shop and four chairs.
+
+> **Isla’s Gran:** Chap some doors, son. Say it’s for me. They’ll no say naw twice.
+
+*After it:*
+
+> **Isla’s Gran:** That’s a good chair. That’s Betty’s good chair.
+
+> **Isla’s Gran:** Eighty-three. I had ma eyes shut.
+
+**Eighty-three.** *Text from Shug:* Eighty-three. Remote’s no working. NOT A SIGN.
+
+> **The Kitman:** The remote’s went. That’s not a sign. That’s batteries.
+
+> **The Kitman:** There’s a fella has two spare, and he shuts early. You never got them from me.
+
+*After it:*
+
+> **The Kitman:** They’re oot the scoreboard, them. Put them back after.
+
+> **The Kitman:** Eighty-four. He watched it through his fingers.
+
+**Eighty-four.** *Text from Shug:* Eighty-four. Jean says I’ve went grey.
+
+> **Hill Runner Jean:** He has not taken a breath since the eighty-third minute. I’ve been counting.
+
+> **Hill Runner Jean:** Take him round the block. Briskly, please. No shops.
+
+*After it:*
+
+> **Hill Runner Jean:** Better. There’s some pink in him.
+
+> **Hill Runner Jean:** Eighty-five, he says. I don’t follow the football. I follow the breathing.
+
+**Eighty-five.** *Text from Shug:* Eighty-five. There’s a big man at the door wi’ a trifle.
+
+> **The Big Man:** I know how it finishes, pal. I was there. I’ve not said a word, so I’ve not, and it’s giving me hives.
+
+> **The Big Man:** There’s a trifle for the big fella. It’s not gloating. It’s sherry.
+
+> **The Big Man:** Don’t run with it. It’s not set.
+
+*After it:*
+
+> **The Big Man:** In one piece! You’ve a waiter’s wrists, so you have.
+
+> **The Big Man:** Eighty-six. I’ll wait outside for this next bit, if it’s all the same.
+
+**Eighty-six.** *Text from Shug:* Eighty-six. Eck’s here?? He’s being nice??
+
+> **Leith Walk Eck:** Two of mine are coming to shout the score through the letterbox.
+
+> **Leith Walk Eck:** I cannae stand yous. But that’s no right. There’s rules.
+
+> **Leith Walk Eck:** I never told you. See them off.
+
+*After it:*
+
+> **Leith Walk Eck:** Did they get it oot? Naw? Good.
+
+> **Leith Walk Eck:** Eighty-seven’s next. I’d maybe hold his hand.
+
+**Eighty-seven.** *Text from Shug:* Eighty-seven. I’m no in.
+
+> **Auld Tam:** Eighty-seven. He kens fine whit’s in this yin. He’s got the cushion ower his face.
+
+> **Auld Tam:** Naebody should see that on their ain. Get folk. Five’ll dae.
+
+*After it:*
+
+> **Auld Tam:** Twa–wan. The hale back shop went quiet.
+
+> **Auld Tam:** And then some wee lassie says “there’s still ten minutes”. There’s aye wan.
+
+**Eighty-eight.** *Text from Shug:* Eighty-eight. We could just leave it there, eh.
+
+> **Wee Isla:** He’s paused it again. He says we could just stop here. Like, for good.
+
+> **Wee Isla:** Folk have been leaving him wee notes round about. Could you get them before the rain does?
+
+*After it:*
+
+> **Wee Isla:** “Dear Shug. Second is still up there.” That’s from the bookies.
+
+> **Wee Isla:** He’s reading them out. He’s doing voices. Eighty-nine!
+
+**Eighty-nine.** *Text from Shug:* Eighty-nine. The paper wifie’s telt the street.
+
+> **The Paper Wifie:** It’s the last bit tonight, is it? I’ve told nobody. I’ve told about forty.
+
+> **The Paper Wifie:** Get round the ones I’ve missed, will you? Say half seven. Say bring crisps.
+
+*After it:*
+
+> **The Paper Wifie:** That’s them all told. They knew. I’d told them.
+
+> **The Paper Wifie:** Mind and get a seat. Betty’s chair’s the good one.
+
+**And seven more.** *Text from Shug:* Last bit. Come now. Please.
+
+> **Big Shug:** Added time. Seven minutes of it. I ken what happens. Everybody kens what happens.
+
+> **Big Shug:** Come on in. I’m no doing this one masel.
+
+*After it:*
+
+> **Big Shug:** Three–one. The very last kick.
+
+> **Big Shug:** Naw, leave it on. Leave it. Look, they’re singing. They’ve lost the league and they’re singing.
+
+> **Big Shug:** Right. What time’s the football on Saturday?
+
 ## Things you can do at any time
 
 - **Spit on the Heart of Midlothian.** Walk up to it outside St Giles’ and press G. It brings you luck, and passers-by have opinions.
