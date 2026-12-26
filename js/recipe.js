@@ -5,7 +5,7 @@ import {U} from './render.js';
 import {GREEN} from './yard.js';
 import {OPEN} from './world.js';
 import {LAND} from './yard.js';
-import {L as HILL,looks} from './park.js';
+import {L as HILL,near} from './park.js';
 import {load,pic} from './pix.js';
 const BOTH=()=>{const o={};for(const k in U)o['u.'+k]=U[k];o.green=GREEN;o.open=OPEN;o.land=LAND;for(const k in HILL)if(HILL[k]&&typeof HILL[k]==='object'&&'value'in HILL[k])o['h.'+k]=HILL[k];return o};
 const LIB={MeshStandardMaterial:'physical',MeshPhysicalMaterial:'physical',MeshBasicMaterial:'basic',MeshLambertMaterial:'lambert',MeshPhongMaterial:'phong'};
@@ -25,5 +25,5 @@ const unval=q=>q.t!==undefined?untex(q.t):q.m?new(q.c===4?THREE.Matrix4:THREE.Ma
 // numbers that say where something lies, in the metres of its own district
 const PLACE=/^(cgB)$/;
 export function cook(r,name,dx,dz){const B=BOTH(),m=new THREE[r.type](),u={};for(const k in r.p){const v=r.p[k];if(v&&v.a)m[k]&&m[k].fromArray?m[k].fromArray(v.a):0;else m[k]=v}for(const k in r.q)m[k]=untex(r.q[k]);m.defines={...r.defines};
-  for(const k in r.u){const q=r.u[k];if(q.by){if(q.by[0]==='h')looks(1);u[k]=B[q.by]||{value:null}}else{u[k]={value:unval(q)};if(PLACE.test(k)){u[k].value.x+=dx;u[k].value.y+=dz}}}
+  for(const k in r.u){const q=r.u[k];if(q.by){if(q.by[0]==='h')near();u[k]=B[q.by]||{value:null}}else{u[k]={value:unval(q)};if(PLACE.test(k)){u[k].value.x+=dx;u[k].value.y+=dz}}}
   m.onBeforeCompile=s=>{s.vertexShader=r.vs;s.fragmentShader=r.fs;Object.assign(s.uniforms,u)};m.customProgramCacheKey=()=>r.key;m.userData.nm=name;m.u9=u;return m}

@@ -4,7 +4,9 @@ import {region,AHEAD,BLOCK} from './strip.js';
 // the paints of the town have a name; every other paint is known by its looks
 export const naming=M=>{if(AHEAD||BLOCK)for(const k in M)if(M[k]&&M[k].isMaterial)M[k].userData.nm??=k};
 const MAPS=['map','normalMap','roughnessMap','metalnessMap','aoMap','alphaMap','emissiveMap'],r3=v=>Math.round(v*1000)/1000;
-export const sig=m=>m.userData.nm||[m.type.replace(/Mesh|Material/g,''),(k=>k.length>40?k.length+k.replace(/\W/g,'').slice(-24):k)(m.customProgramCacheKey().replace(/#p$/,'')),m.color?m.color.getHexString():'',r3(m.roughness??0),r3(m.metalness??0),r3(m.opacity),m.side,+m.transparent,m.alphaTest,+m.vertexColors,m.emissive?m.emissive.getHexString():'',...MAPS.map(k=>m[k]?(m[k].name||'~'):'')].join(';');
+// the paints of a football ground carry its colours and its name in them: they are that ground's and no other's
+export const ofGround=(k,l)=>{if(AHEAD||BLOCK)for(const m of l)if(m&&m.isMaterial)m.userData.at=k};
+export const sig=m=>(m.userData.nm||[m.type.replace(/Mesh|Material/g,''),(k=>k.length>40?k.length+k.replace(/\W/g,'').slice(-24):k)(m.customProgramCacheKey().replace(/#p$/,'')),m.color?m.color.getHexString():'',r3(m.roughness??0),r3(m.metalness??0),r3(m.opacity),m.side,+m.transparent,m.alphaTest,+m.vertexColors,m.emissive?m.emissive.getHexString():'',...MAPS.map(k=>m[k]?(m[k].name||'~'):'')].join(';'))+(m.userData.at?'@'+m.userData.at:'');
 
 /* The page's rim, ordered by blocks. What was made in heaps that lie across a line (railings, lamps, trees, litter) is parted there; what cannot be parted belongs to the block its middle is in */
 const M4=new THREE.Matrix4(),B=new THREE.Box3(),S=new THREE.Vector3();

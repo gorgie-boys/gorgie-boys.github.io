@@ -7,7 +7,8 @@ export const PAD=globalThis.BPAD||36;
 /* The other side of the same thing (?ahead, js/ahead.js): the page itself, which shows a rim of its neighbours round the ground one can walk on. There every piece belongs
    to one block of one neighbour, so that it can go when the real block comes. Blocks end on whole metres: 4 by 3 to a district */
 export const CX=[-425,-198,30,258,485],CZ=[-335,-112,112,335];
-export const AHEAD=!BLOCK&&/[?&]ahead\b/.test(typeof location==='undefined'?'':location.search);
+// (only where a worker can draw: Safari from 16.4. Anywhere older plays the way it always did)
+export const AHEAD=!BLOCK&&typeof OffscreenCanvas!=='undefined'&&typeof Worker!=='undefined'&&/[?&]ahead\b/.test(typeof location==='undefined'?'':location.search);
 // a block and the page that takes it in pack every paint, also one with few corners: else the block asks for the same paint in a form the page has never mixed, and mixing
 // one in play stops the picture for a tenth of a second and more
 export const ONE=!!BLOCK||AHEAD;
