@@ -5,7 +5,7 @@ import {civic} from './civic.js';
 import './mile.js';
 import './gateway.js';
 import {rails} from './tram.js';
-import {decked,low} from './bridge.js';
+import {decked,low,under} from './bridge.js';
 import {lie,surface} from './water.js';
 import {raised} from './byhand.js';
 import {gorgie} from './gorgie.js';
@@ -446,10 +446,10 @@ export function truth(){const[x0,x1,z0,z1]=BLOCK,w=x1-x0,h=z1-z0,d=new Uint8Arra
   const B=[];for(const b of J.B)if(!b.ctx)B.push(F({k:b.k,t:b.t,n:b.n,ix:b.ix,s:b.s,y0:b.y0,y:b.y,h:b.h,lv:b.lv,own:b.own,std:b.std,void:b.void,r:b.r.map(r=>({c:Array.from(r.c),e:Array.from(r.e||[])}))}));
   // and what the game goes by on it: streets and paths whole, whatever is one thing in one place only if it is this block's
   const on=(x,z)=>inBlock(x,z),half=l=>{const i=(l.length>>2)*2;return l.length<6?[(l[0]+l.at(-2))/2,(l[1]+l.at(-1))/2]:[l[i],l[i+1]]},shops={};for(const b of B)if(J.shops&&J.shops[b.ix])shops[b.ix]=J.shops[b.ix];
-  const town={roads:J.roads.map(F),ways:(J.ways||[]).map(F),rails:(J.rails||[]).map(F),shops,trees:J.trees.filter(q=>on(q[0],q[1])).map(F),lamps:J.lamps.filter(q=>on(q[0],q[1])).map(F),stops:J.stops.filter(q=>on(q[0],q[1])).map(F),bars:J.bars.filter(q=>on(...half(q.l))).map(F),x:(J.mk&&J.mk.x||[]).filter(q=>on((q[1]+q[3])/2,(q[2]+q[4])/2)).map(F),
-    sig:(W.sig||[]).filter(q=>on(q[0],q[1])).map(F),stopAt:(W.stopAt||[]).filter(q=>on(q.x,q.z)).map(F),lampL:(W.lampL||[]).filter(q=>on(q.x,q.z)).map(F),doors:W.doors.filter(q=>on(q.x,q.z)).map(F),
+  const C=W.castle,town={castle:C&&C.o?JSON.parse(JSON.stringify(C)):null,roads:J.roads.map(F),ways:(J.ways||[]).map(F),rails:(J.rails||[]).map(F),shops,trees:J.trees.filter(q=>on(q[0],q[1])).map(F),lamps:J.lamps.filter(q=>on(q[0],q[1])).map(F),stops:J.stops.filter(q=>on(q[0],q[1])).map(F),bars:J.bars.filter(q=>on(...half(q.l))).map(F),x:(J.mk&&J.mk.x||[]).filter(q=>on((q[1]+q[3])/2,(q[2]+q[4])/2)).map(F),
+    sig:(W.sig||[]).filter(q=>on(q[0],q[1])).map(F),stopAt:(W.stopAt||[]).filter(q=>on(q.x,q.z)).map(F),halts:(W.halts||[]).filter(q=>on(q.x,q.z)).map(F),lampL:(W.lampL||[]).filter(q=>on(q.x,q.z)).map(F),doors:W.doors.filter(q=>on(q.x,q.z)).map(F),
     shopf:W.shopf.map(q=>{const p=q.P((q.a+q.z)/2,0,0),o=q.P(0,0,0);return on(p[0],p[2])?{...F(q),bx:o[0],bz:o[2]}:null}).filter(Boolean)};
-  return{town,w,h,d,t,dir,dw,lake,lw,deck,over:over>0,g,off,B,segs:[...segs].filter(s=>s.b>=0||inBlock(s.ax+s.dx*s.L/2,s.az+s.dz*s.L/2)).map(F),cars:W.cars.filter(c=>!c.dyn&&inBlock(c.x,c.z)).map(F),lows:lowList().filter(s=>inBlock(s[0]+s[2]*s[4]/2,s[1]+s[3]*s[4]/2)).map(s=>s.slice())}}
+  return{town,under:under(),w,h,d,t,dir,dw,lake,lw,deck,over:over>0,g,off,B,segs:[...segs].filter(s=>s.b>=0||inBlock(s.ax+s.dx*s.L/2,s.az+s.dz*s.L/2)).map(F),cars:W.cars.filter(c=>!c.dyn&&inBlock(c.x,c.z)).map(F),lows:lowList().filter(s=>inBlock(s[0]+s[2]*s[4]/2,s[1]+s[3]*s[4]/2)).map(s=>s.slice())}}
 // which way the nearest street runs, so slabs are laid along it
 export const OPEN={value:null};
 // how far each bit of open yard is from a road or a wall: the middles go to rough grass and trees

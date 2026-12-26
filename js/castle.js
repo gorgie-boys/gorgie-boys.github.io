@@ -1,6 +1,6 @@
 // Edinburgh Castle, part one: the rock, the wards and the ramparts, cut from the public laser survey (tools/castle.py).
 // Close by it is the real thing, walk-in and walled; from across town a light copy stands on the same rock. The buildings are in keep.js.
-import {inBlock,BLOCK} from './strip.js';
+import {inBlock,BLOCK,AHEAD} from './strip.js';
 import * as THREE from '../vendor/three.module.js';
 import {W,H,MAT} from './world.js';
 import {gz,T as TILE} from './tile.js';
@@ -21,12 +21,13 @@ export const inCastle=(x,z)=>{if(!E.length)return-1;x-=X0;z-=Z0;let m=1e9;for(co
 // the parade ground in front of the gate: inside the surveyed outline, but a public place
 export const onEsplanade=(x,z)=>x-X0>-34&&inCastle(x,z)>-3;
 const cum=(a,k,o)=>{const f=new Float32Array(a.length);let s=0;for(let i=0;i<a.length;i++){s+=a[i];f[i]=s/k+o}return f};
-export async function fetchCastle(map){squares(map);X0=O[0]-TILE.o[0];Z0=O[1]-TILE.o[1];const nr=NEAR.has(TILE.k);
-  try{const b=await gz('data/castle'+(nr?'':'_far')+'.gz'),n=new Uint32Array(b,0,1)[0],h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)));let o=4+n;const part=(A,k)=>{const a=new A(b,o,k);o+=a.byteLength;o+=(4-o%4)%4;return a};
+async function fromFile(nr){{const b=await gz('data/castle'+(nr?'':'_far')+'.gz'),n=new Uint32Array(b,0,1)[0],h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)));let o=4+n;const part=(A,k)=>{const a=new A(b,o,k);o+=a.byteLength;o+=(4-o%4)%4;return a};
     if(nr){const d=part(Int16Array,h.w*h.h),g=new Float32Array(h.w*h.h);for(let j=0;j<h.h;j++){let a=0;for(let i=0;i<h.w;i++)g[j*h.w+i]=90+(a+=d[j*h.w+i])/100}h.g=g;h.cls=part(Uint8Array,h.w*h.h*4)}
     h.X=cum(part(Int32Array,h.nv),100,-115);h.Z=cum(part(Int32Array,h.nv),100,0);h.Y=cum(part(Int32Array,h.nv),100,90);
     {const q=part(Int32Array,h.nt*4),t=h.nt,I=new Uint32Array(t*3);let f=0;for(let i=0;i<t;i++){f+=q[i];I[i*3]=f+q[t+i];I[i*3+1]=f+q[2*t+i];I[i*3+2]=f+q[3*t+i]}h.I=I}
-    if(nr)h.sky=part(Uint8Array,h.open[3]*h.open[4]);else h.vc=part(Uint8Array,h.nv*4);h.near=nr;D=h}catch(e){console.warn('castle',e);D=null;return}
+    if(nr)h.sky=part(Uint8Array,h.open[3]*h.open[4]);else h.vc=part(Uint8Array,h.nv*4);h.near=nr;return h}}
+export async function fetchCastle(map){squares(map);X0=O[0]-TILE.o[0];Z0=O[1]-TILE.o[1];const nr=NEAR.has(TILE.k);
+  try{D=await fromFile(nr)}catch(e){console.warn('castle',e);D=null;return}
   const P=D.reg,n=P.length;let a=0;for(let i=0;i<n;i++){const p=P[i],q=P[(i+1)%n];a+=p[0]*q[1]-q[0]*p[1]}const sg=a>0?1:-1;E=P.map((p,i)=>{const q=P[(i+1)%n],l=Math.hypot(q[0]-p[0],q[1]-p[1]);return[p[0],p[1],-(q[1]-p[1])/l*sg,(q[0]-p[0])/l*sg]});
   map.B.forEach((b,i)=>{b.ix=i});if(nr)carve(map)}
 // take everything the castle replaces out of the district's own data, cutting its paving off clean at the outline
@@ -150,7 +151,13 @@ function walls(){const moon=CS(.300,.206,.128),fore=CS(.31,.213,.130,3),lowr=CS(
   rampart([[-31.55,24.7,114.86],[-30.45,23.2,114.86],[-31.25,16.25,114.86]],{i:-.6,o:.25,raw:1,c:gate,cap:.14,gates:[way(-30.85,19.9,1.35,3.1,108.55,1.3)]});
   wall(5,{c:fore});for(const k of[16,18,19,20])wall(k,{c:lowr});wall(43,{c:lowr,top:(x,z,y)=>Math.max(y,G(x-.2,z-1.3)+.95)});wall(42,{c:fore,top:134.35,gates:[way(-144.6,61.6,1.7,2.75,130.95,1.35)]});wall(36,{c:fore,from:.6,hi:135.4,gates:[way(-113.05,24.95,.95,2.45,131.0,.9)]});wall(32,{c:fore,top:134.8});rampart([[-84.3,59.9,133.7],[-80.2,66.6,133.7],[-75.6,75.2,133.7]],{i:-.25,o:.25,raw:1,c:fore,cap:.14});
   wall(14,{c:lowr});wall(15,{c:lowr,hi:121.7});wall(10,{c:lowr,from:20,hi:127.2});wall(11,{c:lowr,to:13.5,hi:123.2});wall(12,{c:lowr,hi:127.6});wall(24,{c:lowr,hi:118})}
-export async function castle(scene){if(!D)return;if(BLOCK&&!inBlock(X0,Z0))return;if(!D.near){distant(scene);return}
+/* ?ahead: the castle as it is seen from across the town is there from the start, and gives way as long as the block of streets with the real one in it stands (js/ahead.js) */
+let FARC=[];const away=scene=>{const n=scene.children.length;distant(scene);FARC=scene.children.slice(n);for(const o of FARC)o.traverse(m=>m.userData.farc=1)};
+async function both(scene){const N=D,C=W.castle,P=W.poles&&[...W.poles];try{D=await fromFile(false);EY=null;away(scene);for(const o of FARC)o.visible=false}catch(e){console.warn('castle from afar',e)}D=N;EY=null;W.castle=C;W.poles=P}
+export const rockAt=()=>[X0,Z0],rockIn=(x0,x1,z0,z1)=>!!D&&X0>=x0&&X0<x1&&Z0>=z0&&Z0<z1;
+// c: what the block says of its ways and gates; null when it goes
+export function castleStands(c){if(!D)return;for(const o of FARC)o.visible=!c;D.near=!!c;D.free=null;W.castle=c?{...c,o:[X0,Z0]}:null}
+export async function castle(scene){if(!D)return;if(BLOCK&&!inBlock(X0,Z0))return;if(!D.near){away(scene);return}if(AHEAD)await both(scene);
   D.sink=(x,z)=>x>-128&&x<-111&&z>-.8&&z<28.5&&Math.min(...[[-125.2,1.2,-121.3,10.6],[-121.3,10.6,-113,21],[-113,21,-113.1,27]].map(([a,b,c,d])=>{const l=Math.hypot(c-a,d-b),t=Math.max(0,Math.min(1,((x-a)*(c-a)+(z-b)*(d-b))/l/l));return Math.hypot(x-a-(c-a)*t,z-b-(d-b)*t)}))<1.25?.22:0;
   await ground(scene);kit(X0,Z0,null);tone(SUNNY);walls();keep();tone(null);W.castle.o=[X0,Z0];arms();D.X=D.Y=D.Z=D.I=null}
 /* ---------- leaded glass, and the carved arms ---------- */

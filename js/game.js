@@ -49,7 +49,7 @@ function arrive(){const a=TILE.at||(!X.test&&SV.at&&SV.at.k===TILE.k?SV.at:null)
 /* ---------- over the edge of a district you are in the next one ---------- */
 // (?ahead: the streets go on. Only where the next block is not here yet do you stop, and if it does not come within a few seconds the old way is taken)
 let okx=0,okz=0,held=0,heldAt=-9;
-A.hook.edge=(p,yaw)=>{if(gone)return;if(X.roam&&!(X.inCastle&&TILE.k!=='castle')){const out=p.x<CORE[0]||p.x>CORE[1]||p.z<CORE[2]||p.z>CORE[3];if(!out||!X.job&&X.roam(p.x,p.z)){okx=p.x;okz=p.z;held=0;return}
+A.hook.edge=(p,yaw)=>{if(gone)return;if(X.roam){const out=p.x<CORE[0]||p.x>CORE[1]||p.z<CORE[2]||p.z>CORE[3];if(!out||!X.job&&X.roam(p.x,p.z)){okx=p.x;okz=p.z;held=0;return}
     if(!X.job){if(X.t-heldAt>.5)held=0;{const d=X.t-heldAt<.5?X.t-heldAt:0;held+=d;X.waited=(X.waited||0)+d}heldAt=X.t;if(held<7){p.x=okx;p.z=okz;if(BK.on)BK.v=0;if(held>.4&&warned<X.t){warned=X.t+6;HUD.toast('Haud on. The next street\u2019s coming.')}return}}}
   const o=Math.max(CORE[0]-p.x,p.x-CORE[1],CORE[2]-p.z,p.z-CORE[3]),wx=p.x+TILE.o[0],wz=p.z+TILE.o[1];
   if(o<0){// the castle has a district of its own

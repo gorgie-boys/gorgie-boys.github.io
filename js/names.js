@@ -11,7 +11,7 @@ const M4=new THREE.Matrix4(),B=new THREE.Box3(),S=new THREE.Vector3();
 export const parted={inst:0,heap:0,whole:0,odd:[]};
 const COPY=['castShadow','receiveShadow','renderOrder','visible','frustumCulled','matrixAutoUpdate','customDepthMaterial'];
 export function apart(scene,lod){scene.updateMatrixWorld();const L=[],far=new Map(lod.map(l=>[l[0],l]));
-  scene.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh&&o.frustumCulled&&!o.userData.dyn&&!o.userData.noocc&&o.userData.rg===undefined&&!(o.isInstancedMesh&&o.instanceMatrix.usage===THREE.DynamicDrawUsage)){for(let p=o.parent;p&&p!==scene;p=p.parent)if(p.userData.rg!==undefined||p.userData.dyn)return;L.push(o)}});
+  scene.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh&&o.frustumCulled&&!o.userData.dyn&&!o.userData.noocc&&!o.userData.farc&&o.userData.rg===undefined&&!(o.isInstancedMesh&&o.instanceMatrix.usage===THREE.DynamicDrawUsage)){for(let p=o.parent;p&&p!==scene;p=p.parent)if(p.userData.rg!==undefined||p.userData.dyn)return;L.push(o)}});
   const twin=(o,n,rg)=>{for(const k of COPY)if(o[k]!==undefined)n[k]=o[k];n.matrix.copy(o.matrix);n.position.copy(o.position);n.quaternion.copy(o.quaternion);n.scale.copy(o.scale);n.userData={...o.userData,rg};o.parent.add(n);n.updateMatrixWorld(true);const l=far.get(o);if(l)lod.push([n,l[1]]);return n};
   for(const o of L){if(o.isInstancedMesh){o.computeBoundingBox();B.copy(o.boundingBox)}else{const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();B.copy(g.boundingBox)}B.applyMatrix4(o.matrixWorld);if(!isFinite(B.max.x)||B.max.x-B.min.x>700)continue;
     const c=[region(B.min.x,B.min.z),region(B.max.x,B.min.z),region(B.min.x,B.max.z),region(B.max.x,B.max.z)];if(c.every(v=>v===c[0])){o.userData.rg=c[0];continue}

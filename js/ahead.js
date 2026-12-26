@@ -20,23 +20,24 @@ import {still,mix,mixed,reshade} from './cull.js';
 import {take,letOut,tall,low} from './occlude.js';
 import {letgo,sentOff} from './bricks.js';
 import {CX,CZ} from './strip.js';
-import {INDEX,T} from './tile.js';
+import {INDEX,T,fileFor} from './tile.js';
+import {under9,noUnder} from './bridge.js';
 // ?ahead=2 lets two blocks come and no more; ?ahead=1:1_0 only blocks of that district
-const REACH=260,KEEP=430,ASK=/[?&]ahead=(\d+)(?::([-\w]+))?/.exec(location.search)||[0,0],MOST=+ASK[1]||1e9,ONLY=ASK[2],here=new Map(),bad=new Map();let busy=0,came=0,HB=null;
+const REACH=260,KEEP=350,GO=300,ASK=/[?&]ahead=(\d+)(?::([-\w]+))?/.exec(location.search)||[0,0],MOST=+ASK[1]||1e9,ONLY=ASK[2],here=new Map(),bad=new Map();let busy=0,came=0,HB=null;
 export const log={blocks:[],parted,gone:[],here,now:()=>NOW};
 const gap=(v,a,b)=>Math.max(a-v,0,v-b),away=(x,z,q)=>Math.hypot(gap(x,q.x0,q.x1),gap(z,q.z0,q.z1));
-const NAMES=new Map(),named=(a,b)=>{if(!NAMES.size)for(const k in INDEX)if(!INDEX[k].s)NAMES.set(INDEX[k].o.join(),k);return NAMES.get([T.o[0]+a*DX,T.o[1]+b*DZ].join())};
+const NAMES=new Map(),named=q=>{let k=NAMES.get(q.id);if(k===undefined)NAMES.set(q.id,k=fileFor(q.x0+T.o[0],q.x1+T.o[0],q.z0+T.o[1],q.z1+T.o[1]));return k};
 // where the next few seconds lead
 const goal=()=>{const v=BK.on?Math.max(0,BK.v||0):Math.hypot(PL.vx||0,PL.vz||0),y=BK.on?BK.yaw:PL.yaw;return[PL.x-Math.sin(y)*Math.min(60,v*5),PL.z-Math.cos(y)*Math.min(60,v*5)]};
 // the nearest block that is not here yet
-function next(){let best=null,d0=REACH;const[gx,gz]=goal(),A=Math.floor((PL.x-CX[0])/DX),B=Math.floor((PL.z-CZ[0])/DZ);for(let a=A-1;a<=A+1;a++)for(let b=B-1;b<=B+1;b++){if(!a&&!b&&home.on)continue;const k=named(a,b);if(!k||ONLY&&k!==ONLY)continue;
-    for(let i=0;i<4;i++)for(let j=0;j<3;j++){const id=a+'_'+b+':'+i+'_'+j;if(here.has(id)||bad.get(id)>performance.now())continue;const q={x0:CX[i]+a*DX,x1:CX[i+1]+a*DX,z0:CZ[j]+b*DZ,z1:CZ[j+1]+b*DZ},d=Math.min(away(PL.x,PL.z,q),away(gx,gz,q)+20);if(d<d0){d0=d;best={id,k,a,b,i,j,box:[CX[i],CX[i+1],CZ[j],CZ[j+1]],dx:a*DX,dz:b*DZ,...q}}}}return best}
+function next(){let best=null,d0=REACH;const[gx,gz]=goal(),A=Math.floor((PL.x-CX[0])/DX),B=Math.floor((PL.z-CZ[0])/DZ);for(let a=A-1;a<=A+1;a++)for(let b=B-1;b<=B+1;b++){if(!a&&!b&&home.on)continue;
+    for(let i=0;i<4;i++)for(let j=0;j<3;j++){const id=a+'_'+b+':'+i+'_'+j;if(here.has(id)||bad.get(id)>performance.now())continue;const q={x0:CX[i]+a*DX,x1:CX[i+1]+a*DX,z0:CZ[j]+b*DZ,z1:CZ[j+1]+b*DZ},d=Math.min(away(PL.x,PL.z,q),away(gx,gz,q)+20);if(d<d0){q.id=id;const k=named(q);if(!k||ONLY&&k!==ONLY)continue;const dx=INDEX[k].o[0]-T.o[0],dz=INDEX[k].o[1]-T.o[1];d0=d;best={...q,k,a,b,i,j,box:[q.x0-dx,q.x1-dx,q.z0-dz,q.z1-dz],dx,dz}}}}return best}
 // may one go there? Where a block stands, and on the rim of the page's own district, up to a few metres from its end
 export const firm=(x,z)=>{if(plots.has(square(x,z).id))return true;const h=home.b;return home.on&&!!h&&x>h[0]+9&&x<h[1]-9&&z>h[2]+9&&z<h[3]-9};
 export function start(G){window.AHEAD=log;HB=home.b.slice();log.G=G;roam.home=T.k;roamBegin();X.roam=firm;import('./meter.js').then(m=>m.start(log));{const g=new THREE.BoxGeometry(),i=new THREE.InstancedMesh(g,plain,1);load(G.r,[new THREE.Mesh(g,plain),i]);i.dispose();g.dispose()}busy=1;ownSheets(G).catch(e=>console.error(e)).then(()=>busy=0);
   setInterval(()=>{sheets9();if(!W.room&&!X.job&&!X.leaving){const k=district();if(k){log.into=[...(log.into||[]),k];G.into(k)}follow()}if(busy||W.room)return;const f=e=>{console.error(e);log.fail=String(e&&e.stack||e).slice(0,600)},far=[...here.values()].filter(q=>q.S&&away(PL.x,PL.z,q)>KEEP).sort((p,q)=>away(PL.x,PL.z,q)-away(PL.x,PL.z,p))[0];
     if(far){busy=1;later(drop(G,far)).catch(f).then(()=>busy=0);return}
-    if(home.on&&away(PL.x,PL.z,{x0:CX[0],x1:CX[4],z0:CZ[0],z1:CZ[3]})>KEEP){busy=1;later(leaveHome(G)).catch(f).then(()=>busy=0);return}
+    if(home.on&&away(PL.x,PL.z,{x0:CX[0],x1:CX[4],z0:CZ[0],z1:CZ[3]})>GO){busy=1;later(leaveHome(G)).catch(f).then(()=>busy=0);return}
     const n=came<MOST&&next();if(!n){const p=W.city.around&&W.city.around(PL.x,PL.z);if(p){busy=1;p.then(l=>{for(const m of l)still(m)}).catch(f).then(()=>busy=0)}return}
     here.set(n.id,n);came++;busy=1;bring(G,n).catch(e=>{f(e);log.blocks.at(-1).fail=log.fail;here.delete(n.id);bad.set(n.id,performance.now()+15000)}).then(()=>busy=0)},250)}
 
@@ -54,9 +55,9 @@ function sheets9(){if(!MINE||W.room)return;const p=plotAt(PL.x,PL.z),id=p?p.id:'
 /* ---------- away again ---------- */
 function*rid(G,l){const O=new Set(l),W9=W.lod;let k=0;for(const e of W9)if(!O.has(e[0]))W9[k++]=e;W9.length=k;for(const o of l)o.visible=false;letOut(O);if(G.csm.stale)G.csm.stale();yield 1;const seen=new Set();for(let i=0;i<l.length;i++){const o=l[i];o.removeFromParent();if(o.isInstancedMesh)o.dispose();if(!seen.has(o.geometry)){seen.add(o.geometry);o.geometry.dispose()}if(i%14===13)yield 1}}
 function*drop(G,n){const S=n.S;here.delete(n.id);room(n.a,n.b,n.i,n.j,false);log.gone.push(n.id);yield*rid(G,S.meshes);const mine=(x,z)=>x>=n.x0&&x<n.x1&&z>=n.z0&&z<n.z1;plots.delete(n.id);moved();yield*clearOut(mine);low(n);const A=W.parked;let j=0;for(const a of A)if(!mine(a.x,a.z))A[j++]=a;A.length=j;
-  blockOut(mine);yield*roamDrop(n);let c=0;for(const p of S.paints){if(p.map&&S.signs.has(p.map))p.map.dispose();p.dispose();if(++c%20===0)yield 1}for(const v of new Set(S.own.values()))if(v.value&&v.value.isTexture)v.value.dispose();S.meshes=S.paints=S.geo=[]}
+  noUnder(n.id);blockOut(mine);yield*roamDrop(n);let c=0;for(const p of S.paints){if(p.map&&S.signs.has(p.map))p.map.dispose();p.dispose();if(++c%20===0)yield 1}for(const v of new Set(S.own.values()))if(v.value&&v.value.isTexture)v.value.dispose();S.meshes=S.paints=S.geo=[]}
 // the district the page was opened in, core and rim
-function*leaveHome(G){home.on=false;moved();homeStands(false);const l=[];G.scene.traverse(o=>{if(o.isMesh&&o.userData.rg!==undefined&&!o.userData.noocc&&!/\+$/.test(o.userData.rg))l.push(o)});log.gone.push('home '+l.length);yield*rid(G,l);const mine=(x,z)=>x>=HB[0]-400&&x<HB[1]+400&&z>=HB[2]-400&&z<HB[3]+400&&!plots.has(square(x,z).id);yield*clearOut(mine);const A=W.parked;let j=0;for(const a of A)if(!mine(a.x,a.z))A[j++]=a;A.length=j;low(null);blockOut(mine);yield*roamDrop(null)}
+function*leaveHome(G){home.on=false;moved();homeStands(false);const l=[];G.scene.traverse(o=>{if(o.isMesh&&o.userData.rg!==undefined&&!o.userData.noocc&&!/\+$/.test(o.userData.rg))l.push(o)});log.gone.push('home '+l.length);yield*rid(G,l);const mine=(x,z)=>x>=HB[0]-400&&x<HB[1]+400&&z>=HB[2]-400&&z<HB[3]+400&&!plots.has(square(x,z).id);yield*clearOut(mine);const A=W.parked;let j=0;for(const a of A)if(!mine(a.x,a.z))A[j++]=a;A.length=j;low(null);noUnder(undefined);blockOut(mine);yield*roamDrop(null)}
 
 const cam=new THREE.OrthographicCamera(),dock=new THREE.Scene(),plain=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});dock.overrideMaterial=plain;dock.matrixWorldAutoUpdate=false;let tray=null;
 // onto the chip without drawing any of it (many pieces share one shape: each shape is put back to what it was once)
@@ -68,7 +69,7 @@ function bring(G,n){const L={...n,at:Math.round(performance.now()),from:[Math.ro
     const S={meshes:[],geo:[],paints:[],mb:0,signs:new Set()};
     w.onmessage=e=>{const m=e.data;if(m.fail||m.rej){w.terminate();no(new Error((m.fail||'')+(m.stack||'')+(m.rej||'')));return}if(m.font){L.font=m.font;return}if(m.truth){S.truth=m.truth;return}
       if(m.sheets){mark('built');L.worker=m.built;L.steps=m.steps;L.corners=m.corners;L.pieces=m.pieces;L.left=m.left;S.cars=m.cars;then('sheets',sheets(m)).then(()=>w.postMessage(1),no);return}
-      if(m.last)w.terminate();then('pieces',pieces(m.send,m.bytes)).then(()=>{if(!m.last)w.postMessage(1);else{mark('onChip');then('paints',paints()).then(dry).then(()=>then('stand',stand())).then(()=>{change();return then('firm',settleIn(S.plot=plot(n.id,n.k,n.box,dx,dz,S.truth),S.truth))}).then(()=>{mark('firm');tall(n,S.plot,S.truth.B);L.off=S.truth.off;n.truth=S.truth;S.truth=null;n.S=S;return then('town',roamStand(n))}).then(()=>{n.truth=null;const mine=(x,z)=>x>=n.x0&&x<n.x1&&z>=n.z0&&z<n.z1;blockOut(mine);return then('hearts',blockIn(mine))}).then(()=>then('sweep',sweep())).then(()=>{mark('swept');ok()}).catch(no)}},no)};
+      if(m.last)w.terminate();then('pieces',pieces(m.send,m.bytes)).then(()=>{if(!m.last)w.postMessage(1);else{mark('onChip');then('paints',paints()).then(dry).then(()=>then('stand',stand())).then(()=>{change();return then('firm',settleIn(S.plot=plot(n.id,n.k,n.box,dx,dz,S.truth),S.truth))}).then(()=>{mark('firm');tall(n,S.plot,S.truth.B);L.off=S.truth.off;under9(n.id,S.truth.under,dx,dz);n.truth=S.truth;S.truth=null;n.S=S;return then('town',roamStand(n))}).then(()=>{n.truth=null;const mine=(x,z)=>x>=n.x0&&x<n.x1&&z>=n.z0&&z<n.z1;blockOut(mine);return then('hearts',blockIn(mine))}).then(()=>then('sweep',sweep())).then(()=>{mark('swept');ok()}).catch(no)}},no)};
     // the block's own sheets of the ground, and every paint once more with those in it
     function*sheets(m){const s=m.sheets,like=(q,o)=>{const t=new THREE.DataTexture(q.a,q.w,q.h,o.format,o.type);t.magFilter=o.magFilter;t.minFilter=o.minFilter;t.unpackAlignment=o.unpackAlignment;t.needsUpdate=true;return sentOff(t)},own=S.own=new Map();
       const g=s.gb;own.set(U.gb,{value:new THREE.Vector4(g[0]+dx,g[1]+dx,g[2]+dz,g[3]+dz)});

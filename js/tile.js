@@ -7,6 +7,7 @@ import {byHand} from './byhand.js';
 import {morePubs} from './pubdata.js';
 import {levels} from './water.js';
 export const CORE=[-425,485,-335,335];
+const CORE0=[...CORE];
 // a file two of us want while a district loads: the first keeps it for the second
 const KEPT=new Map();
 export async function gz(u){if(KEPT.has(u)){const b=KEPT.get(u);KEPT.delete(u);return b}const r=await read(u);const b=new Uint8Array(await r.arrayBuffer());if(b[0]!==0x1f||b[1]!==0x8b)return b.buffer;return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
@@ -68,7 +69,10 @@ export function rasters(J){const[x0,x1,z0,z1]=J.b,w=x1-x0,h=z1-z0,cv=()=>{const 
   {const sum=f=>{const a=new Float64Array((w+1)*(h+1));for(let j=0;j<h;j++){let c=0;for(let i=0;i<w;i++){c+=f(j*w+i);a[(j+1)*(w+1)+i+1]=a[j*(w+1)+i+1]+c}}return(i,j,k)=>{const x0=Math.max(0,i-k),x1=Math.min(w,i+k+1),y0=Math.max(0,j-k),y1=Math.min(h,j+k+1);return(a[y1*(w+1)+x1]-a[y0*(w+1)+x1]-a[y1*(w+1)+x0]+a[y0*(w+1)+x0])/((x1-x0)*(y1-y0))}},G=sum(i=>l[i*4+3]>127?1:0),D=sum(i=>d[i]===1?1:0);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const o=j*w+i;g[o*4+2]=D(i,j,4)<.01&&G(i,j,6)>.24&&!(sl&&sl[o*4+3]>90)?255:0}}
   const t=new THREE.DataTexture(g,w,h,THREE.RGBAFormat);t.unpackAlignment=1;t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;return{d,w,h,green:t,wet}}
 /* ---------- the way from one district to the next ---------- */
-const inside=(o,x,z)=>Math.min(x-o[0]-CORE[0],o[0]+CORE[1]-x,z-o[1]-CORE[2],o[1]+CORE[3]-z);
+const inside=(o,x,z)=>Math.min(x-o[0]-CORE0[0],o[0]+CORE0[1]-x,z-o[1]-CORE0[2],o[1]+CORE0[3]-z);
 // the district that shows a place best: whichever has it furthest from an edge
 export function best(x,z,not){let b=[-2,null];for(const k in INDEX){if(k===not)continue;const q=inside(INDEX[k].o,x,z),s=INDEX[k].s,m=q+(s?60:0);if(q>(s?4:-1.5)&&m>b[0])b=[m,k]}return b[1]}
+// whose file a block of streets is made from (?ahead; the box in the city's metres): the district round its middle, one of the four with a file of its own before the others, as long as the block
+// lies wholly on the ground of that file
+export function fileFor(x0,x1,z0,z1){let b=0,m=-1e9;const x=(x0+x1)/2,z=(z0+z1)/2;for(const k in INDEX){const o=INDEX[k].o;if(x0<o[0]+CORE0[0]-180||x1>o[0]+CORE0[1]+180||z0<o[1]+CORE0[2]-180||z1>o[1]+CORE0[3]+180)continue;const q=Math.min(x-o[0]-CORE0[0],o[0]+CORE0[1]-x,z-o[1]-CORE0[2],o[1]+CORE0[3]-z),s=INDEX[k].s&&q>4?q+600:q;if(s>m){m=s;b=k}}return b||null}
 export function go(k,x,z,yaw,extra={}){try{sessionStorage.setItem('gb-at',JSON.stringify({k,x:x-INDEX[k].o[0],z:z-INDEX[k].o[1],yaw,...extra}))}catch{}const u=new URL(location.href);u.searchParams.set('d',k);if(window.LD)LD.leaving=1;location.replace(u)}
