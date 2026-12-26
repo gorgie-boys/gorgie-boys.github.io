@@ -40,4 +40,6 @@ let fx=0,fz=0,fr=0,at=0,on=0;export function follow(){const t=performance.now();
   later((function*(){pitch();reflow();yield 1;restreets(W.map);yield 1;reline(W.map);yield 1;roam.lanes=yield*regraph();yield 1;roam.took=Math.round(performance.now()-t)})()).catch(e=>{roam.fail=String(e&&e.stack||e);console.error(e)}).then(()=>on=0)}
 export const settled=()=>!on&&Math.hypot(PL.x-fx,PL.z-fz)<120;
 // which district you are in now: the one that has you furthest from its edge, but only once you are a few metres inside it
-export function district(){const x=PL.x+T.o[0],z=PL.z+T.o[1],k=best(x,z);if(!k||k===T.k)return null;const o=INDEX[k].o;return Math.min(x-o[0]+425,o[0]+485-x,z-o[1]+335,o[1]+335-z)>(INDEX[k].s?10:6)?k:null}
+// (districts overlap round the four with a file of their own. You stay in the one you are in as long as its ground lasts, as ever, or whoever had a job for you there would be gone at the far end
+// of his own street; only one of those four is entered sooner)
+export function district(){const x=PL.x+T.o[0],z=PL.z+T.o[1],k=best(x,z);if(!k||k===T.k)return null;const q=n=>{const o=INDEX[n].o;return Math.min(x-o[0]+425,o[0]+485-x,z-o[1]+335,o[1]+335-z)};if(q(T.k)>0&&!(INDEX[k].s&&!INDEX[T.k].s))return null;return q(k)>(INDEX[k].s?10:6)?k:null}
