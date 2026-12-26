@@ -662,6 +662,7 @@ function owed() {
   for (let i = up.length - 1; i >= 0; i--) if (up[i].p && (up[i].p.team !== 'hearts' || !P.patches.includes(up[i].p))) up.splice(i, 1);
   for (let i = todo.length - 1; i >= 0; i--) if (todo[i].h && !l.includes(todo[i].h)) todo.splice(i, 1);
   for (const h of l) if (!shown.has(h) && !todo.some(g => g.h === h)) {
+    if (AHEAD && !P.patches.some(q => q.art === h.g)) continue;            // claims.js puts the sheet up first, when the street it is in has come
     if (byId(h.g.kd)) { todo.push({kd: h.g.kd, v: h.g.v, sd: h.g.sd, c: h.g.c, o: h.g.o, size: h.g.z, hd: h.g.hd, k: h.k || '0_0', x: h.x, z: h.z, y: h.y, nx: h.nx, nz: h.nz, h}); continue; }
     const w = wallOf(h); if (w) { const p = P.wholeHeart({s: w.s, u: w.u, y: h.y}, h.sz || 1.3, undefined, h.e); p.settle(); shown.set(h, p); }      // its module did not come: a plain one, rather than a bare wall
   }
