@@ -39,7 +39,7 @@ export function order(g,H){if(!g.index||g.index.count<900||g.groups.length||g.dr
 // how much of each quarter is in sight from x,y,z
 const vis=(R,x,y,z,far)=>{for(let i=R.length-1;i>=0;i--){const r=R[i];if(r.top){if(y>r.hy+far)return r.n;continue}const p=r.p;for(let k=0;k<p.length;k+=4)if(p[k]*x+p[k+1]*y+p[k+2]*z>p[k+3]-EPS)return r.n}return 0},A4=[0,0,0,0];
 // the run to draw: [start, count]
-export function run(o,x,y,z,out){const far=.05*Math.max(0,Math.hypot(x-o.cx,z-o.cz)-45),N=o.N,V=A4;if(PACKED)for(let c=0;c<4;c++)V[c]=seen(o.R.V,o.R.S[c],x,y,z,far);else for(let c=0;c<4;c++)V[c]=vis(o.R[c],x,y,z,far);
+export function run(o,x,y,z,out){const far=.05*Math.max(0,Math.hypot(x-o.cx,z-o.cz)-45),N=o.N,V=A4;/* (a block that was built beside the game is packed on every machine) */if(o.R.V)for(let c=0;c<4;c++)V[c]=seen(o.R.V,o.R.S[c],x,y,z,far);else for(let c=0;c<4;c++)V[c]=vis(o.R[c],x,y,z,far);
   // first writing: 3 back, 0 back, flat ones, 1 on, 2 on. Second: 1 back, 2 back, flat ones, 3 on, 0 on
   const s=V[3]?N[3]-V[3]:N[3]+N[0]-V[0],j=N[3]+N[0]+o.hz,e=V[2]?j+N[1]+V[2]:j+V[1],s2=V[1]?N[1]-V[1]:N[1]+N[2]-V[2],j2=N[1]+N[2]+o.hz,e2=V[0]?j2+N[3]+V[0]:j2+V[3];
   if(e-s<=e2-s2){out.start=s;out.count=e-s}else{out.start=o.n+s2;out.count=e2-s2}return out}
