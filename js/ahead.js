@@ -23,6 +23,7 @@ import {letgo,sentOff} from './bricks.js';
 import {CX,CZ} from './strip.js';
 import {INDEX,T,fileFor,off} from './tile.js';
 import * as KK from './stgiles.js';
+import * as TP from './trip.js';
 import {under9,noUnder} from './bridge.js';
 import {cook} from './recipe.js';
 import {hang} from './tram.js';
@@ -34,14 +35,15 @@ const NAMES=new Map(),named=q=>{let k=NAMES.get(q.id);if(k===undefined)NAMES.set
 // where the next few seconds lead
 const goal=()=>{const v=BK.on?Math.max(0,BK.v||0):Math.hypot(PL.vx||0,PL.vz||0),y=BK.on?BK.yaw:PL.yaw;return[PL.x-Math.sin(y)*Math.min(60,v*5),PL.z-Math.cos(y)*Math.min(60,v*5)]};
 // the nearest block that is not here yet
-function next(){let best=null,d0=REACH;const[gx,gz]=goal(),A=Math.floor((PL.x-CX[0])/DX),B=Math.floor((PL.z-CZ[0])/DZ);for(let a=A-1;a<=A+1;a++)for(let b=B-1;b<=B+1;b++){
-    for(let i=0;i<4;i++)for(let j=0;j<3;j++){const id=a+'_'+b+':'+i+'_'+j;if(here.has(id)||!a&&!b&&home.sq.has(id)||bad.get(id)>performance.now())continue;const q={x0:CX[i]+a*DX,x1:CX[i+1]+a*DX,z0:CZ[j]+b*DZ,z1:CZ[j+1]+b*DZ},d=Math.min(away(PL.x,PL.z,q),away(gx,gz,q)+20);if(d<d0){q.id=id;const k=named(q);if(!k||ONLY&&k!==ONLY)continue;const dx=INDEX[k].o[0]-T.o[0],dz=INDEX[k].o[1]-T.o[1];d0=d;best={...q,k,a,b,i,j,box:[q.x0-dx,q.x1-dx,q.z0-dz,q.z1-dz],dx,dz}}}}return best}
+function next(){const F=TP.focus();if(F){const b=nearest(F.x,F.z,F.x,F.z,TP.NEAR);if(!b)TP.ready([...bad].some(([id,t])=>t>performance.now()&&square(F.x,F.z).id===id));return b}return nearest(PL.x,PL.z,...goal(),REACH)}
+function nearest(px,pz,gx,gz,d0){let best=null;const A=Math.floor((px-CX[0])/DX),B=Math.floor((pz-CZ[0])/DZ);for(let a=A-1;a<=A+1;a++)for(let b=B-1;b<=B+1;b++){
+    for(let i=0;i<4;i++)for(let j=0;j<3;j++){const id=a+'_'+b+':'+i+'_'+j;if(here.has(id)||!a&&!b&&home.sq.has(id)||bad.get(id)>performance.now())continue;const q={x0:CX[i]+a*DX,x1:CX[i+1]+a*DX,z0:CZ[j]+b*DZ,z1:CZ[j+1]+b*DZ},d=Math.min(away(px,pz,q),away(gx,gz,q)+20);if(d<d0){q.id=id;const k=named(q);if(!k||ONLY&&k!==ONLY)continue;const dx=INDEX[k].o[0]-T.o[0],dz=INDEX[k].o[1]-T.o[1];d0=d;best={...q,k,a,b,i,j,box:[q.x0-dx,q.x1-dx,q.z0-dz,q.z1-dz],dx,dz}}}}return best}
 // may one go there? Where a block stands, and on the rim of the page's own district, up to a few metres from its end
 export const firm=(x,z)=>{const k=square(x,z).id,h=home.b;return plots.has(k)||home.on&&home.sq.has(k)&&!!h&&x>h[0]+9&&x<h[1]-9&&z>h[2]+9&&z<h[3]-9};
-export function start(G){window.AHEAD=log;HB=home.b.slice();log.G=G;roam.home=home.k=T.k;roamBegin();X.roam=firm;import('./meter.js').then(m=>m.start(log));{const g=new THREE.BoxGeometry(),i=new THREE.InstancedMesh(g,plain,1);load(G.r,[new THREE.Mesh(g,plain),i]);i.dispose();g.dispose()}busy=1;ownSheets(G).catch(e=>console.error(e)).then(()=>busy=0);
-  setInterval(()=>{sheets9();if(!W.room&&!X.leaving){const k=district();if(k){log.into=[...(log.into||[]),k];G.into(k)}follow();kirkUp()}if(busy||W.room)return;const f=e=>{console.error(e);log.fail=String(e&&e.stack||e).slice(0,600)},far=[...here.values()].filter(q=>q.S&&away(PL.x,PL.z,q)>KEEP).sort((p,q)=>away(PL.x,PL.z,q)-away(PL.x,PL.z,p))[0];
+export function start(G){window.AHEAD=log;HB=home.b.slice();log.G=G;roam.home=home.k=T.k;roamBegin();X.roam=firm;X.trip=(t,C,old)=>TP.trip(t,G,C,old);import('./meter.js').then(m=>m.start(log));{const g=new THREE.BoxGeometry(),i=new THREE.InstancedMesh(g,plain,1);load(G.r,[new THREE.Mesh(g,plain),i]);i.dispose();g.dispose()}busy=1;ownSheets(G).catch(e=>console.error(e)).then(()=>busy=0);
+  setInterval(()=>{sheets9();if(!W.room&&!X.leaving){const k=district();if(k){log.into=[...(log.into||[]),k];G.into(k)}follow();kirkUp()}if(busy||W.room)return;const f=e=>{console.error(e);log.fail=String(e&&e.stack||e).slice(0,600)},F=TP.focus(),off9=q=>Math.min(away(PL.x,PL.z,q)*(F?1.35:1),F?away(F.x,F.z,q):1e9),far=[...here.values()].filter(q=>q.S&&off9(q)>KEEP).sort((p,q)=>off9(q)-off9(p))[0];
     if(far){busy=1;slowly(drop(G,far)).catch(f).then(()=>busy=0);return}
-    if(home.on){const q=RING.filter(q=>home.sq.has(q.id)&&away(PL.x,PL.z,q)>KEEP).sort((p,q)=>away(PL.x,PL.z,q)-away(PL.x,PL.z,p))[0];if(q||!home.sq.size){busy=1;slowly(q?dropOwn(G,q):leaveHome(G)).catch(f).then(()=>busy=0);return}}
+    if(home.on){const q=RING.filter(q=>home.sq.has(q.id)&&off9(q)>KEEP).sort((p,q)=>off9(q)-off9(p))[0];if(q||!home.sq.size){busy=1;slowly(q?dropOwn(G,q):leaveHome(G)).catch(f).then(()=>busy=0);return}}
     const n=came<MOST&&next();if(!n){const p=W.city.around&&W.city.around(PL.x,PL.z);if(p){busy=1;p.then(l=>{for(const m of l)still(m)}).catch(f).then(()=>busy=0)}return}
     here.set(n.id,n);came++;busy=1;bring(G,n).catch(e=>{f(e);log.blocks.at(-1).fail=log.fail;here.delete(n.id);bad.set(n.id,performance.now()+15000)}).then(()=>busy=0)},250)}
 
