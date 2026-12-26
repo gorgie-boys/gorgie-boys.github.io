@@ -3,7 +3,7 @@
 // Nothing here runs in a story district (the keys of PLACES in lines.js): those are claims.js's own and are left exactly as they were.
 import {ticks,dead} from './plug.js';
 import {PL,X} from './state.js';
-import {T as TILE,INDEX} from './tile.js';
+import {T as TILE,INDEX,off as from9} from './tile.js';
 import {H} from './world.js';
 import * as P from './paint.js';
 import * as CL from './claims.js';
@@ -29,8 +29,8 @@ const jobs=t=>{const J=X.job;return!!(J&&Array.isArray(J.tags)&&J.tags.some(o=>o
 function fail(e){off=1;todo.length=0;dead.push('turf: '+(e&&e.message||e));console.warn('turf left out',e)}
 
 /* ---------- remember ---------- */
-// the tag's place in whole metres, two numbers a tag: SV.best.tg[district]=[x,z,x,z,…]
-function note(k,t){seen.add(t);const b=best(),g=b.tg||(b.tg={}),l=g[k]||(g[k]=[]),x=Math.round(t.px),z=Math.round(t.pz);
+// the tag's place in whole metres of its own district (?ahead: from9), two numbers a tag: SV.best.tg[district]=[x,z,x,z,…]
+function note(k,t){seen.add(t);const b=best(),g=b.tg||(b.tg={}),l=g[k]||(g[k]=[]),f=from9(k),x=Math.round(t.px-f[0]),z=Math.round(t.pz-f[1]);
   for(let i=0;i<l.length;i+=2)if(Math.abs(l[i]-x)<=1&&Math.abs(l[i+1]-z)<=1)return 0;
   l.push(x,z);if(l.length>MOST*2)l.splice(0,l.length-MOST*2);return 1}
 // a heart has just been taken by finish() in claims.js. p is the sheet its last dab went on: the tag's own, or one beside it when the heart ran off the edge
@@ -40,8 +40,8 @@ function covered(p){const T=TILE;if(off||!T||!p||story(T.k))return;const k=T.k;l
   if(n)save();
   if(X.over&&!isWon(k)&&due<0)due=2.9}                                            // after the street's own banner, as whole() in claims.js does it
 // they have painted over one of yours: it is a tag again next time
-function lost(p){const T=TILE;if(off||!T||!p||story(T.k))return;const l=places(T.k);if(!l)return;let n=0;
-  for(let i=l.length-2;i>=0;i-=2)if(Math.abs(l[i]-p.px)<=NEAR+.5&&Math.abs(l[i+1]-p.pz)<=NEAR+.5){l.splice(i,2);n++}
+function lost(p){const T=TILE;if(off||!T||!p||story(T.k))return;const l=places(T.k);if(!l)return;const f=from9(T.k),x=p.px-f[0],z=p.pz-f[1];let n=0;
+  for(let i=l.length-2;i>=0;i-=2)if(Math.abs(l[i]-x)<=NEAR+.5&&Math.abs(l[i+1]-z)<=NEAR+.5){l.splice(i,2);n++}
   if(n){if(!l.length)delete SV.best.tg[T.k];save()}}
 // the two listeners, each once, each calling whoever was there before and handing back its answer. A slip in here must never stop the painting
 function done1(p,q,st){let r;if(typeof done0==='function')r=done0.apply(this,arguments);try{covered(p)}catch(e){fail(e)}return r}
@@ -52,10 +52,10 @@ function handed(){if(!X.test)return;try{const s=sessionStorage.getItem('gb-turf-
 
 /* ---------- put back ---------- */
 // a heart of yours that claims.js keeps and repaints itself is already on this tag
-const mine=p=>Array.isArray(SV.hearts)&&SV.hearts.some(h=>(h.k||'0_0')===cur&&Math.abs(h.x-p.px)<1.4&&Math.abs(h.z-p.pz)<1.4&&Math.abs(h.y-p.y)<1.3);
+const mine=p=>{const f=from9(cur);return Array.isArray(SV.hearts)&&SV.hearts.some(h=>(h.k||'0_0')===cur&&Math.abs(h.x+f[0]-p.px)<1.4&&Math.abs(h.z+f[1]-p.pz)<1.4&&Math.abs(h.y-p.y)<1.3)};
 const far=(a,b)=>Math.hypot(b.p.px-PL.x,b.p.pz-PL.z)-Math.hypot(a.p.px-PL.x,a.p.pz-PL.z);      // nearest last: they are taken from the end
-function scan(){const l=places(cur);if(!l||!l.length)return;const n0=todo.length;
-  for(const p of P.patches){if(!p.tag||seen.has(p))continue;let hit=0;for(let i=0;i<l.length;i+=2)if(Math.abs(l[i]-p.px)<=NEAR&&Math.abs(l[i+1]-p.pz)<=NEAR){hit=1;break}if(!hit)continue;
+function scan(){const l=places(cur);if(!l||!l.length)return;const n0=todo.length,f=from9(cur);
+  for(const p of P.patches){if(!p.tag||seen.has(p))continue;let hit=0;for(let i=0;i<l.length;i+=2)if(Math.abs(l[i]+f[0]-p.px)<=NEAR&&Math.abs(l[i+1]+f[1]-p.pz)<=NEAR){hit=1;break}if(!hit)continue;
     seen.add(p);if(p.team==='hearts'||mine(p)||jobs(p))continue;
     const o=spot(p);todo.push({p,h:o.h,z:o.z,t:0,q:null,l:[p],n:0,f:0})}
   if(todo.length>n0&&todo.length>1)todo.sort(far)}
@@ -83,6 +83,7 @@ ticks.push(function turf(dt){if(off)return;
   if(!hooked){handed();hook()}
   if(T.k!==cur){cur=T.k;arrive()}                                                 // a new district, with a page load or without one
   if(story(cur))return;
+  if(look<=0&&window.AHEAD)scan();                                                // (streets come as you ride: a tag in one of them may turn up at any time)
   if(look>0){look-=.25;scan();if(todo.length&&hidden())paint(0)}                  // behind the loading poster the lot goes on at once, where nobody waits on a frame
   else if(due<0&&X.over&&!isWon(cur)&&CL.count()>=X.win)due=.5;                   // won before tonight, or the page was shut before the banner
   if(due>=0&&(due-=.25)<0){due=-1;crown()}});
