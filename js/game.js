@@ -48,6 +48,7 @@ function home(){if(TILE.k==='0_0')return[-93.1+off()[0],148+off()[1],.345];const
 function arrive(){const a=TILE.at||(!X.test&&SV.at&&SV.at.k===TILE.k?SV.at:null);let x,z,yaw;if(a){[x,z]=[cl(a.x,CORE[0]+6,CORE[1]-6),cl(a.z,CORE[2]+6,CORE[3]-6)];yaw=a.yaw||0;if(a.stop)[x,z,yaw]=TR.spot(x,z,open);if(cell(x,z)===2||!a.bike&&cell(x,z)!==0)[x,z]=open(x,z);PL.tp=a.tp||0;PL.hp=a.hp||100;PL.heat=a.heat||0}else[x,z,yaw]=home();PL.x=x;PL.z=z;PL.yaw=yaw;BK.x=x+1.4;BK.z=z+.6;BK.yaw=yaw;if(cell(BK.x,BK.z)===2){BK.x=x;BK.z=z}if(a&&a.bike){BK.x=x;BK.z=z;BK.on=true}}
 /* ---------- over the edge of a district you are in the next one ---------- */
 // (?ahead: the streets go on. Only where the next block is not here yet do you stop, and if it does not come within a few seconds the old way is taken)
+A.hook.far=h=>{gone=1;const q=X.again;leave(TILE.k,h[0]+TILE.o[0],h[1]+TILE.o[1],h[2]||0,{bike:0,...(q&&q.j?{meet:q.j.id}:{})})};
 let okx=0,okz=0,held=0,heldAt=-9;
 A.hook.edge=(p,yaw)=>{if(gone)return;if(X.roam){const out=p.x<CORE[0]||p.x>CORE[1]||p.z<CORE[2]||p.z>CORE[3];if(!out||X.roam(p.x,p.z)){okx=p.x;okz=p.z;held=0;return}
     {if(X.t-heldAt>.5)held=0;{const d=X.t-heldAt<.5?X.t-heldAt:0;held+=d;X.waited=(X.waited||0)+d}heldAt=X.t;if(held<7||X.job){p.x=okx;p.z=okz;if(BK.on)BK.v=0;if(held>.4&&warned<X.t){warned=X.t+6;HUD.toast('Haud on. The next street\u2019s coming.')}return}}}
