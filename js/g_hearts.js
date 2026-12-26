@@ -112,7 +112,7 @@ ticks.push(function cardPictures(dt) {
   nap9 = 2;                                        // all there: look again in a while, for a new tin of paint or a new colour
 });
 
-const kind = (o, L) => register({w: 1.8, h: 1.7, sizes: [1, .84, .7], heat: 8, pay: 5, claim: 1, where: 'wall', has, looks: L, shot: (i, make) => shot(L, i, make), plan: plan(L), paint, whole, ...o,
+const kind = (o, L) => register({w: 1.8, h: 1.7, sizes: [1, .84, .7], grand: 1.3, heat: 8, pay: 5, claim: 1, where: 'wall', has, looks: L, shot: (i, make) => shot(L, i, make), plan: plan(L), paint, whole, ...o,
   lock: () => L.some(l => !l.lock()) ? '' : L[0].lock()});
 kind({
   id: 'hearts', name: 'Fancy heart', words: 'Takes the street, as any heart does', T: 5.5, cost: 34,

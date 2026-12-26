@@ -77,6 +77,8 @@ const yours = () => [...(Array.isArray(SV.hearts) ? SV.hearts : []), ...(SV.best
 const sized = (nx, z) => { nx.z = z; nx.plan = nx.all[z] ||= makePlan(nx.kind, nx.v, nx.seed, null, null, 1, z, nx.has); return nx; };
 function place9(nx, h) {
   const k = nx.kind, g = ground(h); let poor = null;
+  // two of three go up larger where there is nothing but wall, a gable end say, and only just where you are aiming
+  if (k.grand && nx.seed % 3) { sized(nx, k.grand); const ft = room(h, nx.plan.w, nx.plan.h, 'blank', g); if (ft && !ft.poor && Math.abs(ft.u - h.u) < .9) return ft; }
   for (const z of k.sizes || [1]) {
     sized(nx, z); const ft = room(h, nx.plan.w, nx.plan.h, k.where, g);
     if (ft && !ft.poor) return ft;                 // better a size smaller than behind a rain pipe
@@ -361,7 +363,7 @@ function claim(J) {
   for (const q of J.sheets) if (q !== p && q.team && q.team !== 'hearts' && Math.abs(q.u - u) < w / 2 - .2 && Math.abs(q.y - y) < h / 2) { q.team = 'hearts'; cover = 1; }
   const i = open.indexOf(J); if (i >= 0) open.splice(i, 1);
   const l = k.looks[J.v % 100], g = {kd: k.id, v: J.v, sd: J.seed, c: J.c || 'maroon', o: J.has || undefined, z: J.z === 1 ? undefined : J.z, hd: J.hand ? J.hand.notes() : undefined};
-  finish(p, true, {...stand(J.h, w, h), g, pay: l.pay, said: l.said, cover, again: count[k.id + J.v % 100] | 0}, J.hand ? {m: J.hand.score()} : undefined);
+  finish(p, true, {...stand(J.h, w, h), g, pay: l.pay + (J.z > 1 ? 2 : 0), said: l.said, cover, again: count[k.id + J.v % 100] | 0}, J.hand ? {m: J.hand.score()} : undefined);
   const e = yours().find(q => q.g === g); if (e) shown.set(e, p);
   up.push({s, u, y, w, h, p}); count[k.id + J.v % 100] = (count[k.id + J.v % 100] | 0) + 1; next = null;
 }
