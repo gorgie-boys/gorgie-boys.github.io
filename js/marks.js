@@ -21,6 +21,9 @@ function side(p){const n=p.length/2,N=[];for(let i=0;i<n;i++){let ax=0,az=0,l0=0
 function ribbon(p,N,o,w,c,m='line'){for(let i=0;i<p.length/2-1;i++){const a=i*2,b=a+2,q=(k,f)=>P3(p[k]+N[k]*f,p[k+1]+N[k+1]*f);mb(m,p[a],p[a+1]).quad(q(a,o-w/2),q(b,o-w/2),q(b,o+w/2),q(a,o+w/2),[0,1,0],UV,c)}}
 function lens(p){const L=[0];for(let i=2;i<p.length;i+=2)L.push(L[L.length-1]+Math.hypot(p[i]-p[i-2],p[i+1]-p[i-1]));return L}
 function cutout(p,L,a,b){const o=[],at=s=>{let i=0;while(i<L.length-2&&L[i+1]<s)i++;const f=(s-L[i])/(L[i+1]-L[i]||1);return[p[i*2]+(p[i*2+2]-p[i*2])*f,p[i*2+1]+(p[i*2+3]-p[i*2+1])*f]};o.push(...at(a));for(let i=0;i<L.length;i++)if(L[i]>a+.02&&L[i]<b-.02)o.push(p[i*2],p[i*2+1]);o.push(...at(b));return o}
+// the kerb under a painted line has nicks of a few centimetres, and the line showed every one of them as a zigzag: corners that lie within 6 cm of the straight go. Half the paint, too
+function calm(p,t=.06){const n=p.length/2;if(n<3)return p;const keep=new Uint8Array(n),S=[[0,n-1]];keep[0]=keep[n-1]=1;while(S.length){const[a,b]=S.pop(),ax=p[a*2],az=p[a*2+1],dx=p[b*2]-ax,dz=p[b*2+1]-az,q=dx*dx+dz*dz;let m=t,k=-1;for(let i=a+1;i<b;i++){const x=p[i*2]-ax,z=p[i*2+1]-az,u=q>1e-9?Math.max(0,Math.min(1,(x*dx+z*dz)/q)):0,d=Math.hypot(x-dx*u,z-dz*u);if(d>m){m=d;k=i}}if(k>0){keep[k]=1;S.push([a,k],[k,b])}}
+  const o=[];for(let i=0;i<n;i++)if(keep[i])o.push(p[i*2],p[i*2+1]);return o}
 const line2=(a,b,w,c,o=0)=>{const p=[...a,...b];ribbon(p,side(p),o,w,c)};
 // the same path a little to one side, cut wherever the ground bends so that nothing dips under the tar
 let GS=12,G0=0,G1=0;
@@ -50,16 +53,16 @@ function arrow(f,x,z,ux,uz){const rx=-uz,rz=ux,m=mb('line',x,z),q=(a,b)=>P3(x+rx
 export function paint(map){const K=map.mk,S=map.st;if(!K)return;words=null;GS=map.hs;G0=map.b[0];G1=map.b[2];const thin=(x,z)=>/^(old|new)$/.test(zoneAt(x,z,TILE.name)),shut=(x,z)=>close()&&inCastle(x,z)>0;
   if(S){
     // kerb lines: a quarter of a metre out from the kerb, thin and pale in the conservation areas, red along the Greenways. The road lies to the right of each run.
-    for(const[f,p]of S.e){if(shut(p[0],p[1]))continue;const red=f&1,t=!red&&thin(p[0],p[1]),w=t?.05:.075,c=red?RED:t?PRIM:YEL,a=.25+w/2,b=a+w*2,L=lens(p),T=L[L.length-1];run(p,-a,w,c);run(p,-b,w,c);
+    for(const[f,p0]of S.e){if(shut(p0[0],p0[1]))continue;const p=calm(p0);const red=f&1,t=!red&&thin(p[0],p[1]),w=t?.05:.075,c=red?RED:t?PRIM:YEL,a=.25+w/2,b=a+w*2,L=lens(p),T=L[L.length-1];run(p,-a,w,c);run(p,-b,w,c);
       // a short bar closes each end
       const N=side(p);for(const[k,i]of[[4,0],[8,p.length-2]])if(f&k){const e=o=>[p[i]+N[i]*o,p[i+1]+N[i+1]*o];line2(e(-.25),e(-(b+w/2)),w,c)}
       // two ticks on the kerb every three metres: no loading either
       if(f&2)for(let s=1.6;s<T-1;s+=3)for(const d of[0,.13]){const q=cutout(p,L,s+d,s+d+.05),n=side(q);if(dropAt(q[0],q[1])>.03)continue;const e=(k,o,Y)=>[q[k]+n[k]*o,H(q[k]+n[k]*o,q[k+1]+n[k+1]*o)+Y,q[k+1]+n[k+1]*o],m=mb('line',q[0],q[1]);m.quad(e(0,-.006,-.11),e(2,-.006,-.11),e(2,-.006,.019),e(0,-.006,.019),[-n[0],0,-n[1]],UV,c);m.quad(e(0,-.006,.019),e(2,-.006,.019),e(2,.15,.019),e(0,.15,.019),[0,1,0],UV,c)}}
     // bus stops: a wide line at the kerb, a broken box, and the words the way the driver reads them
-    for(const[w,p]of S.b){if(shut(p[0],p[1]))continue;const W2=w/100,L=lens(p),T=L[L.length-1],n=p.length-2;run(p,-.27,.2,YEL);if(zoneAt(p[0],p[1],TILE.name)==='old')continue;broken(p,1,1,-W2,.1,YEL,T%2/2);const N=side(p);for(const i of[0,n]){const e=o=>[p[i]+N[i]*o,p[i+1]+N[i+1]*o];broken([...e(-.5),...e(-W2)],.5,.42,0,.1,YEL)}
+    for(const[w,p0]of S.b){if(shut(p0[0],p0[1]))continue;const p=calm(p0);const W2=w/100,L=lens(p),T=L[L.length-1],n=p.length-2;run(p,-.27,.2,YEL);if(zoneAt(p[0],p[1],TILE.name)==='old')continue;broken(p,1,1,-W2,.1,YEL,T%2/2);const N=side(p);for(const i of[0,n]){const e=o=>[p[i]+N[i]*o,p[i+1]+N[i+1]*o];broken([...e(-.5),...e(-W2)],.5,.42,0,.1,YEL)}
       const q=cutout(p,L,T*.5-1,T*.5+1),l=Math.hypot(q[2]-q[0],q[3]-q[1])||1,k=q.length-2,ux=(q[k]-q[0]),uz=(q[k+1]-q[1]),h=Math.hypot(ux,uz)||1,o=(W2+.45)/2;word('stop',(q[0]+q[k])/2-uz/h*o,(q[1]+q[k+1])/2+ux/h*o,ux/h,uz/h,W2-.75,1.7,YEL)}
     // zigzags: straight two-metre strokes, leaning one way and then the other
-    for(const[o,p]of S.z){if(shut(p[0],p[1]))continue;const q=aside(p,-o/100),L=lens(q),T=L[L.length-1],N=side(q);for(let s=0,i=0;s<T-1.4;s+=2.15,i++){const r=cutout(q,L,s,Math.min(T,s+2)),n=side(r),d=i%2?.15:-.15,e=r.length-2;const v=bends([r[0]+n[0]*d,r[1]+n[1]*d,r[e]-n[e]*d,r[e+1]-n[e+1]*d]);ribbon(v,side(v),0,.15,WHITE)}}
+    for(const[o,p0]of S.z){if(shut(p0[0],p0[1]))continue;const p=calm(p0);const q=aside(p,-o/100),L=lens(q),T=L[L.length-1],N=side(q);for(let s=0,i=0;s<T-1.4;s+=2.15,i++){const r=cutout(q,L,s,Math.min(T,s+2)),n=side(r),d=i%2?.15:-.15,e=r.length-2;const v=bends([r[0]+n[0]*d,r[1]+n[1]*d,r[e]-n[e]*d,r[e+1]-n[e+1]*d]);ribbon(v,side(v),0,.15,WHITE)}}
     for(const[f,x,z,ux,uz]of S.a)if(!shut(x,z))arrow(f,x,z,ux,uz);
     // yellow boxes
     for(const[a,b,c,d,o]of S.y)if(!shut(a,b))run([a,b,c,d],0,o?.2:.13,YEL);
