@@ -530,3 +530,39 @@ export const MINUTES=[
     end:['Three\u2013one. The very last kick.','Naw, leave it on. Leave it. Look, they\u2019re singing. They\u2019ve lost the league and they\u2019re singing.','Right. What time\u2019s the football on Saturday?']}];
 // what he texts on the day
 export const TEXT=['Shug: Got the football on here. Sort of. Come by the shutter.','Shug: Eighty-one. Ma hands are sweating.','Shug: Eighty-two. Bring naebody. Naw, bring everybody.','Shug: Eighty-three. Remote\u2019s no working. NOT A SIGN.','Shug: Eighty-four. Jean says I\u2019ve went grey.','Shug: Eighty-five. There\u2019s a big man at the door wi\u2019 a trifle.','Shug: Eighty-six. Eck\u2019s here?? He\u2019s being nice??','Shug: Eighty-seven. I\u2019m no in.','Shug: Eighty-eight. We could just leave it there, eh.','Shug: Eighty-nine. The paper wifie\u2019s telt the street.','Shug: Last bit. Come now. Please.'];
+
+/* ---------- what is said on the way across town (js/trip.js) ---------- */
+// One of these to a ride, said in order, one every five seconds or so: a driver, or whoever sits behind you. Every one of a kind has had his turn before any comes back, and now and then nobody says a thing. New ones go anywhere
+export const RIDES={
+ cab:[
+  ['Twenty mile an hour. I got overtaken by a pram on Tuesday. The wean waved.','They\u2019re digging that up again. I think they\u2019ve lost something.','Dinnae get me started on the Sheriffhall roundabout.','[He starts on the Sheriffhall roundabout.]','[He is still on the Sheriffhall roundabout.]','Anyway. Mustn\u2019t grumble.'],
+  ['I don\u2019t follow the football, doll. I follow the snooker.','Ma husband\u2019s the football. He\u2019s been in a huff since May.','Is that paint? Keep your hands on your knees for me.','You\u2019ve a nice face. You\u2019re like ma sister\u2019s boy.','He\u2019s in the jail.'],
+  ['I\u2019m on chapter nine, so if you don\u2019t mind.','[A detective has found a glove.]','It\u2019s the gardener.','[It is not the gardener.]','I was sure it was the gardener.'],
+  ['I\u2019d a fella in the back with forty pair of socks.','I says, are you with the football? He says, I was never here.','I says, well, that\u2019s eight pound forty.','He paid me in laces.'],
+  ['It\u2019s ma first day. Is this left? Is that what we\u2019re calling left?','You\u2019ve to learn every street, ken. I\u2019ve done the As.','Does it start with an A, where you\u2019re going?','That was a red. Was that a red?','You shout when you see it, eh.'],
+  ['I went to the Fringe once. The boy was a tree for an hour.','Twelve pound.','Then he was a smaller tree.','Ma wife was in tears. I never asked.'],
+  ['Busy the day?','Aye.','[That was the conversation.]'],
+  ['See that lamp post? I proposed at that lamp post.','See that one? That\u2019s where she said naw.','See the wee bench? That\u2019s where I met her pal.','Thirty-one years, me and her pal.'],
+  ['Is that you that does the hearts?','I\u2019ve one on ma gable end. I never asked for it.','The wife\u2019s took a photo and put it on the fridge.','So I\u2019m not saying do it again. I\u2019m saying I\u2019m at ma work till six.']],
+ bus:[
+  ['Move down the bus, please.','There\u2019s plenty room upstairs.','There\u2019s nae room upstairs. Sorry. Come back down.','Whoever\u2019s dog that is, it\u2019s driving better than me.'],
+  ['I\u2019m on the bus. The BUS.','Naw, the bus.','That\u2019s us at the thing. The big thing. With the clock.','I cannae hear you, I\u2019m on the bus.','I\u2019ll get you in the hoose. I said the HOOSE.'],
+  ['She never.','She did.','In front of her mother?','Her mother was holding the trifle.','Was that our stop?'],
+  ['Mum. Mum. That man\u2019s got a can.','Mum, is he a painter?','Can I be a painter?','[His mum looks at your hands.]','You can be a dentist.'],
+  ['I used to get this bus with ma da, every second Saturday.','He\u2019d never say a word till the Haymarket.','Then he\u2019d say: we\u2019ll get beat.','And then he\u2019d buy me a pie.'],
+  ['Somebody\u2019s pressed the bell.','Naebody\u2019s getting off.','Right, who\u2019s pressing the bell?','[It was you. You leaned on it.]']],
+ tram:[
+  ['Tickets, please.','That\u2019s a library card.','That\u2019s a different library card.','Fair play. That\u2019s a lot of libraries.'],
+  ['Please hold on. The tram is about to move.','The tram has moved.','Please go on holding on.'],
+  ['Is this the train?','It\u2019s the tram.','Does it go to the airport?','It does nothing but go to the airport.','We do not want the airport.'],
+  ['It was a lot of money, this tram.','It\u2019s nice, but.','It was a LOT of money.','Goes quiet, does it no? Like a big fridge.']],
+ train:[
+  ['We are sorry to announce that this train is on time.','[Nobody knows what to do.]'],
+  ['Anything from the trolley?','There\u2019s a tea, and there\u2019s the last of the tea.','It\u2019s three pound for the cup. The tea\u2019s free.'],
+  ['Is somebody sitting there?','Is that your bag sitting there?','Has your bag got a ticket?']],
+ van:[
+  ['Mind your heid.','He\u2019s got paint on the seat.','That\u2019s ma good seat.','Is that a heart? That\u2019s quite good, that.','Don\u2019t encourage him.'],
+  ['You again.','We don\u2019t fill in the form now. We\u2019ve just had your name printed on it.','Do you want the window down? It doesn\u2019t go down.'],
+  ['Have you ever thought about watercolours?','Ma wife does watercolours.','Naebody chases her.'],
+  ['They kept your can.','You kept your shoes. That\u2019s something.','He\u2019s humming. Is he allowed to hum?','What\u2019s he humming? Aw, naw. Now I\u2019ve got it.'],
+  ['We passed four of yours on the way here.','The one on the bridge is squint.','I said squint, Kenny. I didnae say bad.']]};

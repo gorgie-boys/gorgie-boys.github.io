@@ -5,7 +5,7 @@ import {PL,X,R} from './state.js';
 import {H,W} from './world.js';
 import {BK} from './bike.js';
 import {T as TILE} from './tile.js';
-import {TALK} from './lines.js';
+import {RIDES} from './lines.js';
 import {streetAt} from './crew.js';
 import {send} from './traffic.js';
 import {square,plots,home} from './plots.js';
@@ -52,9 +52,12 @@ function ride(c){let v=c.v;if(!v.on){v=pick(c.G.traffic||[],c.kind==='bus')||sen
   c.P[0]=b.x+b.ux*f+b.uz*w;c.P[1]=c.y;c.P[2]=b.z+b.uz*f-b.ux*w;const l=Math.hypot(...h)||1;c.L[0]=c.P[0]+h[0]/l*20;c.L[1]=c.y-(c.kind==='bus'?2.4:.7);c.L[2]=c.P[2]+h[1]/l*20}
 function plate(c){const n=c.kind==='train'?c.line&&c.line.length>2?c.line[Math.min(c.line.length-1,1+((performance.now()-c.at)/6000|0))]:c.n:streetAt(PL.x,PL.z)||TILE.name;if(n===c.name||performance.now()-c.pt<1800)return;c.name=n;c.pt=performance.now();const e=el.querySelector('.pl');e.classList.add('by');setTimeout(()=>{e.className='pl in';e.textContent=n;void e.offsetWidth;e.className='pl'},e.textContent?380:0)}
 const caption=(c,s)=>{const e=el.querySelector('.to');e.innerHTML='<b></b><span></span>';e.children[0].textContent=c.kind==='van'?'':`To ${c.n.replace(/^The /,'the ')}`;e.children[1].textContent=s||''};
-// what is said on the way: the stops of the line first, then whoever is driving, or whoever does the tour
-const LINES={van:['Mind yer heid.','You kept your shoes. That\u2019s something.','They kept your can.']};
-function talk(c,s){if(s<c.said)return;c.said=s+5.2;if(!c.l){const st=(c.line||[]).slice(2,-1).map(n=>`Next stop, ${n}.`),o=LINES[c.kind]||(c.kind==='cab'?TALK.cab.slice(1):c.kind==='bus'?TALK.tour.slice(2):[`Next stop, ${c.n}.`]),k=Math.floor(R()*o.length);c.l=[...st,...o.slice(k),...o.slice(0,k)];c.i=0}caption(c,c.l[c.i++%c.l.length])}
+// what is said on the way (RIDES in lines.js): one driver or one lot of passengers to a ride, with the stops of the line called in between. On about one ride in four it is only the stops, or nothing
+const DECK={},turn=k=>{const l=RIDES[k]||[];if(!DECK[k]||!DECK[k].length)DECK[k]=l.map((_,i)=>[R(),i]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]);return l[DECK[k].pop()]||[]};
+function said(c){const st=c.kind==='bus'||c.kind==='tram'||c.kind==='train'?(c.line||[]).slice(2,-1).map(n=>`Next stop, ${n}.`):[],o=c.kind!=='van'&&R()<.25?[]:turn(c.kind),l=[];
+  // two of theirs to every stop, and nothing twice
+  let i=0,j=0;while(i<o.length||j<st.length){if(j<st.length)l.push(st[j++]);l.push(...o.slice(i,i+=2))}return l}
+function talk(c,s){if(s<c.said)return;c.said=s+5.2;if(!c.l){c.l=said(c);c.i=0;/* he gets away from the kerb first */caption(c,'');c.said=s+(c.l.length?1.6:99);return}caption(c,c.l[c.i++]||'')}
 function watch(c){if(cur!==c)return;const s=(performance.now()-c.at)/1000;if(document.hidden){c.at+=200;return}
   if(c.st===1){plate(c);talk(c,s);if(c.fe){c.fare=Math.min(4,c.fare+.02);c.fe.textContent='\u00a3'+c.fare.toFixed(2)}
     if(c.done&&s>5)return c.fail||!there(c)?end(c,1):land(c);if(s>LONG)return end(c,1)}

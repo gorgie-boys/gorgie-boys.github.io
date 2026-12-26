@@ -762,6 +762,52 @@ There is no painting on the castle, on churches or on war memorials. Try it and 
 | **Oors** | The club near died in 2013. Folk paid in every month tae keep it. Since 2021 it’s belonged tae the folk in the seats. |
 | **Fower times** | 1965. Needed no tae lose by two. Lost by two. 1986. Seven minutes left. 2026. Three. I’ve still got ma season ticket. |
 
+## On the way across town
+
+One driver to a ride, or whoever is sitting behind you. Now and then nobody says a thing.
+
+**In a cab**
+
+- Twenty mile an hour. I got overtaken by a pram on Tuesday. The wean waved. / They’re digging that up again. I think they’ve lost something. / Dinnae get me started on the Sheriffhall roundabout. / [He starts on the Sheriffhall roundabout.] / [He is still on the Sheriffhall roundabout.] / Anyway. Mustn’t grumble.
+- I don’t follow the football, doll. I follow the snooker. / Ma husband’s the football. He’s been in a huff since May. / Is that paint? Keep your hands on your knees for me. / You’ve a nice face. You’re like ma sister’s boy. / He’s in the jail.
+- I’m on chapter nine, so if you don’t mind. / [A detective has found a glove.] / It’s the gardener. / [It is not the gardener.] / I was sure it was the gardener.
+- I’d a fella in the back with forty pair of socks. / I says, are you with the football? He says, I was never here. / I says, well, that’s eight pound forty. / He paid me in laces.
+- It’s ma first day. Is this left? Is that what we’re calling left? / You’ve to learn every street, ken. I’ve done the As. / Does it start with an A, where you’re going? / That was a red. Was that a red? / You shout when you see it, eh.
+- I went to the Fringe once. The boy was a tree for an hour. / Twelve pound. / Then he was a smaller tree. / Ma wife was in tears. I never asked.
+- Busy the day? / Aye. / [That was the conversation.]
+- See that lamp post? I proposed at that lamp post. / See that one? That’s where she said naw. / See the wee bench? That’s where I met her pal. / Thirty-one years, me and her pal.
+- Is that you that does the hearts? / I’ve one on ma gable end. I never asked for it. / The wife’s took a photo and put it on the fridge. / So I’m not saying do it again. I’m saying I’m at ma work till six.
+
+**On the bus**
+
+- Move down the bus, please. / There’s plenty room upstairs. / There’s nae room upstairs. Sorry. Come back down. / Whoever’s dog that is, it’s driving better than me.
+- I’m on the bus. The BUS. / Naw, the bus. / That’s us at the thing. The big thing. With the clock. / I cannae hear you, I’m on the bus. / I’ll get you in the hoose. I said the HOOSE.
+- She never. / She did. / In front of her mother? / Her mother was holding the trifle. / Was that our stop?
+- Mum. Mum. That man’s got a can. / Mum, is he a painter? / Can I be a painter? / [His mum looks at your hands.] / You can be a dentist.
+- I used to get this bus with ma da, every second Saturday. / He’d never say a word till the Haymarket. / Then he’d say: we’ll get beat. / And then he’d buy me a pie.
+- Somebody’s pressed the bell. / Naebody’s getting off. / Right, who’s pressing the bell? / [It was you. You leaned on it.]
+
+**On the tram**
+
+- Tickets, please. / That’s a library card. / That’s a different library card. / Fair play. That’s a lot of libraries.
+- Please hold on. The tram is about to move. / The tram has moved. / Please go on holding on.
+- Is this the train? / It’s the tram. / Does it go to the airport? / It does nothing but go to the airport. / We do not want the airport.
+- It was a lot of money, this tram. / It’s nice, but. / It was a LOT of money. / Goes quiet, does it no? Like a big fridge.
+
+**On the train**
+
+- We are sorry to announce that this train is on time. / [Nobody knows what to do.]
+- Anything from the trolley? / There’s a tea, and there’s the last of the tea. / It’s three pound for the cup. The tea’s free.
+- Is somebody sitting there? / Is that your bag sitting there? / Has your bag got a ticket?
+
+**In the back of the van**
+
+- Mind your heid. / He’s got paint on the seat. / That’s ma good seat. / Is that a heart? That’s quite good, that. / Don’t encourage him.
+- You again. / We don’t fill in the form now. We’ve just had your name printed on it. / Do you want the window down? It doesn’t go down.
+- Have you ever thought about watercolours? / Ma wife does watercolours. / Naebody chases her.
+- They kept your can. / You kept your shoes. That’s something. / He’s humming. Is he allowed to hum? / What’s he humming? Aw, naw. Now I’ve got it.
+- We passed four of yours on the way here. / The one on the bridge is squint. / I said squint, Kenny. I didnae say bad.
+
 ## Voices in the street
 
 What anybody in the street says out loud was really said by somebody, somewhere in Scotland, and recorded. Nobody repeats anything for ten minutes. These are the sentences, by the moment they fit:
