@@ -38,5 +38,6 @@ export function*drop(n){const id=n?n.id:'home',mine=n?(x,z)=>x>=n.x0&&x<n.x1&&z>
 // The same with the lanes the traffic goes by
 let fx=0,fz=0,fr=0,at=0,on=0;export function follow(){const t=performance.now();const d=Math.hypot(PL.x-fx,PL.z-fz);if(on||W.room||roam.rev===0||!(X.job||X.chased?d>260:d>120||fr!==roam.rev&&t-at>9000))return;fx=PL.x;fz=PL.z;fr=roam.rev;at=t;on=1;
   later((function*(){pitch();reflow();yield 1;restreets(W.map);yield 1;reline(W.map);yield 1;roam.lanes=yield*regraph();yield 1;roam.took=Math.round(performance.now()-t)})()).catch(e=>{roam.fail=String(e&&e.stack||e);console.error(e)}).then(()=>on=0)}
+export const settled=()=>!on&&Math.hypot(PL.x-fx,PL.z-fz)<120;
 // which district you are in now: the one that has you furthest from its edge, but only once you are a few metres inside it
 export function district(){const x=PL.x+T.o[0],z=PL.z+T.o[1],k=best(x,z);if(!k||k===T.k)return null;const o=INDEX[k].o;return Math.min(x-o[0]+425,o[0]+485-x,z-o[1]+335,o[1]+335-z)>(INDEX[k].s?10:6)?k:null}
