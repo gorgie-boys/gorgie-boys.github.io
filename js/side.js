@@ -35,7 +35,7 @@ let mid9=null,part=0,pend=0,rm9=null,rv9=0,see9=0,rt9=0;
 // what was worked out from the streets that stand is worked out again when more of them have come (see9); who has something for you hangs on the place alone, or he would be another man with every block
 const spot9=()=>X.roam?TILE.k+':'+part:TILE.k;export const area=()=>X.roam?spot9()+':'+see9:TILE.k;
 function moveOn(){if(!X.roam)return;if(!rm9){rm9={rev:0};import('./roam.js').then(m=>rm9=m.roam)}const rv=rm9.rev;if(rv!==rv9&&++rt9>5){rv9=rv;rt9=0;see9++;if(!(X.side||[]).length)fresh=1}
-  mid9||={x:30,z:0,r:[415,295]};const x=PL.x,z=PL.z;if(Math.abs(x-mid9.x)<mid9.r[0]-150&&Math.abs(z-mid9.z)<mid9.r[1]-150){pend=0;return}if(++pend<11&&![[130,0],[-130,0],[0,130],[0,-130]].every(([a,b])=>X.roam(x+a,z+b)))return;
+  mid9||={x:30,z:0,r:[415,295]};const x=PL.x,z=PL.z;if(Math.abs(x-mid9.x)<mid9.r[0]-125&&Math.abs(z-mid9.z)<mid9.r[1]-125){pend=0;return}if(++pend<11&&![[130,0],[-130,0],[0,130],[0,-130]].every(([a,b])=>X.roam(x+a,z+b)))return;
   pend=0;part++;mid9={x,z,r:[250,250]};IN[0]=x-250;IN[1]=x+250;IN[2]=z-250;IN[3]=z+250;const old=(X.side||[]).filter(j=>j.xz&&hypot(j.xz[0]-x,j.xz[1]-z)>230);X.side=(X.side||[]).filter(j=>!old.includes(j));for(const j of old){const n=JB.who(j.who);if(n&&n.d>90&&PEOPLE[j.who])n.remove()}todo=null;fresh=1}
 const {hypot}=Math;
 const oops=(what,e)=>console.error('side '+what,e&&e.stack||e);
