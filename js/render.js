@@ -51,7 +51,7 @@ vec3 across(vec3 r,vec3 n,float D,float h,float q){float k=D/max(dot(r,n),.05),y
   c=mix(vec3(.052,.054,.058)*(1.+1.6*lit),c,smoothstep(-.1-fy*.5,.05+fy*.5,y));c=mix(c,vec3(.42,.47,.54),1.-exp(-k*.0024));
   return mix(c*DUSK,skyAt(r,2.5),smoothstep(-.25-fy*.5,.25+fy*.5,y-top));}
 `;
-export const U={...SU,flood:{value:new THREE.Vector4(1e6,1e6,1,1)},held:{value:1},skyT:{value:null},skyK:{value:new THREE.Vector4()},openMap:{value:null},hgt:{value:null},gb:{value:new THREE.Vector4()},time:{value:0},sootMap:{value:null},dirMap:{value:null},rooms:{value:null},goods:{value:null},macro:{value:null},crackMap:{value:null}};
+export const U={...SU,flood:{value:new THREE.Vector4(1e6,1e6,1,1)},held:{value:1},skyT:{value:null},skyK:{value:new THREE.Vector4()},openMap:{value:null},hgt:{value:null},gb:{value:new THREE.Vector4()},time:{value:0},sootMap:{value:null},dirMap:{value:null},rooms:{value:null},goods:{value:null},macro:{value:null},crackMap:{value:null},turnout:{value:0}};
 // which way a vehicle's flank faces: for what its paint and glass reflect
 export const SIDE={v:'varying vec3 vSd;',b:'vSd=vec3(0.,0.,1.);\n#ifdef USE_INSTANCING\nvSd=mat3(instanceMatrix)*vSd;\n#endif\nvSd=mat3(modelMatrix)*vSd;'};
 let csm;

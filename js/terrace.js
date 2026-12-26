@@ -3,9 +3,8 @@
 // The people are the game's own scanned bodies, photographed once: sitting and standing, a scarf on half of them (pix/crowd.webp).
 import * as THREE from 'three';
 import {W,rng} from './world.js';
-import {dress} from './render.js';
+import {dress,U} from './render.js';
 import {pic} from './pix.js';
-import {full} from './fixture.js';
 let TX=null;
 export const crowdMap=()=>TX||(TX=pic('crowd',{srgb:1,an:4,wrap:0}));
 // one person: h four dice, q where on the card, st standing, team, bk seen from behind. Returns colour and how solid
@@ -40,7 +39,7 @@ export function seatCol(K,kind,c,n,x,y){if(kind<1)return K[0];if(kind<3)return K
 /* rows: {a,b: ends [x,z] on the ground plan, left to right for somebody looking at them; y; n seats; f: [x,z] the way they face; id; team, fill, stand: shares 0..1;
    kind; ao; solid: has real seats close by; g: which piece it is drawn with; h: [x at a, x at b, y] in heart units} */
 export function terrace(scene,rows,K,club,near=32){
-  const uni={crowdT:{value:crowdMap()},gate:full,kc:{value:K.map(v=>new THREE.Vector3(...v))},club:{value:new THREE.Vector3(...club)}},mat=dress(new THREE.MeshStandardMaterial({roughness:.88,side:2}),{key:'rows3',uniforms:uni,
+  const uni={crowdT:{value:crowdMap()},gate:U.turnout,kc:{value:K.map(v=>new THREE.Vector3(...v))},club:{value:new THREE.Vector3(...club)}},mat=dress(new THREE.MeshStandardMaterial({roughness:.88,side:2}),{key:'rows3',uniforms:uni,
    vpars:'attribute vec4 sa,sb;attribute vec3 sc;attribute float so;varying vec4 vS,vT;varying vec3 vH;varying float vO;',vbegin:'vS=sa;vT=sb;vH=sc;vO=so;',fpars:'varying vec4 vS,vT;varying vec3 vH;varying float vO;uniform float gate;uniform vec3 kc[8];'+FOLK+PAT,
    color:`{vec2 toC=cameraPosition.xz-vWp.xz;float dc=length(vWp-cameraPosition),row=floor(vS.z+.5),n=floor(vS.w+.5),kind=floor(vT.z+.5),fill=fract(vT.y)*gate,solid=step(1.,vT.y),stand=vT.w,bk=step(dot(vWn.xz,toC),0.),here=solid*step(dc,NEAR);vec2 s=vS.xy;float c0=floor(s.x),fx=s.x-c0,wx=fwidth(s.x);vec2 gx=vec2(dFdx(s.x)*.0625,dFdx(s.y)*.125),gy=vec2(dFdy(s.x)*.0625,dFdy(s.y)*.125);float lod=max(0.,.5*log2(max(dot(gx,gx),dot(gy,gy))*1048576.));vec4 pc=vec4(0.);
      if(here<.5&&gate>0.)for(int i=0;i<2;i++){float c=i==0?c0:c0+(fx<.5?-1.:1.);if(c<0.||c>=n||(i==1&&dc>80.))continue;vec4 h=dice(c,row);if(h.x>fill)continue;if(kind>6.5){vec2 hq=vec2(mix(vH.x,vH.y,(c+.5)/n)/1.08,(vH.z+.16)/1.16);float f=dot(hq,hq)-1.;if(f*f*f-hq.x*hq.x*hq.y*hq.y*hq.y<0.&&h.x>fill*.07)continue;}

@@ -187,7 +187,7 @@ export function buildBowl(scene){if(!BOWL.on)return;W.bowlAt=(x,z)=>{const r=rel
     // the name in silver on the north lip, where the cameras see it
     {const q=B.find(q=>q.sec==='N'&&q.j===3),a=B.find(q=>q.sec==='N'&&q.j===4),L=at(q,.1,q.A.rf-.05),Z=at(a,.9,q.A.rf-.05);pic('sign',q.k,[w3(L,26.95),w3(Z,26.95),w3(Z,28.7),w3(L,28.7)],In(q),'names')}
     BOWL.tris=terrace(scene,rows,[[.014,.026,.066],[.135,.205,.325],[.085,.125,.205],[.35,.15,.27],[.017,.075,.046],[.58,.58,.56],[0,0,0],[0,0,0]],[.012,.032,.105],30)}
-  if(full)gates(scene,B.filter(q=>q.way).map(q=>{const h=WAY/wd(q,q.bw+.35);return{a:at(q,.5-h,q.bw+.35),b:at(q,.5+h,q.bw+.35),h:4.1,y:g}}),[.014,.026,.075]);
+  if(full)gates('murrayfield',B.filter(q=>q.way).map(q=>{const h=WAY/wd(q,q.bw+.35);return{a:at(q,.5-h,q.bw+.35),b:at(q,.5+h,q.bw+.35),h:4.1}}),[.014,.026,.075],[-133,133,-76,110],1);
   // hand it all over, a piece at a time
   let n=0;const far={stp:58,fin:70,fin2:120};for(const key in BF){const[m,k]=key.split('|'),b=BF[key];if(!b.k)continue;const G=b.geo(m==='glass'||m==='lamp'),o=new THREE.Mesh(G,M[{stp:'con',far:'con',fin:'con',fin2:'con',stl:'con'}[m]||m]);n+=b.k*2;o.matrixAutoUpdate=false;o.receiveShadow=true;o.castShadow=!/^(lamp|sign|glow|far|stp|fin2|vault)$/.test(m);if(far[m])W.lod.push([o,far[m]]);else if(m==='far'){o.userData.near=58;W.lod.push([o,420])}scene.add(o)}BOWL.tris=(BOWL.tris||0)+n;BF=null}
 /* ---------- outside: buff columns, two open decks with railings, a ring beam, tiled stair towers; along the east the banners ---------- */
