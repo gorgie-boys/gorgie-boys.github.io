@@ -246,7 +246,7 @@ export function struck(f,dmg,dx,dz,from,kind){const k=f.kd;if(from!==PL)return;
     // swung at from too far off, he is not there any more
     if(k.slip&&f.p.stag<.2&&!(f.slipT>X.t)&&f.d>k.slip){f.slipT=X.t+2.6;const s=f.side||1;f.kx+=-dz*s*4.2+dx*1.5;f.kz+=dx*s*4.2+dz*1.5;f.cd=Math.min(f.cd,.3);S.whoosh();nag('He slipped it. Get in close first.',0,25);return'slip'}
     // his guard is up before your fist is: and he comes straight back
-    if(k.guard&&f.p.stag<.25&&!f.wu&&R()<k.guard){f.cv=.5;f.q=0;f.kx+=dx*1.2;f.kz+=dz*1.2;f.cd=Math.min(f.cd,.15);S.block();return'cover'}}
+    if(k.guard&&f.p.stag<.25&&!f.wu&&R()<k.guard){if(!(f.cv>0))f.cv=.5;f.q=0;f.kx+=dx*1.2;f.kz+=dz*1.2;f.cd=Math.min(f.cd,.15);S.block();return'cover'}}
   if(k.id==='auld'&&kind!=='counter'&&!(f.sh>X.t)){f.sh=X.t+3;PL.heat=Math.min(100,PL.heat+24);let w=null;for(const q of folk)if(q.d<24&&q.p&&(!w||q.d<w.d))w=q;if(!w)for(const q of fans)if(q!==f&&q.kd&&q.state!=='down'&&q.d<24&&(!w||q.d<w.d))w=q;if(w)tell(w,pk(LINE.shame));else toast('That was an auld man. Folk saw.')}}
 // he goes down
 export function fell(f,from){const k=f.kd;if(from===PL&&!k.boss&&!NAMED[k.id]){NAMED[k.id]=1;toast(k.name.replace(/^The /,'')+'. Down.')}f.egg=0;f.mv=null;if(f.p)f.p.wind=0;
@@ -293,7 +293,7 @@ function fly(dt){for(let i=SHOT.length-1;i>=0;i--){const s=SHOT[i],m=s.m,q=m.pos
     s.t+=dt;s.vy-=9.8*dt;q.x+=s.vx*dt;q.y+=s.vy*dt;q.z+=s.vz*dt;m.rotation.x+=dt*9;m.rotation.z+=dt*6;const g=footY(q.x,q.z),ex=q.x-PL.x,ez=q.z-PL.z,py=q.y-footY(PL.x,PL.z);
     if(!s.done&&ex*ex+ez*ez<.27&&py>.15&&py<2.05&&PL.down<=0&&X.on){s.done=1;
       if(PL.safe>0);else if(PL.block&&PL.st>4){PL.st-=6;S.block();s.vx*=-.2;s.vz*=-.2;s.vy=1.2}
-      else{PL.hp=Math.max(1,PL.hp-(s.f.kd.pie||6));PL.hurt=Math.max(PL.hurt,.75);PL.regen=5;X.shake=Math.max(X.shake,SV.set.shake?.3:.06);S.splat();S.hit(0,.5);hurtFrom(s.f.x,s.f.z);const a=pan(s.f);splat(s.pie,a>.05?1:a<-.05?-1:R()<.5?1:-1);toast(s.pie?'That was a pie. Steak, mibbe.':'Tea. Two sugars, by the taste.');m.removeFromParent();SHOT.splice(i,1);continue}}
+      else{PL.hp=Math.max(1,PL.hp-(s.f.kd.pie||6));PL.hurt=Math.max(PL.hurt,.75);X.shake=Math.max(X.shake,SV.set.shake?.3:.06);S.splat();S.hit(0,.5);hurtFrom(s.f.x,s.f.z);const a=pan(s.f);splat(s.pie,a>.05?1:a<-.05?-1:R()<.5?1:-1);toast(s.pie?'That was a pie. Steak, mibbe.':'Tea. Two sugars, by the taste.');m.removeFromParent();SHOT.splice(i,1);continue}}
     if(q.y<=g+.03){q.y=g+.03;m.rotation.set(0,m.rotation.y,s.pie?0:HP);if(!s.pie)q.y+=.02;s.rest=9;if(ex*ex+ez*ez<200)S.splat()}else if(s.t>4||cell(q.x,q.z)===2){m.removeFromParent();SHOT.splice(i,1)}}
   for(let i=PROPS.length-1;i>=0;i--){const q=PROPS[i];if((q.t-=dt)<=0||Math.hypot(q.m.position.x-PL.x,q.m.position.z-PL.z)>160&&q.t<1e6){q.m.removeFromParent();PROPS.splice(i,1)}}}
 // for the test pages

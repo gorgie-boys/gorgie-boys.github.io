@@ -5,13 +5,20 @@ const B={},LP={},V={all:.8,street:1,hits:1,voice:1,music:1};const UP=1.3;// what
 let A,out,mas,G={},nb,hiss,crowd,wind,tyre,road,eng,echo,echoIn,clk=0,duckv=1;
 const now=()=>A.currentTime,R=Math.random;
 // Safari keeps the sound locked until a finger is lifted: single sounds started meanwhile would all go off together
-let woke=0;const live=()=>!!A&&(A.state==='running'||performance.now()-woke<400);
+// the headphones (pod.js): how much of the street they shut out, 0 to 1; and whether another app's music is to go on under the game
+let woke=0,cans=0,lid=20000,fell=false,mixed=0,lim=null;const LID=()=>fell?480:lid,LOW=()=>1-.5*cans;const kind=()=>{try{if(navigator.audioSession)navigator.audioSession.type=mixed?'ambient':'playback'}catch{}};
+export const session=v=>{mixed=v?1:0;kind()};
+export function phones(v){if(Math.abs(v-cans)<.01)return;cans=v;lid=20000*Math.pow(.09,v);if(!A)return;out.frequency.setTargetAtTime(LID(),now(),.12);mas.gain.setTargetAtTime(V.all*duckv*UP*LOW(),now(),.15);G.music.gain.setTargetAtTime(V.music*(1-.8*cans),now(),.15)}
+// a plug for a player: its sound goes past the lid and into the limiter with everything else
+export function jack(el){if(!A||!lim)return null;const g=A.createGain();g.gain.value=0;try{A.createMediaElementSource(el).connect(g)}catch(e){console.warn('no plug',e);return null}g.connect(lim);return g}
+export const level=(g,v,t=.2)=>{if(A)g.gain.setTargetAtTime(v,now(),t)};
+const live=()=>!!A&&(A.state==='running'||performance.now()-woke<400);
 export const setVol=v=>mix({all:v});
 // how loud each group is: everything, the street, hits and paint, voices, music
-export function mix(o){Object.assign(V,o);if(!A)return;const t=now();mas.gain.setTargetAtTime(V.all*duckv*UP,t,.08);G.world.gain.setTargetAtTime(V.street,t,.05);G.steps.gain.setTargetAtTime(V.hits,t,.05);G.hits.gain.setTargetAtTime(V.hits,t,.05);G.spray.gain.setTargetAtTime(V.hits,t,.05);G.voice.gain.setTargetAtTime(V.voice,t,.05);G.ui.gain.setTargetAtTime(V.music,t,.05);G.music.gain.setTargetAtTime(V.music,t,.05)}
-export function duck(v){duckv=v;if(A)mas.gain.setTargetAtTime(V.all*v*UP,now(),.1)}
+export function mix(o){Object.assign(V,o);if(!A)return;const t=now();mas.gain.setTargetAtTime(V.all*duckv*UP*LOW(),t,.08);G.world.gain.setTargetAtTime(V.street,t,.05);G.steps.gain.setTargetAtTime(V.hits,t,.05);G.hits.gain.setTargetAtTime(V.hits,t,.05);G.spray.gain.setTargetAtTime(V.hits,t,.05);G.voice.gain.setTargetAtTime(V.voice,t,.05);G.ui.gain.setTargetAtTime(V.music,t,.05);G.music.gain.setTargetAtTime(V.music*(1-.8*cans),t,.05)}
+export function duck(v){duckv=v;if(A)mas.gain.setTargetAtTime(V.all*v*UP*LOW(),now(),.1)}
 // everything goes dull and far away, as when you have been knocked flat
-export function muffle(on){if(A)out.frequency.setTargetAtTime(on?480:20000,now(),on?.05:.25)}
+export function muffle(on){fell=!!on;if(A)out.frequency.setTargetAtTime(LID(),now(),on?.05:.25)}
 // slices: where each separate hit or shake starts inside a recording
 function cut(b,gap=.35,th=.18){const d=b.getChannelData(0),w=Math.floor(b.sampleRate*.01),o=[];let mx=0;for(let i=0;i<d.length;i++)mx=Math.max(mx,Math.abs(d[i]));let last=-9;for(let i=0;i<d.length;i+=w){let m=0;for(let k=i;k<i+w&&k<d.length;k++)m=Math.max(m,Math.abs(d[k]));const t=i/b.sampleRate;if(m>mx*th){if(t-last>gap)o.push(Math.max(0,t-.012));last=t}}return o.length?o:[0]}
 const CLIPS=['crowd','shake','spray','punch','body','block','step1','step2','step3','freewheel','ride','bell','street','tyres','gong','horn','coin','mob','siren'];
@@ -52,7 +59,7 @@ let sp='';export function space(k){if(!A||k===sp)return;sp=k;echoIn.disconnect()
 export const desk=()=>A&&{A,G,echo:echoIn};
 // nobody is looking: no sound, and no work for it
 export const hidden=h=>{if(A)(h?A.suspend():A.resume()).catch(()=>0)};
-export function start(){if(A){if(A.state!=='running')woke=performance.now();A.resume();return}woke=performance.now();try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}A=new(window.AudioContext||window.webkitAudioContext)();const lim=A.createDynamicsCompressor();lim.threshold.value=-5;lim.ratio.value=12;lim.attack.value=.003;lim.release.value=.25;lim.knee.value=3;out=A.createBiquadFilter();out.type='lowpass';out.frequency.value=20000;out.Q.value=.3;mas=A.createGain();mas.gain.value=0;mas.connect(out).connect(lim).connect(A.destination);
+export function start(){if(A){if(A.state!=='running')woke=performance.now();A.resume();return}woke=performance.now();kind();A=new(window.AudioContext||window.webkitAudioContext)();lim=A.createDynamicsCompressor();lim.threshold.value=-5;lim.ratio.value=12;lim.attack.value=.003;lim.release.value=.25;lim.knee.value=3;out=A.createBiquadFilter();out.type='lowpass';out.frequency.value=LID();out.Q.value=.3;mas=A.createGain();mas.gain.value=0;mas.connect(out).connect(lim).connect(A.destination);
   for(const k of['world','steps','hits','voice','spray','ui','music']){G[k]=A.createGain();G[k].connect(mas)}G.car=A.createStereoPanner();G.car.connect(G.world);echo={};for(const k in ROOM){const c=echo[k]=A.createConvolver();c.buffer=impulse(...ROOM[k]);c.connect(mas)}echoIn=A.createGain();echoIn.gain.value=0;space('open');mix({});fetchAll();
   nb=A.createBuffer(1,A.sampleRate*2,A.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1;
   const lp=(f,t,g,q,grp)=>{const s=A.createBufferSource();s.buffer=nb;s.loop=true;const b=A.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q;const v=A.createGain();v.gain.value=g;s.connect(b).connect(v).connect(G[grp]);s.start(0,R());v.f=b.frequency;return v};

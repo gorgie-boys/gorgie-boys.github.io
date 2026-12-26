@@ -9,7 +9,7 @@ import {stepsPerM} from './body.js';
 import * as P from './paint.js';
 import * as S from './sound.js';
 import {toast,nag,ring,flashRing,card,hurtFrom,bubble,did,touch,keyName} from './hud.js';
-import {SV,save} from './save.js';
+import {SV,save,soak} from './save.js';
 import {T as TILE} from './tile.js';
 import {aimDir,ray,nozzle} from './body.js';
 import {pan,rival,speak,on,scatter} from './crew.js';
@@ -25,14 +25,14 @@ export const jolt=v=>{X.shake=Math.max(X.shake,SV.set.shake?v:v*.2)};
 on.hurt=(d,f,ux,uz,heavy)=>{if(PL.down>0||!X.on)return'none';if(PL.safe>0)return'miss';
   // guard up at the last moment and you catch him cold
   if(!heavy&&PL.block&&PL.bt<.32){S.block();f.open=1.4;f.hit(9,-ux,-uz,3,PL,'counter');f.p.stag=1;f.cd=1.9;f.tok=0;PL.st=Math.min(100,PL.st+18);PL.atk=9;X.slow=.11;jolt(.1);did('block');nag('Counter! Hit him now.',0,8);PL.open=1.4;return'counter'}
-  if(!heavy&&PL.block&&PL.st>8){PL.st-=14;jolt(.12);S.block();did('block');PL.hp-=d*.12;f.cd+=.25;return'block'}
-  jolt(heavy?.75:.45);PL.hurt=1;S.hit(0,1);PL.combo=0;PL.hp-=d*(PL.block?.55:1);PL.regen=5;kick((R()-.5)*.10,heavy?.10:.05);PL.vx+=ux*(heavy?5.4:2.2);PL.vz+=uz*(heavy?5.4:2.2);if(BK.on&&PL.hp>0)spill(Math.max(BK.v*.6,heavy?5:0),ux,uz,'hit');if(f)hurtFrom(f.x,f.z);if(PL.hp<=0)floored('kicked');return'hit'};
+  if(!heavy&&PL.block&&PL.st>8){PL.st-=14;jolt(.12);S.block();did('block');PL.hp-=soak(d*.12);f.cd+=.25;return'block'}
+  jolt(heavy?.75:.45);PL.hurt=1;S.hit(0,1);PL.combo=0;PL.hp-=soak(d*(PL.block?.55:1));kick((R()-.5)*.10,heavy?.10:.05);PL.vx+=ux*(heavy?5.4:2.2);PL.vz+=uz*(heavy?5.4:2.2);if(BK.on&&PL.hp>0)spill(Math.max(BK.v*.6,heavy?5:0),ux,uz,'hit');if(f)hurtFrom(f.x,f.z);if(PL.hp<=0)floored('kicked');return'hit'};
 on.knock=(v,dx,dz)=>struck(v,dx,dz);BUMP.floored=k=>floored(k);BUMP.drop=()=>drop();
 const FELL={kicked:['You took a kicking.',n=>n?`They went through your pockets. \u2212\u00a3${n}`:'There was nothing in them.',10],car:['Knocked down.',()=>'Look both ways.',0],police:['Lifted.',(n,L)=>`A night in the cells at ${L.n}.`+(n?` Fine \u00a3${n}${L.k>1?', wi\u2019 the assault':''}.`:' They let you off the fine.'),25],steward:['Flung out.',()=>'Out the castle gate by the ear.',0],fell:['That was a long way down.',()=>'You landed on a tourist. They were very nice about it.',0]};
 // you go down: slow, muffled, then a card, then you wake up somewhere
 export function floored(kind){if(PL.down>0||X.falling)return;X.falling=1;if(BK.on){BK.on=false;S.rideSound(0,1,0,0)}drop();PL.down=4;PL.hp=0;PL.nab=0;PL.arrest=0;ring(0);X.slow=.5;X.slowK=.25;S.muffle(1);S.duck(.6);S.bad();const L=kind==='police'?lifted():null,[a,b,c]=FELL[kind],n=Math.min(c*(L?L.k:1),SV.quid);SV.quid-=n;save();
   setTimeout(()=>card(a,b(n,L),1.9,()=>{respawn(kind);S.muffle(0);S.duck(1);X.falling=0},()=>{const w=folk.find(f=>f.d<14);if(w&&kind==='kicked')speak(w,'down');if(L)released()}),560)}
-export function respawn(kind){const j=hook.fail(kind),h=j||kind==='police'&&door()||X.home();if(!j)scatter();Object.assign(PL,{x:h[0],z:h[1],yaw:h[2],pitch:0,hp:j?100:60,st:100,can:100,heat:0,arrest:0,nab:0,down:0,hurt:0,vx:0,vz:0,fy:undefined,cd:undefined,dash:0,stun:0});BK.on=false;if(!j)Object.assign(BK,{x:h[0]+1.4,z:h[1]+.6,yaw:h[2],v:0,y:footY(h[0]+1.4,h[1]+.6)})}
+export function respawn(kind){const j=hook.fail(kind),h=j||kind==='police'&&door()||X.home();if(!j)scatter();Object.assign(PL,{x:h[0],z:h[1],yaw:h[2],pitch:0,hp:j&&X.hp0||60,st:100,can:100,heat:0,arrest:0,nab:0,down:0,hurt:0,vx:0,vz:0,fy:undefined,cd:undefined,dash:0,stun:0});BK.on=false;if(!j)Object.assign(BK,{x:h[0]+1.4,z:h[1]+.6,yaw:h[2],v:0,y:footY(h[0]+1.4,h[1]+.6)})}
 export function drop(){X.sten=null;S.spray(false);PL.on=PL.was=false;PL.block=0;mouse.l=mouse.r=0}
 /* ---------- giving it ---------- */
 const ahead=(far,cone)=>{const fx=-Math.sin(PL.yaw),fz=-Math.cos(PL.yaw);let b=null;for(const f of fans){if(f.state==='down'||f.state==='sit'||f.team==='hearts'||f.state==='hold'&&f.calm)continue;const dx=f.x-PL.x,dz=f.z-PL.z,d=Math.hypot(dx,dz)||.01,c=(dx*fx+dz*fz)/d;if(d>far||c<cone)continue;const s=c-d*.2;if(!b||s>b.s)b={s,f,d,dx:dx/d,dz:dz/d}}return b};
@@ -75,7 +75,8 @@ export function player(dt){{const k=Math.exp(-dt*11);PL.ky=(PL.ky||0)*k;PL.kp=(P
   // hands come up when somebody squares up to you, and go back down after
   const foe=fans.some(f=>(f.state==='chase'&&f.tg===PL||f.state==='spray'&&f.yours)&&f.d<5);if(foe)PL.near=X.t;if(!W.room&&!X.empty){if(foe&&PL.mode!=='fists'&&!spray&&!(PL.lock>X.t))PL.mode='fists',PL.auto=1;else if(PL.auto&&PL.mode==='fists'&&X.t-(PL.near||-9)>6){PL.mode='can';PL.auto=0}else if(PL.mode==='none')PL.mode='can'}else PL.mode='none';
   can(dt);PL.buf=Math.max(0,(PL.buf||0)-dt);if(PL.mode==='fists'&&(mouse.l||PL.buf>0)){if(PL.atk>=.3)PL.buf=0;punch(dt)}PL.bt=PL.block?(PL.bt??0)+dt:0;PL.open=Math.max(0,(PL.open||0)-dt)}
-const puffs=(dt,r)=>{PL.st=cl(PL.st+dt*r,0,100);PL.regen=(PL.regen||0)-dt;/* you get your breath back quicker once there is nobody at you */if(PL.regen<0)PL.hp=Math.min(100,PL.hp+dt*(fans.some(f=>f.state==='chase'&&f.tg===PL&&f.d<16)?2:5))};
+// your puff comes back by itself. Your health does not: that is what a pint, a pie and a fish supper are for
+const puffs=(dt,r)=>{PL.st=cl(PL.st+dt*r,0,100)};
 // one ring in the middle of the screen, whoever needs it most
 const empty9=()=>touch()?'Can\u2019s empty. Hold Shake.':`Can\u2019s empty. Hold ${keyName('shake')} and shake.`;
 function rings(){if(PL.nab>0||PL.arrest>.12)ring(PL.arrest,'#6fb2ff',PL.nab>0?PL.nabBy==='police'?grabWord():'Struggle':'');else if(X.ring)ring(...X.ring);else if(X.sten&&!X.sten.off&&X.sten.g<=0)ring(X.sten.t,'#ffd267');else ring(0)}
@@ -125,7 +126,7 @@ function riding(dt){const bx=BK.x,bz=BK.z,p=X.stick,K=p&&(p.x||p.y)?{...keys,Key
   if(mouse.l&&!PL.rang){PL.rang=1;if(hook.throw)hook.throw();else S.bell()}if(!mouse.l)PL.rang=0;
   const fx=-Math.sin(BK.yaw),fz=-Math.cos(BK.yaw);for(const f of fans){if(f.state==='down'||f.state==='sit'||f.team==='hearts'||f.run_>X.t||Math.abs(BK.v)<3.2)continue;const dx=f.x-BK.x,dz=f.z-BK.z,a=dx*fx+dz*fz,b=Math.abs(dx*fz-dz*fx);if(a>-.4&&a<1.25&&b<.62){f.run_=X.t+1.2;f.hit(10+BK.v*4.2,fx,fz,BK.v*.9,PL,'bike');BK.v*=.62;jolt(.35);S.clatter();PL.heat=Math.min(100,PL.heat+7);if(BK.v>2.2){spill(BK.v,fx,fz,'man');return}}}}
 // too fast into a wall and you go over the bars
-function over(v){BK.on=false;BK.v=0;S.rideSound(0,1,0,0);S.fall(0);PL.over=.8;PL.stun=.9;PL.hurt=1;PL.hp-=15;PL.regen=5;jolt(.8);kick(0,-.2);const q={x:BK.x,z:BK.z};pushOut(q,.5);if(inside(q.x,q.z)){q.x=BK.x;q.z=BK.z}PL.x=q.x;PL.z=q.z;PL.vx=PL.vz=0;PL.fy=undefined;if(PL.hp<=0)floored('car')}
+function over(v){BK.on=false;BK.v=0;S.rideSound(0,1,0,0);S.fall(0);PL.over=.8;PL.stun=.9;PL.hurt=1;PL.hp-=soak(15);jolt(.8);kick(0,-.2);const q={x:BK.x,z:BK.z};pushOut(q,.5);if(inside(q.x,q.z)){q.x=BK.x;q.z=BK.z}PL.x=q.x;PL.z=q.z;PL.vx=PL.vz=0;PL.fy=undefined;if(PL.hp<=0)floored('car')}
 /* ---------- the heart of midlothian, and what you do on it ---------- */
 export const onHeart=()=>HEART&&!W.room&&!BK.on&&Math.hypot(PL.x-HEART[0],PL.z-HEART[1])<2.7;
 export function spit(){if(PL.spit>0||BK.on||PL.down>0||W.room)return;drop();PL.spit=.62;PL.spGo=1;S.spit()}

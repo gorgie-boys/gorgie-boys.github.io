@@ -5,7 +5,7 @@ import {PL, X, folk} from './state.js';
 import {SV, save, THINGS} from './save.js';
 import * as P from './paint.js';
 import {hook} from './act.js';
-import {refuse} from './claims.js';
+import {refuse, finish, asHeart} from './claims.js';
 import {near, H} from './world.js';
 import {T as TILE} from './tile.js';
 import {LITE} from './pix.js';
@@ -23,7 +23,10 @@ const LOCK = '<path d="M7 10V7.5a5 5 0 0 1 10 0V10h1.5v11h-13V10zm2.4 0h5.2V7.5a
 
 /* ---------- the kinds ---------- */
 export const KINDS = [];
-const ORDER = ['heart', 'tag', 'throw', 'stencil', 'roller', 'piece'], place = k => { const i = ORDER.indexOf(k.id); return i < 0 ? 9 : i; };
+// A kind may come in several designs (looks: [{name, lock}]), each to be picked by itself on the card. For one that takes the street (claim; g_hearts.js)
+// the pick stays; the others go through theirs in turn, from the one picked. What the designs in a file that only counts them are called:
+const NAMES = {tag: ['Jambos', 'Gorgie', 'GBoys'], stencil: ['1874', 'Winged heart', 'Jambo'], piece: ['Hearts', 'Gorgie']};
+const ORDER = ['heart', 'hearts', 'htag', 'tag', 'throw', 'stencil', 'roller', 'piece'], place = k => { const i = ORDER.indexOf(k.id); return i < 0 ? 9 : i; };
 // the colours a plan may ask for besides the can's own
 export const COLS = {ink: [18, 14, 16], white: P.COL.white, gold: P.COL.gold, chalk: [205, 200, 188], maroon: MAROON};
 const byId = id => KINDS.find(k => k.id === id);
@@ -33,6 +36,7 @@ const graf = () => Array.isArray(SV.graf) ? SV.graf : (SV.graf = []);
 export function register(kind) {
   if (OFF || !kind || !kind.id) return;
   const k = {name: kind.id, icon: HEART, w: 1.5, h: .6, T: 3, cost: 10, pay: 1, heat: 4, price: 0, where: 'low', variants: 1, ...kind};
+  if (!k.looks && Array.isArray(k.variants || NAMES[k.id])) k.looks = (Array.isArray(k.variants) ? k.variants : NAMES[k.id]).map(name => ({name, lock: () => ''}));
   if (!k.lock) k.lock = k.price > 0 ? () => SV.own[k.id] ? '' : `In the Kit, \u00a3${k.price}` : () => '';
   const i = KINDS.findIndex(q => q.id === k.id);
   if (i >= 0) KINDS[i] = k; else KINDS.push(k);
@@ -46,22 +50,36 @@ export const chosen = () => { const k = byId(SV.wear && SV.wear.kind); return k 
 /* ---------- a work: planned once, the same for the same seed ---------- */
 const count = {};
 let next = null;
-function makePlan(k, v, seed, team, c, big = 1) {
-  const own = team ? P.COL[team] : c ? (c === 'white' ? P.COL.white : c === 'gold' ? P.COL.gold : MAROON) : P.COL.hearts;
-  const p = k.plan({v, seed, rnd: rng(seed), team: team || 'hearts', big, lite: LITE, cols: {own, ink: COLS.ink, white: COLS.white, gold: COLS.gold, chalk: COLS.chalk}});
+function makePlan(k, v, seed, team, c, big = 1, z = 1, has = '') {
+  const own = team ? P.COL[team] : c ? (c !== 'maroon' && c !== 'hearts' && P.COL[c] || MAROON) : P.COL.hearts;
+  const p = k.plan({v, seed, rnd: rng(seed), team: team || 'hearts', big, z, has, lite: LITE, cols: {own, ink: COLS.ink, white: COLS.white, gold: COLS.gold, chalk: COLS.chalk}});
   // as big as its dabs really reach, whatever it says of itself: paint past the last sheet would be cut off in a straight line
   let ex = p.w / 2, ey = p.h / 2;
   for (const s of p.stages) for (const d of s.dabs) { ex = Math.max(ex, Math.abs(d[0]) + d[2]); ey = Math.max(ey, Math.abs(d[1]) + d[2]); }
   p.w = ex * 2; p.h = ey * 2;
   return p;
 }
+// which of its designs it makes next
+const made = k => count[k.id] ??= graf().filter(g => g.kd === k.id).length;
+function lookOf(k) {
+  if (!k.claim) return made(k) % many(k);
+  const i = SV.wear.look && SV.wear.look[k.id] | 0, l = k.looks; return l[i] && !l[i].lock() ? i : Math.max(0, l.findIndex(q => !q.lock()));
+}
+// hearts of yours that are designs (g in their line of the save: what it takes to paint them again)
+const yours = () => [...(Array.isArray(SV.hearts) ? SV.hearts : []), ...(SV.best && Array.isArray(SV.best.wall) ? SV.best.wall : [])].filter(h => h.g);
+// the same work at another size, for a wall without the room for it
+const sized = (nx, z) => { nx.z = z; nx.plan = nx.all[z] ||= makePlan(nx.kind, nx.v, nx.seed, null, null, 1, z, nx.has); return nx; };
+function place9(nx, h) {
+  const k = nx.kind, g = ground(h);
+  for (const z of k.sizes || [1]) { sized(nx, z); const ft = room(h, nx.plan.w, nx.plan.h, k.where, g); if (ft) return ft; if (why === 'mine') break; }
+  return null;
+}
 // the next one of this kind: its guide is on the wall before you start, and it is what you get
 function upcoming(k) {
-  const paint = SV.wear.paint;
-  if (next && next.kind === k && next.paint === paint) return next;
-  count[k.id] ??= graf().filter(g => g.kd === k.id).length;
-  const v = count[k.id] % many(k), seed = Math.floor(Math.random() * 2147483647);
-  return next = {kind: k, v, seed, paint, plan: makePlan(k, v, seed)};
+  const paint = SV.wear.paint, has = k.has ? k.has() : '', l = lookOf(k);
+  if (next && next.kind === k && next.paint === paint && next.look === l && next.has === has) return next;
+  const v = k.claim ? l + 100 * ((count[k.id + l] ??= yours().filter(h => h.g.kd === k.id && h.g.v % 100 === l).length) % 6) : l, seed = Math.floor(Math.random() * 2147483647);
+  return next = sized({kind: k, v, seed, paint, look: l, has, all: {}}, 1);
 }
 
 /* ---------- where it fits ---------- */
@@ -77,7 +95,7 @@ const areaAt = (s, u, y) => {
 // Never over your own work: neither a heart nor anything put up before (up). why says so when that was the reason
 let why = '';
 const up = [];
-const mine = (s, u, y, w, hh) => up.some(q => q.s === s && Math.abs(q.u - u) < (q.w + w) / 2 - .08 && Math.abs(q.y - y) < (q.h + hh) / 2 - .06)
+const mine = (s, u, y, w, hh) => up.some(q => q.s === s && (!q.p || q.p.team === 'hearts' && P.patches.includes(q.p)) && Math.abs(q.u - u) < (q.w + w) / 2 - .08 && Math.abs(q.y - y) < (q.h + hh) / 2 - .06)
   || P.patches.some(p => p.team === 'hearts' && p.s === s && p.box && Math.abs(p.box.u - u) < (p.box.size + w) / 2 && Math.abs(p.box.y - y) < (p.box.size + hh) / 2);
 // Rain pipes stand off the wall and are in no list it carries, so this works out where facade.js has put them: one near the start of a front, one every
 // eleven metres or so on a pier between two windows, and at the ends of a row of shops. A word goes beside a pipe where there is wall for it, not behind it
@@ -144,7 +162,7 @@ function room(h, w, hh, where, g) {
     }
     if (bad || hi - lo > .17) continue;
     if (mine(s, u, y, w, hh)) { why = 'mine'; continue; }
-    if (where === 'blank' && (gl || mats.size > 1 || hi - lo > .03)) continue;
+    if (where === 'blank' && (gl || mats.size > 1 || hi - lo > .03) || where === 'wall' && gl) continue;
     const inWay = pipesOn(s).some(q => Math.abs(q - u) < w / 2 + .05);
     const cost = (inWay ? 1.8 : 0) + Math.abs(du) * .8 + Math.abs(y - ys[0]) + (hi - lo > .03 ? 1.1 : 0) + gl / (ni * nj) * 1.4 + (mats.size > 1 ? 1.5 : 0);
     places.push({cost, u, y, hi});
@@ -266,28 +284,30 @@ const open = [];                                   // works begun and not finish
 // the unfinished work of this kind you are standing at. One whose paint has weathered away is forgotten, or read back from the save
 function resume(k, h) {
   for (let i = open.length - 1; i >= 0; i--) if (open[i].sheets.some(p => !P.patches.includes(p))) { const [j] = open.splice(i, 1); if (j.rec) todo.push(j.rec); }
-  return open.find(j => j.kind === k && j.h.s === h.s && Math.abs(h.u - j.h.u) < j.plan.w / 2 + .4 && Math.abs(h.y - j.h.y) < j.plan.h / 2 + .9);
+  const l = k.claim && lookOf(k);
+  return open.find(j => j.kind === k && (!k.claim || j.v % 100 === l) && j.h.s === h.s && Math.abs(h.u - j.h.u) < j.plan.w / 2 + .4 && Math.abs(h.y - j.h.y) < j.plan.h / 2 + .9);
 }
 // may a half-done one still in the hand be carried on? Only if it is what the can makes now, and the card is not on something else
-const shut = () => cardT > 0 && view && view.lock() ? view : null;
-const same = s => (s.job ? s.job.kind : KINDS[0]) === (X.job ? KINDS[0] : chosen()) && !(shut() && !X.job);
+const shut = () => cardT > 0 && view && (view.lock() || view.looks && view.looks[li()].lock()) ? view : null;
+const same = s => (s.job ? s.job.kind : KINDS[0]) === (X.job ? KINDS[0] : chosen()) && !(shut() && !X.job) && !(s.job && s.job.kind.claim && s.job.v % 100 !== lookOf(s.job.kind));
 function begin(h) {
   if (X.job) return false;                         // a job always gets the heart
   const no = shut();
   if (no) { flashRing(); S.tap(); cardT = 2.5; return true; }
+  cardT = Math.min(cardT, .001);                   // the pictures are out of the way of the wall as soon as you start on it
   const k = chosen();
   if (!k || !k.plan) return false;
   let job = resume(k, h);
   if (!job) {
-    const nx = upcoming(k), ft = room(h, nx.plan.w, nx.plan.h, k.where, ground(h));
+    const nx = upcoming(k), ft = place9(nx, h);
     if (!ft) {
       flashRing(); X.nofit = X.t + .6; S.tap();
-      nag(why === 'mine' ? 'You\u2019ve done this bit. Move along the wall.' : k.where === 'high' ? 'No room up there. Try a longer wall.' : why === 'front' ? 'Something\u2019s in the way. You\u2019d lose a letter.' : k.where === 'blank' ? 'It wants a bare wall, nothing on it.' : 'No room here. Try a flatter bit.');
+      nag(why === 'mine' ? 'You\u2019ve done this bit. Move along the wall.' : k.where === 'high' ? 'No room up there. Try a longer wall.' : why === 'front' ? 'Something\u2019s in the way. You\u2019d lose a bit of it.' : k.where === 'blank' ? 'It wants a bare wall, nothing on it.' : k.where === 'wall' ? 'No room between the windows. Try a shutter or a gable end.' : 'No room here. Try a flatter bit.');
       return true;
     }
     const sheets = layout(ft.s, ft.u, ft.y, nx.plan.w, nx.plan.h);
     if (!sheets.length) return false;
-    job = {kind: k, h: {s: ft.s, u: ft.u, y: ft.y}, plan: nx.plan, sheets, cols: nx.plan.cols, v: nx.v, seed: nx.seed, st: 0, i: 0, off: ft.off, rec: null, c: nx.paint};
+    job = {kind: k, h: {s: ft.s, u: ft.u, y: ft.y}, plan: nx.plan, sheets, cols: nx.plan.cols, v: nx.v, seed: nx.seed, st: 0, i: 0, off: ft.off, rec: null, c: nx.paint, z: nx.z, has: nx.has};
     open.push(job); if (open.length > 6) open.shift();
   }
   const D = job.plan.stages[job.st].dabs, d0 = D[Math.min(job.i, D.length - 1)] || [0, 0];
@@ -308,11 +328,27 @@ function run(s, was) {
   const q = D[i1 - 1]; s.at = at(J.h, q[0], q[1]); s.p = J.sheets[0]; J.i = i1;
 }
 let weather = 0;
+// A design that is a heart, finished: claims.js has the rest of it, as for any heart. The sheet that stands for it is the one its middle is on, unless that
+// has a heart of its own; what they had written under it is under it now
+const shown = new Map();                           // design in the save -> the sheet it stands on
+function claim(J) {
+  const k = J.kind, {s, u, y} = J.h, {w, h} = J.plan, d = p => Math.hypot(p.u - u, p.y - y);
+  const p = J.sheets.filter(q => P.patches.includes(q) && q.team !== 'hearts').sort((a, b) => d(a) - d(b))[0] || newSheet(s, u, y); let cover = 0;
+  for (const q of J.sheets) if (q !== p && q.team && q.team !== 'hearts' && Math.abs(q.u - u) < w / 2 - .2 && Math.abs(q.y - y) < h / 2) { q.team = 'hearts'; cover = 1; }
+  const i = open.indexOf(J); if (i >= 0) open.splice(i, 1);
+  const l = k.looks[J.v % 100], g = {kd: k.id, v: J.v, sd: J.seed, c: J.c || 'maroon', o: J.has || undefined, z: J.z === 1 ? undefined : J.z};
+  finish(p, true, {...stand(J.h, w, h), g, pay: l.pay, said: l.said, cover});
+  const e = yours().find(q => q.g === g); if (e) shown.set(e, p);
+  up.push({s, u, y, w, h, p}); count[k.id + J.v % 100] = (count[k.id + J.v % 100] | 0) + 1; next = null;
+}
+// the box a design stands in for claims.js, and how big a plain heart would be in its place (?oneheart)
+const stand = ({u, y}, w, h) => ({box: {u, y, size: Math.min(w, h) * .92}, sz: +Math.max(.8, Math.min(1.5, Math.min(w, h) * .8)).toFixed(2)});
 function done(s) {
   const J = s.job, k = J.kind, st = J.plan.stages[J.st], last = J.st >= J.plan.stages.length - 1;
   for (const p of J.sheets) p.kind = k.id;
   P.newStroke();
   J.st++; J.i = 0; did('heart'); did('kind');
+  if (k.claim) { claim(J); return; }
   const G = graf(), sg = J.h.s;
   if (!J.rec) {
     J.rec = {k: TILE.k, kd: k.id, v: J.v, sd: J.seed, x: +(sg.ax + sg.dx * J.h.u).toFixed(2), z: +(sg.az + sg.dz * J.h.u).toFixed(2), y: +J.h.y.toFixed(2), nx: +sg.nx.toFixed(3), nz: +sg.nz.toFixed(3), c: J.c || 'maroon'};
@@ -366,7 +402,7 @@ function drawGuide(nx) {
     guide = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshLambertMaterial({map: t, emissive: 0x7c7a74, emissiveMap: t, transparent: true, opacity: .86, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4}));
     guide.matrixAutoUpdate = false; guide.frustumCulled = false; guide.renderOrder = 4; guide.visible = false; X.scene.add(guide);
   } else { if (resize) guide.material.map.dispose(); guide.material.map.needsUpdate = true; }
-  gFor = nx;
+  gFor = nx.plan;
 }
 function tickGuide(dt) {
   // can away, or busy: two looks and out
@@ -378,9 +414,9 @@ function tickGuide(dt) {
     if (!told && !k.plan && SV.hearts.length && !known('kind', 1)) { told = 1; toast(touch() ? 'Tap Design for more than hearts.' : `Press ${keyWord()} for other designs.`); }
     if (k.plan && !refuse(w.s)) {
       const on = resume(k, w), nx = on || upcoming(k);
-      gFit = on ? {s: on.h.s, u: on.h.u, y: on.h.y, off: on.off} : room(w, nx.plan.w, nx.plan.h, k.where, ground(w));
+      gFit = on ? {s: on.h.s, u: on.h.u, y: on.h.y, off: on.off} : place9(nx, w);
       if (gFit) {
-        if (gFor !== nx) drawGuide(nx);
+        if (gFor !== nx.plan) drawGuide(nx);
         const s = gFit.s, o = gFit.off + .014, pl = nx.plan;
         guide.matrix.makeBasis(new THREE.Vector3(s.dx * pl.w, 0, s.dz * pl.w), new THREE.Vector3(0, pl.h, 0), new THREE.Vector3(s.nx, 0, s.nz)).setPosition(s.ax + s.dx * gFit.u + s.nx * o, gFit.y, s.az + s.dz * gFit.u + s.nz * o);
         guide.matrixWorldNeedsUpdate = true;
@@ -390,45 +426,83 @@ function tickGuide(dt) {
   if (guide) guide.visible = !!gFit;
 }
 
-/* ---------- picking a kind: T, or the small button on a phone ---------- */
-let card = null, cardT = 0, view = null, drawn = '', tbtn = null, hbtn = null, hWas = '', tc = null, tcT = 0;
-const CSS = `#gk{position:fixed;left:50%;bottom:calc(172*var(--u));transform:translateX(-50%);z-index:6;display:none;text-align:center;pointer-events:none;color:#fff;font-family:var(--f)}#gk.on{display:block}
-#gk div{display:flex;justify-content:center;gap:calc(3*var(--u))}#gk i{position:relative;width:calc(60*var(--u));height:calc(60*var(--u));display:grid;place-items:center;background:#0a0a0ad9}
-#gk i svg{width:58%;height:58%;fill:currentColor}#gk i.on{background:var(--m)}#gk i.no>svg:first-child{opacity:.38}#gk i.no>svg+svg{position:absolute;right:6%;bottom:6%;width:34%;height:34%}
-#gk p{display:inline-block;margin:calc(3*var(--u)) 0 0;padding:calc(6*var(--u)) calc(14*var(--u)) calc(7*var(--u));background:var(--k);font:700 calc(22*var(--u))/1.15 var(--f)}#gk p small{display:block;font:400 calc(16*var(--u))/1.2 var(--f);opacity:.85}
-.touch #gk{bottom:calc(96*var(--t))}.touch #gk i{width:calc(40*var(--t));height:calc(40*var(--t))}.touch #gk p{font-size:calc(15*var(--t))}.touch #gk p small{font-size:calc(11.5*var(--t))}
+/* ---------- picking a kind and a design: T and Y, or the small button on a phone and then the pictures themselves ---------- */
+let card = null, cardT = 0, view = null, vl = -1, drawn = '', tbtn = null, hbtn = null, hWas = '', tc = null, tcT = 0;      // view, vl: the kind and the design looked at, which may be locked
+const CSS = `#gk{position:fixed;left:50%;bottom:calc(172*var(--u));transform:translateX(-50%);z-index:6;display:none;text-align:center;pointer-events:none;color:#fff;font-family:var(--f);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#gk.on{display:block}
+#gk div{display:flex;justify-content:center;gap:calc(3*var(--u));margin-bottom:calc(3*var(--u))}#gk i{position:relative;width:calc(60*var(--u));height:calc(60*var(--u));display:grid;place-items:center;background:#0a0a0ad9;font-style:normal;pointer-events:auto;cursor:pointer}
+#gk i>svg{width:58%;height:58%;fill:currentColor}#gk i.on{background:var(--m)}#gk i.no>svg:first-child{opacity:.38}#gk i.no>svg+svg,#gk i.no>canvas+svg,#gk i.no>span+svg{position:absolute;right:6%;bottom:6%;width:34%;height:34%;max-width:calc(20*var(--u));filter:drop-shadow(0 0 2px #000)}
+#gk .lk i{width:calc(68*var(--u));height:calc(68*var(--u));background:#0a0a0ad9}#gk .lk.wide i{width:calc(112*var(--u));height:calc(62*var(--u))}#gk .lk i.on{background:#2b0a18;box-shadow:inset 0 0 0 calc(3*var(--u)) #fff}#gk canvas{display:block;max-width:90%;max-height:90%;width:90%;height:90%;object-fit:contain}#gk i.no>canvas{opacity:.42}
+#gk .lk i.tx{width:auto;height:auto;padding:calc(8*var(--u)) calc(13*var(--u));font:700 calc(18*var(--u))/1.1 var(--f)}
+#gk p{display:inline-block;margin:0;padding:calc(6*var(--u)) calc(14*var(--u)) calc(7*var(--u));background:var(--k);font:700 calc(22*var(--u))/1.15 var(--f)}#gk p small{display:block;font:400 calc(16*var(--u))/1.2 var(--f);opacity:.85}
+.touch #gk{bottom:calc(96*var(--t) + env(safe-area-inset-bottom))}.touch #gk div{gap:calc(3*var(--t));margin-bottom:calc(3*var(--t))}.touch #gk i{width:calc(42*var(--t));height:calc(42*var(--t))}.touch #gk p{font-size:calc(15*var(--t))}.touch #gk p small{font-size:calc(11.5*var(--t))}
+.touch #gk .lk i{width:calc(46*var(--t));height:calc(48*var(--t))}.touch #gk .lk.wide i{width:calc(84*var(--t));height:calc(48*var(--t))}.touch #gk .lk i.tx{width:auto;height:calc(38*var(--t));padding:0 calc(12*var(--t));font-size:calc(14*var(--t))}
 .mapup #gk{display:none}`;
+const locked = `<svg viewBox="0 0 24 24">${LOCK}</svg>`, li = () => vl < 0 || vl >= view.looks.length ? lookOf(view) : vl, open9 = l => !(l.off && l.off());
 function showCard() {
   if (!card) {
     const st = document.createElement('style'); st.textContent = CSS; document.head.append(st);
-    card = document.createElement('div'); card.id = 'gk'; card.innerHTML = '<div></div><p></p>'; (document.getElementById('ui') || document.body).append(card);
+    card = document.createElement('div'); card.id = 'gk'; card.innerHTML = '<div></div><div class="lk"></div><p></p>';
+    // over the touch layer, which has the whole screen; a chip is a button of its own there
+    (touch() ? document.body : document.getElementById('ui') || document.body).append(card);
+    card.addEventListener('pointerdown', e => { const c = e.target.closest('i'); if (!c) return; e.preventDefault(); e.stopPropagation(); if (cardT > 0) c.dataset.l ? pick9(view || chosen(), +c.dataset.l) : pick9(byId(c.dataset.k)); });
+    for (const n of ['touchstart', 'mousedown', 'click']) card.addEventListener(n, e => { if (e.target.closest('i')) { e.preventDefault(); e.stopPropagation(); } });
   }
-  const v = view || chosen(), key = KINDS.map(k => k.id + (k.lock() ? '!' : '')).join() + '|' + v.id;
+  const v = view ||= chosen(), L = v.looks && v.looks.filter(open9).length > 1 ? v.looks : null, n = L ? li() : 0;
+  const key = KINDS.map(k => k.id + (k.lock() ? '!' : '')).join() + '|' + v.id + '|' + n + (L ? L.map(l => l.lock() ? '!' : '.').join('') + (v.has ? v.has() : '') + SV.wear.paint : '');
   if (key !== drawn) {
     drawn = key;
-    card.firstChild.innerHTML = KINDS.map(k => `<i class="${k === v ? 'on' : ''}${k.lock() ? ' no' : ''}"><svg viewBox="0 0 24 24">${k.icon}</svg>${k.lock() ? `<svg viewBox="0 0 24 24">${LOCK}</svg>` : ''}</i>`).join('');
-    const l = v.lock(); card.lastChild.innerHTML = '';
-    card.lastChild.append(v.name); if (l) { const s = document.createElement('small'); s.textContent = l; card.lastChild.append(s); }
+    const [a, b, p] = card.children;
+    a.innerHTML = KINDS.map(k => `<i data-k="${k.id}" class="${k === v ? 'on' : ''}${k.lock() ? ' no' : ''}"><svg viewBox="0 0 24 24">${k.icon}</svg>${k.lock() ? locked : ''}</i>`).join('');
+    b.style.display = L ? '' : 'none'; b.className = 'lk' + (v.w > v.h * 1.6 ? ' wide' : '');
+    b.innerHTML = L ? L.map((l, i) => open9(l) ? `<i data-l="${i}" class="${i === n ? 'on' : ''}${l.lock() ? ' no' : ''}${v.shot ? '' : ' tx'}">${v.shot ? '' : `<span>${l.name}</span>`}${l.lock() ? locked : ''}</i>` : '').join('') : '';
+    if (L && v.shot) for (const c of b.children) { const q = v.shot(+c.dataset.l); if (q) c.prepend(q); }
+    const l = v.lock() || L && L[n].lock(); p.innerHTML = '';
+    p.append(L ? v.shot ? L[n].name : `${v.name}: ${L[n].name}` : v.name);
+    const w = l || (touch() || keyName('fwd') === 'fwd' ? v.claim || v.id === 'heart' ? 'Takes the street' : 'For show, and a pound or two' : L ? `${keyName('kind')} for another kind, ${keyName('look')} for another design` : '');
+    if (w) { const t = document.createElement('small'); t.textContent = w; p.append(t); }
   }
-  card.className = 'on'; cardT = 2.5;
+  card.className = 'on'; cardT = touch() ? 5 : 3.5;
 }
-function cycle() {
-  if (!X.on || M.on || X.shot || X.intro || talking() || document.querySelector('#ui.mapup') || PL.mode === 'none' || PL.down > 0 || X.sten && !X.sten.off || KINDS.length < 2) return;
+// the pictures are made while the card is up, one a frame, and kept
+function pictures() {
+  const v = view; if (!v || !v.shot || !v.looks) return;
+  for (const c of card.children[1].children) if (!c.querySelector('canvas')) { const q = v.shot(+c.dataset.l, 1); if (q) c.prepend(q); return; }
+}
+const busy9 = () => !X.on || M.on || X.shot || X.intro || talking() || document.querySelector('#ui.mapup') || PL.mode === 'none' || PL.down > 0 || X.sten && !X.sten.off;
+// a kind, and a design of it when that was what was picked. What is locked can be looked at; what is not is what the can makes from now on
+function pick9(k, l = -1) {
+  if (!k || busy9()) return;
   if (X.job) { nag('A job wants a heart. Other designs after it.'); return; }
-  const i = KINDS.indexOf(view || chosen());
-  view = KINDS[(i + 1) % KINDS.length];
-  if (!view.lock()) { if (view.id === 'heart') delete SV.wear.kind; else SV.wear.kind = view.id; save(); gT = 0; }
-  if (X.sten && (X.sten.job ? X.sten.job.kind : KINDS[0]) !== chosen()) X.sten = null;     // let go half done, and now something else: go back to its kind and it carries on
+  view = k; vl = l;
+  if (!k.lock()) {
+    if (k.id === 'heart') delete SV.wear.kind; else SV.wear.kind = k.id;
+    if (l >= 0 && k.looks && !k.looks[l].lock()) { if (k.claim) (SV.wear.look ||= {})[k.id] = l; else count[k.id] = l; vl = -1; }
+    save(); gT = 0;
+  }
+  if (X.sten && !same(X.sten)) X.sten = null;     // let go half done, and now something else: go back to its kind and it carries on
   // somebody who has made a heart knows the key: the line that offers them a heart would now be wrong
   if (chosen().plan && SV.hearts.length) (SV.hint || (SV.hint = {})).heart = Math.max(SV.hint.heart || 0, 3);
   did('kind'); S.pick(); showCard();
 }
-// its key: in the list of controls like any other, and free to be changed there. Whoever had already given T to something else gets the next free one
-const keyOf = () => (SV.set.bind && SV.set.bind.kind) || 'KeyT';
+function cycle() {
+  if (KINDS.length < 2) return;
+  if (touch() && !(cardT > 0) && !X.job && !busy9()) { view = chosen(); vl = -1; S.pick(); showCard(); return; }      // on a phone the first tap shows what there is, and a thumb picks
+  pick9(KINDS[(KINDS.indexOf(view || chosen()) + 1) % KINDS.length]);
+}
+function cycleLook() {
+  if (busy9()) return;
+  view ||= chosen(); const L = view.looks; if (!L) { showCard(); return; }
+  let i = li(); do i = (i + 1) % L.length; while (!open9(L[i]));
+  pick9(view, i);
+}
+// their keys: in the list of controls like any other, and free to be changed there. Whoever had already given T or Y to something else gets the next free one
+const keyOf = (id = 'kind', c = 'KeyT') => (SV.set.bind && SV.set.bind[id]) || c;
 function ownKey() {
-  const b = SV.set.bind || (SV.set.bind = {}); if (b.kind) return;
-  const used = new Set(KEYS.filter(k => k[0] !== 'kind').map(k => b[k[0]] || k[1]));
-  b.kind = ['KeyT', 'KeyU', 'KeyY', 'KeyJ', 'KeyK', 'KeyL'].find(c => !used.has(c)) || 'KeyT';
+  const b = SV.set.bind || (SV.set.bind = {});
+  for (const [id, l] of [['kind', ['KeyT', 'KeyU', 'KeyJ', 'KeyK']], ['look', ['KeyY', 'KeyU', 'KeyJ', 'KeyK', 'KeyL', 'KeyN']]]) {
+    if (b[id]) continue;
+    const used = new Set(KEYS.filter(k => k[0] !== id).map(k => b[k[0]] || k[1])); b[id] = l.find(c => !used.has(c)) || l[0];
+  }
 }
 const keyWord = () => { ownKey(); const n = keyName('kind'); return n === 'kind' ? 'the right stick' : n; };
 let all = 0, nT = 0, stick = 0;
@@ -436,10 +510,13 @@ let all = 0, nT = 0, stick = 0;
 function tickNew() {
   ownKey();
   if (!all || !X.on || M.on || X.job || X.shot || X.intro || X.talk || talking()) return;
-  const got = KINDS.filter(k => k.plan && !k.lock());
-  if (!SV.kinds) { SV.kinds = Object.fromEntries(got.map(k => [k.id, 1])); return; }
-  const k = got.find(q => !SV.kinds[q.id]);
-  if (k) { SV.kinds[k.id] = 1; toast(`New design: ${k.name}. ${touch() ? 'Tap Design to choose it.' : `Press ${keyWord()} to choose it.`}`, 1); S.good(); save(); }
+  const got = KINDS.filter(k => k.plan && !k.lock()), has = SV.kinds, mark = k => { SV.kinds[k.id] = 1; if (k.claim) k.looks.forEach((l, i) => { if (!l.lock()) SV.kinds[k.id + i] = 1; }); };
+  if (!has) { SV.kinds = {}; got.forEach(mark); return; }
+  const how = touch() ? 'Tap Design to choose it.' : `Press ${keyWord()} to choose it.`, k = got.find(q => !has[q.id]);
+  if (k) { mark(k); toast(`New design: ${k.name}. ${how}`, 1); S.good(); save(); return; }
+  // and what a tin of paint, or another street, has opened within a kind you had
+  const l = got.filter(q => q.claim).flatMap(q => q.looks.map((x, i) => [q.id + i, x]).filter(([id, x]) => !has[id] && !x.lock()));
+  if (l.length) { for (const [id] of l) has[id] = 1; drawn = ''; const n = l.map(([, x]) => x.name); toast(`New for the walls: ${n.length > 3 ? n.slice(0, 2).join(', ') + ` and ${n.length - 2} more` : n.join(', ')}. ${l.length > 1 ? how.replace(' it.', '.') : how}`, 1); S.good(); save(); }
 }
 function tickCard(dt) {
   if ((nT -= dt) <= 0) { nT = 1; tickNew(); }
@@ -447,7 +524,7 @@ function tickCard(dt) {
     const g = [...navigator.getGamepads()].find(q => q && q.connected && q.mapping === 'standard'), b = g && g.buttons[11] && g.buttons[11].pressed ? 1 : 0;
     if (b && !stick) cycle(); stick = b;
   }
-  if (cardT > 0 && ((cardT -= dt) <= 0 || M.on)) { cardT = 0; view = null; if (card) card.className = ''; }
+  if (cardT > 0) { if ((cardT -= dt) <= 0 || M.on || document.querySelector('#ui.mapup')) { cardT = 0; view = null; vl = -1; if (card) card.className = ''; } else pictures(); }
   // on a phone: the button that changes the kind, and the big button says what it will make
   if (!tc) { if ((tcT -= dt) > 0) return; tcT = 1; tc = document.getElementById('tc'); if (!tc) return; }
   if (!tbtn) {
@@ -460,11 +537,11 @@ function tickCard(dt) {
   const on = X.on && !X.job && PL.mode === 'can' && !BK.on && !(PL.down > 0) && !talking() && KINDS.length > 1 ? '' : 'none';
   if (tbtn.style.display !== on) tbtn.style.display = on;
   const k = X.job ? KINDS[0] : chosen();
-  if (hbtn && hWas !== k.id) { hWas = k.id; hbtn.firstChild.innerHTML = k.icon; hbtn.lastChild.textContent = k.name; }
+  if (hbtn && hWas !== k.id) { hWas = k.id; hbtn.firstChild.innerHTML = k.icon; hbtn.lastChild.textContent = k.short || k.name; }
 }
 
 /* ---------- what you put up before, back on the walls ---------- */
-let tile = null, todo = [], rj = null, rT = 1;
+let tile = null, todo = [], rj = null, rT = 1, age = 0;
 function wallOf(g) {
   let b = null;
   for (const s of near(g.x, g.z)) {
@@ -501,7 +578,7 @@ function send(p) { free(p); if (p.wet) { p.up = 0; if (p.bb[2] >= p.bb[0]) p.wid
 function heartsOver(j) {
   const o = [];
   for (const h of Array.isArray(SV.hearts) ? SV.hearts : []) {
-    if ((h.k || '0_0') !== TILE.k || h.boss || !Number.isFinite(h.x)) continue;
+    if ((h.k || '0_0') !== TILE.k || h.boss || h.g || !Number.isFinite(h.x)) continue;
     const w = wallOf(h), z = h.sz || 1.5;
     if (!w || w.s !== j.h.s || Math.abs(w.u - j.h.u) > (j.plan.w + z) / 2 || Math.abs(h.y - j.h.y) > (j.plan.h + z) / 2) continue;
     if (h.d && h.d.p) {
@@ -519,15 +596,31 @@ function layHeart(j, [u, y, sg, a]) {
     const sk = p.sk; p.sk = SPARE; ours = true; try { p.jet(u, y, sg, a, P.COL.hearts); } finally { p.sk = sk; ours = false; }
   }
 }
+// The designs that are hearts. claims.js puts back the sheet and the claim, and here the paint goes on it: after a reload, on coming back to a district, and
+// when one has been won back from whoever covered it. Their line in the save is the list
+let oT = 0;
+function owed() {
+  const l = yours().filter(h => (h.k || '0_0') === tile && Number.isFinite(h.x));
+  for (const [h, p] of shown) if (!l.includes(h) || !P.patches.includes(p)) shown.delete(h);
+  for (let i = up.length - 1; i >= 0; i--) if (up[i].p && (up[i].p.team !== 'hearts' || !P.patches.includes(up[i].p))) up.splice(i, 1);
+  for (let i = todo.length - 1; i >= 0; i--) if (todo[i].h && !l.includes(todo[i].h)) todo.splice(i, 1);
+  for (const h of l) if (!shown.has(h) && !todo.some(g => g.h === h)) {
+    if (byId(h.g.kd)) { todo.push({kd: h.g.kd, v: h.g.v, sd: h.g.sd, c: h.g.c, o: h.g.o, size: h.g.z, x: h.x, z: h.z, y: h.y, nx: h.nx, nz: h.nz, h}); continue; }
+    const w = wallOf(h); if (w) { const p = P.wholeHeart({s: w.s, u: w.u, y: h.y}, h.sz || 1.3); p.settle(); shown.set(h, p); }      // its module did not come: a plain one, rather than a bare wall
+  }
+}
 function tickBack(dt, ms = Math.min(4, dt * 240)) {
-  if (tile !== TILE.k) { tile = TILE.k; todo = graf().filter(g => g.k === tile); open.length = up.length = theirs.length = 0; rj = null; rT = 1; next = null; }
+  if (tile !== TILE.k) { tile = TILE.k; todo = graf().filter(g => g.k === tile); open.length = up.length = theirs.length = 0; rj = null; rT = age = 0; next = null; shown.clear(); oT = 0; }
+  if (!rj && all && (oT -= dt) <= 0) { oT = .6; owed(); }
   if (!todo.length && !theirs.length && !rj) return;
   if (PL.on || PL.was || X.sten) { for (const j of rj ? [rj, ...theirs] : theirs) for (const p of j.sheets) { free(p); p.m.visible = true; } return; }    // never while you are painting
   // four thousandths of a second a frame at 60 a second, two at 120; half as much again for one you are standing at, but not on a phone
   if (rj && !LITE && (rj.h.s.ax + rj.h.s.dx * rj.h.u - PL.x) ** 2 + (rj.h.s.az + rj.h.s.dz * rj.h.u - PL.z) ** 2 < 400) ms *= 1.5;
+  // the first ten seconds in a place are for getting your own walls back before you have walked up to them
+  if ((age += dt) < 10) ms = Math.max(ms, 8);
   const until = performance.now() + ms;
   if (!rj) {
-    if ((rT -= dt) > 0) return; rT = .5;
+    if ((rT -= dt) > 0) return; rT = age < 10 ? .05 : .5;
     let g = null, bd = 6400;
     for (const q of todo) { const d = (q.x - PL.x) ** 2 + (q.z - PL.z) ** 2; if (d < bd && byId(q.kd)) { bd = d; g = q; } }
     if (!g && theirs.length) {                     // yours first, then theirs
@@ -535,14 +628,14 @@ function tickBack(dt, ms = Math.min(4, dt * 240)) {
       j.plan = makePlan(j.kind, j.v, j.seed, j.team); j.cols = j.plan.cols; j.upto = j.plan.stages.length; j.more = 1; rj = j;
       return;
     }
-    if (!g || !makeRoom()) return;
+    if (!g || !g.h && !makeRoom()) return;
     todo.splice(todo.indexOf(g), 1);
     const k = byId(g.kd), w = wallOf(g);
     if (!w || !k.plan) return;
-    const plan = makePlan(k, g.v | 0, g.sd | 0, null, g.c || 'maroon');
+    const plan = makePlan(k, g.v | 0, g.sd | 0, null, g.c || 'maroon', 1, g.size || 1, g.o || '');
     // one put up behind a pier or bins, before that was refused, has lost a letter and says something else: it goes back further along the wall, at the nearest
     // place where the whole word can be read. No such place on that wall: it is left off it (the save keeps it)
-    const gr = ground({s: w.s, u: w.u}), f = front(w.s, w.u, plan.w / 2, gr, g.y - plan.h / 2 + .06, g.y + plan.h / 2 - .06);
+    const gr = ground({s: w.s, u: w.u}), f = g.h ? 0 : front(w.s, w.u, plan.w / 2, gr, g.y - plan.h / 2 + .06, g.y + plan.h / 2 - .06);
     if (f > 1 || f && plan.w > 2) {
       let r = null;
       for (let i = 0; i < 17 && !r; i++) {
@@ -554,7 +647,7 @@ function tickBack(dt, ms = Math.min(4, dt * 240)) {
       if (!r) return;
       w.u = r.u; g.y = +r.y.toFixed(2); g.x = +(w.s.ax + w.s.dx * r.u).toFixed(2); g.z = +(w.s.az + w.s.dz * r.u).toFixed(2);
     }
-    rj = {kind: k, h: {s: w.s, u: w.u, y: g.y}, plan, sheets: [], cols: plan.cols, v: g.v | 0, seed: g.sd | 0, st: 0, rec: g, c: g.c, i: 0, off: proud(w.s, w.u, g.y), left: null, more: 1, upto: g.st === undefined ? plan.stages.length : Math.min(plan.stages.length, g.st)};
+    rj = {kind: k, h: {s: w.s, u: w.u, y: g.y}, plan, sheets: [], cols: plan.cols, v: g.v | 0, seed: g.sd | 0, st: 0, rec: g, heart: g.h, c: g.c, i: 0, off: proud(w.s, w.u, g.y), left: null, more: 1, upto: g.st === undefined ? plan.stages.length : Math.min(plan.stages.length, g.st)};
     return;                                        // planning was this frame's share
   }
   if (rj.more) {                                   // a sheet a frame, out of sight until the work on it is whole: nobody sees it being written
@@ -576,7 +669,10 @@ function tickBack(dt, ms = Math.min(4, dt * 240)) {
       if (rj.left.length) { const p = rj.left[0]; if (!dry(p, until)) return; p.kind = rj.kind.id; if (!p.m.visible) send(p); rj.left.shift(); return; }
       for (const p of rj.sheets) { if (p.tick === still) send(p); p.m.visible = true; }
       if (rj.team) { for (const p of rj.sheets) sign(p, rj); rj = null; rT = .1; return; }
-      if (rj.st < rj.plan.stages.length) open.push(rj); else up.push({s: rj.h.s, u: rj.h.u, y: rj.h.y, w: rj.plan.w, h: rj.plan.h});
+      if (rj.heart) {
+        const h = rj.heart, {w, h: hh} = rj.plan, p = P.patches.find(q => q.art === h.g) || h.st && X.claims[h.st] || rj.sheets[0];
+        if (p.team === 'hearts') { asHeart(p, {...stand(rj.h, w, hh), g: h.g}); shown.set(h, p); up.push({...rj.h, w, h: hh, p}); }
+      } else if (rj.st < rj.plan.stages.length) open.push(rj); else up.push({...rj.h, w: rj.plan.w, h: rj.plan.h});
       rj = null; rT = .1; return;
     }
     const D = rj.plan.stages[rj.st].dabs, i1 = Math.min(D.length, rj.i + 2);
@@ -775,13 +871,13 @@ if (!OFF) {
   register({id: 'tag', name: 'Tag', w: 1.5, h: .62, T: 2, cost: 6, pay: 1, heat: 4, where: 'low', bike: 1, variants: 3, rival: 1, plan: tagPlan,
     icon: '<path d="M2.5 14.5c2.6-8 4.6-8 4.6-1.8 0 4.4 2.6 3.6 4.4-3 .9 6.2 2.9 6.2 4.6.4.9 4.8 2.7 4.8 5.4 1.6M3 20.2h15.5l2.6-3" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>'});
   hook.begin = begin; hook.same = same;
-  if (!KEYS.some(k => k[0] === 'kind')) KEYS.splice(KEYS.findIndex(k => k[0] === 'shake') + 1, 0, ['kind', 'KeyT', 'Change the design']);
+  if (!KEYS.some(k => k[0] === 'kind')) KEYS.splice(KEYS.findIndex(k => k[0] === 'shake') + 1, 0, ['kind', 'KeyT', 'Another kind of paint work'], ['look', 'KeyY', 'Another design of that kind']);
   ticks.push(function designs(dt) { tickGuide(dt); tickBack(dt); });
   ticks.push(function wallUnderPaint() { tickWall(); });
   always.push(function designCard(dt) { tickCard(dt); });
   always.push(function theirMarks(dt) { tickMarks(dt); });
   always.push(function backAtTitle(dt) { if (all && !X.on && M.on && M.kind === 'title' && X.scene) tickBack(dt, 9); });
-  addEventListener('keydown', e => { if (e.code === keyOf() && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) cycle(); });
-  Promise.all(['g_letters', 'g_stencil', 'g_piece'].map(m => import(`./${m}.js`).catch(() => 0))).then(() => { all = 1; });
-  if (new URLSearchParams(location.search).has('test')) window.DES = {KINDS, chosen, room, upcoming, open, up, rival, graf, cycle, state: () => ({todo: todo.length, theirs: theirs.length, rj: !!rj, tile})};
+  addEventListener('keydown', e => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; if (e.code === keyOf()) cycle(); else if (e.code === keyOf('look', 'KeyY')) cycleLook(); });
+  Promise.all(['g_letters', 'g_stencil', 'g_piece', 'g_hearts'].map(m => import(`./${m}.js`).catch(() => 0))).then(() => { all = 1; });
+  if (new URLSearchParams(location.search).has('test')) window.DES = {KINDS, chosen, room, upcoming, open, up, rival, graf, cycle, cycleLook, lookOf, shown, state: () => ({todo: todo.length, theirs: theirs.length, rj: !!rj, tile})};
 }

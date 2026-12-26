@@ -105,7 +105,7 @@ export function pubs(){if(list&&at===W.shopf)return list;if(!W.shopf)return[];at
     for(const k of[.95,.7,1.25,.5,1.6]){const x=wx+ux*k,z=wz+uz*k;if(cell(x,z)===0){d=[x,z];break}}let id=-1,bd=70;PUBS.forEach((q,i)=>{if(q[0]!==real)return;const e=Math.hypot(q[1]-X0,q[2]-Z0);if(e<bd){bd=e;id=i}});
     const st=streetAt(d[0],d[1])||'',area=part(X0,Z0,st.replace(/ (East|West)$/,''),real);list.push({s:{n},x:d[0],z:d[1],wx,wz,nx:d[0]-wx,nz:d[1]-wz,name:n,real,id:id<0?'x'+Math.round(X0/15)+'_'+Math.round(Z0/15):id,st,area,cost:COST[area],down:false})}}
   yards();strays(ox,oz);
-  for(const p of list){const l=Math.hypot(p.nx,p.nz)||1;p.nx/=l;p.nz/=l;const f=()=>go(p);p.buy=[`${p.down?'Chap the shutters at':'A pint in'} ${p.name}  \u00a3${p.cost}`,f];p.use=p.area==='er'?[`Chance a pint in ${p.name}`,f]:p.buy;p.soon=[`${p.name}: ye were just in`,f]}
+  for(const p of list){const l=Math.hypot(p.nx,p.nz)||1;p.nx/=l;p.nz/=l;const f=()=>go(p);p.buy=[`${p.down?'Chap the shutters at':'A pint in'} ${p.name}  \u00a3${p.cost}`,f];p.use=p.area==='er'?[`Chance a pint in ${p.name}`,f]:p.buy;p.soon=[`${p.name}: ye were just in`,f];p.dry=[`Tap water in ${p.name}, for nothing`,f]}
   wake();return list}
 const been=()=>SV.pubs||(SV.pubs={});
 // what the pause screen says
@@ -125,7 +125,7 @@ function wake(){try{const o=JSON.parse(sessionStorage.getItem(KEY)||'null');if(!
 // hurt, and good for the price of it: no rule of the house comes between that and a pint (tap water is not a pint: the skint still wait their five minutes)
 const sore=p=>PL.hp<100&&SV.quid>=p.cost;
 // G at a pub door: the line at the bottom of the screen and what the key does
-export function near(){if(busy()||X.job&&X.job.g.kind==='banner')return null;const t=X.t;for(const p of pubs()){const dx=PL.x-p.x,dz=PL.z-p.z;if(dx*dx+dz*dz<5.3)return sore(p)?p.buy:p.area!=='er'&&p.t!==undefined&&t-p.t<300?p.soon:p.use}return null}
+export function near(){if(busy()||X.job&&X.job.g.kind==='banner')return null;const t=X.t;for(const p of pubs()){const dx=PL.x-p.x,dz=PL.z-p.z;if(dx*dx+dz*dz<5.3)return sore(p)?p.buy:p.area!=='er'&&p.t!==undefined&&t-p.t<300?p.soon:p.area!=='er'&&!p.down&&SV.quid<p.cost?p.dry:p.use}return null}
 const say=(l,k)=>{let i=Math.floor(R()*l.length);if(l.length>1&&l[i]===last[k])i=(i+1)%l.length;last[k]=l[i];return l[i]};
 function line(p,first){const n=NAMED.find(q=>q[0].test(p.real));if(n&&(first||R()<.34))return n[1];const a=SAY[p.area];return a&&R()<.62?say(a,p.area):say(SAY.any,'any')}
 // lying low: nobody in a uniform saw you go in, so the search goes cold; if they did, they are at the door when you come out
@@ -243,7 +243,7 @@ function outside(p){let ex=PL.x,ez=PL.z;for(const k of[1.75,1.4,2.2,1.1,.8]){con
   Object.assign(PL,{x:ex,z:ez,fy:undefined,yaw:Math.atan2(-dx,-dz),pitch:0,vx:0,vz:0,regen:0});setSeen()}
 function end(){const c=cut,G=X.G;if(!c)return;cut=null;X.skip=null;shot(null);HUD.cine(false);if(dom)dom.classList.remove('on');grp.visible=false;if(c.b)c.b.root.visible=false;for(const q of c.r)q.p.root.visible=false;G.cast=c.was;G.scene.environmentIntensity=c.env;G.csm.lights[0].color.copy(c.col);G.csm.lights[0].intensity=c.int;
   const u=G.fin&&G.fin.mf&&G.fin.mf.uniforms;if(u){u.lens.value=c.lens;u.exposure.value=c.exp;G.fin.K=c.K}S.street(lead());X.hold=c.hold;PL.mode=c.mode;PL.safe=.6;for(const f of c.wait)if(f.state==='hold')f.state='chase';outside(c.p);
-  if(c.water){PL.hp=Math.min(100,PL.hp+15);PL.st=Math.min(100,PL.st+30)}else{PL.hp=100;PL.st=100;/* counted when the glass is empty: scenes.js has a moment of its own for the first one, and it would talk over the film */SV.pints=(SV.pints||0)+1}if(c.three){tip=60;HUD.toast('Three in ten minutes. The pavement\u2019s moving.',1)}keep();save()}
+  if(c.water){PL.hp=Math.min(100,PL.hp+30);PL.st=Math.min(100,PL.st+30)}else{PL.hp=100;PL.st=100;/* counted when the glass is empty: scenes.js has a moment of its own for the first one, and it would talk over the film */SV.pints=(SV.pints||0)+1}if(c.three){tip=60;HUD.toast('Three in ten minutes. The pavement\u2019s moving.',1)}keep();save()}
 /* ---------- no in here, son ---------- */
 function away(p){const t=X.t;if(p.t!==undefined&&t-p.t<60||t-lastOut<240||fans.some(f=>f.team==='hibs'&&f.state==='chase')){HUD.toast(say(NO,'no'));S.tick();return}p.t=t;if(been()[p.id]!==2)been()[p.id]=1;
   // two of them fill the doorway, and one does the talking
@@ -258,7 +258,7 @@ function out(){const c=cut;if(!c)return;cut=null;X.skip=null;shot(null);HUD.cine
   for(const f of c.l){f.state='chase';f.lost=0;f.cd=1.2+R()}if(c.l.length)S.alert(1,0)}
 /* ---------- every frame ---------- */
 // said once in a save, in the first quiet moment after you have been hurt: where health comes from. Held on screen long enough to read
-const TELL='Sair yin, that. Any pub door: a pint pits ye back tae full health.';let tell=0,ouch=0;
+const TELL='That\u2019ll no mend itsel. A pint at a pub, or a pie or a supper fae yer Kit, pits ye right.';let tell=0,ouch=0;
 export function tick(dt){const G=X.G;if(!G)return;if(!G.pubMarks){G.pubs=tally;G.pubMarks=marks;G.pubList=()=>pubs().map(p=>({name:p.name,real:p.real,board:p.s.n,x:+p.x.toFixed(1),z:+p.z.toFixed(1),wx:+p.wx.toFixed(1),wz:+p.wz.toFixed(1),id:p.id,area:p.area,cost:p.cost,down:p.down,st:p.st,cell:cell(p.x,p.z)}));G.pint=(i,o={})=>{const p=pubs()[i];if(!p)return null;if(o.skint)SV.quid=0;else if(o.quid!==undefined)SV.quid=o.quid;if(o.at){PL.x=p.x;PL.z=p.z}go(p);return p.name};G.pintAt=(p,text='',water=0)=>film({cost:4,area:'gorgie',wx:PL.x,wz:PL.z,nx:0,nz:1,...p},text||line(p,1),water,0);G.pubState=()=>({cut:cut&&{t:+cut.t.toFixed(2),no:!!cut.no,T2:+cut.T2.toFixed(2)},tip:+tip.toFixed(1),off:+(off-X.t).toFixed(0),drunk:drunk.length,tris:grp?grp.tris:0,made:grp&&grp.ms,ahead:pre&&{done:!!pre.done,n:pre.n,ms:+pre.ms.toFixed(1)},look:grp&&grp.look&&grp.look.kind,staff:man&&man.name,reg:regs.filter(r=>r&&r.root.visible).map(r=>r.name),words:dom?dom.lastChild.textContent:''})}
   if(cut){if(cut.no){const f=cut.l[0];if(f&&f.p&&cut.t<cut.T2-.4)f.p.tk=.3;if((cut.t+=dt)>cut.T2)out()}else roll(dt);return}
   ahead();
@@ -267,7 +267,7 @@ export function tick(dt){const G=X.G;if(!G)return;if(!G.pubMarks){G.pubs=tally;G
     if(np){for(let i=0;i<(LITE?2:4);i++){const a=who(np,i);if(a)need(a)}if(G.fin&&G.r)BAR.ready(G.r,X.scene,X.cam,G.fin.a);if(BK.on&&nd<7&&X.t>bikeT){bikeT=X.t+25;HUD.toast('Nae bikes at the bar. Hop aff and try the door.')}}
     // from 12 m: the room itself (another pub only when it is clearly the nearer one)
     if(np&&nd<144&&!BK.on&&X.on&&!busy()&&(np.area!=='er'||sore(np))){const o=pre&&pre.p,far=o?Math.hypot(PL.x-o.x,PL.z-o.z):99;if(o===np)pre.off=pre.done;else if(!o||far>12||far>Math.sqrt(nd)+1.5)pre={p:np,g:lay(np),n:0,ms:0,off:0,done:0}}else if(pre&&!pre.done&&nd>=196)pre.off=1;
-    if(PL.hp<80)ouch=1;if(tell>X.t)HUD.toast(TELL,1);else if(ouch&&!SV.pints&&PL.hp>0&&X.on&&!busy()){const o=SV.once||(SV.once={});if(!o.pint&&!fans.some(f=>f.state==='chase'&&f.team!=='hearts'&&f.d<16)){o.pint=1;tell=X.t+4;HUD.toast(TELL,1);save()}}}
+    if(PL.hp<80)ouch=1;if(tell>X.t)HUD.toast(TELL,1);else if(ouch&&PL.hp>0&&X.on&&!busy()){const o=SV.once||(SV.once={});if(!o.sair&&!fans.some(f=>f.state==='chase'&&f.team!=='hearts'&&f.d<16)){o.sair=1;tell=X.t+5;HUD.toast(TELL,1);save()}}}
   // three in ten minutes: you walk and aim a wee bit squint for a minute. Never in a boss fight, never in the last half minute of a job against the clock
   if(tip>0){tip-=dt;if(tip<=0)HUD.toast('Head\u2019s clear.');else if(X.on&&!X.boss&&!(X.job&&X.job.time<30)&&PL.down<=0){const k=Math.min(1,tip/6,(60-tip)/3)*(SV.set.shake?1:.35),t=X.t;
     PL.ky=(PL.ky||0)+dt*.13*k*(Math.sin(t*.83)+.5*Math.sin(t*1.9+1));PL.kp=(PL.kp||0)+dt*.07*k*Math.sin(t*1.13+.6);PL.yaw+=dt*.030*k*Math.sin(t*.47);PL.pitch=cl(PL.pitch+dt*.012*k*Math.sin(t*.71+2),-1.4,1.4)}}}

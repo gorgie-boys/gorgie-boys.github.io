@@ -4,6 +4,7 @@ import {PL,X,fans,cl,R} from './state.js';
 import {footY,rayWall} from './world.js';
 import {Person,viewArms,ik,fist,aim,grip,CLUB} from './people.js';
 import {canIn} from './grasp.js';
+import {gearOn} from './gear.js';
 // the can carried: arm a little bent, hand clear of the leg
 export const CARRY={r:{w:[29,4,10],e:[.5,-.2,-.85],d:[.05,-.8,.6],p:[-1,0,-.15]}};
 import {BK,Bike} from './bike.js';
@@ -16,8 +17,9 @@ let G,scene,cam,vs,va,vcan,vcam,bike,me,can2;
 export const setSeen=()=>{if(me)me.y0=PL.yaw+Math.PI};
 export function initBody(g){G=g;scene=g.scene;cam=g.cam;vs=new THREE.Scene();vs.environment=scene.environment;vs.environmentRotation.copy(scene.environmentRotation);vcam=new THREE.PerspectiveCamera(58,1,.01,5);va=viewArms();vs.add(va.g);const sun=new THREE.DirectionalLight(0xffe6c8,3);G.vsun=sun;vs.add(sun,sun.target);vcan=new THREE.Group();vcan.add(makeCan());vs.add(vcan);Object.assign(G,{vs,va,vcan,vcam})}
 // what you have on: the top, the paint in the can and the bike. The man in the fitting room (fit.js) is dressed by the same line as you are
-export function dressIn(p,b,cans,w,big=0){const c=CLUB[w.top==='home'?'hearts':w.top];if(p&&p.club&&c){const u=p.club;u.ca.value.set(...c.a);u.cb.value.set(...c.b);u.cp.value.z=c.hoops}if(b&&b.paint){b.paint(w.bike);b.bp.value.set(.23,.010,.036,b.bp.value.w)}for(const k of cans)if(k&&k.userData.as)k.userData.as(w.paint,big)}
-export function dressUp(){const w=SV.wear;dressIn(me,bike,[can2,vcan&&vcan.children[0]],w,SV.up.can);COL.hearts=w.paint==='white'?COL.white:w.paint==='gold'?COL.gold:MAROON}
+const suit=(u,w)=>{const c=CLUB[w.top==='home'?'hearts':w.top];if(u&&c){u.ca.value.set(...c.a);u.cb.value.set(...c.b);u.cp.value.z=c.hoops}};
+export function dressIn(p,b,cans,w,big=0){suit(p&&p.club,w);gearOn(p,w);if(b&&b.paint)b.paint(w.bike);for(const k of cans)if(k&&k.userData.as)k.userData.as(w.paint,big)}
+export function dressUp(){const w=SV.wear;dressIn(me,bike,[can2,vcan&&vcan.children[0]],w,SV.up.can);if(va)suit(va.club,w);COL.hearts=w.paint!=='maroon'&&LBL[w.paint]&&COL[w.paint]||MAROON}
 const MAROON=COL.hearts;
 const ray=()=>V(0,0,-1).applyEuler(new THREE.Euler(PL.pitch,PL.yaw,0,'YXZ'));
 export {ray};
@@ -59,7 +61,7 @@ export function view(dt){const B=va.B;va.reset();const px=PL.atk<.34?PL.atk<.1?P
   if(!open)fist(B,'L',1);else fist(B,'L',.15);const canOn=PL.mode==='can'&&f<.5;fist(B,'R',open?.15:canOn?.72:1);
   vcan.visible=canOn;va.g.visible=(PL.em||0)<.985;if(canOn){B.R_Hand.updateWorldMatrix(true,true);vcan.position.copy(B.R_Finger2.getWorldPosition(V()));vcan.position.x-=.04;{const T=PL.on||X.sten&&!X.sten.off?PL.wall?.t??3:1.6,c=vcan.position,l=Math.hypot(c.x,T+c.z)||1;vcan.rotation.set(PL.on||X.sten&&!X.sten.off?Math.atan2(-c.y-.09,l)*.55:-.10,Math.atan2(c.x,Math.max(.12,T+c.z)),X.rattle>0?Math.sin(X.t*38)*.12:.05,'YXZ')}grip(B,'R',vcan,PL.on||X.sten&&!X.sten.off?1:0)}}
 // the label says what is in it: the ground, the print, the word, what has run down it, and the ring in the nozzle
-const LBL={maroon:['#5c0d1e','#efe6d2','MAROON','70,6,20',0x5c0d1e],white:['#e4dfd2','#5c0d1e','WHITE','246,243,234',0xe6e2d8],gold:['#a5842b','#17110a','GOLD','146,114,34',0xa5842b]},LT={};
+const LBL={maroon:['#5c0d1e','#efe6d2','MAROON','70,6,20',0x5c0d1e],white:['#e4dfd2','#5c0d1e','WHITE','246,243,234',0xe6e2d8],gold:['#a5842b','#17110a','GOLD','146,114,34',0xa5842b],silver:['#a6abb2','#1b1c20','SILVER','176,181,188',0xa6abb2],pink:['#c9587c','#fbeee6','PINK','206,92,126',0xc9587c]},LT={};
 const label=id=>{if(!LBL[id])id='maroon';if(LT[id])return LT[id];const[ground,ink,word,run]=LBL[id],c=document.createElement('canvas');c.width=1024;c.height=512;const x=c.getContext('2d');x.fillStyle=ground;x.fillRect(0,0,1024,512);x.fillStyle=ink;x.fillRect(0,40,1024,10);x.fillRect(0,452,1024,10);x.textAlign='center';for(const o of[256,768]){x.font='800 118px "Arial Narrow",Arial';x.fillText(word,o,215);x.font='600 34px Arial';x.fillText('HIGH PRESSURE  500 ml',o,275);x.font='500 20px Arial';x.fillText('Shake for two minutes. Keep out of the rain.',o,330);x.fillRect(o-150,355,300,3);x.fillText('Gorgie Paint Supply',o,395)}
   for(let i=0;i<260;i++){x.strokeStyle=`rgba(${R()<.5?'220,205,190':'20,8,10'},${R()*.28})`;x.lineWidth=.5+R()*1.4;x.beginPath();const a=R()*1024,b=R()*512;x.moveTo(a,b);x.lineTo(a+(R()-.5)*60,b+(R()-.5)*26);x.stroke()}for(let i=0;i<60;i++){x.fillStyle=`rgba(${run},${.4+R()*.5})`;x.beginPath();x.arc(R()*1024,R()*70,1+R()*5,0,7);x.fill()}
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return LT[id]=t};

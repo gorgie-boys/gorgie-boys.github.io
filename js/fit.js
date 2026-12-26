@@ -16,7 +16,7 @@ import {U,SUN,SKY} from './render.js';
 // the can held up to be read
 const SHOW={r:{w:[15,27,29],e:[.75,-.65,-.2],d:[.30,.42,.86],p:[-1,.05,.1]}};
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),FOV=24,TALL=2.16,LOW=-.13; // how much of him the picture is high, in metres, and where its lower edge is
-const INK={maroon:[92,14,38],white:[238,235,226],gold:[176,136,46]},BAND=[125,17,48];
+const INK={maroon:[92,14,38],white:[238,235,226],gold:[176,136,46],silver:[172,177,184],pink:[212,96,132]},BAND=[125,17,48];
 let G=null,pic=null,rt=null,sc=null,cam=null,man=null,bike=null,can=null,card=null,flat=null,at=V();
 let up=false,ready=false,bad=false,k=0,t=0,yaw=0,drag=0,spin=0,lift=0,roll=0,jab=0,side=1,col=.42,low=.24,held=null,coat='';
 const menu=document.querySelector('#menu'),calm=()=>!!SV.set.calm,here=()=>M.on&&M.kind==='pause'&&M.page==='kit';
@@ -75,7 +75,7 @@ function size(){const b=document.querySelector('#menu .band').getBoundingClientR
   const a=W/H,tall=TALL*Math.max(1,.62/a),D=tall/2/Math.tan(FOV*Math.PI/360),mid=LOW*tall/TALL+tall/2;cam.aspect=a;cam.position.copy(at).add(V(0,mid,D));cam.rotation.set(0,0,0);cam.updateProjectionMatrix();cam.updateMatrixWorld();man.lk.copy(cam.position)}
 /* ---------- him ---------- */
 // what he has on: yours, with the thing you are pointing at in its place
-function wearing(dt=0){const w={...SV.wear},q=THINGS.find(z=>z[0]===M.tr);if(q&&q[4])w[q[4]]=q[0];const n=M.tr==='can'&&SV.up.can<3?SV.up.can+1:SV.up.can;dressIn(man,bike,[can],w,n);
+function wearing(dt=0){const w={...SV.wear},q=THINGS.find(z=>z[0]===M.tr);if(q&&q[4])w[q[4]]=q[0];if(M.tr==='pod')w.ears='phones';const n=M.tr==='can'&&SV.up.can<3?SV.up.can+1:SV.up.can;dressIn(man,bike,[can],w,n);
   // another paint: the old heart goes and the new one is sprayed on, never a colour between the two
   const u=flat.uniforms.wet,c=INK[w.paint]?w.paint:'maroon';if(c!==coat){u.value=calm()?0:Math.max(0,u.value-dt/.16);if(u.value<=0){coat=c;flat.uniforms.ink.value.fromArray(INK[c]).divideScalar(255)}}if(c===coat)u.value=calm()?1:Math.min(1,u.value+dt/.42);card.visible=!!(SV.own.stencil||M.tr==='stencil')}
 const at2=V();
@@ -101,7 +101,7 @@ function off(e){console.warn('the fitting room is shut',e);bad=true;G.fit=null;t
 always.push(function fitting(dt){if(!G){if(!X.G||!X.G.me)return;G=X.G;G.fit={keep:()=>{try{keep()}catch(e){off(e)}},got,ok:()=>!bad&&!!pic&&innerWidth>innerHeight,at:()=>({up,ready,k,col,low,man,bike,can,card,cam,sc,sheet:flat})};return}
   if(bad)return;try{const on=here()&&G.still&&G.fit.ok(),laid=menu.classList.contains('kitp');if(here()&&G.still&&on!==laid)refresh();/* the phone was turned */if(on){if(!up)open();draw(Math.min(.05,dt))}else if(up)close()}catch(e){off(e)}});
 // something has been bought or put on: he turns right round once, to be looked at
-function got(id){if(up&&!calm()&&id!=='supper'&&!/^(can|legs|fists|tyres)$/.test(id))spin=1}
+function got(id){if(up&&!calm()&&(THINGS.find(z=>z[0]===id)||[])[4])spin=1}
 /* ---------- a finger or the mouse on him turns him ---------- */
 {const m=menu;m.addEventListener('pointerdown',e=>{if(up&&e.target===m){held=[e.pointerId,e.clientX];try{m.setPointerCapture(e.pointerId)}catch(x){}}});
   m.addEventListener('pointermove',e=>{if(held&&e.pointerId===held[0]){drag+=(e.clientX-held[1])*.011;held[1]=e.clientX}});for(const n of['pointerup','pointercancel'])m.addEventListener(n,()=>{held=null})}

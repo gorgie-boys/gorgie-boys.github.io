@@ -6,7 +6,7 @@ import {BK} from './bike.js';
 import {W,cell,footY,go,pushOut,inside} from './world.js';
 import * as S from './sound.js';
 import {bubble,nag} from './hud.js';
-import {SV} from './save.js';
+import {SV,soak} from './save.js';
 // act.js hands over what happens at no health at all, and what you let go of when you fall. last: the latest crash, in numbers
 export const BUMP={floored:null,drop:null,last:null,n:0},MPH=2.237;
 // what the driver says once he has stopped. Every word of it written for this.
@@ -22,7 +22,7 @@ const jolt=v=>{X.shake=Math.max(X.shake||0,SV.set.shake?v:v*.2)},Q={x:0,z:0},RS=
 export const cost=v=>v<2.4?0:75*Math.pow((v-2.4)/11,1.6);
 // and what coming off the bike costs
 export const tumble=v=>v<3.6?3:4+62*Math.pow((v-3.6)/9.8,1.4);
-function hurt(d){PL.hp=Math.max(0,PL.hp-d);PL.hurt=1;PL.regen=5;flashN=3}
+function hurt(d){PL.hp=Math.max(0,PL.hp-soak(d));PL.hurt=1;flashN=3}
 function note(why,v,d){BUMP.last={why,mph:+(v*MPH).toFixed(1),hp:+d.toFixed(1),x:PL.x,z:PL.z,t:X.t,thrown:0,bike:0};BUMP.n++}
 // down on the road for a moment: thrown, lying there, getting up. Nothing else can hit you till you are on your feet
 function flat(T,fs){PL.flat=PL.flatT=T;PL.fs=fs;PL.stun=T;PL.safe=T+.6;if(BUMP.drop)BUMP.drop()}
