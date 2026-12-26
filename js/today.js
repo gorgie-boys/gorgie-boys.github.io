@@ -70,7 +70,7 @@ export function speak(w,t,act){
 // before the bells, on the day itself, after them, and on the second of January
 const SAY={
   before:['Happy New Year when it comes!','All the best when it comes, pal.','When it comes, pal. When it comes.','Happy New Year when it comes. No long noo.',
-    'That\u2019s the steak pie ordered.','Ma mum\u2019s got us a\u2019 cleaning the hoose for the bells.','I\u2019ve had shortbread for ma tea three days running.',
+    'That\u2019s the steak pie ordered.','Ma mum\u2019s got us aw cleaning the hoose for the bells.','I\u2019ve had shortbread for ma tea three days running.',
     'Are ye oot for the bells?','A guid New Year when it comes. Mind yersel.'],
   eve:['See ye efter the bells!','Happy New Year when it comes! No long!','That\u2019s the black bun cut.','Is the fire set? Then we\u2019re ready.',
     'Ye\u2019ll need a bit o\u2019 coal if ye\u2019re first footing.','Bells at midnight. Get yersel a good view o\u2019 the Castle.'],
@@ -133,7 +133,7 @@ function hints(ms){
 /* ---------- the One o'Clock Gun ---------- */
 const GUN=[2034,-1182],PACE=343,HELD='gb-gun';                    // Mills Mount Battery, in the city's metres; and how fast the bang travels
 const HEAR={near:['Every day. Every single day I jump.','That\u2019s the gun. That\u2019s ma break by.','That\u2019s only the gun, pal. Ye\u2019re fine.','Set yer watch by it. Naebody does.'],
-  away:['What was THAT?','Is that normal?','I dropped my chips.'],far:['That\u2019s the gun.','There\u2019s the gun. Is that the time?','Hear that? The gun. A\u2019 the way oot here.']};
+  away:['What was THAT?','Is that normal?','I dropped my chips.'],far:['That\u2019s the gun.','There\u2019s the gun. Is that the time?','Hear that? The gun. Aw the way oot here.']};
 // never on a Sunday; and it rests on Christmas Day and Good Friday too
 export function rests(ms){
   const d=new Date(ms),y=d.getUTCFullYear();if(d.getUTCDay()===0||d.getUTCMonth()===11&&d.getUTCDate()===25)return true;

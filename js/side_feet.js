@@ -221,8 +221,8 @@ SD.kind('escort',{
     walk:['Sixty per cent acrylic. The other forty, I never asked.','Naebody buys one. They buy three, or they run.','I had eleven once. That was some day.','They go wi\u2019 everything. If everything\u2019s maroon.',
       'I dae a summer range. It\u2019s the same scarf.','See the pole? That\u2019s the dear bit.','Ma wife knits them. She says she doesnae.'],
     grab:['Hoi! That\u2019s retail!','Hands aff! Ye can feel the quality fae there!','Three for a TENNER! No three for nothing!'],
-    onward:['Right. As I was saying. Acrylic.','That\u2019s the maist custom I\u2019ve had a\u2019 week.','On we go. Naebody saw that.'],
-    win0:'A\u2019 this way and hardly a thread missing. I\u2019d already claimed for them.',win1:'That\u2019s what\u2019s left, so they\u2019re a tenner each noo. That\u2019s economics.'},
+    onward:['Right. As I was saying. Acrylic.','That\u2019s the maist custom I\u2019ve had aw week.','On we go. Naebody saw that.'],
+    win0:'Aw this way and hardly a thread missing. I\u2019d already claimed for them.',win1:'That\u2019s what\u2019s left, so they\u2019re a tenner each noo. That\u2019s economics.'},
   spot(d,rnd){
     const l=[],m=d.main;if(!m)return null;for(const q of d.stops)if(m.p.some(p=>hypot(p[0]-q.x,p[1]-q.z)<m.w/2+9)){const s=SD.safe(q.x+3,q.z,3);if(s)l.push(s)}
     for(let i=1;i<m.p.length;i+=4)for(const k of[1,-1]){const q=SD.kerb(m,i,k);if(q)l.push(q)}
@@ -265,7 +265,7 @@ SD.kind('escort',{
     if(J.far&&!bad){J.line='Stay wi\u2019 Rab';if(J.bk<0){J.bk=7;SD.bark(n,one('escort','wait'))}}else J.line=(bad?'Get them aff him. ':'Walk him doon. ')+(J.left===1?'One scarf left':J.left+' scarves');
     if(d>60){if((J.gone+=dt)>8){SD.fail(J,'Ye left him. So did the scarves.');return}}else J.gone=0;
     // there: and nobody hanging on to him
-    if(J.here&&d<14&&(past||!l.some(f=>gap(f,n)<10||f.d<10)))SD.done(J,{pay:4+J.left,line:SD.L('escort',J.left>7?'win0':'win1'),npc:n,best:J.left,banner:J.left===TEN?'A\u2019 ten':`${J.left} scarves left`})},
+    if(J.here&&d<14&&(past||!l.some(f=>gap(f,n)<10||f.d<10)))SD.done(J,{pay:4+J.left,line:SD.L('escort',J.left>7?'win0':'win1'),npc:n,best:J.left,banner:J.left===TEN?'Aw ten':`${J.left} scarves left`})},
   end(J){const n=J.n;if(!n)return;n.wait=false;n.path=null;n.done=null;n.act='stand';home={n,x:J.plan.way[0][0],z:J.plan.way[0][1],t:X.t}}});
 // after a run he goes back to his pitch: walks off once you have had your word, and is there when you cannot see it happen
 let home=null;
@@ -303,7 +303,7 @@ SD.kind('tagger',{
   form:'event',who:'isla',title:'Wet paint',pay:10,
   words:{
     cue0:['Here, there\u2019s a crew at a wall roon the corner fae you.','They\u2019re only half way through. They\u2019re havin\u2019 tae think.'],
-    cue1:['Somebody\u2019s sprayin\u2019 near you, and it\u2019s no you. I can hear ye breathin\u2019.','If they finish it I\u2019ve tae walk by it a\u2019 week.'],
+    cue1:['Somebody\u2019s sprayin\u2019 near you, and it\u2019s no you. I can hear ye breathin\u2019.','If they finish it I\u2019ve tae walk by it aw week.'],
     seen:['Hoi! We\u2019re no done!','Dae ye mind? This is wet.','Keep him aff it! I\u2019m on the hard bit!'],
     win0:'Ye left the H showin\u2019. Leave it. It can stand for Hearts.',win1:'Best thing that ever happened tae that wall. And I ken that wall.'},
   plan(d,rnd){void rnd;
@@ -331,7 +331,7 @@ SD.kind('tagger',{
       if(hypot(f.x-p.can.px,f.z-p.can.pz)<2.3){J.q=min(1,J.q+dt*.5/J.T);const o=sprayTo(p,J.q);aim(p,o);if(p.i>=p.puffs.length)J.q=1;J.slow=0}
       // held up on his way back to it: he is put there if you would not see, and comes for you if you would. Nothing waits on a man behind a railing
       else if((J.slow=(J.slow||0)+dt)>8){J.slow=0;const s=p.w.s;if(d>45||d>22&&!clear(PL.x,PL.z,p.at[0],p.at[1])){f.x=p.can.px+s.nx*1.05;f.z=p.can.pz+s.nz*1.05;f.yaw=Math.atan2(-s.nx,-s.nz)}else l.forEach(loose);return}
-      if(J.q>=1){SD.fail(J,'They finished it. Wi\u2019 a line under it and a\u2019.');return}
+      if(J.q>=1){SD.fail(J,'They finished it. Wi\u2019 a line under it and aw.');return}
       J.line=J.q>.85?'They\u2019re at the last letter':'Stop them finishing it';
       if(d<7&&clear(PL.x,PL.z,p.at[0],p.at[1])||l.some(q=>q.state==='chase')){l.forEach(loose);S.alert(1);SD.bark(l[0],one('tagger','seen'))}return}
     J.line=`See them off. ${l.length} left`;dots(J,1,l);

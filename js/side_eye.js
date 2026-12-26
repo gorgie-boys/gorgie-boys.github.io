@@ -388,7 +388,7 @@ SD.kind('banner',{
       // the roll is upright in your arms and the cloth pays out from it to the knot
       const yw=PL.tp&&X.G.me?X.G.me.root.rotation.y:PL.yaw+Math.PI,hx=PL.x+Math.sin(yw)*.30,hz=PL.z+Math.cos(yw)*.30,hy=(PL.fy===undefined?footY(PL.x,PL.z):PL.fy)+1.45,D=hypot(hx-s.A[0],hz-s.A[1]);
       J.sheet.hang(hx,hy,hz,0,0);this.bundle(J,[hx,hz,hy-.5*min(1.1,s.h-.1)],1-D/s.L);
-      if(D>s.L+2.5&&!J.w1){J.w1=1;HUD.toast('That\u2019s a\u2019 the cloth there is.',1)}if(D<s.L+1)J.w1=0;
+      if(D>s.L+2.5&&!J.w1){J.w1=1;HUD.toast('That\u2019s aw the cloth there is.',1)}if(D<s.L+1)J.w1=0;
       if(D>min(22,s.L+6)){SD.fail(J,'It ripped. That was the good sheet.');return}
       if(held(J,s.b[0],s.b[1],2,dt,'Tie it')){J.st=2;this.up(J);S.good();this.next(J)}}
     else if(J.st===2&&J.at){J.k=0;SD.ring(0);J.hint='Get them aff the first knot. Then tie the next.'} // the cloth will not stay still while they pull it
@@ -412,7 +412,7 @@ SD.kind('banner',{
     J.at=at;J.pull=cl(J.pull+(at?dt/(at>1?9:13):-dt*.25),0,1);J.part=J.pull>0?J.pull:undefined;J.sheet.u.uA.value=.05+(at?.09:0);
     if(at&&!J.w2){J.w2=1;S.alert();SD.bark(J.lads.find(f=>f.state==='look')||J.lads[0],SD.L('banner','pull',null,0),2.2);HUD.toast('They\u2019re at the first knot.',1)}if(!at&&J.pull<=0)J.w2=0;
     if(J.w2&&!J.kt)J.kt=SD.mark(J,s.a[0],s.a[1],'The knot',{y:1.6,main:0});else if(!J.w2&&J.kt){J.t.splice(J.t.indexOf(J.kt),1);J.kt=null}
-    if(J.pull>=1)SD.fail(J,'They\u2019ve had it away. Sheet and a\u2019.')},
+    if(J.pull>=1)SD.fail(J,'They\u2019ve had it away. Sheet and aw.')},
   // along the length of it, low, from the first knot
   reveal(J){
     const s=J.plan.s,y=u=>H(...by(s,u,.8)),c=(u,o,h)=>{const q=by(s,u,o);return[q[0],y(cl(u,0,s.L))+h,q[1]]},free=q=>cell(q[0],q[2])!==2&&q[1]>H(q[0],q[2])+.3;

@@ -140,7 +140,7 @@ function marks(J){
   const q=J.rd;q.next=q.doors.findIndex(p=>!p.done);J.t.length=0;if(q.next<0)return;let n=0;
   for(let i=q.next;i<q.doors.length&&n<3;i++){const p=q.doors[i];if(p.done)continue;SD.mark(J,p.x,p.z,n?'':`Door ${i+1}`,{y:2.5,main:n?0:1,r:1.6});n++}}
 
-SD.person('sd_papers',{n:'The Paper Wifie',no:13,met:'Reads it a\u2019 afore ye do.',g:'f',
+SD.person('sd_papers',{n:'The Paper Wifie',no:13,met:'Reads it aw afore ye do.',g:'f',
   b:['Female_Adult_09'],s:.97});
 SD.kind('paper',{
   form:'stand',who:'sd_papers',title:'The paper round',pay:8,food:'roll',
@@ -179,12 +179,12 @@ SD.kind('paper',{
     J.hint=!BK.on?d>16?SD.K('bike','Get on the bike'):'':d<REACH?Math.abs(BK.v)>FAST?'Too fast to throw. Under 15 mph.':HUD.touch()?'':HUD.mouse(0)+'Throw it at the door':''},
   end(){hook.throw=null},
   words:{
-    offer0:['Ma paper laddie\u2019s in his bed. He\u2019s forty-one.','A paper, a door. A paper, a door. Lob them fae the bike.','And dinnae read it on the road. It\u2019s a\u2019 bad news.'],
+    offer0:['Ma paper laddie\u2019s in his bed. He\u2019s forty-one.','A paper, a door. A paper, a door. Lob them fae the bike.','And dinnae read it on the road. It\u2019s aw bad news.'],
     offer1:['He\u2019s phoned in again. His dug ate his bike.','Slow doon at the doors. They\u2019re papers, no grenades.','Anything in a hedge comes aff yer wages.'],
     offer2:['He\u2019s retired. Forty-one, and he\u2019s retired.','New street the day. Same rain, though.','Mind and hit the mat. The mat, son. No the dug.'],
     win0:'Every door. I\u2019ve gied ye his bag. He\u2019s greetin\u2019.',
     win1:'Naebody\u2019s phoned tae complain. I dinnae like it.',
-    fast:'Back already? Did ye pit them a\u2019 through the yin door?',
+    fast:'Back already? Did ye pit them aw through the yin door?',
     hedge:'There\u2019s a hedge doon there kens mair than the cooncil.',
     door:['Ta, pal.','That\u2019s yesterday\u2019s!','Mind ma geranium!','Is there a crossword?','Wrong hoose. I\u2019ll read it onywey.','Ye\u2019re no the usual yin.','Hoi! That was ma shin.','Rain, is it? Get away.']},
   speak:{door:'sd_door'}});
@@ -534,13 +534,13 @@ SD.kind('sprint',{
     // not a man who vanishes while you are looking at him
     if(!q||!q.p||!q.go||!q.p.root.visible||you(q.r.x,q.r.z)>(PHN?45:70)){if(!q)park();getOff()}else if(n&&n.p)n.p.g.visible=false},
   words:{
-    offer0:['That your bike? Naw, it\u2019s nice. It\u2019s nice. Ma gran had yin.','Roon the block, a\u2019 five gates, back here. You and me.','Loser says it was the wind.'],
+    offer0:['That your bike? Naw, it\u2019s nice. It\u2019s nice. Ma gran had yin.','Roon the block, aw five gates, back here. You and me.','Loser says it was the wind.'],
     offer1:['Again? I\u2019ve pumped ma tyres since. Baith o\u2019 them.','Different road. I\u2019ve chalked it. Follow the arrows.','I\u2019ve had a banana. I\u2019m just sayin\u2019.'],
     offer2:['I\u2019ve been training. I went up a hill. Yince.','Same rules. There\u2019s nae rules.','On ma bell. No afore ma bell.'],
     go:['Bell!','Cheerio!','See ye there!'],
     passed:['Aw, come on!','It\u2019s the chain! It\u2019s the chain!','I\u2019m pacing masel!'],
     passing:['On yer right!','Is it stuck in first?','Dinnae get up!'],
-    win0:'Headwind. A\u2019 the way roon. Just on ma side.',
+    win0:'Headwind. Aw the way roon. Just on ma side.',
     win1:'I let ye. Ask anybody. Dinnae ask them, though.',
     close:'Photo finish. I\u2019ve nae phone wi\u2019 me. So: a draw.'}});
 function say(f,l){if(l)SD.bark(Object.assign(f,{tall:1.1,stay:1}),l.t,2)}

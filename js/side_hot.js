@@ -208,7 +208,7 @@ SD.kind('supper',{
     ta:['Cheers for the chip!','Needs vinegar, that.','Magic. Still warm.'],
     door:['Is that it? Is it hot?','I can smell it. Hurry up.'],
     hot:['That\u2019s roastin\u2019. It\u2019s took the roof aff ma mooth. Perfect.','Hot. Actually hot. I\u2019ve naebody tae complain tae noo.'],
-    tepid:['Lukewarm. It\u2019s aye lukewarm. I\u2019ll eat the paper and a\u2019.','I\u2019ve had warmer fish oot the Forth. Same time the morn?']}});
+    tepid:['Lukewarm. It\u2019s aye lukewarm. I\u2019ll eat the paper and aw.','I\u2019ve had warmer fish oot the Forth. Same time the morn?']}});
 
 /* ---------- the pie and the hot cup ---------- */
 SD.person('sd_pie',{n:'Pie Davie',no:16,met:'Has yet to see a first half.',g:'m',b:['Male_Adult_07']});

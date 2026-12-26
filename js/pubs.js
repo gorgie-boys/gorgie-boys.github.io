@@ -35,7 +35,7 @@ const SAY={
   dalry:['Dalry Road. Half way tae the game and half way hame.','Ye can hear Tynecastle fae the door. Ye can hear it fae the cellar, some days.','Scarf\u2019s fine in here. It\u2019s the singin\u2019 we cannae stand.'],
   mile:['Seven pound. The castle\u2019s included in the view.','Ye\u2019re the first the day that\u2019s no asked where the castle is.','No, we dinnae dae a tartan yin.','That\u2019s the local price. Ye should see the ither yin.',
     'Folk have drunk on this street five hunner year. Naebody that fast.'],
-  old:['Mind the close on yer way oot. It\u2019s steeper than it was when ye came in.','Auld Toon prices, son. The stairs are free.','Burke and Hare drank roon here. Tipped better and a\u2019.'],
+  old:['Mind the close on yer way oot. It\u2019s steeper than it was when ye came in.','Auld Toon prices, son. The stairs are free.','Burke and Hare drank roon here. Tipped better and aw.'],
   grass:['They used tae hang folk oot there. Service was slower then.','The Grassmarket. Horse fair, gallows, stag nights. It\u2019s aye been rough.','Mind the cobbles. They\u2019ve had mair folk than the polis.'],
   george:['Seven pound. The glass is hand-polished, apparently.','We\u2019d normally ask ye tae sip it. In here.','Ye can keep the scarf on. This once.','That was a craft pint. Ye were meant tae discuss it.'],
   rose:['Rose Street. There\u2019s a wheen mair doors tae try, if ye\u2019re daein\u2019 the lot.','Folk used tae dae the whole street, a hauf in every pub. Folk were harder.','Yin doon. Ye\u2019ll no manage the street at that rate. Or ye will. That\u2019s the worry.'],
@@ -45,7 +45,7 @@ const SAY={
   er:['In that scarf? Aye, well. Ye look like ye need it. Yin, then oot.','I\u2019ll pour it. I\u2019ll no smile. Drink up and take the scarf wi\u2019 ye.','Maroon, in here. Ye\u2019re hurt or ye\u2019re daft. Sit doon afore ye fa\u2019 doon.'],
   toll:['Tollcross. Five roads oot and ye still came in here.','The King\u2019s is roon the corner if ye want a performance. That was yin.']};
 // on the name over their own door
-const NAMED=[[/^Tynecastle Arms/,'Right colours, son. Nearest pint tae the pitch. We measured.'],[/Athletic Arms/,'The Diggers, tae you. Cried for the gravediggers ower the road. They drank fast and a\u2019.'],
+const NAMED=[[/^Tynecastle Arms/,'Right colours, son. Nearest pint tae the pitch. We measured.'],[/Athletic Arms/,'The Diggers, tae you. Cried for the gravediggers ower the road. They drank fast and aw.'],
   [/^Deacon Brodie/,'Cooncillor by day, burglar by night, was Brodie. You, I\u2019m no sure aboot either.'],[/World's End/,'This was the edge o\u2019 the toon once. Past the wall was somebody else\u2019s problem.'],
   [/Last Drop/,'The Last Drap. Aye, like that. And like the ither thing, oot the windae.'],[/White Hart/,'Burns drank in here. He took his time ower it.'],
   [/^Greyfriars Bobby/,'The wee dug waited fourteen year. You couldnae wait fourteen seconds.'],[/^Sandy Bell/,'There\u2019s usually a fiddle goin\u2019. Ye finished that afore he\u2019d tuned up.'],
