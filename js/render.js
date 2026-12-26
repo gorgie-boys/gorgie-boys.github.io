@@ -16,7 +16,7 @@ export function makeRenderer(){
   const r=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});r.debug.checkShaderErrors=/[?&]test\b/.test(location.search);
   r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.toneMapping=THREE.NoToneMapping;
   r.setPixelRatio(Math.min(devicePixelRatio,1.5));r.autoClear=false;return r}
-export const SKY={sun:.59672,share:.5397135,gain:3.1,fill:1.25,haze:[.62,.68,.78]};
+export const SKY={sun:.59672,share:.5397135,gain:3.1,fill:1.4,haze:[.62,.68,.78]};
 export async function sky(renderer,scene){
   const bg=load(DIR+'dome.jpg',{srgb:1,an:1,wrap:0}),im=await bitmap('pix/light.jpg',0);await bg.ready;if(!bg.image)throw new Error('the sky');
   // turn the photographed sky so its sun sits where ours does. Edinburgh's is never high: an autumn afternoon, long shadows down the street
@@ -56,7 +56,8 @@ export const U={...SU,flood:{value:new THREE.Vector4(1e6,1e6,1,1)},held:{value:1
 export const SIDE={v:'varying vec3 vSd;',b:'vSd=vec3(0.,0.,1.);\n#ifdef USE_INSTANCING\nvSd=mat3(instanceMatrix)*vSd;\n#endif\nvSd=mat3(modelMatrix)*vSd;'};
 let csm;
 export function makeCSM(scene,r,intensity=11){
-  csm=new Sun(scene,SUN,intensity,LITE?1024:2048);if(r&&!/[?&]sheets=0/.test(location.search))csm.hook(r);return csm}
+  csm=new Sun(scene,SUN,intensity,LITE?1024:2048);// daylight is all but white: a yellow sun made every dry road and pale wall the colour of sand
+  csm.lights[0].color.setRGB(1,.945,.86);if(r&&!/[?&]sheets=0/.test(location.search))csm.hook(r);return csm}
 // Adds shadows, sky openness, soot and wet ground to a standard material.
 export function dress(m,o={}){if(m.side===0)m.shadowSide=o.solid?null:2;
   if(o.csm!==false)csm.setup(m,o.csm==='far');
@@ -105,7 +106,7 @@ export const WET=`{float n=textureLod(sootMap,vWp.xz/17.,4.5-LV).g+textureLod(so
   float mc=dot(texture2D(macro,vWp.xz/9.).rgb,vec3(.33))/.128,m2=dot(textureLod(macro,vWp.xz/41.+.3,3.-LV).rgb,vec3(.33))/.128;
   vec2 cu=mat2(.8,.6,-.6,.8)*vWp.xz/4.6;float ci=floor(textureLod(sootMap,vWp.xz/53.,4.-LV).g*26.);float cr=dot(textureGrad(crackMap,cu+fract(sin(vec2(ci*12.98,ci*78.23))*437.5),dFdx(cu),dFdy(cu)).rgb,vec3(.33))/.098,cm=smoothstep(.44,.66,n+.25*(textureLod(sootMap,vWp.xz/31.+.7,4.-LV).r-.3));
   float g=dot(diffuseColor.rgb,vec3(.33));diffuseColor.rgb=mix(vec3(g),diffuseColor.rgb,.2)*${TAR};
-  diffuseColor.rgb*=mix(1.,mc,mix(.8,.14,off_))*mix(1.,m2,.2)*mix(1.,min(cr,1.25),(.28+.62*cm)*(1.-.75*off_))*mix(1.02,.93,smoothstep(.36,.6,n));
+  diffuseColor.rgb*=mix(1.,mc,mix(.55,.10,off_))*mix(1.,m2,.2)*mix(1.,min(cr,1.15),(.06+.62*cm)*(1.-.75*off_))*mix(1.02,.93,smoothstep(.36,.6,n));
   float tr=textureLod(sootMap,vWp.xz/2.1,1.-LV).b;diffuseColor.rgb*=1.-.13*smoothstep(.52,.7,tr);
   // where the road has been dug up and put back: squared-off patches along the street, darker or paler, with a tar seam
   {vec2 du=(vWp.xz-gb.xz)/(gb.yw-gb.xz),a=texture2D(dirMap,du).rg*2.-1.;float al=length(a);a/=max(al,.01);vec2 p=vec2(dot(vWp.xz,a),dot(vWp.xz,vec2(-a.y,a.x)))/vec2(9.,3.4),id=floor(p),f=fract(p);float r1=fract(sin(dot(id,vec2(12.98,78.23)))*4375.5),r2=fract(r1*37.7),r3=fract(r1*91.3);
@@ -165,7 +166,7 @@ export class Finish{
     this.mup=fs(`varying vec2 v;uniform sampler2D t,b;uniform vec2 px;void main(){vec3 c=vec3(0.);for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)c+=texture2D(t,v+vec2(i,j)*px).rgb*(i==0?2.:1.)*(j==0?2.:1.);gl_FragColor=vec4(c/16.+texture2D(b,v).rgb,1.);}`,{t:T(),b:T(),px:V2()});
     // the camera meters the scene the way a body-worn one does: slowly, and mostly from the middle
     this.mev=fs(`varying vec2 v;uniform sampler2D t,p;uniform highp sampler2D d;uniform float k;void main(){float s=0.,w=0.;for(int i=0;i<8;i++)for(int j=0;j<8;j++){vec2 u=(vec2(i,j)+.5)/8.;vec2 q=u-.5;float z=texture2D(d,u).x,g=(1.-1.5*dot(q,q))*(1.1-.5*u.y)*step(${HAND},z)*(z<1.?1.:.10);vec3 c=clamp(texture2D(t,u).rgb,0.,6.);s+=log(dot(c,vec3(.25,.65,.1))+.01)*g;w+=g;}gl_FragColor=vec4(mix(texture2D(p,vec2(.5)).r,exp(s/max(w,.001)),k),0.,0.,1.);}`,{t:T(),p:T(),d:T(),k:{value:1}});
-    this.E=.3;this.A=1;this.K=.31;this.px4=new Uint16Array(4);this.asked=0;this.ev=[0,1].map(()=>new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,...near}));this.fwd=new THREE.Vector3();this.hot=1;
+    this.E=.3;this.A=1;this.K=.28;this.px4=new Uint16Array(4);this.asked=0;this.ev=[0,1].map(()=>new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,...near}));this.fwd=new THREE.Vector3();this.hot=1;
     // film shots, first of all: which points lie behind the face. The view is nudged by part of a point every picture, so an outline would
     // shiver: the answer is kept from picture to picture, and may never stray from what the points close by say now
     this.mfk=fs(`varying vec2 v;uniform sampler2D was;uniform highp sampler2D d;uniform vec2 sz,jt;uniform float now;${FAR_}
@@ -199,10 +200,10 @@ export class Finish{
        if(lens>0.){float l=dot(c,vec3(.25,.65,.1));c=mix(vec3(l),c,.95);c=mix(c,c*vec3(.995,1.,1.0),1.-l);c*=1.+${WHITE}*smoothstep(.88,.99,l);c=clamp((c-.010)*1.085,0.,1.);
         // deeper shade and mid tones, the lights left alone: measured against photographs of the same streets
         c-=tone.x*c*(1.-c)*(1.-c)*(1.-c);l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,tone.y);c*=mix(vec3(1.,1.,.99),vec3(1.),smoothstep(.35,.70,l));}
-       c=mix(c,vec3(dot(c,vec3(.3,.6,.1)))*vec3(1.1,.7,.7),hurt*.5*smoothstep(.1,.7,length(q)));float gl=dot(c,vec3(.3,.6,.1));c+=(h(floor(gl_FragCoord.xy/1.5))-.5)*mix(.020,.007,smoothstep(0.,.6,gl))*(lens>0.?1.:.5)*grain;
+       c=mix(c,vec3(dot(c,vec3(.3,.6,.1)))*vec3(1.1,.7,.7),hurt*.5*smoothstep(.1,.7,length(q)));float gl=dot(c,vec3(.3,.6,.1));c+=(h(floor(gl_FragCoord.xy/1.5))-.5)*mix(.006,.003,smoothstep(0.,.6,gl))*(lens>0.?1.:.5)*grain;
        // black and white: hard film, blown skies, a bit of grain
        if(bw>0.){float l=dot(c,vec3(.34,.56,.10));l=clamp((l-.05)*1.16,0.,1.);l=mix(l,l*l*(3.-2.*l),.85);l+=(h(floor(gl_FragCoord.xy/1.7))-.5)*.11*(1.-l*.72);c=mix(c,vec3(clamp(l,0.,1.)),bw);}
-       gl_FragColor=vec4(c,1.);}`,{t:T(),ao:T(),bl:T(),time:{value:0},hurt:{value:0},exposure:{value:1.44},px:V2(),d:T(),lens:{value:.09},asp:{value:1},hands:{value:0},bw:{value:0},tone:{value:new THREE.Vector2(.40,.95)},vel:V2(),grain:{value:1},edge:{value:.1},df:T(),mk:T(),soft:{value:0}});
+       gl_FragColor=vec4(c,1.);}`,{t:T(),ao:T(),bl:T(),time:{value:0},hurt:{value:0},exposure:{value:1.28},px:V2(),d:T(),lens:{value:.09},asp:{value:1},hands:{value:0},bw:{value:0},tone:{value:new THREE.Vector2(.30,1.02)},vel:V2(),grain:{value:1},edge:{value:.1},df:T(),mk:T(),soft:{value:0}});
     // When the picture is drawn smaller than the screen this blows it up along its edges instead of across them (after AMD's FSR 1, MIT):
     // twelve points round the pixel tell which way an edge runs, and the filter is stretched along it.
     this.mfs=fs(`varying vec2 v;uniform sampler2D t;uniform vec2 sz;uniform float time;
@@ -216,7 +217,7 @@ export class Finish{
        float r=dot(D,D);D=r<3e-5?vec2(1.,0.):D*inversesqrt(r);L=L*.5;L*=L;float st=dot(D,D)/max(abs(D.x),abs(D.y));vec2 l2=vec2(1.+(st-1.)*L,1.-.5*L);float lob=.5-.29*L,clp=1./lob;vec3 mn=min(min(f0,g),min(j,k)),mx=max(max(f0,g),max(j,k)),s=vec3(0.);float W=0.;
        K(s,W,vec2(0.,-1.)-p,D,l2,lob,clp,b);K(s,W,vec2(1.,-1.)-p,D,l2,lob,clp,c);K(s,W,vec2(-1.,1.)-p,D,l2,lob,clp,i);K(s,W,vec2(0.,1.)-p,D,l2,lob,clp,j);K(s,W,-p,D,l2,lob,clp,f0);K(s,W,vec2(-1.,0.)-p,D,l2,lob,clp,e);
        K(s,W,vec2(1.,1.)-p,D,l2,lob,clp,k);K(s,W,vec2(2.,1.)-p,D,l2,lob,clp,l);K(s,W,vec2(2.,0.)-p,D,l2,lob,clp,hh);K(s,W,vec2(1.,0.)-p,D,l2,lob,clp,g);K(s,W,vec2(1.,2.)-p,D,l2,lob,clp,o);K(s,W,vec2(0.,2.)-p,D,l2,lob,clp,n);
-       vec3 z=clamp(s/W,mn,mx);float gl=dot(z,vec3(.3,.6,.1));z+=(h(floor(gl_FragCoord.xy/1.5))-.5)*mix(.020,.007,smoothstep(0.,.6,gl));gl_FragColor=vec4(z,1.);}`,{t:T(),sz:V2(),time:{value:0}});
+       vec3 z=clamp(s/W,mn,mx);float gl=dot(z,vec3(.3,.6,.1));z+=(h(floor(gl_FragCoord.xy/1.5))-.5)*mix(.006,.003,smoothstep(0.,.6,gl));gl_FragColor=vec4(z,1.);}`,{t:T(),sz:V2(),time:{value:0}});
   }
   // W,H: the screen's own points; k: how much of that the street is drawn at
   size(W,H,k=1){this.W=W;this.H=H;if(this.st)this.st.size(W,H);const w=Math.max(8,Math.round(W*k)),h=Math.max(8,Math.round(H*k));this.k=w<W?k:1;if(w===this.w&&h===this.h)return;this.w=w;this.h=h;this.a.setSize(w,h);if(this.k<1&&!this.st)this.f.setSize(w,h);this.ao.setSize(w>>1,h>>1);this.ao2.setSize(w>>1,h>>1);this.bl.forEach((b,i)=>b.setSize(Math.max(2,w>>(i+1)),Math.max(2,h>>(i+1))));this.bu.forEach((b,i)=>b.setSize(Math.max(2,w>>(i+1)),Math.max(2,h>>(i+1))))}
