@@ -10,9 +10,17 @@ export function initOcc(scene,map,gb){const s2=2,cw=Math.ceil((gb[1]-gb[0])/s2),
   const B=new THREE.Box3();list=[];scene.traverse(m=>{if(!m.isMesh||m.isSkinnedMesh||!m.frustumCulled||m.userData.noocc||m.userData.dyn)return;if(m.isInstancedMesh){m.computeBoundingBox();B.copy(m.boundingBox)}else{if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();B.copy(m.geometry.boundingBox)}m.updateMatrixWorld();B.applyMatrix4(m.matrixWorld);if(!isFinite(B.max.y)||B.max.x-B.min.x>700)return;list.push(m.oc={m,x0:B.min.x,x1:B.max.x,z0:B.min.z,z1:B.max.z,y:B.max.y+.6,v:true})})}
 // a piece that came later: the box it stands in
 export const take=(m,b)=>list.push(m.oc={m,x0:b[0],x1:b[1],z0:b[4],z1:b[5],y:b[3]+.6,v:true}),letOut=S=>{list=list.filter(o=>!S.has(o.m))};
+// Blocks that come and go: then the heights lie in one sheet of 512 squares each way that goes round and round, so that wherever you stand the squares within reach are the right ones
+let RG=null,HM=null;const RN=512,RM=RN-1,ring=()=>{if(RG)return;RG=new Float32Array(RN*RN).fill(-1e4);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const q=hg[j*w+i];if(q>-9e3)RG[(Math.floor((bz+j*S+2)/S)&RM)*RN+(Math.floor((bx+i*S+2)/S)&RM)]=q}HM=[Math.floor(bx/S),Math.floor((bx+w*S)/S),Math.floor(bz/S),Math.floor((bz+h*S)/S)];hg=null};
+const wipe=(x0,x1,z0,z1)=>{for(let j=Math.floor(z0/S);j<Math.ceil(z1/S);j++)for(let i=Math.floor(x0/S);i<Math.ceil(x1/S);i++)RG[(j&RM)*RN+(i&RM)]=-1e4};
+export function tall(n,p,B){ring();wipe(n.x0,n.x1,n.z0,n.z1);for(const b of B){if(b.k==='stand'||b.open)continue;const c=b.r[0].c,y=b.y+b.h-.4;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<c.length;i+=2){x0=Math.min(x0,c[i]);x1=Math.max(x1,c[i]);z0=Math.min(z0,c[i+1]);z1=Math.max(z1,c[i+1])}
+    const is=(x,z)=>{let k=false;for(const r of b.r){const c=r.c;for(let n=c.length,u=0,j=n-2;u<n;j=u,u+=2){const zu=c[u+1],zj=c[j+1];if(zu>z!==zj>z&&x<(c[j]-c[u])*(z-zu)/(zj-zu)+c[u])k=!k}}return k};
+    // a square counts only if the house covers all of it
+    for(let j=Math.floor(z0/S);j<=z1/S;j++)for(let i=Math.floor(x0/S);i<=x1/S;i++){const x=i*S,z=j*S;if(is(x+.4,z+.4)&&is(x+S-.4,z+.4)&&is(x+.4,z+S-.4)&&is(x+S-.4,z+S-.4)&&is(x+S/2,z+S/2))RG[(j&RM)*RN+(i&RM)]=y}}}
+export function low(n){ring();if(n){wipe(n.x0,n.x1,n.z0,n.z1);return}wipe(HM[0]*S,HM[1]*S,HM[2]*S,HM[3]*S)}
 // a hidden building still throws its shadow: cull.js leaves out what is not .v for the picture, but not for the sun
 const P0=new THREE.Vector3();
-export function look(p){P0.copy(p);for(let k=0;k<RAYS;k++){const a=k/RAYS*Math.PI*2,dx=Math.cos(a),dz=Math.sin(a);let best=-1e4;for(let s=0;s<STEPS;s++){hor[k*STEPS+s]=best;const t=(s+.5)*S,i=Math.floor((p.x+dx*t-bx)/S),j=Math.floor((p.z+dz*t-bz)/S);if(i<0||j<0||i>=w||j>=h)continue;const q=hg[j*w+i];if(q>-9e3){const e=(q-p.y)/(t+S);if(e>best)best=e}}}}
+export function look(p){P0.copy(p);for(let k=0;k<RAYS;k++){const a=k/RAYS*Math.PI*2,dx=Math.cos(a),dz=Math.sin(a);let best=-1e4;for(let s=0;s<STEPS;s++){hor[k*STEPS+s]=best;const t=(s+.5)*S;let q;if(RG)q=RG[(Math.floor((p.z+dz*t)/S)&RM)*RN+(Math.floor((p.x+dx*t)/S)&RM)];else{const i=Math.floor((p.x+dx*t-bx)/S),j=Math.floor((p.z+dz*t-bz)/S);if(i<0||j<0||i>=w||j>=h)continue;q=hg[j*w+i]}if(q>-9e3){const e=(q-p.y)/(t+S);if(e>best)best=e}}}}
 export const all=()=>{for(const o of list)o.v=true};
 // the k-th of n parts of the list, as seen from where look() was last called
 export function hide(k,n){const p=P0,a=Math.floor(list.length*k/n),b=Math.floor(list.length*(k+1)/n);for(let i=a;i<b;i++){const o=list[i];if(!o.m.visible)continue;const nx=Math.max(o.x0-p.x,0,p.x-o.x1),nz=Math.max(o.z0-p.z,0,p.z-o.z1),d=Math.sqrt(nx*nx+nz*nz);let v=true;

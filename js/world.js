@@ -38,9 +38,10 @@ import {hill,inPark,onHill,top as hillTop,park,hillMat} from './hill.js';
 import {isModern,modernFace} from './modern.js';
 import {pack,packOne,packRest} from './pack.js';
 import {naming,apart} from './names.js';
+import {at as plotAt,home as HOMEL,nowhere,plots,moved} from './plots.js';
 import {PACKED,Pile,own,swept,letgo,sentOff} from './bricks.js';
 import {initOcc,look,hide,all} from './occlude.js';
-import {GREEN,LAND,GRASSAT,blades,bump,bars} from './yard.js';
+import {GREEN,LAND,GRASSAT,blades,bump,bars,lowList,lowIn,lowOut} from './yard.js';
 import {floorMap,feet,FOOT} from './floor.js';
 export const W={segs:new Map(),cars:[],roads:[],signs:[]};
 // .at(x,z): start afresh from a place in the city (a metre and an eighth fine), so that what is drawn there hangs on nothing that was drawn before
@@ -49,7 +50,8 @@ export let H=null;
 let gd,gw,gh,gb;let room=null,held=null;
 // step indoors: the same questions (how high, what is here, which walls) now get answered by the room
 export function setRoom(r){if(r&&!room){held={H,segs:W.segs,cars:W.cars,deck:W.deck};H=r.H;W.segs=r.segs;W.cars=r.cars;W.deck=r.H}else if(!r&&room){H=held.H;W.segs=held.segs;W.cars=held.cars;W.deck=held.deck}room=W.room=r}
-export const cell=(x,z)=>{if(room)return room.cell(x,z);const i=Math.floor(x-gb[0]),j=Math.floor(z-gb[2]);return i<0||j<0||i>=gw||j>=gh?2:gd[j*gw+i]};
+let PQ=null;
+export const cell=(x,z)=>{if(room)return room.cell(x,z);if(AHEAD&&(PQ=plotAt(x,z)))return PQ.cell(x,z);const i=Math.floor(x-gb[0]),j=Math.floor(z-gb[2]);return i<0||j<0||i>=gw||j>=gh?2:gd[j*gw+i]};
 export const grid=()=>({d:gd,w:gw,h:gh,x:gb[0],z:gb[2]});
 export const footY=(x,z)=>{const d=W.deck&&W.deck(x,z);return d!==undefined?d:foot0(x,z)};
 const foot0=(x,z)=>H(x,z)-(cell(x,z)===1?.12:0)+bump(x,z);
@@ -372,14 +374,16 @@ export function rayWall(o,d,max){let best=null;const hit=new Set();for(let t=0;t
     const x=o.x+d.x*k,z=o.z+d.z*k,y=o.y+d.y*k,u=(x-s.ax)*s.dx+(z-s.az)*s.dz;if(u<0||u>s.L||y<s.y0||y>s.y1)continue;best={t:k,s,u,x,y,z}}return best}
 // what stands in the way, sorted by 8 m square; whatever moves is looked at every time
 let CG=null,CA=null,CN=-1,DY=[];const NO=[];
-function blocks(x,z){if(CA!==W.cars||CN!==W.cars.length){CA=W.cars;CN=CA.length;CG=new Map();DY=[];for(const c of CA){if(c.dyn){DY.push(c);continue}const e=c.l+c.w+1.2;for(let i=Math.floor((c.x-e)/8);i<=Math.floor((c.x+e)/8);i++)for(let j=Math.floor((c.z-e)/8);j<=Math.floor((c.z+e)/8);j++){const k=i*4096+j,a=CG.get(k);a?a.push(c):CG.set(k,[c])}}}return CG.get(Math.floor(x/8)*4096+Math.floor(z/8))||NO}
+const stood=c=>{const e=c.l+c.w+1.2;for(let i=Math.floor((c.x-e)/8);i<=Math.floor((c.x+e)/8);i++)for(let j=Math.floor((c.z-e)/8);j<=Math.floor((c.z+e)/8);j++){const k=i*4096+j,a=CG.get(k);a?a.push(c):CG.set(k,[c])}};
+function blocks(x,z){if(CA!==W.cars||CN!==W.cars.length){CA=W.cars;CN=CA.length;CG=new Map();DY=[];for(const c of CA)if(c.dyn)DY.push(c);else stood(c)}return CG.get(Math.floor(x/8)*4096+Math.floor(z/8))||NO}
 export function pushOut(p,r){let f;for(let k=0;k<2;k++)for(const s of near(p.x,p.z)){if(s.hy){f??=footY(p.x,p.z);if(f>s.y1-.15||f+1.9<s.y0)continue}const u=Math.max(0,Math.min(s.L,(p.x-s.ax)*s.dx+(p.z-s.az)*s.dz)),x=p.x-(s.ax+s.dx*u),z=p.z-(s.az+s.dz*u),d=Math.hypot(x,z);if(d<r&&d>1e-5){const sd=x*s.nx+z*s.nz;if(sd>-.25){const m=(r-d)/d*(sd<0?-1:1);p.x+=x*m;p.z+=z*m}}}
   for(const S of[blocks(p.x,p.z),DY])for(const c of S){const dx=p.x-c.x,dz=p.z-c.z;if(Math.abs(dx)+Math.abs(dz)>c.l+c.w+r+1)continue;if(c.fy!==undefined){f??=footY(p.x,p.z);if(Math.abs(f-c.fy)>2.5)continue}const a=dx*c.ux+dz*c.uz,b=-dx*c.uz+dz*c.ux,A=c.l+r,B=c.w+r;if(Math.abs(a)<A&&Math.abs(b)<B){if(A-Math.abs(a)<B-Math.abs(b)){const m=(A-Math.abs(a))*Math.sign(a||1);p.x+=c.ux*m;p.z+=c.uz*m}else{const m=(B-Math.abs(b))*Math.sign(b||1);p.x-=c.uz*m;p.z+=c.ux*m}}}}
 // the house a wall belongs to: walls keep the number it had before the castle took its own out of the list
-export const houseOf=s=>{const b=W.map.B[s.b];return b&&(b.ix??s.b)===s.b?b:s.b<0?undefined:W.map.B.find(b=>b.ix===s.b)};
+export const houseOf=s=>{if(s.b>=1e5)return HX.get(s.b);const b=W.map.B[s.b];return b&&(b.ix??s.b)===s.b?b:s.b<0?undefined:W.map.B.find(b=>b.ix===s.b)};
 // every house by its outline, sorted by 16 m square; a roof on posts and a stand do not count. A house that is drawn by hand can have an arcade or a porch inside its outline: there it is the walls that say what is inside, and a gap between two of them is closed by the straight line across it
-let HG=null,HM=null;const HOLLOW=/^(roof|bowl|stand)$/;
-function houses(){HM=W.map;HG=new Map();HM.B.forEach((b,bi)=>{if(HOLLOW.test(b.k)||b.std)return;b.wl=null;b.bi=b.ix??bi;const c=b.r[0].c;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let k=0;k<c.length;k+=2){const x=c[k],z=c[k+1];if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z}for(let i=Math.floor(x0/16);i<=x1/16;i++)for(let j=Math.floor(z0/16);j<=z1/16;j++){const k=i*4096+j,l=HG.get(k);l?l.push(b):HG.set(k,[b])}})}
+let HG=null,HM=null;const HX=new Map();const HOLLOW=/^(roof|bowl|stand)$/;
+function houses(){HM=W.map;HG=new Map();HM.B.forEach((b,bi)=>{b.bi=b.ix??bi;if(!b.off)plotIn(b)})}
+function plotIn(b){{if(HOLLOW.test(b.k)||b.std)return;b.wl=null;const c=b.r[0].c;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let k=0;k<c.length;k+=2){const x=c[k],z=c[k+1];if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z}for(let i=Math.floor(x0/16);i<=x1/16;i++)for(let j=Math.floor(z0/16);j<=z1/16;j++){const k=i*4096+j,l=HG.get(k);l?l.push(b):HG.set(k,[b])}}}
 const inRing=(c,x,z)=>{let k=false;for(let n=c.length,u=0,j=n-2;u<n;j=u,u+=2){const zu=c[u+1],zj=c[j+1];if(zu>z!==zj>z&&x<(c[j]-c[u])*(z-zu)/(zj-zu)+c[u])k=!k}return k};
 const offRing=(c,x,z)=>{let m=1e9;for(let n=c.length,u=0,j=n-2;u<n;j=u,u+=2){const X=c[j]-c[u],Z=c[j+1]-c[u+1],t=Math.max(0,Math.min(1,((x-c[u])*X+(z-c[u+1])*Z)/(X*X+Z*Z||1))),a=x-c[u]-X*t,b=z-c[u+1]-Z*t;m=Math.min(m,a*a+b*b)}return Math.sqrt(m)};
 // how often the walls of a house go round a spot: one inside, nothing outside, and something between where they do not meet
@@ -407,6 +411,45 @@ export function past(x,z,ux,uz,r,was){if(room||!thing(x,z,ux,uz,r+.06))return 0;
 // the nearest open spot to somebody who has ended up in a house all the same
 const FAR_LETTERS=cast([.62,.58,.48],0),SIGNS=[[.018,.019,.021],[.42,.02,.03],[.03,.10,.07],[.50,.49,.46],[.03,.05,.16],[.16,.02,.06]].map(c=>cast(c,0));
 export function outOf(x,z,r=.4,far=60){const q={x,z};for(let d=.5;d<=far;d+=.5)for(let i=0,n=Math.ceil(d*5);i<n;i++){const a=i/n*6.283,X=x+Math.cos(a)*d,Z=z+Math.sin(a)*d;if(cell(X,Z)===2||inside(X,Z,0)||W.wet&&W.wet(X,Z))continue;q.x=X;q.z=Z;pushOut(q,r);if(Math.hypot(q.x-X,q.z-Z)<.05)return q}return null}
+/* ---------- blocks that come and go (js/ahead.js) ---------- */
+// what the district the page was opened in answers for its own ground; from the end of build() on the questions go to whoever stands at the spot (js/plots.js)
+let OWN=null;
+function spread(){OWN={H,wet:W.wet,turf:W.turf,lawnAt:W.lawnAt,dirAt:W.dirAt,deck:W.deck,onDeck:W.onDeck,lake:W.lake,grassy:W.grassy,yardAt:W.yardAt};const O=OWN,no=()=>undefined,ask=(k,h)=>(x,z)=>{const p=plotAt(x,z);return p?p[k](x,z):h(x,z)};
+  nowhere.H=(x,z)=>W.city&&W.city.at?W.city.at(x,z):0;H=W.H=ask('H',O.H);W.wet=ask('wet',O.wet);W.turf=ask('turf',O.turf);W.dirAt=ask('dir',O.dirAt);W.lawnAt=ask('lawn',(x,z)=>O.lawnAt(x,z));W.deck=ask('deck',O.deck||no);W.onDeck=ask('over',O.onDeck||no);W.lake=ask('lake',O.lake||(()=>null));W.grassy=ask('grassy',O.grassy);W.yardAt=ask('yard',O.yardAt);HOMEL.b=gb.slice();moved()}
+const ringOf=b=>{const c=b.r[0].c;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<c.length;i+=2){x0=Math.min(x0,c[i]);x1=Math.max(x1,c[i]);z0=Math.min(z0,c[i+1]);z1=Math.max(z1,c[i+1])}return[x0,x1,z0,z1]};
+let LAST=0;
+// one block's ground, walls, houses and solid things take the place of whatever answered for that square, a little at a time; and go again. (p: js/plots.js, plot; q: what mason.js sent)
+export function*settleIn(p,q){p.n=1e5*(LAST+1);const mine=(x,z)=>x>=p.x0&&x<p.x1&&z>=p.z0&&z<p.z1;yield*clearOut(mine);const n=1e5*(++LAST),{dx,dz}=p;p.hs=[];
+  for(const b of q.B){for(const r of b.r)for(let i=0;i<r.c.length;i+=2){r.c[i]+=dx;r.c[i+1]+=dz}b.bi=n+b.ix;b.pl=p.id;HX.set(b.bi,b);p.hs.push(b)}yield 1;
+  if(room||HM!==W.map)houses();for(const b of p.hs)plotIn(b);yield 1;
+  const S=room?held.segs:W.segs;let c=0;for(const s of q.segs){s.ax+=dx;s.az+=dz;if(s.b>=0)s.b+=n;segIn(S,s);if(++c%400===0)yield 1}yield 1;
+  for(const l of q.lows){l[0]+=dx;l[1]+=dz;lowIn(l)}
+  const A=room?held.cars:W.cars;blocks(0,0);for(const c of q.cars){c.x+=dx;c.z+=dz;if(c.X!==undefined)c.X+=dx;if(c.Z!==undefined)c.Z+=dz;A.push(c);if(!room)stood(c)}if(!room)CN=A.length;yield 1;
+  for(const b of p.hs)b.wl=null;plots.set(p.id,p);moved()}
+// everything that stands on a piece of ground goes: houses by the middle of their outline, walls with their house, or by their own middle
+export function*clearOut(mine){if(HM!==W.map)houses();const gone=new Set();
+  for(const b of W.map.B)if(!b.off){const o=b.mid||(b.mid=(q=>[(q[0]+q[1])/2,(q[2]+q[3])/2])(ringOf(b)));if(mine(o[0],o[1])){b.off=1;gone.add(b.bi)}}
+  for(const[k,b]of HX){const o=b.mid||(b.mid=(q=>[(q[0]+q[1])/2,(q[2]+q[3])/2])(ringOf(b)));if(mine(o[0],o[1])){gone.add(k);HX.delete(k)}}yield 1;
+  for(const[k,l]of HG){const m=l.filter(b=>!gone.has(b.bi));if(m.length!==l.length)m.length?HG.set(k,m):HG.delete(k)}yield 1;
+  const S=room?held.segs:W.segs;for(const[k,l]of S){let w=0;for(const s of l)if(!(s.b>=0?gone.has(s.b):mine(s.ax+s.dx*s.L/2,s.az+s.dz*s.L/2)))l[w++]=s;if(w===l.length)continue;l.length=w;if(!w)S.delete(k)}lowOut(mine);yield 1;
+  const A=room?held.cars:W.cars,O=new Set();let w=0;for(const c of A)if(c.dyn||!mine(c.x,c.z))A[w++]=c;else O.add(c);A.length=w;if(!room&&CG){for(const[k,l]of CG){let n=0;for(const c of l)if(!O.has(c))l[n++]=c;if(n===l.length)continue;l.length=n;if(!n)CG.delete(k)}CN=w}yield 1}
+const segIn=(S,s)=>{const x0=Math.min(s.ax,s.ax+s.dx*s.L),x1=Math.max(s.ax,s.ax+s.dx*s.L),z0=Math.min(s.az,s.az+s.dz*s.L),z1=Math.max(s.az,s.az+s.dz*s.L);for(let i=Math.floor((x0-1)/10);i<=Math.floor((x1+1)/10);i++)for(let j=Math.floor((z0-1)/10);j<=Math.floor((z1+1)/10);j++){const k=i+','+j,l=S.get(k);l?l.push(s):S.set(k,[s])}};
+// (in the worker) all a block has to say about its own ground, one answer a square metre, and the lists of what stands on it
+export function truth(){const[x0,x1,z0,z1]=BLOCK,w=x1-x0,h=z1-z0,d=new Uint8Array(w*h),t=new Uint8Array(w*h),dw=Math.ceil(w/2),dh=Math.ceil(h/2),dir=new Int8Array(dw*dh*2),lw=Math.ceil(w/4),lh=Math.ceil(h/4);let deck=null,over=0,lake=null;
+  for(let j=0,o=0;j<h;j++)for(let i=0;i<w;i++,o++){const x=x0+i+.5,z=z0+j+.5,k=W.onDeck&&W.onDeck(x,z)?16:0;over|=k;d[o]=cell(x,z)|(W.wet(x,z)?4:0)|(W.lawnAt(x,z)?8:0)|k|(W.grassy(x,z)?32:0)|(W.yardAt(x,z)?64:0);t[o]=W.turf(x,z)*255;if(W.deck){const y=W.deck(x,z);if(y!==undefined){deck||=new Float32Array(w*h).fill(NaN);deck[o]=y}}}
+  for(let j=0;j<dh;j++)for(let i=0;i<dw;i++){const v=W.dirAt(x0+i*2+1,z0+j*2+1),o=(j*dw+i)*2;dir[o]=v[0]*127;dir[o+1]=v[1]*127}
+  if(W.lake)for(let j=0;j<lh;j++)for(let i=0;i<lw;i++){const y=W.lake(x0+i*4+2,z0+j*4+2);if(y!==null&&y!==undefined){lake||=new Float32Array(lw*lh).fill(NaN);lake[j*lw+i]=y}}
+  // the heights as the chip has them, if that is all there is to them; else measured, one a metre
+  const J=W.map;let g={a:J.hg.slice(),w:J.hw,h:J.hh,s:J.hs,b:J.b},off=0;{const f=heights(J);for(let j=0;j<=h;j+=3)for(let i=0;i<=w;i+=3)off=Math.max(off,Math.abs(f(x0+i,z0+j)-H(x0+i,z0+j)))}
+  if(off>.02){const a=new Float32Array((w+1)*(h+1));for(let j=0;j<=h;j++)for(let i=0;i<=w;i++)a[j*(w+1)+i]=H(x0+i,z0+j);g={a,w:w+1,h:h+1,s:1,b:[x0,x1,z0,z1]}}
+  const F=v=>{if(typeof v==='function')return undefined;if(v&&typeof v==='object'&&!ArrayBuffer.isView(v)){if(Array.isArray(v))return v.map(F);const o={};for(const k in v){const q=F(v[k]);if(q!==undefined)o[k]=q}return o}return v},segs=new Set();for(const l of W.segs.values())for(const s of l)segs.add(s);
+  const B=[];for(const b of J.B)if(!b.ctx)B.push(F({k:b.k,t:b.t,n:b.n,ix:b.ix,s:b.s,y0:b.y0,y:b.y,h:b.h,lv:b.lv,own:b.own,std:b.std,void:b.void,r:b.r.map(r=>({c:Array.from(r.c),e:Array.from(r.e||[])}))}));
+  // and what the game goes by on it: streets and paths whole, whatever is one thing in one place only if it is this block's
+  const on=(x,z)=>inBlock(x,z),half=l=>{const i=(l.length>>2)*2;return l.length<6?[(l[0]+l.at(-2))/2,(l[1]+l.at(-1))/2]:[l[i],l[i+1]]},shops={};for(const b of B)if(J.shops&&J.shops[b.ix])shops[b.ix]=J.shops[b.ix];
+  const town={roads:J.roads.map(F),ways:(J.ways||[]).map(F),rails:(J.rails||[]).map(F),shops,trees:J.trees.filter(q=>on(q[0],q[1])).map(F),lamps:J.lamps.filter(q=>on(q[0],q[1])).map(F),stops:J.stops.filter(q=>on(q[0],q[1])).map(F),bars:J.bars.filter(q=>on(...half(q.l))).map(F),x:(J.mk&&J.mk.x||[]).filter(q=>on((q[1]+q[3])/2,(q[2]+q[4])/2)).map(F),
+    sig:(W.sig||[]).filter(q=>on(q[0],q[1])).map(F),stopAt:(W.stopAt||[]).filter(q=>on(q.x,q.z)).map(F),lampL:(W.lampL||[]).filter(q=>on(q.x,q.z)).map(F),doors:W.doors.filter(q=>on(q.x,q.z)).map(F),
+    shopf:W.shopf.map(q=>{const p=q.P((q.a+q.z)/2,0,0),o=q.P(0,0,0);return on(p[0],p[2])?{...F(q),bx:o[0],bz:o[2]}:null}).filter(Boolean)};
+  return{town,w,h,d,t,dir,dw,lake,lw,deck,over:over>0,g,off,B,segs:[...segs].filter(s=>s.b>=0||inBlock(s.ax+s.dx*s.L/2,s.az+s.dz*s.L/2)).map(F),cars:W.cars.filter(c=>!c.dyn&&inBlock(c.x,c.z)).map(F),lows:lowList().filter(s=>inBlock(s[0]+s[2]*s[4]/2,s[1]+s[3]*s[4]/2)).map(s=>s.slice())}}
 // which way the nearest street runs, so slabs are laid along it
 export const OPEN={value:null};
 // how far each bit of open yard is from a road or a wall: the middles go to rough grass and trees
@@ -480,7 +523,7 @@ export async function build(scene,r){
   U.openMap.value=sentOff(floorMap(map,ra,lay(ra,gb,{image:await bitmap(`data/t/${TILE.k}.webp`,0)})));
   SP('floor map');gd=ra.d;gw=ra.w;gh=ra.h;GREEN.value=ra.green;let tf=null;sentOff(ra.green,d=>{tf=new Uint8Array(gw*gh);const w=gw,h=gh,x0=gb[0],z0=gb[2],lw=new Uint8Array(w*h+7>>3);for(let i=0;i<tf.length;i++){tf[i]=Math.max(d[i*4],d[i*4+1]);if(d[i*4]>70)lw[i>>3]|=1<<(i&7)}
     // (walk.js still asks where the lawns are when it measures a pavement you come near to: one bit a square metre is kept, for the same answer as cars.js gives)
-    if(W.lawnAt)W.lawnAt=(x,z)=>{const i=Math.min(h-1,Math.max(0,Math.floor(z-z0)))*w+Math.min(w-1,Math.max(0,Math.floor(x-x0)));return(lw[i>>3]>>(i&7)&1)===1}});W.turf=(x,z)=>{const i=Math.floor(x-gb[0]),j=Math.floor(z-gb[2]),o=j*gw+i;return i>=0&&j>=0&&i<gw&&j<gh?(tf?tf[o]:Math.max(ra.green.image.data[o*4],ra.green.image.data[o*4+1]))/255:0};W.wet=(x,z)=>{const i=Math.floor(x-gb[0]),j=Math.floor(z-gb[2]);return i>=0&&j>=0&&i<gw&&j<gh&&ra.wet[j*gw+i]===1};
+    if(W.lawnAt)(OWN||W).lawnAt=(x,z)=>{const i=Math.min(h-1,Math.max(0,Math.floor(z-z0)))*w+Math.min(w-1,Math.max(0,Math.floor(x-x0)));return(lw[i>>3]>>(i&7)&1)===1}});W.turf=(x,z)=>{const i=Math.floor(x-gb[0]),j=Math.floor(z-gb[2]),o=j*gw+i;return i>=0&&j>=0&&i<gw&&j<gh?(tf?tf[o]:Math.max(ra.green.image.data[o*4],ra.green.image.data[o*4+1]))/255:0};W.wet=(x,z)=>{const i=Math.floor(x-gb[0]),j=Math.floor(z-gb[2]);return i>=0&&j>=0&&i<gw&&j<gh&&ra.wet[j*gw+i]===1};
   materials(r);SP('paints');kirkMat();landmarkMat();leadMat();planStadium(map);planBowl(map);planRail(map);shadeRail(U.openMap.value,gb,ra.green,map.rails);SP('plans');ownGround(map);MINE.all=1;ground(map);MINE.all=0;MINE.rg=null;SP('ground');huts(map);rank(map,(x,z)=>streetKind(x,z,zoneAt(x,z,TILE.name)));SP('huts, shops ranked');MINE.all=1;map.B.forEach((b,i)=>{if(b.ctx)return;MINE.b=b;if(AHEAD)MINE.rg=homeOf(b);building(b,b.ix??i,map.shops[b.ix??i])});MINE.all=0;MINE.b=null;MINE.rg=null;SP('houses');buildBowl(scene);buildStadium(scene);await castle(scene);memorial(scene,map);SP('stadium, castle');railBridges();track(map);SP('railway');hill(scene);SP('hill');await civic(scene);SP('civic');await wallsReady();SP('wall pictures');
   const[ac,ak]=signSheet(),at=new THREE.CanvasTexture(ac);at.colorSpace=THREE.SRGBColorSpace;at.anisotropy=8;at.repeat.y=ak;at.offset.y=1-ak;at.sharp=1;at.onUpdate=()=>{at.onUpdate=null;at.image={width:ac.width,height:ac.height};ac.width=ac.height=1};M.sign=dress(new THREE.MeshStandardMaterial({map:at,vertexColors:true,roughness:.5}),{});
   {const c=document.createElement('canvas');c.width=2048;c.height=320;const x=c.getContext('2d');const lk=stadLook()||{bg:'#333',sign:'STADIUM'};x.fillStyle=lk.bg;x.fillRect(0,0,2048,160);x.fillStyle='#efe7d6';x.font='800 132px "Arial Narrow",Arial';x.textAlign='center';x.textBaseline='middle';x.letterSpacing='22px';x.fillText(lk.sign,1024,88);x.translate(0,160);x.clearRect(0,0,2048,160);x.fillStyle='#2b3034';x.fillText(lk.sign,1024,88);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;M.stad=dress(new THREE.MeshStandardMaterial({map:t,alphaTest:.4,vertexColors:true,roughness:.45}),{})}
@@ -496,4 +539,4 @@ export async function build(scene,r){
   {const n=scene.children.length;W.city=BLOCK?{}:await city(scene);if(AHEAD)for(const o of scene.children.slice(n))o.userData.rg=''}SP('far city');
   await props(scene,map);SP('props, trees');W.M=M;naming(M);if(AHEAD)apart(scene,W.lod);if(LITE)unseen();SP('unseen');initOcc(scene,map,gb);SP('occluder');if(!/[?&]nopack/.test(location.search))W.packed=PACKED?packRest(scene):pack(scene,null,LITE?null:grid(),footY);SP('rest packed');
   // lists that only the builders read: they are done with now
-  if(PACKED){for(const k of['rail','pots','bar'])W[k]=[];map.G=map.slab=null}return W}
+  if(PACKED){for(const k of['rail','pots','bar'])W[k]=[];map.G=map.slab=null}if(AHEAD)spread();return W}

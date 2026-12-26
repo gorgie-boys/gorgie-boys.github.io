@@ -3,7 +3,7 @@ import * as THREE from '../vendor/three.module.js';
 import {FEW,PHN} from './few.js';
 import {PL,X,fans,folk,cl,R,pick,turn} from './state.js';
 import {W,grid,cell,footY,pushOut,near,inside,outOf} from './world.js';
-import {T as TILE} from './tile.js';
+import {T as TILE,off} from './tile.js';
 import {Person,ready} from './people.js';
 import * as RV from './rivals.js';
 import {TALK,WHO} from './lines.js';
@@ -23,12 +23,17 @@ let scene,cam,roads=[],flow;
 // what the rest of the game does when somebody lands one on you, squares up, or goes down
 export const on={hurt(){return'hit'},wind(){},ko(){},scrubbed(){},knock(){return false}};
 export function initCrew(s,c,map){scene=s;cam=c;roads=map.roads;graph();flow=X.flow=new Flow();beginFolk(map)}
+// (?ahead: the streets round about are others now, or you have gone a long way)
+export function restreets(map){roads=map.roads;graph()}
+export function reflow(){flow=X.flow=new Flow()}
 /* ---------- streets ---------- */
 export function streetAt(x,z){let b=[1e9,''];for(const r of roads){if(!r.n)continue;for(let i=0;i<r.l.length-2;i+=2){const dx=r.l[i+2]-r.l[i],dz=r.l[i+3]-r.l[i+1],l=dx*dx+dz*dz||1,t=cl(((x-r.l[i])*dx+(z-r.l[i+1])*dz)/l,0,1),d=Math.hypot(r.l[i]+dx*t-x,r.l[i+1]+dz*t-z);if(d<b[0])b=[d,r.n]}}
-  if(b[0]>38)return null;let n=b[1];if(n==='Gorgie Road'&&TILE.k==='0_0')n+=x<-120?' West':x<90?'':' East';return n}
-function graph(){let nodes=[];const m=new Map();const N=(x,z)=>{const k=Math.round(x)+','+Math.round(z);let n=m.get(k);if(!n){n={x,z,e:[]};m.set(k,n);nodes.push(n)}return n};for(const r of roads)for(let i=0;i<r.l.length-2;i+=2){const a=N(r.l[i],r.l[i+1]),b=N(r.l[i+2],r.l[i+3]);if(a===b)continue;a.e.push([b,r.w]);b.e.push([a,r.w])}nodes=nodes.filter(n=>n.x>-330&&n.x<330&&n.z>-240&&n.z<300&&cell(n.x,n.z)!==2);X.nodes=nodes}
+  if(b[0]>38)return null;let n=b[1];if(n==='Gorgie Road'&&TILE.k==='0_0'){const q=x-off()[0];n+=q<-120?' West':q<90?'':' East'}return n}
+function graph(){let nodes=[];const m=new Map();const N=(x,z)=>{const k=Math.round(x)+','+Math.round(z);let n=m.get(k);if(!n){n={x,z,e:[]};m.set(k,n);nodes.push(n)}return n};for(const r of roads)for(let i=0;i<r.l.length-2;i+=2){const a=N(r.l[i],r.l[i+1]),b=N(r.l[i+2],r.l[i+3]);if(a===b)continue;a.e.push([b,r.w]);b.e.push([a,r.w])}nodes=nodes.filter(X.roam?n=>Math.abs(n.x-PL.x)<390&&Math.abs(n.z-PL.z)<390&&cell(n.x,n.z)!==2:n=>n.x>-330&&n.x<330&&n.z>-240&&n.z<300&&cell(n.x,n.z)!==2);X.nodes=nodes}
 /* ---------- finding a way round buildings ---------- */
-export class Flow{constructor(){this.g=grid();this.w=this.g.w>>1;this.h=this.g.h>>1;this.d=new Uint16Array(this.w*this.h);this.q=new Int32Array(this.w*this.h);this.s=new Uint8Array(this.w*this.h);for(let j=0;j<this.h;j++)for(let i=0;i<this.w;i++){const o=(j*2)*this.g.w+i*2;this.s[j*this.w+i]=this.g.d[o]===2||this.g.d[o+1]===2||this.g.d[o+this.g.w]===2||this.g.d[o+this.g.w+1]===2?1:0}for(const c of W.cars)if(!c.dyn)for(const k of[-1.5,0,1.5]){const i=this.id(c.x+c.ux*k,c.z+c.uz*k);if(i>=0)this.s[i]=1}}
+// (?ahead: six hundred metres square round wherever you are)
+const patch=()=>{const N=600,x=Math.round(PL.x/2)*2-N/2,z=Math.round(PL.z/2)*2-N/2,d=new Uint8Array(N*N);for(let j=0,o=0;j<N;j++)for(let i=0;i<N;i++,o++)d[o]=cell(x+i+.5,z+j+.5);return{d,w:N,h:N,x,z}};
+export class Flow{constructor(){this.g=X.roam?patch():grid();this.w=this.g.w>>1;this.h=this.g.h>>1;this.d=new Uint16Array(this.w*this.h);this.q=new Int32Array(this.w*this.h);this.s=new Uint8Array(this.w*this.h);for(let j=0;j<this.h;j++)for(let i=0;i<this.w;i++){const o=(j*2)*this.g.w+i*2;this.s[j*this.w+i]=this.g.d[o]===2||this.g.d[o+1]===2||this.g.d[o+this.g.w]===2||this.g.d[o+this.g.w+1]===2?1:0}for(const c of W.cars)if(!c.dyn)for(const k of[-1.5,0,1.5]){const i=this.id(c.x+c.ux*k,c.z+c.uz*k);if(i>=0)this.s[i]=1}}
   id(x,z){const i=(x-this.g.x)>>1,j=(z-this.g.z)>>1;return i<1||j<1||i>=this.w-1||j>=this.h-1?-1:j*this.w+i}
   to(x,z,max=75){this.d.fill(65535);let s=this.id(x,z);if(s<0)return;const q=this.q;let a=0,b=0;q[b++]=s;this.d[s]=0;while(a<b){const i=q[a++],v=this.d[i]+1;if(v>max)continue;for(const n of[i-1,i+1,i-this.w,i+this.w]){const X=n%this.w;if(X===0||X===this.w-1||n<this.w||n>=this.d.length-this.w)continue;if(this.d[n]>v&&(!this.s[n]||v<3)){this.d[n]=v;q[b++]=n}}}}
   dir(x,z,o){const s=this.id(x,z);if(s<0)return false;let bd=this.d[s],bi=-1;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const n=s+j*this.w+i;if((i&&j)&&(this.s[s+i]||this.s[s+j*this.w]))continue;if(this.d[n]<bd){bd=this.d[n];bi=n}}if(bi<0)return false;o.x=(bi%this.w)*2+1+this.g.x-x;o.z=Math.floor(bi/this.w)*2+1+this.g.z-z;const l=Math.hypot(o.x,o.z)||1;o.x/=l;o.z/=l;return true}}

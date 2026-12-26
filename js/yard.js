@@ -36,6 +36,8 @@ export function blades(scene){const N=LITE?8000:24000,S=LITE?16:24,F0=S/2-(LITE?
     g.instanceCount=n;k.visible=n>0;at.clearUpdateRanges();at.addUpdateRange(0,n*4);at.needsUpdate=n>0};
   const look=p=>{lx=p.x;lz=p.z;gy=p.y-H(p.x,p.z);let n=0;for(let i=0;i<N;i++){const a=all[i*4],b=all[i*4+1],x=a+S*Math.floor((p.x-a)/S+.5),z=b+S*Math.floor((p.z-b)/S+.5);if((x-p.x)**2+(z-p.z)**2>RR||!W.grassy(x,z))continue;const o=n*6;near[o]=x;near[o+1]=z;near[o+2]=a;near[o+3]=b;near[o+4]=all[i*4+2];near[o+5]=all[i*4+3];n++}nn=n;W.tufts=()=>({near:nn,drawn:g.instanceCount,at:near})}}
 const lows=new Map();
+// (the low walls and kerbs of a block that comes and goes: js/ahead.js. Each is written down in every square it touches)
+export const lowList=()=>[...new Set([...lows.values()].flat())],lowIn=s=>{const e=1;for(let i=Math.floor((Math.min(s[0],s[0]+s[2]*s[4])-e)/4);i<=Math.floor((Math.max(s[0],s[0]+s[2]*s[4])+e)/4);i++)for(let j=Math.floor((Math.min(s[1],s[1]+s[3]*s[4])-e)/4);j<=Math.floor((Math.max(s[1],s[1]+s[3]*s[4])+e)/4);j++){const k=i+','+j,l=lows.get(k);l?l.push(s):lows.set(k,[s])}},lowOut=f=>{for(const[k,l]of lows){const m=l.filter(s=>!f(s[0]+s[2]*s[4]/2,s[1]+s[3]*s[4]/2));if(m.length===l.length)continue;m.length?lows.set(k,m):lows.delete(k)}};
 export function bump(x,z){const a=lows.get(Math.floor(x/4)+','+Math.floor(z/4));if(!a)return 0;let b=0;for(const s of a){const t=Math.max(0,Math.min(s[4],(x-s[0])*s[2]+(z-s[1])*s[3])),d=Math.hypot(x-s[0]-s[2]*t,z-s[1]-s[3]*t);if(d<.75)b=Math.max(b,s[5]*(1-Math.max(0,d-.2)/.55))}return b}
 // Walls, railings and hedges. Whatever stands beside a street in the middle of town is iron on a stone kerb; boards are for back greens further out.
 export function bars(scene,map){const R=rng(61),hedge=[];W.railf=[];

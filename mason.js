@@ -9,7 +9,7 @@ let more=0,ask=null;self.onmessage=()=>{more++;if(ask){const f=ask;ask=null;f()}
 try{
   // the lettering of the shop signs
   if(self.FontFace&&self.fonts)await Promise.all([['Heros','700','heros-bold'],['Heros','400','heros-regular'],['Barlow Condensed','600','BarlowCondensed-600'],['Barlow Condensed','800','BarlowCondensed-800']].map(([n,w,f])=>{const F=new FontFace(n,`url(font/${f}.woff2)`,{weight:w});self.fonts.add(F);return F.load()})).catch(e=>say({font:String(e)}));else say({font:'none'});
-  const THREE=await import('./vendor/three.module.js'),{build,W,MAT,OPEN}=await import('./js/world.js'),{U}=await import('./js/render.js'),{GREEN}=await import('./js/yard.js'),{sig}=await import('./js/names.js'),C=await import('./js/cars.js');STEP('modules read');
+  const THREE=await import('./vendor/three.module.js'),{build,W,MAT,OPEN,truth}=await import('./js/world.js'),{U}=await import('./js/render.js'),{GREEN}=await import('./js/yard.js'),{sig}=await import('./js/names.js'),C=await import('./js/cars.js');STEP('modules read');
   // the measures of the cars are asked for by the parking; the cars themselves the page has
   await C.loadCars();STEP('car measures');const scene=new THREE.Scene();await build(scene,__any);const built=Math.round(performance.now()-t0);scene.updateMatrixWorld(true);
   const far=new Map(W.lod.map(l=>[l[0],l[1]])),paints=[],id=new Map(),L=[],G=new Map(),used=new Map(),left={};
@@ -20,6 +20,8 @@ try{
   // the board with this block's own shop names goes along as a picture
   let sign=null;const sm=MAT.sign;if(sm&&sm.map.image.getContext&&[...id.keys()].some(m=>sig(m)==='sign'))sign={pic:await createImageBitmap(sm.map.image,{imageOrientation:'flipY',premultiplyAlpha:'none'}),k:sm.map.repeat.y,o:sm.map.offset.y,w:sm.map.image.width,h:sm.map.image.height};
   const sheet=t=>t.image?{a:t.image.data,w:t.image.width,h:t.image.height}:t,sh={gb:U.gb.value.toArray(),hgt:sheet(U.hgt.value),open:sheet(U.openMap.value),dir:sheet(U.dirMap.value),green:sheet(GREEN.value),land:sheet(OPEN.value)};
+  // how its ground lies, and what stands on it: for the feet and wheels of the page (js/plots.js)
+  const Q=truth();STEP('ground asked');say({truth:Q},[...new Set([Q.d,Q.t,Q.dir,Q.g.a,Q.deck,Q.lake].filter(Boolean).map(a=>a.buffer))]);
   say({built,paints,sheets:sh,sign,cars:W.parked.map(a=>({v:a.v,x:a.x,y:a.y,z:a.z,m:a.m,c:a.c,s:a.s,p:a.p})),pieces:L.length,left,steps,corners:W.packed.corners},[...new Set([sh.hgt,sh.open,sh.dir,sh.green,sh.land].map(s=>s.a.buffer))].concat(sign?[sign.pic]:[]));
   // the pieces, by what is near the middle first is of no use: they appear all at once
   let gi=0;const send=[],T=[];let bytes=0;const whole=a=>{const b=a.buffer;if(used.get(b)===1&&a.byteLength===b.byteLength){T.push(b);bytes+=a.byteLength;return a}const c=a.slice();T.push(c.buffer);bytes+=c.byteLength;return c};

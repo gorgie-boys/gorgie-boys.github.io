@@ -11,6 +11,8 @@ export const CORE=[-425,485,-335,335];
 const KEPT=new Map();
 export async function gz(u){if(KEPT.has(u)){const b=KEPT.get(u);KEPT.delete(u);return b}const r=await read(u);const b=new Uint8Array(await r.arrayBuffer());if(b[0]!==0x1f||b[1]!==0x8b)return b.buffer;return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
 export let INDEX=null,T=null;
+// how far the district you are in lies from the one whose metres the page counts in: nothing, unless you rode out of that (js/ahead.js). What is written down in a save is in the district's own metres
+export const off=(k=T.k)=>INDEX&&INDEX[k]?[INDEX[k].o[0]-T.o[0],INDEX[k].o[1]-T.o[1]]:[0,0];
 const qs=new URLSearchParams(location.search);
 // which district this is: known straight away, before its streets have arrived
 export const where=(async()=>{INDEX=await(await read('data/t/index.json')).json();let k=qs.get('d');if(!k&&!qs.has('test'))try{k=JSON.parse(localStorage.getItem('gorgie-boys-1')).at.k}catch{}return INDEX[k]?k:'0_0'})();where.catch(()=>0);

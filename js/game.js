@@ -19,7 +19,7 @@ import {BK} from './bike.js';
 import {initTraffic} from './traffic.js';
 import {PACKED,lull} from './bricks.js';
 import * as KK from './stgiles.js';
-import {T as TILE,INDEX,best,go as travel,CORE} from './tile.js';
+import {T as TILE,INDEX,best,go as travel,CORE,off} from './tile.js';
 import {SV,loadSave,save,wipe,noSave,saved,kit,buy,onBuy,total,FIFTY} from './save.js';
 import {initCrew,tickCrew,roadTick,streetAt,openAt,scatter,Fan,spawn,clear,rival,later,wanted as crowdNames,strangers,locals} from './crew.js';
 import * as A from './act.js';
@@ -44,10 +44,14 @@ function open(x,z){for(let r=0;r<160;r+=1.5)for(let a=0;a<6.28;a+=Math.min(1,2/(
 function face(x,z){let b=[-1,0],w=[-1,0];for(let i=0;i<24;i++){const a=i*Math.PI/12,ux=-Math.sin(a),uz=-Math.cos(a);let s=0;for(const q of[-.22,0,.22]){let r=1;while(r<60&&cell(x-Math.sin(a+q)*r,z-Math.cos(a+q)*r)!==2)r+=1.5;s+=r}
   const p=walk({x:x+ux*10,z:z+uz*10},x,z,.36);let d=(p.x-x)*ux+(p.z-z)*uz;for(let r=1;r<=10;r++)if(W.wet&&W.wet(x+ux*r,z+uz*r)){d=Math.min(d,r-1);break}if(d>w[0])w=[d,a];if(d>8.5&&s>b[0])b=[s,a]}return b[0]<0?w[1]:b[1]}
 // where you come round after a doing: in Gorgie, the door of the pub
-function home(){if(TILE.k==='0_0')return[-93.1,148,.345];const s=TILE.k==='arthurs-seat'?[-300,215]:TILE.k==='easter-road'?[-115,-10]:TILE.k==='castle'?[190,-22]:TILE.k==='murrayfield'?[259,17]:W.route&&W.route.length?W.route[W.route.length>>1]:[30,0],[x,z]=open(...s);return[x,z,face(x,z)]}
+function home(){if(TILE.k==='0_0')return[-93.1+off()[0],148+off()[1],.345];const s=TILE.k==='arthurs-seat'?[-300,215]:TILE.k==='easter-road'?[-115,-10]:TILE.k==='castle'?[190,-22]:TILE.k==='murrayfield'?[259,17]:W.route&&W.route.length?W.route[W.route.length>>1]:[30,0],[x,z]=open(...(W.route&&W.route.includes(s)?s:[s[0]+off()[0],s[1]+off()[1]]));return[x,z,face(x,z)]}
 function arrive(){const a=TILE.at||(!X.test&&SV.at&&SV.at.k===TILE.k?SV.at:null);let x,z,yaw;if(a){[x,z]=[cl(a.x,CORE[0]+6,CORE[1]-6),cl(a.z,CORE[2]+6,CORE[3]-6)];yaw=a.yaw||0;if(a.stop)[x,z,yaw]=TR.spot(x,z,open);if(cell(x,z)===2||!a.bike&&cell(x,z)!==0)[x,z]=open(x,z);PL.tp=a.tp||0;PL.hp=a.hp||100;PL.heat=a.heat||0}else[x,z,yaw]=home();PL.x=x;PL.z=z;PL.yaw=yaw;BK.x=x+1.4;BK.z=z+.6;BK.yaw=yaw;if(cell(BK.x,BK.z)===2){BK.x=x;BK.z=z}if(a&&a.bike){BK.x=x;BK.z=z;BK.on=true}}
 /* ---------- over the edge of a district you are in the next one ---------- */
-A.hook.edge=(p,yaw)=>{if(gone)return;const o=Math.max(CORE[0]-p.x,p.x-CORE[1],CORE[2]-p.z,p.z-CORE[3]),wx=p.x+TILE.o[0],wz=p.z+TILE.o[1];
+// (?ahead: the streets go on. Only where the next block is not here yet do you stop, and if it does not come within a few seconds the old way is taken)
+let okx=0,okz=0,held=0,heldAt=-9;
+A.hook.edge=(p,yaw)=>{if(gone)return;if(X.roam&&!(X.inCastle&&TILE.k!=='castle')){const out=p.x<CORE[0]||p.x>CORE[1]||p.z<CORE[2]||p.z>CORE[3];if(!out||!X.job&&X.roam(p.x,p.z)){okx=p.x;okz=p.z;held=0;return}
+    if(!X.job){if(X.t-heldAt>.5)held=0;{const d=X.t-heldAt<.5?X.t-heldAt:0;held+=d;X.waited=(X.waited||0)+d}heldAt=X.t;if(held<7){p.x=okx;p.z=okz;if(BK.on)BK.v=0;if(held>.4&&warned<X.t){warned=X.t+6;HUD.toast('Haud on. The next street\u2019s coming.')}return}}}
+  const o=Math.max(CORE[0]-p.x,p.x-CORE[1],CORE[2]-p.z,p.z-CORE[3]),wx=p.x+TILE.o[0],wz=p.z+TILE.o[1];
   if(o<0){// the castle has a district of its own
     if(X.inCastle&&TILE.k!=='castle'&&INDEX.castle&&!X.job&&!X.test){gone=1;leave('castle',wx,wz,yaw)}return}
   if(!X.job){const k=best(wx,wz,TILE.k);if(k){gone=1;leave(k,wx,wz,yaw);return}}p.x=cl(p.x,CORE[0],CORE[1]);p.z=cl(p.z,CORE[2],CORE[3]);if(BK.on)BK.v=0;if(warned<X.t){warned=X.t+4;HUD.toast(X.job?'Finish the job first.':'That\u2019s the edge of the city.')}};
@@ -56,7 +60,10 @@ export function leave(k,x,z,yaw,extra){A.drop();keep();save();X.leaving=1;if(G.t
   const say=LINES[Math.floor(R()*LINES.length)];still();LD.next(extra&&extra.n||INDEX[k].n,say,extra&&extra.line);S.whoosh();S.duck(0);setTimeout(()=>travel(k,x,z,yaw,{bike:BK.on,play:1,tp:PL.tp,hp:PL.hp,heat:PL.heat,n:INDEX[k].n,say,...extra}),70)}
 // the next district is fetched before you get there
 const got={};function ahead(){if(X.test)return;const o=160,x=PL.x+TILE.o[0]-Math.sin(PL.yaw)*o,z=PL.z+TILE.o[1]-Math.cos(PL.yaw)*o;if(PL.x-Math.sin(PL.yaw)*o>CORE[0]&&PL.x-Math.sin(PL.yaw)*o<CORE[1]&&PL.z-Math.cos(PL.yaw)*o>CORE[2]&&PL.z-Math.cos(PL.yaw)*o<CORE[3])return;const k=best(x,z,TILE.k);if(!k||got[k])return;got[k]=1;for(const f of['json','land'])fetch(`data/t/${k}.${f}.gz`,{priority:'low'}).then(r=>r.blob()).catch(()=>{})}
-const keep=()=>{if(!X.test&&PL.down<=0&&!W.room)SV.at={k:TILE.k,x:+PL.x.toFixed(1),z:+PL.z.toFixed(1),yaw:+PL.yaw.toFixed(2),bike:BK.on?1:0,tp:PL.tp,/* bars filled for one go are not kept */hp:Math.max(1,Math.round(X.job&&X.job.lent?Math.min(PL.hp,X.job.cap):PL.hp)),st:place,t:Date.now()}};
+const keep=()=>{if(!X.test&&PL.down<=0&&!W.room)SV.at={k:TILE.k,x:+(PL.x-off()[0]).toFixed(1),z:+(PL.z-off()[1]).toFixed(1),yaw:+PL.yaw.toFixed(2),bike:BK.on?1:0,tp:PL.tp,/* bars filled for one go are not kept */hp:Math.max(1,Math.round(X.job&&X.job.lent?Math.min(PL.hp,X.job.cap):PL.hp)),st:place,t:Date.now()}};
+// ridden into the next district (?ahead): the streets went on, and what changes is whose they are. The page goes on counting in the metres it began with (tile.js, off)
+export function into(k){if(k===TILE.k||!INDEX[k])return;keep();save();TILE.k=k;TILE.name=INDEX[k].n;const o=off();CORE[0]=-425+o[0];CORE[1]=485+o[0];CORE[2]=-335+o[1];CORE[3]=335+o[1];W.map.b=[CORE[0]-229,CORE[1]+235,CORE[2]-229,CORE[3]+229];X.win=CL.wanted(W.map.roads,CORE);CL.count9();
+  if(X.on&&!X.job&&!X.talk&&!fans.some(f=>f.state==='chase'&&f.tg===PL))HUD.banner(TILE.name,PLACE(),2.6);JB.arrived();keep();save()}
 /* ---------- in and out of St Giles' ---------- */
 function kirk(k){if(k==='out'){KK.leave();X.quiet=false;room='';return}if(BK.on||X.job&&!X.job.kirk)return HUD.toast(X.job?'Finish the job first.':'Leave the bike outside.');scatter(true);for(const f of[...folk])f.remove();S.siren(false);A.drop();PL.mode='none';S.crowdAt(0);X.quiet=true;PL.heat=0;KK.enter(G);HUD.banner('St Giles\u2019','No fighting and no paint in here.',3);JB.entered&&JB.entered('kirk')}
 /* ---------- playing, pausing ---------- */
@@ -91,7 +98,7 @@ export async function init(g){G=g;X.G=g;scene=X.scene=g.scene;cam=X.cam=g.cam;X.
   JB.init({G,open,home,leave,begin,streetAt,kirk});/* your saved hearts go on last: over the green tag, as you left them */CL.restore();applySet();if(PACKED)await lull(230);bakeCrowd(G.r,scene);FR.initFringe(G,{bubble:HUD.bubble,toast:HUD.toast,PL,SV,save});
   tch=initTouch({PL,keys,mouse,SV,playing:()=>X.on&&!HUD.M.on&&!BM.M.on,pause:p=>pause(typeof p==='string'?p:''),pod:POD,BK,use:()=>{const n=near();return n&&BK.on&&!n[2]?null:n},press:use});if(tch){g.r.domElement.style.touchAction='none'}
   for(const n of strangers())soft.add(n);loadFolk(crowdNames(),G.r,FEW.first,locals());prime();BM.initMap({leave,G,PL,BK,win:X.win,streetAt,targets:()=>JB.targets(),traffic:d=>roadTick(d,1),claims:()=>X.claims,job:()=>X.job&&X.job.g.title,moved:settle,arrived:n=>HUD.banner(n,'Out the cab',2.8),hud(v){HUD.show(v);if(v)begin()}});
-  if(TILE.k==='castle'){W.kirk=KK.door();KK.prep()}Object.assign(G,{TR,PL,X,keys,mouse,fans,folk,BK,P,S,HUD,JB,MI,CL,A,SV,map:BM,tile:TILE,openMap,leave,openAt:open,begin,pause,boot,kirk,streetAt,spawn,Fan,flow:X.flow,shot,on:()=>X.on||PL.down>0,claims:()=>X.claims,finish:CL.finish,respawn:A.respawn,hop:A.hop,scatter});HI.init(G)}
+  if(TILE.k==='castle'){W.kirk=KK.door();KK.prep()}Object.assign(G,{into,TR,PL,X,keys,mouse,fans,folk,BK,P,S,HUD,JB,MI,CL,A,SV,map:BM,tile:TILE,openMap,leave,openAt:open,begin,pause,boot,kirk,streetAt,spawn,Fan,flow:X.flow,shot,on:()=>X.on||PL.down>0,claims:()=>X.claims,finish:CL.finish,respawn:A.respawn,hop:A.hop,scatter});HI.init(G)}
 // somebody is after you
 const scrap=()=>fans.some(f=>f.state==='chase'&&f.d<20&&f.tg===PL);
 // can you see their head, or is there a bus or a corner in the way
