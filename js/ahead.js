@@ -25,8 +25,8 @@ function next(){let best=null,d0=REACH;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++
 export function start(G){window.AHEAD=log;{const g=new THREE.BoxGeometry(),i=new THREE.InstancedMesh(g,plain,1);load(G.r,[new THREE.Mesh(g,plain),i]);i.dispose();g.dispose()}setInterval(()=>{if(busy||had.size>=MOST||W.room)return;const n=next();if(!n)return;had.add(n.id);busy=1;bring(G,n).catch(e=>{console.error(e);log.blocks.at(-1).fail=String(e&&e.stack||e).slice(0,600)}).then(()=>busy=0)},400)}
 
 const cam=new THREE.OrthographicCamera(),dock=new THREE.Scene(),plain=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});dock.overrideMaterial=plain;dock.matrixWorldAutoUpdate=false;let tray=null;
-// onto the chip without drawing any of it
-function load(r,l){tray||=new THREE.WebGLRenderTarget(4,4,{depthBuffer:false});const n=l.map(m=>{const d=m.geometry.drawRange,c=d.count;d.count=0;return[m,c]});dock.children=l;const t=r.getRenderTarget();r.setRenderTarget(tray);r.render(dock,cam);r.setRenderTarget(t);for(const[m,c]of n)m.geometry.drawRange.count=c;dock.children=[]}
+// onto the chip without drawing any of it (many pieces share one shape: each shape is put back to what it was once)
+function load(r,l){tray||=new THREE.WebGLRenderTarget(4,4,{depthBuffer:false});const n=new Map();for(const m of l){const g=m.geometry;if(!n.has(g)){n.set(g,g.drawRange.count);g.drawRange.count=0}}dock.children=l;const t=r.getRenderTarget();r.setRenderTarget(tray);r.render(dock,cam);r.setRenderTarget(t);for(const[g,c]of n)g.drawRange.count=c;dock.children=[]}
 function bring(G,n){const L={...n,at:Math.round(performance.now()),from:[Math.round(PL.x),Math.round(PL.z)]},t0=performance.now(),mark=k=>L[k]=Math.round(performance.now()-t0),r=G.r,scene=G.scene,{dx,dz}=n;log.blocks.push(L);
   // (what took more than 15 ms of a picture is written down)
   const slow=L.slow=[],timed=(k,g)=>({next(){const t=performance.now(),v=g.next(),d=performance.now()-t;if(d>15)slow.push([k,Math.round(t-t0),Math.round(d)]);return v}}),then=(k,g)=>later(timed(k,g));
