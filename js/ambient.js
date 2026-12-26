@@ -4,6 +4,7 @@
 import * as S from './sound.js';
 import {W,footY,cell,grid} from './world.js';
 import {T as TILE} from './tile.js';
+import {roam} from './roam.js';
 import {PL,X,R,fans} from './state.js';
 import {pan} from './crew.js';
 import {stepsPerM} from './body.js';
@@ -14,9 +15,10 @@ import {sigState} from './kit.js';
 import {U} from './render.js';
 // where the pipers stand, in city metres, just out of sight up a close and down the steps
 const PIPES=[[2559.7,-1219.5],[2744,-1518]];
-let pubs,rail,wet=[],at='',train=100+R()*80,gu=R()*99;
-function survey(){at=TILE.k;pubs=W.shopf.filter(s=>s.sr===7&&!s.closed).map(s=>{const p=s.P((s.a+s.z)/2,0,.4);return{x:p[0],z:p[2]}});rail=[];for(const r of W.map.rails||[]){if(r.k==='tram')continue;for(let i=0;i<r.l.length;i+=2)rail.push({x:r.l[i],z:r.l[i+1]})}
-  wet=[];const g=grid();if(W.wet&&W.lake)for(let x=g.x+4;x<g.x+g.w;x+=8)for(let z=g.z+4;z<g.z+g.h;z+=8)if(W.wet(x,z))wet.push({x,z,k:-1})}
+let rv=0,sx=0,sz=0,st=0,pubs,rail,wet=[],at='',train=100+R()*80,gu=R()*99;
+// (?ahead: round about you, and again when you have gone on or a street has come)
+function survey(){at=TILE.k;sx=PL.x;sz=PL.z;rv=roam.rev;st=gu;pubs=W.shopf.filter(s=>s.sr===7&&!s.closed).map(s=>{const p=s.P((s.a+s.z)/2,0,.4);return{x:p[0],z:p[2]}});rail=[];for(const r of W.map.rails||[]){if(r.k==='tram')continue;for(let i=0;i<r.l.length;i+=2)rail.push({x:r.l[i],z:r.l[i+1]})}
+  wet=[];const g=X.roam?{x:Math.round(PL.x)-200,z:Math.round(PL.z)-200,w:400,h:400}:grid();if(W.wet&&W.lake)for(let x=g.x+4;x<g.x+g.w;x+=8)for(let z=g.z+4;z<g.z+g.h;z+=8)if(W.wet(x,z))wet.push({x,z,k:-1})}
 // how hard the water runs at a place, 0 to 1: how much lower or higher it lies when you go along it, eight metres at a time and never out of the water (water.js).
 // A dock, a loch, the canal and the sea are level to within a hair, and make no sound here
 function runs(p){if(p.k>=0)return p.k;const y=W.lake(p.x,p.z);let s=0;p.k=0;p.y=y||0;if(y===null)return 0;
@@ -34,7 +36,7 @@ const green=p=>!!W.turf&&W.turf(p.x,p.z)>.5;
 export function tickPlaces(dt,close=false){if(!S.ready())return;const inn=!!W.room;S.narrow(close&&!inn);S.lawn(!inn&&green(PL));
   // the wind on the hill: from a stir at the foot to a real blow at 250 metres, in gusts that never come round the same. The Castle has a little of it
   gu+=dt;S.breeze(inn?0:(X.hill?.05+.13*Math.min(1,Math.max(0,(footY(PL.x,PL.z)-45)/205)):X.inCastle?.045:0)*(1+.3*Math.sin(gu*.41)+.25*Math.sin(gu*1.13+2)));
-  if(at!==TILE.k)survey();if(!inn)green9();
+  if(at!==TILE.k||X.roam&&(Math.hypot(PL.x-sx,PL.z-sz)>100||rv!==roam.rev&&gu-st>7))survey();if(!inn)green9();
   const w=!inn&&river();S.place('burn',w?.62*w[0].k*(1-w[1]/75)**2:0,w?pan(w[0])*.6:0);
   if(navigator.connection&&navigator.connection.saveData)return;
   S.place('kirk',inn?.55:0,0,.2,18.2);
