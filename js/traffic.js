@@ -13,6 +13,8 @@ import {clear} from './say.js';
 import {late} from './crowd.js';
 import {FEW} from './few.js';
 import {route as sign,serves} from './blinds.js';
+// where something holds the traffic up: f(x,z,ux,uz) gives how much of their speed is left
+export const ease={f:null};
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),R=Math.random,CAP=FEW.cars;
 /* ---------- the streets ---------- */
 // vehicles on a hundred metres of street, and who gives way to whom
@@ -152,7 +154,7 @@ const reach=(f,p,X,Z,d,v)=>{const la=(f.x-X)*p.tz-(f.z-Z)*p.tx,lv=(f.v||0)*((f.u
 let hoot=0;export function tickTraffic(dt,pl,people,hit,horn){let best=null;if(!V.length)return best;hoot-=dt;const onRoad=cell(pl.x,pl.z)===1;const jump=Math.hypot(pl.x-lx,pl.z-lz)>60;lx=pl.x;lz=pl.z;if(jump)for(const c of V)if(c.on)off(c);if((wt-=dt)<0||jump){wt=1;look(pl)}
   let live=0;for(const c of V)if(c.on)live++;for(const c of V){if(live>=want)break;if(!c.on&&(jump||R()<dt*6)&&place(c,pl,jump))live++}
   const T=U.time.value,mv=W.moving=[],dyn=[];for(const b of W.cars)if(b.dyn&&!b.ho&&b.x<9e4&&!V.some(v=>v.box===b))dyn.push(b);for(const c of V)if(c.on)mv.push(c);const fx=-Math.sin(pl.yaw||0),fz=-Math.cos(pl.yaw||0);
-  for(const c of V){if(!c.on)continue;if(c.pass>T+6)c.pass=0;if(c.gh>T+6)c.gh=0;const x=c.box,g=c.g,L=G(g,c),front=L.len-(g.sl||0)-c.s-c.L/2;let gap=1e9,lv=0,block=0,lim=Math.min(c.want,g.v||9);c.by=null;c.res=0;const stopAt=(d,v=0,w=null,r=0)=>{if(d<gap){gap=Math.max(.01,d);lv=v;c.by=w;c.res=r}};
+  for(const c of V){if(!c.on)continue;if(c.pass>T+6)c.pass=0;if(c.gh>T+6)c.gh=0;const x=c.box,g=c.g,L=G(g,c),front=L.len-(g.sl||0)-c.s-c.L/2;let gap=1e9,lv=0,block=0,lim=Math.min(c.want,g.v||9)*(ease.f?ease.f(x.x,x.z,x.ux,x.uz):1);c.by=null;c.res=0;const stopAt=(d,v=0,w=null,r=0)=>{if(d<gap){gap=Math.max(.01,d);lv=v;c.by=w;c.res=r}};
     // the speed the next bends allow
     {let D=L.len-c.s-c.L*.3;lim=slow(g,c,-c.s,lim);if(c.pv.length&&c.pv[0].turn)lim=slow(c.pv[0],c,-c.s-G(c.pv[0],c).len,lim);for(const k of c.q){if(D>36)break;const v=k.v||9;if(v<lim)lim=Math.min(lim,Math.sqrt(v*v+3.2*Math.max(0,D)));lim=slow(k,c,D+c.L*.3,lim);D+=G(k,c).len}}
     // lights and zebras on the lane it is in
