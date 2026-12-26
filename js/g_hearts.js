@@ -1,9 +1,10 @@
 // Hearts with more to them than the plain one, and words with a heart in them. Each takes the street as any heart does (finish, in claims.js).
 // The pictures themselves are in heartart.js; which of them you have goes by the paint you have bought
 import {SV, THINGS} from './save.js';
-import {X} from './state.js';
+import {X, PL} from './state.js';
 import {register, sheetsAt, px, sheetInfo} from './designs.js';
 import {art, dab, reach, small, PAINT} from './heartart.js';
+import {rng} from './strokefont.js';
 import * as S from './sound.js';
 import {ticks} from './plug.js';
 import * as P from './paint.js';
@@ -61,27 +62,48 @@ function paint(job, stage, i0, i1, back) {
       p.wake(); p.first(a.styles[0].c); p.fine.value = 1; dab(p, a, i, K, h.at[0], h.at[1], job.seed & 0xffff, h); p.wetT = 26; p.last = job.team || 'hearts';
     }
     for (const r of a.runs) if (r.i === i) for (const p of sheetsAt(job, r.x * a.z, r.y * a.z, .01)) drip(job, p, r, K * a.z);
+    // The runs go on by the dab, so that what goes over a run and what a run goes over are the same when it is put back. Stop for a moment and they go by the clock
+    if ((i & 3) === 3 && job.wet9) for (const q of job.wet9) if (!q.d.dead) { q.d.age = Math.max(q.d.age, (i - q.i) * a.beat); q.d.hold = back ? 99 : .3; q.p.wake(); q.p.trickle(q.d); }
   }
-  if (i1 >= a.dabs.length) cards.delete(job);
+  if (i1 >= a.dabs.length) { cards.delete(job); if (job.wet9) for (const q of job.wet9) q.d.hold = 0; job.wet9 = null; }
 }
 // Put back as it was: the same dabs, a few a call; false once it is all there
 function whole(job) { const n = job.plan.art.dabs.length, i = job.at9 | 0; if (i >= n) return false; paint(job, 0, i, job.at9 = Math.min(n, i + 6), 1); return true; }
-function drip(job, p, r, k) { const [X, Y] = px(p, job, r.x * job.plan.art.z, r.y * job.plan.art.z); p.wake(); p.wetT = 26; p.dr.push({x: X, y: Y, L: r.L * k, w: Math.max(1.3, r.w * k), c: r.c, age: 0, ph: r.ph, jig: r.jig}); }
+function drip(job, p, r, k) {
+  const [X, Y] = px(p, job, r.x * job.plan.art.z, r.y * job.plan.art.z), d = {x: X, y: Y, L: r.L * k, w: Math.max(1.3, r.w * k), c: r.c, age: 0, ph: r.ph, jig: r.jig, hold: .3};
+  p.wake(); p.wetT = 26; p.dr.push(d); (job.wet9 ||= []).push({p, d, i: r.i});
+}
 
 /* ---------- the wee pictures on the card ---------- */
-const shots = new Map(); let wee = null;            // wee: the one that is being made
-function shot(L, i, make) {
+const shots = new Map(); let wee = null, wall9 = null;      // wee: the one that is being made
+// what they are sprayed on: a bit of pale stone, so that maroon and black can be told apart on the dark card
+function stone9() {
+  const c = wall9 = document.createElement('canvas'), n = c.width = c.height = 144, x = c.getContext('2d'), I = x.createImageData(n, n), R = rng(11), g = Array.from({length: 100}, () => R() - .5);
+  const soft = (u, v) => { const a = Math.floor(u), b = Math.floor(v), s = u - a, t = v - b, q = (i, j) => g[(i % 10) + (j % 10) * 10]; return (q(a, b) * (1 - s) + q(a + 1, b) * s) * (1 - t) + (q(a, b + 1) * (1 - s) + q(a + 1, b + 1) * s) * t; };
+  for (let j = 0, o = 0; j < n; j++) for (let i = 0; i < n; i++, o += 4) { const v = 1 + soft(i / 17, j / 17) * .16 + soft(i / 5, j / 5) * .08 + (R() - .5) * .10; I.data[o] = 186 * v; I.data[o + 1] = 174 * v; I.data[o + 2] = 152 * v; I.data[o + 3] = 255; }
+  x.putImageData(I, 0, 0); return c;
+}
+// A bit of it each time it is asked for (ms thousandths of a second), so that nothing jolts. Sprayed on a wee sheet somewhat larger than it is shown and brought down
+function shot(L, i, make, ms = 13) {
   const l = L[i], own = P.COL.hearts, k = [l.art, own.join(), has()].join('|'), old = shots.get(l.art);
   if (old && old.k === k || !make) return old ? old.c : null;
-  // sprayed on a wee sheet, twice the size and brought down: a fine line stays a fine line
-  // A bit of it each time it is asked for, so that the card opens without a jolt
-  const n = 256; if (!wee || wee.k !== k) wee = {k, p: new P.Wee(n), a: art(l.art, {seed: 7, own, has: has() + (l.lock() && l.need || ''), turn: 0, z: 1})};
-  const {a, p} = wee, m = Math.max(a.w, a.h), d = small(p, a, m, 9); if (!d) return null; wee = null;
-  const sw = n * a.w / m, sh = n * a.h / m, t = document.createElement('canvas'), c = document.createElement('canvas');
+  const n = 184; if (!wee || wee.k !== k) wee = {k, p: new P.Wee(n), a: art(l.art, {seed: 7, own, has: has() + (l.lock() && l.need || ''), turn: 0, z: 1})};
+  const {a, p} = wee, wide = L === TAGS, m = Math.max(a.w, a.h) * (wide ? 1.03 : 1.06), d = small(p, a, m, ms); if (!d) return null; wee = null;
+  const t = document.createElement('canvas'), c = document.createElement('canvas'), h = wide ? 82 : 144, sh = n * h / 144;
   t.width = t.height = n; t.getContext('2d').putImageData(new ImageData(d, n, n), 0, 0);
-  c.width = 144; c.height = Math.round(144 * a.h / a.w); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(t, (n - sw) / 2, (n - sh) / 2, sw, sh, 0, 0, c.width, c.height);
+  c.width = 144; c.height = h; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(wall9 || stone9(), 0, 0); x.drawImage(t, 0, (n - sh) / 2, n, sh, 0, 0, 144, h);
   shots.set(l.art, {k, c}); return c;
 }
+// They are made while the can is in the hand and nothing is being sprayed, a little a picture, so that they are there when the card opens
+let nap9 = 1.5;
+ticks.push(function cardPictures(dt) {
+  if (PL.mode !== 'can' || PL.on || X.sten && !X.sten.off || (nap9 -= dt) > 0 || document.documentElement.classList.contains('picking')) return;      // (while the card is up it asks for its own)
+  for (const L of [HEARTS, TAGS]) for (let i = 0; i < L.length; i++) {
+    const l = L[i], old = shots.get(l.art); if (l.off && l.off() || old && old.k === [l.art, P.COL.hearts.join(), has()].join('|')) continue;
+    shot(L, i, 1, 3); return;
+  }
+  nap9 = 2;                                        // all there: look again in a while, for a new tin of paint or a new colour
+});
 
 const kind = (o, L) => register({w: 1.8, h: 1.7, sizes: [1, .84, .7], heat: 8, pay: 5, claim: 1, where: 'wall', has, looks: L, shot: (i, make) => shot(L, i, make), plan: plan(L), paint, whole, ...o,
   lock: () => L.some(l => !l.lock()) ? '' : L[0].lock()});
