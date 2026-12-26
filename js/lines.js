@@ -492,3 +492,41 @@ guard_end_0 M03.7 |
 hibs_say_0 M14.4 |
 gran_end_0 BF02.3 |
 hame_mid_0 F12.2 |`;
+/* ---------- after the story: the last ten minutes, one a day ---------- */
+// one a day. t: what sort of errand (js/after.js)
+export const MINUTES=[
+  {id:'min_80',who:'shug',title:'Eighty minutes, paused',time:100,t:'fetch',from:'The roll shop',thing:'Roll and sausage',
+    say:['I\u2019ve no watched the end of it. I had it on pause.','It\u2019s one each wi\u2019 ten minutes left. So long as it\u2019s paused, we\u2019re champions.','Ma cousin needs his telly back, but. So I\u2019ll do a minute a day. I cannae do it on an empty stomach.'],
+    end:['Right. Pressing play.','That\u2019s eighty-one. Nothing happened! That\u2019s the best minute of ma life.']},
+  {id:'min_81',who:'deek',title:'Eighty-one',t:'paint',n:1,
+    say:['He\u2019ll no press play unless there\u2019s a new heart where he can see it from the telly. He says it\u2019s science.','I\u2019d do it, but I\u2019m between styles.'],
+    end:['Eighty-two, and still one each.','I\u2019ll be honest, the left side\u2019s a bit commercial.']},
+  {id:'min_82',who:'gran',title:'Eighty-two',t:'doors',n:3,
+    say:['There\u2019s nine folk in that back shop and four chairs.','Chap some doors, son. Say it\u2019s for me. They\u2019ll no say naw twice.'],
+    end:['That\u2019s a good chair. That\u2019s Betty\u2019s good chair.','Eighty-three. I had ma eyes shut.']},
+  {id:'min_83',who:'kit',title:'Eighty-three',time:85,t:'fetch',bike:1,far:1,from:'The man wi\u2019 the batteries',thing:'Two batteries',
+    say:['The remote\u2019s went. That\u2019s not a sign. That\u2019s batteries.','There\u2019s a fella has two spare, and he shuts early. You never got them from me.'],
+    end:['They\u2019re oot the scoreboard, them. Put them back after.','Eighty-four. He watched it through his fingers.']},
+  {id:'min_84',who:'jean',title:'Eighty-four',t:'walk',
+    say:['He has not taken a breath since the eighty-third minute. I\u2019ve been counting.','Take him round the block. Briskly, please. No shops.'],
+    end:['Better. There\u2019s some pink in him.','Eighty-five, he says. I don\u2019t follow the football. I follow the breathing.']},
+  {id:'min_85',who:'big',title:'Eighty-five',t:'fetch',slow:1,time:120,from:'Ma wife\u2019s cousin',thing:'A trifle',
+    say:['I know how it finishes, pal. I was there. I\u2019ve not said a word, so I\u2019ve not, and it\u2019s giving me hives.','There\u2019s a trifle for the big fella. It\u2019s not gloating. It\u2019s sherry.','Don\u2019t run with it. It\u2019s not set.'],
+    end:['In one piece! You\u2019ve a waiter\u2019s wrists, so you have.','Eighty-six. I\u2019ll wait outside for this next bit, if it\u2019s all the same.']},
+  {id:'min_86',who:'eck',title:'Eighty-six',t:'fight',n:2,
+    say:['Two of mine are coming to shout the score through the letterbox.','I cannae stand yous. But that\u2019s no right. There\u2019s rules.','I never told you. See them off.'],
+    end:['Did they get it oot? Naw? Good.','Eighty-seven\u2019s next. I\u2019d maybe hold his hand.']},
+  {id:'min_87',who:'tam',title:'Eighty-seven',t:'gather',n:5,
+    say:['Eighty-seven. He kens fine whit\u2019s in this yin. He\u2019s got the cushion ower his face.','Naebody should see that on their ain. Get folk. Five\u2019ll dae.'],
+    end:['Twa\u2013wan. The hale back shop went quiet.','And then some wee lassie says \u201cthere\u2019s still ten minutes\u201d. There\u2019s aye wan.']},
+  {id:'min_88',who:'isla',title:'Eighty-eight',t:'find',n:4,time:150,
+    say:['He\u2019s paused it again. He says we could just stop here. Like, for good.','Folk have been leaving him wee notes round about. Could you get them before the rain does?'],
+    end:['\u201cDear Shug. Second is still up there.\u201d That\u2019s from the bookies.','He\u2019s reading them out. He\u2019s doing voices. Eighty-nine!']},
+  {id:'min_89',who:'sd_papers',title:'Eighty-nine',t:'round',n:4,time:100,bike:1,
+    say:['It\u2019s the last bit tonight, is it? I\u2019ve told nobody. I\u2019ve told about forty.','Get round the ones I\u2019ve missed, will you? Say half seven. Say bring crisps.'],
+    end:['That\u2019s them all told. They knew. I\u2019d told them.','Mind and get a seat. Betty\u2019s chair\u2019s the good one.']},
+  {id:'min_90',who:'shug',title:'And seven more',t:'sit',
+    say:['Added time. Seven minutes of it. I ken what happens. Everybody kens what happens.','Come on in. I\u2019m no doing this one masel.'],
+    end:['Three\u2013one. The very last kick.','Naw, leave it on. Leave it. Look, they\u2019re singing. They\u2019ve lost the league and they\u2019re singing.','Right. What time\u2019s the football on Saturday?']}];
+// what he texts on the day
+export const TEXT=['Shug: Got the football on here. Sort of. Come by the shutter.','Shug: Eighty-one. Ma hands are sweating.','Shug: Eighty-two. Bring naebody. Naw, bring everybody.','Shug: Eighty-three. Remote\u2019s no working. NOT A SIGN.','Shug: Eighty-four. Jean says I\u2019ve went grey.','Shug: Eighty-five. There\u2019s a big man at the door wi\u2019 a trifle.','Shug: Eighty-six. Eck\u2019s here?? He\u2019s being nice??','Shug: Eighty-seven. I\u2019m no in.','Shug: Eighty-eight. We could just leave it there, eh.','Shug: Eighty-nine. The paper wifie\u2019s telt the street.','Shug: Last bit. Come now. Please.'];
