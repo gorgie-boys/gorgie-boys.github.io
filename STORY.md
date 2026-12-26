@@ -204,9 +204,9 @@ Three hearts around the rugby stadium without anyone calling the police. After t
 
 *During it:*
 
-> **Wee Isla:** I say. Is this for the sponsors?
+> **A man in red trousers:** I say. Is this for the sponsors?
 >
-> **Wee Isla:** It’s terribly good. My wife’s firm does the balloons.
+> **A man in red trousers:** It’s terribly good. My wife’s firm does the balloons.
 
 *After it:*
 
@@ -450,7 +450,7 @@ Leith Walk Eck and his drum, on the pitch, in front of a full stand. When he is 
 >
 > **Leith Walk Eck:** A Jambo, on oor park? Are you no well?
 >
-> **Leith Walk Eck:** Seven–nil, New Year’s Day, 1973. Ma da had it painted on his van. He sold the van, but he kept the door, eh.
+> **Leith Walk Eck:** Seven–nil, New Year’s Day, 1973. Ma da had it painted on his van. He sold the van, but he kept the door.
 >
 > **Leith Walk Eck:** I’ve had this drum since I was nine. The neighbours have moved. Twice.
 
@@ -556,7 +556,7 @@ The pitch is empty and the gates are open. You run the outline of a heart from b
 
 *During it:*
 
-> **Hill Runner Jean:** *Honestly mate, I think this is what it’s really all about.*
+> **The Paper Wifie:** *Honestly mate, I think this is what it’s really all about.*
 
 *After it:*
 
