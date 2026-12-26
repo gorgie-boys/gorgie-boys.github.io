@@ -160,8 +160,17 @@ export function kit(scene,map){shapes();const R=rng(515),A=[],B=[],C=[],solid=(x
       else if(free(X,Z,.55)&&have.every(h=>Math.hypot(h[0]-X,h[1]-Z)>32)){have.push([X,Z]);put('bin',X,Z,yaw);solid(X,Z,.29,.29)}}s+=L}}}
   if(W.castle){const[ox,oz]=W.castle.o;for(const[x,y,z,s]of W.poles||[]){A.push([KIT.flag,x+ox,y,z+oz,0,s,0]);B.push(['flag',x+ox,y,z+oz,-.65,s])}}for(const e of W.extra||[]){A.push([typeof e[0]==='string'?KIT[e[0]]:e[0],...e.slice(1,6),e[6]||0]);if(e[7])solid(e[1],e[3],e[7][0],e[7][1],e[4])}
   // ---- the paint and metal
-  const mat=dress(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.5,side:2}),{key:'kit',vpars:'attribute float ph;varying vec3 vK;',vbegin:'vK=vec3(uv,ph);',fpars:'varying vec3 vK;uniform float held;'+SIGGL,
-    color:'{diffuseColor.rgb*=diffuseColor.rgb;float n=texture2D(sootMap,vec2(vWp.x+vWp.z,vWp.y)*.9).g;if(vK.x<.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.107,.095),smoothstep(.25,.6,n)*.22+.45*smoothstep(.30,.0,vWp.y-gH(vWp.xz))*n);}',rough:'roughnessFactor=vK.y*.01;',
+  const mat=dress(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.5,side:2}),{key:'kit',vpars:'attribute float ph;varying vec3 vK;',vbegin:'vK=vec3(uv,ph);',fpars:'varying vec3 vK;uniform float held;vec3 kB=vec3(0.);float kN=0.,kR=0.;'+SIGGL,
+    color:`{diffuseColor.rgb*=diffuseColor.rgb;vec4 q=texture2D(sootMap,vec2(vWp.x+vWp.z,vWp.y)*.9);float n=q.g;
+      if(vK.x>-.5){if(vK.x<.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.107,.095),smoothstep(.25,.6,n)*.22+.45*smoothstep(.30,.0,vWp.y-gH(vWp.xz))*n);}
+      else{bool wd=vK.x<-1.8&&vK.x>-2.5;vec2 sd=vec2(abs(vWn.x)>abs(vWn.z)?vWp.z:vWp.x,vWp.y);if(abs(vWn.y)>.75)sd=vWp.xz;vec4 a=(texture2D(sootMap,sd*1.35)-.33)*10.,b=(texture2D(sootMap,sd*(wd?vec2(.55,6.5):vec2(4.3))+.37)-.33)*10.;/* each about nought, give or take one */
+        kB=vec3(a.g-a.b,b.g-b.r,b.b-a.r);kN=a.g*.6+b.g*.4;float low=smoothstep(.45,.0,vWp.y-gH(vWp.xz)),up=max(vWn.y,0.),bg=clamp(.5+.25*b.g,0.,1.),ag=clamp(.5+.25*a.g,0.,1.);
+        if(vK.x>-1.8){float ru=smoothstep(1.1,2.0,kN*.9+low*.5)*(vK.x>-1.25?1.:.3);diffuseColor.rgb*=.8+.4*ag;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.060,.030,.017),ru*.7);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.092,.08),up*up*.05*ag+low*.22*ag);kR=ru*.4;}
+        else if(vK.x>-2.5){diffuseColor.rgb*=.25+1.0*bg;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.09,.075),up*.12*ag+low*.18*ag);}
+        else if(vK.x>-3.5){float pit=smoothstep(-.5,-1.5,b.g);diffuseColor.rgb*=(.72+.56*ag)*(1.-.5*pit)*(.8+.4*bg);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.050,.048,.044),smoothstep(-.4,-2.2,a.g)*.45);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.16,.10),up*smoothstep(.2,1.4,a.r)*.4);}
+        else{diffuseColor.rgb*=.7+.6*ag;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.12,.112,.098),(.05+.25*low)*ag);}}}`,rough:'roughnessFactor=min(1.,vK.y*.01+kR+(vK.x<-.5?kN*.045:0.));',
+    spec:'if(vK.x<-4.5){reflectedLight.indirectSpecular*=0.;reflectedLight.directSpecular*=0.;reflectedLight.indirectDiffuse*=.25;}else if(vK.x<-.5){float sl=dot(reflectedLight.indirectSpecular,vec3(.3,.6,.1));reflectedLight.directSpecular*=vK.x>-1.25?.55:.8;reflectedLight.indirectSpecular=mix(vec3(sl),reflectedLight.indirectSpecular,.45)*(vK.x>-1.8?.55:.35);}',
+    normal:'if(vK.x<-.5)normal=normalize(normal+kB*(vK.x>-1.8?.018:vK.x>-2.5?.06:.085));',
     emissive:`if(vK.x>.5){int k=int(vK.x+.5);float s=sigS(vK.z);vec3 e=vec3(0.);if(k==1)e=vec3(3.4,.10,.03)*step(s,1.5);else if(k==2)e=vec3(3.,1.05,.03)*(s>.5&&s<1.5||s>2.5?1.:0.);else if(k==3)e=vec3(.05,2.6,1.15)*(s>1.5&&s<2.5?1.:0.);else if(k==4)e=vec3(2.2,.85,.04)*step(.5,fract(time*.62+dot(floor(vWp.xz*.2),vec2(.37,.61))));else if(k==5)e=diffuseColor.rgb*.45;else if(k==6)e=vec3(1.9,.07,.03)*step(.5,s);else e=vec3(.04,1.6,.6)*step(s,.5);totalEmissiveRadiance+=e*held*.62;}`,uniforms:{held:U.held}});
   bake(scene,mat,A,190,52);W.kitMat=mat;
   // pictures and glass
