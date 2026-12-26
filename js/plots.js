@@ -5,6 +5,13 @@ import {CX,CZ} from './strip.js';
 export const DX=910,DZ=670,plots=new Map(),home={on:true,b:null,sq:new Set()};
 // the squares the page's own ground fills: its twelve, and the ring of eighteen round them. (What it has beyond is a strip a few metres wide)
 export const RING=[];for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(let i=0;i<4;i++)for(let j=0;j<3;j++)if((a!==-1||i===3)&&(a!==1||i===0)&&(b!==-1||j===2)&&(b!==1||j===0)){const q={a,b,i,j,id:a+'_'+b+':'+i+'_'+j,x0:CX[i]+a*DX,x1:CX[i+1]+a*DX,z0:CZ[j]+b*DZ,z1:CZ[j+1]+b*DZ};RING.push(q);home.sq.add(q.id)}
+const gap=(v,a,b)=>Math.max(a-v,0,v-b);export const away=(x,z,q)=>Math.hypot(gap(x,q.x0,q.x1),gap(z,q.z0,q.z1));
+// how far off a block may be before it is put away, and how far off one of the page's own is not even made to begin with
+export const KEEP=305,SKIP=new Set();
+// where the game is about to begin (game.js, arrive and home0), if that can be told before anything is built: then only the streets round it are made
+const FIRST={'0_0':[-93,148],castle:[190,-22],'arthurs-seat':[-300,215],'easter-road':[-115,-10],murrayfield:[259,17]};
+export function leaveOut(T,test){let a=T.at;if(!a&&!test)for(const s of['sessionStorage','localStorage'])try{const d=JSON.parse(globalThis[s].getItem('gorgie-boys-1')||'null');if(d){a=d.at&&d.at.k===T.k?d.at:null;break}}catch{}
+  const p=a?[+a.x,+a.z]:FIRST[T.k];if(!p||!(Math.abs(p[0])<1e4&&Math.abs(p[1])<1e4))return;const x=Math.max(-420,Math.min(480,p[0])),z=Math.max(-330,Math.min(330,p[1]));for(const q of RING)if(away(x,z,q)>KEEP)SKIP.add(q.id)}
 const RIN=new Set(RING.map(q=>q.id));
 const NO=()=>false,none=()=>undefined;
 export const nowhere={id:'-',H:()=>0,cell:()=>2,wet:NO,turf:()=>0,lawn:NO,dir:()=>[1,0],deck:none,over:NO,grassy:NO,yard:NO,lake:()=>null};
