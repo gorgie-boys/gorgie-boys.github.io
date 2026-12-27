@@ -14,7 +14,7 @@ export const PLACES={'0_0':['Gorgie',8,1],'1_-1':['Dalry and Haymarket',5,1],mur
 export const JOBS=[
  {id:'shutter',act:1,k:'0_0',who:'shug',t:'shutter',title:'Ma cousin\u2019s shutter',pay:8,
   say:['Look at that! Hibs! On ma cousin\u2019s shutter! He only went in for a pee!','In May there was a heart on every shutter fae here to Haymarket. Then we lost it on the last day, and ma cousin scrubbed his off wi\u2019 his wife\u2019s toothbrush.','It was electric. She\u2019s no over it. So stick a heart back on that, eh? I\u2019d do it masel but I\u2019ve a pie on the go.'],
-  mid:['You get marks for artistic impression.','That\u2019s ma cousin greetin\u2019. Dinnae worry about it, he greets at the weather.'],end:['So we were top for two hundred and fifty days. And I was lying in ma bed thinking, what if you did a heart for every five?','That\u2019s fifty. I did it on ma phone, so it\u2019s right. You up for it?']},
+  mid:['You get marks for artistic impression.','That\u2019s ma cousin greetin\u2019. Dinnae worry about it, he greets at the weather.'],end:['Two hundred and fifty days we were top. So I\u2019m lying in ma bed thinking, what about a heart for every five?','That\u2019s fifty hearts, right across the city. I did it on ma phone, so it\u2019s right. You up for it?']},
  {id:'scarves',act:1,k:'0_0',who:'shug',t:'scarves',title:'Scarves for the lads',pay:20,need:['shutter'],
   say:['There\u2019s six of the boys out there wi\u2019 nae scarf on and it\u2019s baltic. August, and it\u2019s baltic.','Take ma bike. The brakes are a bit shan, so, ken, plan ahead.','And just lob them. Dinnae stop and talk or wee Davie\u2019ll show you his scar. He shows everybody his scar.'],
   end:['That\u2019s all of them! You should\u2019ve been a postie, eh. Ma uncle was a postie.']},
@@ -566,3 +566,5 @@ export const RIDES={
   ['Have you ever thought about watercolours?','Ma wife does watercolours.','Naebody chases her.'],
   ['They kept your can.','You kept your shoes. That\u2019s something.','He\u2019s humming. Is he allowed to hum?','What\u2019s he humming? Aw, naw. Now I\u2019ve got it.'],
   ['We passed four of yours on the way here.','The one on the bridge is squint.','I said squint, Kenny. I didnae say bad.']]};
+/* ---------- for somebody who was here before: one line, once. n goes up with every release that has something to say ---------- */
+export const NEWS={n:12,day:'27 December',a:'New since you were here',t:'No loading between districts. Every job rewritten. A derby day crowd, and the Castle in real stone.'};
