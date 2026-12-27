@@ -24,7 +24,6 @@ import {shot} from './camera.js';
 import {scene,watch} from './scenes.js';
 import {TYPES,setOut,resetWalls,visit} from './missions.js';
 import {spot as clockAt} from './memorial.js';
-import {HEART} from './tram.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 export let C=null;export const npcs=[];
 /* ---------- the people in the story ---------- */
