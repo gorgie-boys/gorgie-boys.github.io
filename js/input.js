@@ -36,7 +36,7 @@ export function initInput(c){C=c;cv=c.canvas;
   addEventListener('gamepadconnected',()=>{pad=true});addEventListener('touchend',()=>{if(X.on)S.start()},{passive:true})}
 // a longer lens makes the same turn look bigger: this keeps the picture moving at one speed under your hand
 export const zoom=()=>cl(Math.tan((X.cam?.fov||64)*.008727)/.8391,.4,1.3);
-export function turnBy(y,p){if(X.shot||X.talk&&!PL.tp)return;/* a heart going up: the thumb steers the can and not the eye (hand.js) */const s9=X.sten;if(s9&&!s9.off&&s9.hand){s9.hand.push(-y,p);return}PL.yaw+=y;PL.pitch=cl(PL.pitch+(SV.set.inv?-p:p),-1.35,1.35)}
+export function turnBy(y,p){if(X.shot||X.talk&&!PL.tp)return;PL.yaw+=y;PL.pitch=cl(PL.pitch+(SV.set.inv?-p:p),-1.35,1.35)}
 export function cap(d){if(PL.mode!=='can')return;const c=cl(PL.cap+d,0,2);if(c!==PL.cap){PL.cap=c;S.pick();toast(CAPS[c].n)}}
 const B=['Space','KeyE','KeyG','KeyB','KeyR','KeyF',null,null,'KeyM','KeyP',null,null,'KeyV','KeyQ',-1,1],bend=v=>{const a=Math.abs(v);return a<.14?0:Math.sign(v)*Math.pow((a-.14)/.86,1.5)};let mt=0,hb=0;
 export function pollPad(dt){const g=navigator.getGamepads&&[...navigator.getGamepads()].find(q=>q&&q.connected&&q.mapping==='standard');if(!g){if(X.stick&&!X.stick.t)X.stick=null;return}
