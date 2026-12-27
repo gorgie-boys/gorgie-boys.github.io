@@ -17,7 +17,7 @@ import {aimDir,ray,nozzle} from './body.js';
 import {pan,rival,speak,on,scatter} from './crew.js';
 import {robbed} from './rivals.js';
 import {finish,refuse} from './claims.js';
-import {lifted,door,released,gripped,tug,grabWord,indoors} from './polis.js';
+import {slack,lifted,door,released,gripped,tug,grabWord,indoors} from './polis.js';
 import {HEART} from './tram.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),up=k=>SV.up[k]||0;
 // jobs and the front end listen in here
@@ -102,7 +102,7 @@ const puffs=(dt,r)=>{PL.st=cl(PL.st+dt*r,0,100)};
 // one ring in the middle of the screen, whoever needs it most
 const empty9=()=>touch()?'Can\u2019s empty. Hold Shake.':`Can\u2019s empty. Hold ${keyName('shake')} and shake.`;
 function rings(){if(PL.nab>0||PL.arrest>.12)ring(PL.arrest,'#6fb2ff',PL.nab>0?PL.nabBy==='police'?grabWord():'Struggle':'');else if(X.ring)ring(...X.ring);else if(X.sten&&!X.sten.off&&X.sten.g<=0)ring(X.sten.t,X.sten.tint||'#ffd267');else ring(0)}
-export function struggle(k){if(!(PL.nab>0)||X.strug===k)return;X.strug=k;PL.arrest=Math.max(0,PL.arrest-.075);kick((R()-.5)*.03,.008);tug()}
+export function struggle(k){if(!(PL.nab>0)||X.strug===k)return;X.strug=k;PL.arrest=Math.max(0,PL.arrest-slack());kick((R()-.5)*.03,.008);tug()}
 /* ---------- the can ---------- */
 const at=(h,x=0,y=0)=>V(h.s.ax+h.s.dx*(h.u+x)+h.s.nx*.02,h.y+y,h.s.az+h.s.dz*(h.u+x)+h.s.nz*.02);
 export function shake(){if(PL.mode==='none'||X.rattle>0||PL.down>0)return;if(PL.mode==='fists'){PL.mode='can';PL.auto=0}X.rattle=1.1;S.rattle();setTimeout(S.rattle,520);did('shake')}

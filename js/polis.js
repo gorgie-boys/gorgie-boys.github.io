@@ -11,6 +11,7 @@ import * as S from './sound.js';
 import {need,ready} from './people.js';
 import {SV,save} from './save.js';
 import {built} from './plots.js';
+import {FEEL} from './feel.js';
 
 /* ---------- what gets said. Each has a number, t_polis_<kind>_<n>, so that a recorded voice can be dropped in later ---------- */
 export const SAY={
@@ -112,14 +113,15 @@ function arrive(n,hot){let b=null,bs=1e9,p0=null,p1=null;const tx=hot?P.lx:P.x,t
   for(const f of l){f.to=[tx,tz];f.fl=P.fl;f.arr=3+P.cops.length*1.3;f.pace=hot?4.6:3.3;f.look=Math.atan2(tx-f.x,tz-f.z);P.cops.push(f)}return true}
 // do they come for you? Only an officer who can see you, and only for a can in your hand, wet paint beside you, or a fight
 function spotted(){if(P.hide>0||W.room)return null;if(!(P.off||PL.mode==='can'||X.t-P.wet<90&&Math.hypot(PL.x-P.wx,PL.z-P.wz)<10))return null;for(const f of P.cops)if(f.state!=='down'&&f.los&&f.d<60)return f;return null}
-function after(f,again){P.st='chase';P.t=0;P.lost=0;P.stuck=0;P.far=0;P.gq=0;P.g0=1e9;P.gup=0;P.lx=PL.x;P.lz=PL.z;if(!again){P.ch=0;P.gun=X.t+3;P.gx=PL.x;P.gz=PL.z}for(const c of P.cops)if(c.state!=='down'){c.state='chase';c.lost=0;c.t=0;c.act=null;c.was=null}f=f||P.cops[0];if(again){if(f&&f.d<24)line(f,'see')}else{if(f)line(f,PL.mode==='can'||P.off==='paint'?'go':'gof');toast('The polis. Leg it.',1)}}
-// they walk up to somebody who is standing there; the moment you run, so do they: a little slower than your sprint, and they do not tire
-export const pace=f=>X.t<P.gun&&f.d>2.5&&PL.run<.5&&Math.hypot(PL.x-P.gx,PL.z-P.gz)<4?1.9:4.6;
+function after(f,again){P.st='chase';P.t=0;P.lost=0;P.stuck=0;P.far=0;P.gq=0;P.g0=1e9;P.gup=0;P.lx=PL.x;P.lz=PL.z;if(!again){P.ch=0;P.nq=0;P.gun=X.t+3;P.gx=PL.x;P.gz=PL.z}for(const c of P.cops)if(c.state!=='down'){c.state='chase';c.lost=0;c.t=0;c.act=null;c.was=null}f=f||P.cops[0];if(again){if(f&&f.d<24)line(f,'see')}else{if(f)line(f,PL.mode==='can'||P.off==='paint'?'go':'gof');toast('The polis. Leg it.',1)}}
+// they walk up to somebody who is standing there; the moment you run, so do they: a little slower than your sprint. All that kit weighs: after a while it is less of a run
+export const pace=f=>X.t<P.gun&&f.d>2.5&&PL.run<.5&&Math.hypot(PL.x-P.gx,PL.z-P.gz)<4?1.9:Math.max(FEEL.polis.least,FEEL.polis.pace-(FEEL.polis.pace-FEEL.polis.least)*cl((P.ch-FEEL.polis.tire)/FEEL.polis.over,0,1))-(f.slot?FEEL.polis.second:0);
 export const grab=()=>X.t>P.free;
 // a hand on your arm (act.js, every frame of it): you are going nowhere fast until you have pulled free
-export function gripped(dt){if(PL.nabBy!=='police')return;if(!P.grip){P.grip=1;P.tug=0;nag(touch()?'They\u2019ve got you. Tap Struggle to pull free.':`They\u2019ve got you. Tap ${keyName('left')} and ${keyName('right')} to pull free.`,1,3)}P.gt=X.t;const k=Math.exp(-dt*9);PL.vx*=k;PL.vz*=k}
-// six good tugs and you are out of it, with a couple of seconds before they can take hold again
-export function tug(){if(PL.nabBy!=='police'||!P.grip||++P.tug<6)return;P.grip=0;P.tug=0;P.free=X.t+2;PL.nab=0;PL.arrest=Math.min(PL.arrest,.3);for(const f of P.cops)if(f.d<3&&f.state!=='down'){f.p.stag=Math.max(f.p.stag,.7);f.cd=2;f.tok=0;const d=f.d||1;f.kx+=(f.x-PL.x)/d*3;f.kz+=(f.z-PL.z)/d*3}toast('Pulled free. Leg it.',1)}
+export function gripped(dt){if(PL.nabBy!=='police')return;if(!P.grip){P.grip=1;P.tug=0;P.nq=(P.nq||0)+1;nag(touch()?'They\u2019ve got you. Tap Struggle to pull free.':`They\u2019ve got you. Tap ${keyName('left')} and ${keyName('right')} to pull free.`,1,3)}P.gt=X.t;const k=Math.exp(-dt*9);PL.vx*=k;PL.vz*=k}
+// six good tugs and you are out of it, with a couple of seconds before they can take hold again. Each time after that it takes more of them, and they have you nearer the van
+export const slack=()=>PL.nabBy==='police'?.075/(1+FEEL.polis.weaker*Math.max(0,(P.nq||1)-1)):.075;
+export function tug(){if(PL.nabBy!=='police'||!P.grip||++P.tug<Math.min(16,FEEL.polis.tugs+FEEL.polis.tugMore*Math.max(0,(P.nq||1)-1)))return;P.grip=0;P.tug=0;P.free=X.t+FEEL.polis.free;PL.nab=0;PL.arrest=Math.min(PL.arrest,.3);for(const f of P.cops)if(f.d<3&&f.state!=='down'){f.p.stag=Math.max(f.p.stag,.7);f.cd=2;f.tok=0;const d=f.d||1;f.kx+=(f.x-PL.x)/d*3;f.kz+=(f.z-PL.z)/d*3}toast('Pulled free. Leg it.',1)}
 export const grabWord=()=>touch()?'Tap Struggle':`Tap ${keyName('left')} and ${keyName('right')}`;
 // somebody has landed one on an officer
 export function struck(f,kind){if(f.team!=='police')return;if(kind!=='shove'&&!P.wn){P.wn=1;toast('Hit the polis and the fine doubles. And more of them come.',1)}if(!P.cops.includes(f)){if(!P.old.includes(f))return;P.cops.push(...P.old.splice(0))}if(P.st!=='chase')after(f)}

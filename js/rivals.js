@@ -75,8 +75,8 @@ export const KINDS={
     hp:[95,110],sp:4.7,reach:1.8,dmg:[10,14],cour:[1,1],wind:.85,rec:.8,guard:.4,str:2,last:1,feint:.3,lungs:1.5,role:'the leader and the best of them: his hands are up before yours, and he hits back; when he falls the rest scatter',
     lines:['Right. You\u2019ve had your fun.','Stand back, boys. I\u2019ll do this one.','You ken who I am, aye?','Is that it? Honestly, is that it?','That one was for free, pal.']},
   // the two big ones keep their bodies, their places and their fights; they dress like nobody else: a camel coat and a trilby; a bottle-green pinstripe suit
-  eck:{name:'Leith Walk Eck',boss:1,bodies:[],top:()=>({a:CAMEL,b:CAMEL,pat:0}),long:1,way:[1],hat:[['trilby','g','w']],walk:'cool',rest:'idle',lean:-.05,hp:[240,240],sp:4.35,reach:1.7,dmg:[14,19],cour:[1,1],role:'Easter Road',lines:[]},
-  bigman:{name:'The Big Man',boss:1,bodies:[],top:()=>({a:BOTTLE,b:PIN,pat:9}),long:1,legs:[BOTTLE],way:[1],walk:'walk',rest:'idle',lean:-.08,hp:[260,260],sp:4.35,reach:1.7,dmg:[14,19],cour:[1,1],role:'the top of the hill',lines:[]}};
+  eck:{name:'Leith Walk Eck',boss:1,bodies:[],top:()=>({a:CAMEL,b:CAMEL,pat:0}),long:1,way:[1],hat:[['trilby','g','w']],walk:'cool',rest:'idle',lean:-.05,hp:[240,240],sp:4.35,reach:1.7,dmg:[12,16],cour:[1,1],role:'Easter Road',lines:[]},
+  bigman:{name:'The Big Man',boss:1,bodies:[],top:()=>({a:BOTTLE,b:PIN,pat:9}),long:1,legs:[BOTTLE],way:[1],walk:'walk',rest:'idle',lean:-.08,hp:[260,260],sp:4.35,reach:1.7,dmg:[12,16],cour:[1,1],role:'the top of the hill',lines:[]}};
 for(const k in KINDS){KINDS[k].id=k;KINDS[k].wind??=1;KINDS[k].rec??=1}
 const BOSS={eck:'eck',big:'bigman'};
 /* ---------- who comes along together ---------- */
