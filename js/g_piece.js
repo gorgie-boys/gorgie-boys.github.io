@@ -56,7 +56,7 @@ function outward(line, inside) {
 function plan(o) {
   const R = o.rnd, word = WORDS[(o.v || 0) % WORDS.length], L = letters(word, R), {own, ink, white, chalk} = o.cols;
   // one colour, the can's own; with white in the can the shadow and the line stay black and the last line goes round in maroon
-  const cols = [own, own, ink, own[0] + own[1] + own[2] > 470 ? [92, 13, 34] : white, chalk], OWN = 0, INK = 2, WHITE = 3, CHALK = 4;
+  const cols = [own, own, ink, own[0] + own[1] + own[2] > 470 ? [96, 14, 36] : white, chalk], OWN = 0, INK = 2, WHITE = 3, CHALK = 4;
   const any = (x, y) => L.some(l => l.inside(x, y)), yTop = TALL / 2, f = y => (y + yTop) / TALL;
   const edges = L.map((l, i) => l.edge.flatMap(e => parts(e, (x, y) => !L.slice(0, i).some(q => q.inside(x, y)))).filter(s => long(s) > .05));
 

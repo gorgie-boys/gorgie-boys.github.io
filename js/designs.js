@@ -19,7 +19,7 @@ import {write, pace, rng} from './strokefont.js';
 import {Hand, due, offAt} from './hand.js';
 
 const OFF = new URLSearchParams(location.search).has('oneheart');
-const SZ = 2.6, N = LITE ? 512 : 768, K = N / SZ, HALF = SZ / 2, CAP = LITE ? 20 : 40, MAROON = [57, 13, 32];
+const SZ = 2.6, N = LITE ? 512 : 768, K = N / SZ, HALF = SZ / 2, CAP = LITE ? 20 : 40, MAROON = [96, 14, 36];
 const HEART = '<path d="M12 21.6C5 16.2 1.8 12.6 1.8 8.3 1.8 5 4.3 2.7 7.2 2.7c2 0 3.7 1 4.8 2.8 1.1-1.8 2.8-2.8 4.8-2.8 2.9 0 5.4 2.3 5.4 5.6 0 4.3-3.2 7.9-10.2 13.3z"/>';
 const LOCK = '<path d="M7 10V7.5a5 5 0 0 1 10 0V10h1.5v11h-13V10zm2.4 0h5.2V7.5a2.6 2.6 0 0 0-5.2 0z"/>';
 

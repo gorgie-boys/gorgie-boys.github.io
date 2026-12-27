@@ -114,9 +114,9 @@ let np=0;class Patch{
       let I=0,Un=0,lo=0;const tp=new Uint8Array(48).fill(48);const cl=v=>Math.max(0,Math.min(n0-1,Math.floor(v)));for(let j=0;j<48;j++)for(let i=0;i<48;i++){const s=!out[cl(y0-r+(j+.5)/48*(h+2*r))*n0+cl(x0-r+(i+.5)/48*(w+2*r))],t=TPL[j*48+i];if(s&&j<tp[i])tp[i]=j;if(s&&t)I++;if(s||t)Un++;if(s&&j>40&&j<44)lo++}
       const lobe=Math.max(Math.min(...tp.slice(7,20)),Math.min(...tp.slice(28,41))),dip=Math.max(...tp.slice(21,27))-lobe,q=I/Un*(lo/144>.52?.6:1)*(dip<2?.62:1)*(1-r*.02);if(q>best){best=q;this.pt=lo/144}if(best>.6)break}return best}
 }
-export const COL={hearts:[57,13,32],hibs:[14,98,50],celtic:[20,126,58],white:[222,219,208],ink:[24,20,22]};
+export const COL={hearts:[96,14,36],hibs:[14,98,50],celtic:[20,126,58],white:[222,219,208],ink:[24,20,22]};
 // tins that are gone: what was sprayed with one is white now, or maroon
-COL.gold=COL.silver=COL.white;COL.pink=[57,13,32];
+COL.gold=COL.silver=COL.white;COL.pink=[96,14,36];
 export function patchAt(h,make){for(let i=patches.length-1;i>=0;i--){const p=patches[i];if(p.s===h.s&&Math.abs(h.u-p.u)<SZ/2-.12&&Math.abs(h.y-p.y)<SZ/2-.12)return p}return make?new Patch(h.s,h.u,h.y):null}
 // everything you have sprayed on this wall lately, so a heart is judged whole even where two paint tiles meet
 export const STK={s:null,d:[],b:null,t:0};export const newStroke=()=>{STK.d=[];STK.s=null};

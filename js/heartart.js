@@ -6,7 +6,7 @@ import {write, fat, pace, rng} from './strokefont.js';
 /* ---------- the paints ---------- */
 // Two cans and the wall. DEEP is the maroon of the scarves, dry; INK is black
 export const PAINT = {white: [226, 223, 214], ink: [22, 18, 20]};
-const {white: WHITE, ink: INK} = PAINT, DEEP = [92, 13, 34];
+const {white: WHITE, ink: INK} = PAINT, DEEP = [96, 14, 36];
 const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], bright = c => (c[0] * .5 + c[1] + c[2] * .5) / 2;
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
 
@@ -219,7 +219,7 @@ function heart1(o, inC, edgeC, {w = .062, hard = 0} = {}) {
 const edged = o => heart1(o, DEEP, WHITE), pale = o => heart1(o, WHITE, DEEP, {hard: 1}), black = o => heart1(o, DEEP, INK, {w: .07});
 // no filling: twice round in one colour and away
 function line(o) {
-  const H = new Hand(o), R = H.R, h = HALF(R), c = bright(o.own) > 90 ? o.own : DEEP;
+  const H = new Hand(o), R = H.R, h = HALF(R), c = o.own;
   H.can(c); twice(H, h, .075, {err: .012}); const g = HALF(R, .665); H.go([mirror(g).slice(1), g.slice(2, -2 - Math.floor(R() * 8))], {w: .06, p: .8, v: 2.8, err: .03, wob: .012, lively: .5, spit: .6, ends: .8});
   return H.end({w: 1.72, h: 1.62, z: o.z, guide: [h, mirror(h)], most: 6, hold: 1.4, apart: .075});
 }
@@ -247,10 +247,11 @@ function word(o, rows, {fill: F, edge = null, r = .05, w = 2.0, h = 1.06, under 
   // a letter at a time, some of them thin where the can wanted shaking
   const lay = () => { for (const l of L) { const dry = R() < .28; H.go(l, {w: r * 2.1, p: dry ? .5 : .85 + R() * .3, v: 1.9 + R() * .7, err: .008, wob: .009, lively: .45, ends: .7, spit: .8}); } };
   if (edge) {
-    lay(); H.go(S.filter(() => R() < .55), {w: r * 1.5, p: .5, v: 2.6, err: .012, spit: .2, lively: .5});
+    // (it is the letters you steer; going round them he does by himself)
+    H.hand(2.1, lay); H.go(S.filter(() => R() < .55), {w: r * 1.5, p: .5, v: 2.6, err: .012, spit: .2, lively: .5});
     H.can(edge, bright(edge) > 130 ? {hide: 1.2, pull: .02} : {hide: 1.2, pull: .02});
     const loops = L.flatMap(l => fat(l, r * 1.12, .016).outline).filter(l => long(l) > .12).map(l => { const m = even(l, .022), a = Math.floor(R() * m.length), n = m.length + 1 - Math.floor(R() < .4 ? R() * m.length * .16 : 0); return [...m.slice(a), ...m.slice(1, a + 1)].slice(0, n); });
-    H.hand(1.6, () => H.go(loops, {w: edge === WHITE ? .022 : .027, p: .95, v: 2, err: .012, wob: .008, ends: .75, lively: .5, spit: .6}));
+    H.go(loops, {w: edge === WHITE ? .022 : .027, p: .95, v: 2, err: .012, wob: .008, ends: .75, lively: .5, spit: .6});
   } else H.hand(1.8, lay);
   if (R() < under) { const y = Math.min(...S.flat().map(p => p[1])) - r - .085; H.go(slash(R, Math.max(...S.flat().map(p => p[0])) * .9, y), {w: edge ? .045 : r * 1.6, p: 1, v: 2.8, err: .01, taper: .6, lively: .4, spit: 1}); }
   return H.end({w, h, z: o.z, guide: S, most: 7, hold: 1.35, apart: .06});
@@ -259,7 +260,7 @@ const jambos = o => word(o, [['JAMBOS', .50]], {fill: DEEP, edge: WHITE, r: .056
 const gorgie = o => word(o, [['GORGIE', .50]], {fill: WHITE, edge: DEEP, r: .054});
 const hearts = o => word(o, [['HEARTS', .50]], {fill: DEEP, edge: INK});
 const boys = o => word(o, [['GORGIE', .36], ['BOYS', .40, .04]], {fill: DEEP, edge: WHITE, r: .050, h: 1.24, wide: 1.8, under: 0});
-const hmfc = o => word(o, [['HMFC', .56]], {fill: bright(o.own) > 90 ? o.own : DEEP, r: .042, under: 1, wide: 1.6, air: 1.6});
+const hmfc = o => word(o, [['HMFC', .56]], {fill: o.own, r: .042, under: 1, wide: 1.6, air: 1.6});
 const year = o => word(o, [['1874', .50]], {fill: WHITE, edge: INK, r: .052, under: .2, wide: 1.5});
 // A bar scarf, flat along the wall: maroon and white blocks, a rough edge, the tassels flicked down at both ends
 function scarf(o) {

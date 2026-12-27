@@ -10,7 +10,7 @@ const bright = c => { const q = rgb(c); return q[0] * .3 + q[1] * .59 + q[2] * .
 const THROW = {hearts: ['GORGIE', 'JAMBOS', 'HEARTS'], hibs: ['HIBEES', 'LEITH'], celtic: ['HOOPS']};
 const throwWord = (team, v) => { const l = THROW[team] || THROW.hearts; return l[v % l.length]; };
 const TW = 3.36, TH = .90, TR = .078, LINE = .036;                // how wide it may be; letter height, half a letter's limb, half the outline
-const MAROON = [57, 13, 32];
+const MAROON = [96, 14, 36];
 // an A with a flat top and its feet apart: a pointed one closes up when it is this fat
 const FATA = {w: .78, s: [[[0, 0], [.22, 1], [.56, 1], [.78, 0]], [[.13, .33], [.65, .33]]]};
 // corners cut once, so that the fat shape bends where a hand bends it
