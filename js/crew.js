@@ -2,6 +2,7 @@
 import * as THREE from '../vendor/three.module.js';
 import {FEW,PHN} from './few.js';
 import {PL,X,fans,folk,cl,R,pick,turn} from './state.js';
+import {FEEL} from './feel.js';
 import {W,grid,cell,footY,pushOut,near,inside,outOf} from './world.js';
 import {T as TILE,off} from './tile.js';
 import {Person,ready} from './people.js';
@@ -49,7 +50,7 @@ export const rival=f=>!!RIV[f.team],fighting=f=>f.state==='chase'&&f.state!=='do
 // your man: the nearest of them who is after you. One of them always is: he stays on you whatever your pals do, and they leave him to you till you are hurting
 const HELP=60,yours=()=>{let b=null;for(const f of fans)if(rival(f)&&f.state==='chase'&&f.tg===PL&&(!b||f.d<b.d))b=f;return b};
 // one blow at a time: nobody draws his fist back at you if it would land within seven tenths of a second of somebody else's
-let blow=0;const turnFor=w=>{const g=X.t+w-blow;if(g<.7&&g>-3)return false;blow=X.t+w;return true};
+let blow=0;const turnFor=w=>{const g=X.t+w-blow;if(g<FEEL.fight.gap&&g>-3)return false;blow=X.t+w;return true};
 export class Fan{
   constructor(team,x,z,crew,o={}){this.team=team;this.x=x;this.z=z;this.yaw=R()*6;this.crew=crew;this.law=!!LAW[team];
     this.hp=o.hp||(this.law?140:team==='hearts'?95:55+R()*25);this.max=this.hp;this.state=o.state||'wander';this.t=0;this.cd=.8+R()*.8;this.sp=0;this.ph=R()*6;this.wu=0;this.open=0;this.cv=0;this.q=0;this.qt=-9;this.v=0;this.d=gap(this,PL);
@@ -60,16 +61,17 @@ export class Fan{
   go(dx,dz,sp,dt){const n=Math.hypot(dx,dz)||1;this.sp+=(sp-this.sp)*Math.min(1,dt*6);this.x+=dx/n*this.sp*dt;this.z+=dz/n*this.sp*dt;if(sp>.2)this.face(Math.atan2(dx,dz),dt)}
   go2(tx,tz,sp,dt){const l=Math.hypot(tx,tz)||1;this.x+=tx/l*sp*dt;this.z+=tz/l*sp*dt}
   face(a,dt){this.yaw+=turn(a,this.yaw)*Math.min(1,dt*9)}
-  // he covers up when he sees the same quick punch coming a third time; a shove opens him again
+  // he covers up when he sees the same quick punch coming a third time; a shove opens him again, and one that was wound up goes through it
   hit(dmg,dx,dz,push,from=PL,kind='punch'){if(this.state==='down'||this.state==='sit')return'none';const me=from===PL;if(this.kd){const r=RV.struck(this,dmg,dx,dz,from,kind);if(r)return r;if(this.kd.firm)push*=.3}
-    if(me&&kind==='punch'&&!(this.open>0)&&!this.law){this.q=X.t-this.qt<1.4?this.q+1:1;this.qt=X.t;if(this.cv>0||this.q>=3&&R()<.45){/* his cover runs out while you keep at him: more punches do not start it afresh */if(!(this.cv>0))this.cv=.55;this.q=0;if(rival(this)&&this.crew!=='first')this.cd=Math.min(this.cd,.05);S.block();this.kx+=dx*1.2;this.kz+=dz*1.2;return'cover'}}
-    if(this.big){push*=.35;/* step out of his way first: he only really feels it when he is reeling */if(this.mv!=='daze')dmg*=.62}if(me)dmg*=1+(SV.up.fists||0)*.14;if(this.open>0)dmg*=1.35;this.hp-=dmg;this.p.stag=Math.min(1,this.big?.18+dmg/60:.5+dmg/30);this.p.p.side=(R()-.5)*.7;this.kx+=dx*push;this.kz+=dz*push;this.cd=Math.max(this.cd,.55+R()*.4);
-    /* his fist is already on its way (the red of the ring): a quick punch does not stop it any more; a guard, a step, a shove or your third one does */if((!this.mv||this.mv==='daze')&&!(kind==='punch'&&dmg<25&&this.late()))this.wu=0;if(me||this.d<40)S.hit(pan(this),me?1:.45*loud(this));this.hurtAt=X.t;if(this.state!=='chase'&&this.state!=='flee')this.alert();if(this.law&&me)PO.struck(this,kind);
+    if(me&&kind==='punch'&&!(this.open>0)&&!this.law){this.q=X.t-this.qt<1.4?this.q+1:1;this.qt=X.t;if(this.cv>0||this.q>FEEL.fight.cover+(this.crew==='first'?2:0)&&R()<FEEL.fight.coverOften){/* his cover runs out while you keep at him: more punches do not start it afresh */if(!(this.cv>0))this.cv=FEEL.fight.coverT;this.q=0;if(rival(this)&&this.crew!=='first'){this.cd=Math.min(this.cd,.05);if(!(this.kd&&this.kd.heavy))this.rip=X.t+1}S.block();this.kx+=dx*1.2;this.kz+=dz*1.2;return'cover'}}
+    if(me&&kind==='big'){this.cv=0;this.q=0;if(rival(this)&&!(this.kd&&this.kd.firm)&&!this.big){this.flung=.35;RV.lid(this,dx,dz)}}
+    if(this.big){push*=.35;/* step out of his way first: he only really feels it when he is reeling */if(this.mv!=='daze')dmg*=.85}if(me)dmg*=1+(SV.up.fists||0)*.14;if(this.open>0)dmg*=1.35;this.hp-=dmg;this.p.stag=Math.min(1,this.big?.18+dmg/60:.5+dmg/30);this.p.p.side=(R()-.5)*.7;this.kx+=dx*push;this.kz+=dz*push;this.cd=Math.max(this.cd,.55+R()*.4);
+    /* his fist is already on its way (the red of the ring): a quick punch does not stop it any more; a guard, a step, a shove or your third one does */if((!this.mv||this.mv==='daze')&&!(kind==='punch'&&this.late()))this.wu=0;if(me||this.d<40)S.hit(pan(this),me?1:.45*loud(this));this.hurtAt=X.t;if(this.state!=='chase'&&this.state!=='flee')this.alert();if(this.law&&me)PO.struck(this,kind);
     if(this.hp<=0){if(this.boss||this.stay==='alive'){this.hp=0;this.state='sit';this.mv=null;this.t=0;this.wu=0;on.ko(this,from);return'ko'}
-      this.state='down';this.t=0;this.wu=0;this.mv=null;this.p.fallT=1;this.p.fs=dx*Math.sin(this.yaw)+dz*Math.cos(this.yaw)>.3?1:-1;this.p.fr=pick([0,0,0,1,-1])*(.9+R()*.35);this.p.fq=R()<.5?1:-1;setTimeout(()=>{if(this.d<40)S.fall(pan(this),loud(this))},620);S.shout(pan(this),.15,.8,this.d);on.ko(this,from);if(this.kd)RV.fell(this,from);
+      this.state='down';this.t=0;this.wu=0;this.mv=null;this.p.fallT=1;this.p.fs=dx*Math.sin(this.yaw)+dz*Math.cos(this.yaw)>.3?1:-1;this.p.fr=pick([0,0,0,1,-1])*(.9+R()*.35);this.p.fq=R()<.5?1:-1;setTimeout(()=>{if(this.d<40)S.fall(pan(this),loud(this))},620);S.shout(pan(this),.15,.8,this.d);on.ko(this,from);if(this.kd){RV.lid(this,dx,dz);RV.fell(this,from)}
       const m2=fans.filter(f=>f.crew===this.crew&&f!==this&&f.state!=='down');for(const m of m2)if(rival(m)&&!m.boss&&(R()<.3||m2.length<2&&R()<.6)&&m.hp<m.max*.8)m.run();return'ko'}
     if(rival(this)&&!this.boss&&!this.hard&&this.hp<this.max*this.brave&&R()<.35)this.run();return'hit'}
-  late(){return this.wu>0&&this.wu<=.28&&rival(this)&&this.crew!=='first'}
+  late(){return this.wu>0&&(this.wu<=.28||(this.wT||0)-this.wu>FEEL.fight.set)&&rival(this)&&this.crew!=='first'}
   run(){if(this.state==='down'||this.state==='sit')return;this.state='flee';this.t=0;this.node=null;this.wu=0;this.tok=0;if(R()<.6)speak(this,'flee')}
   alert(){if(this.kd&&RV.shy(this))return;if(this.state==='flee'||this.state==='down'||this.state==='sit'||this.team==='hearts'&&this.state==='chase')return;if(this.state!=='chase'){this.state='chase';this.t=0;this.lost=0;if(R()<.7)this.say();for(const f of fans)if(f.crew===this.crew&&f!==this&&(f.state==='wander'||f.state==='spray'||f.state==='spray2'||f.state==='watch')&&gap(f,this)<30){f.state='chase';f.lost=0;f.t=-R()*.6}}}
   // who is he after? you, unless one of your pals is in his face
@@ -90,15 +92,23 @@ export class Fan{
     if(me){if(los)this.lost=0;else this.lost=(this.lost||0)+dt;if((this.lost>(this.law?12:7)||d>(this.law?110:85))&&!this.stay&&this.team!=='police'){this.state='wander';this.node=null;this.lost=0;return}}
     const K=this.kd;if(K&&RV.fight(this,dt,T,dx,dz,d,los,o))return;if(this.big){const a=this.heavy(dt,T,dx,dz,d,los);if(a){o.anim=a;o.guard=a==='angry'?1:0;return}}
     const fast=this.team==='police'?PO.pace(this):this.team==='steward'?4.45:this.team==='hearts'?5:this.kd?this.kd.sp:4.35;
-    if(this.wu>0){const b=this.wu,l=this.late();this.wu-=dt;o.guard=1;this.face(Math.atan2(dx,dz),dt);if(d>1)this.go2(dx,dz,.68,dt);if(this.p.stag>.3&&!l||d>3.4){this.wu=0;this.tok=0;this.cd=.5+R()*.4;return}
-      if(b>.28&&this.wu<=.28){this.p.punch(R()<.5?1:-1);if(this.d<40)S.whoosh(pan(this),loud(this))}if(this.wu<=0){this.wu=0;this.tok=0;this.cd=(this.big?1.4-(this.rage||0)*.35:1.05)+R()*1.1;if(K)this.cd*=K.rec;if(d<(K?K.reach:1.7))this.land(T,dx/d,dz/d,K?RV.hit(this):(this.big?14:8)+R()*5,K&&K.heavy)}return}
+    if(this.wu>0){const b=this.wu,l=this.late(),F9=FEEL.fight;this.wu-=dt;o.guard=1;if(rival(this)&&!this.quick)this.p.wind=Math.min(1,((this.wT||.5)-this.wu)/.22)*Math.min(1,Math.max(0,this.wu-.14)/.12);
+      // he only meant you to put your hands up: it is never the red one
+      if(this.fe&&this.wu<=F9.red+.05){this.fe=0;this.wu=0;this.p.wind=0;this.cd=.22+R()*.25;this.p.stag=Math.max(this.p.stag,.12);return}this.face(Math.atan2(dx,dz),dt);if(d>1)this.go2(dx,dz,.68,dt);if(this.p.stag>.3&&!l||d>3.4){this.wu=0;this.tok=0;this.cd=.5+R()*.4;return}
+      if(b>.28&&this.wu<=.28){this.p.punch(!rival(this)?(R()<.5?1:-1):this.quick?1:-1);if(this.d<40)S.whoosh(pan(this),loud(this))}if(this.wu<=0){this.wu=0;this.tok=0;const hv=this.hv;this.hv=0;this.cd=(this.big?1.4-(this.rage||0)*.35:F9.breath)+R()*(this.big?1.1:F9.breathMore);if(K)this.cd*=K.rec;const r=d<(K?K.reach:1.7)+(hv?.2:0)?this.land(T,dx/d,dz/d,(K?RV.hit(this):(this.big?14:8)+R()*5)*(hv?1.5:1),K&&K.heavy||hv):'far';
+        // you were not there: he is off his feet for a moment, the wilder the longer. If he has another one in him, here it is
+        if(me&&rival(this)){if(r==='far'){this.open=Math.max(this.open,F9.openMiss+(hv?.8:0));this.p.stag=Math.max(this.p.stag,hv?.7:.34);this.str=0;if(hv){this.kx+=dx/d*2.4;this.kz+=dz/d*2.4}}
+          else if(this.str>0&&(r==='hit'||r==='block')){this.str--;this.quick=1;this.hv=K.last&&!this.str?1:0;this.wu=this.wT=this.hv?.74:.50;blow=X.t+this.wu;this.tok=1}}}return}
     // a parked car or a fence between the two of you: along it, leaning your way, till there is a gap he fits through
     if(me&&this.sd>X.t&&d>1.9&&!(this.p.stag>.25)){const s=this.side,ux=dx/d,uz=dz/d;o.guard=d<4?1:0;this.go(ux*.45-uz*s,uz*.45+ux*s,3,dt);return}
+    // nobody runs for ever: hands on his knees till he has his wind back. If you are well away by then he lets it go
+    if(this.bl>0){this.bl-=dt;this.sp*=.86;this.p.pant=1;o.guard=0;o.anim='idle';this.face(Math.atan2(dx,dz),dt*.4);if(this.bl<=0){this.rn=0;if(me&&d>FEEL.chase.lose&&!this.stay&&!(this.lost<-1e5)&&!this.hard){this.state='wander';this.node=null;this.seen=-6;this.lost=0;if(R()<.7)RV.beaten(this)}}else if(d<3.6)this.bl=Math.min(this.bl,.5);return}
+    if(me&&rival(this)){if(d>5&&this.v>3){this.rn=(this.rn||0)+dt;if(this.rn>FEEL.chase.lungs*(K&&K.lungs||1)*(.85+.3*((this.ph*7)%1))){this.bl=FEEL.chase.rest;this.wu=0;this.tok=0;if(this.d<30)RV.puffed(this);return}}else if(d<4)this.rn=Math.max(0,(this.rn||0)-dt*2)}
     if(d>4.2){const v=this.a;/* pin: he has been up against something, so by the way round and not straight at you */if((me?los&&d<14&&!(this.pin>X.t):d<6||clear(this.x,this.z,T.x,T.z))||!flow.dir(this.x,this.z,v)){v.x=dx;v.z=dz}this.go(v.x,v.z,this.law||d>9||!me?fast:3.1,dt);this.jam(dt);return}
     if(this.p.stag>.25){this.sp*=.85;return}
-    o.guard=1;this.face(Math.atan2(dx,dz),dt);const n=fans.filter(f=>f!==this&&f.tok&&f.tg===T).length;if(!this.tok&&n<(this.law?4:2)&&this.cd<.35)this.tok=1;
-    if(this.tok){if(d>(K?K.reach-.45:1.25)){this.go(dx,dz,this.team==='police'?fast:2.7,dt);if(me&&d>1.9&&!this.law)this.jam(dt)}else{this.sn=0;this.sp*=.7;if(this.law){if(this.team!=='police'||PO.grab()){PL.nab=.2;PL.nabBy=this.team}}else if(this.cd<=0&&!(me&&talking())){const m=me?fans.filter(f=>f.state==='chase'&&f.tg===PL&&f.d<6).length:0;const w=me?Math.max(.55,(m>=3?.6:.5)*(K?K.wind:1)):.45*(K?K.wind:1);if(me&&!turnFor(w))return;this.wu=w;if(me)on.wind(this)}}}
-    else{const a=this.ph+X.t*(K&&K.orb||.25)*this.side,tx=T.x-Math.sin(a)*2.9-this.x,tz=T.z-Math.cos(a)*2.9-this.z,l=Math.hypot(tx,tz);if(l>.35)this.go2(tx,tz,K&&K.orb?3.2:1.5,dt);else this.sp*=.8}}
+    o.guard=1;this.face(Math.atan2(dx,dz),dt);let n=0,n9=0;for(const f of fans)if(f!==this&&f.tg===T){if(f.tok)n++;if(f.state==='chase'&&f.d<9)n9++}if(!this.tok&&n<(this.law?4:me&&n9+1<FEEL.fight.crowd?1:2)&&this.cd<.35)this.tok=1;
+    if(this.tok){if(d>(K?K.reach-.45:1.25)){this.go(dx,dz,this.team==='police'?fast:2.7,dt);if(me&&d>1.9&&!this.law)this.jam(dt)}else{this.sn=0;this.sp*=.7;if(this.law){if(this.team!=='police'||PO.grab()){PL.nab=.2;PL.nabBy=this.team}}else if(this.cd<=0&&!(me&&talking())){const F9=FEEL.fight,big9=me&&K&&K.wild&&!(this.rip>X.t)&&!this.big&&this.crew!=='first'&&R()<K.wild;let w=me?this.crew==='first'?F9.windFirst:Math.max(F9.windMin,(big9?1.35:1)*F9.wind*(K?K.wind:1)):.45*(K?K.wind:1);const rip=me&&this.rip>X.t;if(rip)w=Math.min(w,F9.back);if(me&&!turnFor(w))return;this.rip=0;this.wu=this.wT=w;this.quick=0;this.hv=big9?1:0;this.str=me&&K&&K.str&&!big9&&R()<.6?K.str:0;this.fe=me&&K&&K.feint&&!big9&&!rip&&R()<K.feint?1:0;if(me)on.wind(this)}}}
+    else{const a=this.ph+X.t*(K&&K.orb||.25)*this.side,rr=me?3.4:2.9,tx=T.x-Math.sin(a)*rr-this.x,tz=T.z-Math.cos(a)*rr-this.z,l=Math.hypot(tx,tz);/* the ones who wait their turn let you know what they think of you */if(me&&rival(this)&&!(this.cv>0)&&(this.t*.21+this.slot*.37)%1<.42){o.anim='taunt';o.guard=0}if(l>.35)this.go2(tx,tz,K&&K.orb?3.2:1.5,dt);else this.sp*=.8}}
   update(dt){this.t+=dt;this.cd-=dt;this.open=Math.max(0,this.open-dt);this.cv=Math.max(0,this.cv-dt);const dx=PL.x-this.x,dz=PL.z-this.z,d=this.d=Math.hypot(dx,dz)||.01,ox=this.x,oz=this.z,o={anim:'idle',guard:0};let spr=null,ts=1,anim;
     if((this.lt=(this.lt||0)-dt)<0){this.lt=.2+R()*.1;this.los=d<52&&clear(this.x,this.z,PL.x,PL.z)}const los=this.los,st=this.state;
     if(st==='wander'){this.path(dt,1.35);const f=(Math.sin(this.yaw)*dx+Math.cos(this.yaw)*dz)/d;
@@ -121,11 +131,11 @@ export class Fan{
     else if(st==='spray2'){const p=this.pal;if(!p||p.state!=='spray'){this.state='wander';this.node=null}else{const tx=p.x+1.2-this.x,tz=p.z+.6-this.z,l=Math.hypot(tx,tz);if(l>1.4)this.go(tx,tz,cl(l*1.3,1.2,3.4),dt);else{this.sp*=.8;if(d<20)this.face(Math.atan2(dx,dz),dt)}}if(los&&d<6)this.alert()}
     else if(st==='spray'){const p=this.job,tx=p.px+p.s.nx*1.05-this.x,tz=p.pz+p.s.nz*1.05-this.z,l=Math.hypot(tx,tz);if(p.team!=='hearts')this.state='wander';else if(l>.7&&(this.t<40||/* never from where he has stuck, streets away */l>4)){/* and he does not stand there for good: the raid would never end */if(this.t>45){this.run();return}const v=this.a;if(l<5||!this.fl||!this.fl.dir(this.x,this.z,v)){v.x=tx;v.z=tz}this.go(v.x,v.z,l>8?3.4:1.8,dt);this.jt=0}else{this.sp=0;this.face(Math.atan2(-p.s.nx,-p.s.nz),dt);this.jt+=dt;const u=p.u+Math.sin(this.jt*5)*.7,y=p.y+Math.sin(this.jt*2.1)*.55;spr=V().set(p.s.ax+p.s.dx*u,y,p.s.az+p.s.dz*u);p.dot(u,y,.09,P.COL[this.team],dt*12);if(this.jt>5){if(this.kd)RV.took(this,p);P.scrub(p,this.team);on.scrubbed(p,this);this.state=this.jobbed?'chase':'wander';this.say()}}
       if(los&&d<6&&(!this.yours||l>.7&&this.t>=40))this.alert()}
-    if(this.state!=='chase'){this.tok=0;this.wu=0;this.mv=null}
+    if(this.state!=='chase'){this.tok=0;this.wu=0;this.mv=null;this.hv=0;this.str=0;this.bl=0;this.rn=0}
     this.x+=this.kx*dt;this.z+=this.kz*dt;this.kx*=Math.exp(-dt*7);this.kz*=Math.exp(-dt*7);
-    for(const f of fans)if(f!==this&&f.state!=='down'&&st!=='down'){const ex=this.x-f.x,ez=this.z-f.z,l=Math.hypot(ex,ez);if(l<.62&&l>.001){this.x+=ex/l*(.62-l)*.5;this.z+=ez/l*(.62-l)*.5}}
+    for(const f of fans)if(f!==this&&f.state!=='down'&&st!=='down'){const ex=this.x-f.x,ez=this.z-f.z,l=Math.hypot(ex,ez);if(this.flung>0&&l<.95&&rival(f)&&!f.big&&f.state!=='sit'&&(-ex*this.kx-ez*this.kz)>.5)RV.domino(this,f);if(l<.62&&l>.001){this.x+=ex/l*(.62-l)*.5;this.z+=ez/l*(.62-l)*.5}}
     {const mn=PL.mode==='fists'&&st==='chase'?.98:.72;if(d<mn&&st!=='down'&&st!=='sit'&&!BK.on){this.x-=dx/d*(mn-d);this.z-=dz/d*(mn-d)}}
-    if(st!=='sit'&&st!=='hold'){const q=this.a;q.x=this.x;q.z=this.z;pushOut(q,.34);if(inside(q.x,q.z)){const o=inside(ox,oz)?outOf(ox,oz):null;q.x=o?o.x:ox;q.z=o?o.z:oz}this.x=q.x;this.z=q.z}
+    if(st!=='sit'&&st!=='hold'){const q=this.a;q.x=this.x;q.z=this.z;pushOut(q,.34);if(this.flung>0){this.flung-=dt;const k=Math.hypot(this.kx,this.kz);if(k>3&&(q.x-this.x)*this.kx+(q.z-this.z)*this.kz<-k*k*dt*.45)RV.walled(this)}if(inside(q.x,q.z)){const o=inside(ox,oz)?outOf(ox,oz):null;q.x=o?o.x:ox;q.z=o?o.z:oz}this.x=q.x;this.z=q.z}
     const v=Math.hypot(this.x-ox,this.z-oz)/Math.max(dt,.001);this.v+=(v-this.v)*Math.min(1,dt*8);anim=o.anim;
     const mv=st!=='down'&&st!=='sit';if(!mv)anim='idle';else if(this.state==='chase'&&anim==='idle')anim='angry';if(this.cv>0)o.guard=1;
     this.p.go(mv?this.v:0,anim,ts);this.p.guard+=(o.guard-this.p.guard)*Math.min(1,dt*7);const gy=ground(this.x,this.z);this.hop=(this.hop||0)+((mv&&this.v>2?footY(this.x,this.z)-gy:0)-(this.hop||0))*Math.min(1,dt*9);this.p.root.position.set(this.x,gy+this.hop+(this.lift||0),this.z);this.p.root.rotation.y=this.yaw;
