@@ -6,8 +6,8 @@
 @font-face{font-family:"Barlow Condensed";font-weight:800;src:url(font/BarlowCondensed-800.woff2) format("woff2")}
 :root{--u:.1111vh;--o:#7d1130;--k:#0a0a0a;--m:#7d1130;--riv:#3ecf73;--f:Heros,"Helvetica Neue",Helvetica,Arial,sans-serif}
 html,body{margin:0;height:100%;background:#fff;overflow:hidden;font-family:var(--f);color:#000;-webkit-text-size-adjust:100%}
-/* from the Home Screen of an iPhone (index.html): the whole screen, also where iOS starts the page short of it; and what it still keeps for itself is black, like the edge of the phone */
-html.home,html.home body{height:100vh;height:100lvh;background:#000}
+/* from the Home Screen of an iPhone (index.html): what iOS keeps for itself is black, like the edge of the phone. The page is never taller than iOS says it is, or thumbs miss the buttons */
+html.home,html.home body{background:#000}
 canvas.g{position:fixed;inset:0;width:100%;height:100%;display:block}
 button{font-family:var(--f);border-radius:0}
 
@@ -55,6 +55,7 @@ html{touch-action:manipulation}.zoomed #tc{touch-action:pinch-zoom}
 #menu.next .top{display:none}#menu.next .band{height:100%}
 #menu.next h1{top:calc(150*var(--u))}#menu.next h1::before{content:"Next stop";position:absolute;left:calc(8*var(--u));top:calc(-96*var(--u));font-size:calc(44*var(--u));letter-spacing:-.04em;line-height:1}
 #menu.next .ld{bottom:calc(60*var(--u));font-size:calc(34*var(--u));letter-spacing:-.035em;max-width:66vw;line-height:1.1}
+#menu.next~#meter{visibility:hidden}
 #menu.next .bar{bottom:auto;top:58%;height:calc(12*var(--u));background:#ffffff4d;overflow:visible}
 #menu.next .bar::after{content:"";position:absolute;left:0;right:0;top:50%;height:calc(40*var(--u));margin-top:calc(-20*var(--u));background:radial-gradient(circle at 50% 50%,var(--o) 0 calc(10*var(--u)),#fff calc(10.6*var(--u)) calc(19*var(--u)),#0000 calc(19.6*var(--u))) 0 0/16.667% 100%}
 /* something is wrong */
