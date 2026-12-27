@@ -57,7 +57,7 @@ let ready;export function wallMat(r){const N=SMALL?512:1024;
       float h1_(float a,float b){return fract(sin(a*12.9898+b*78.233)*43758.5453);}`,
     color:`{float L=floor(vColor.r*.25+.01),S=floor(vColor.g*.25+.01);vec3 tint=vec3(vColor.r-4.*L,vColor.g-4.*S,vColor.b);S/=7.;wS=S;float hb=fract(floor(wH+.5)/64.);wT=vWn.y>.9||vWn.y<-.9998?vec3(1.,0.,0.):normalize(cross(vec3(0.,1.,0.),vWn));float wx=dot(vWp,wT),wy=vWp.y;if(vWn.y<-.1){/* round the roof of a passage the courses carry on along the curve */float t=asin(min(1.,-vWn.y));wy+=1.7*(t-sin(t));wx=wU.x;}
       if(length(dFdx(vWn))+length(dFdy(vWn))>.02*(length(dFdx(vWp))+length(dFdy(vWp))))wx=wU.x;/* a small round tower: the courses go round it */
-      float st=floor(L/16.+.001);L-=16.*st;int li=int(L+.5);float pc=0.;if(li==15){pc=st+1.;st=0.;li=pc<1.5?13:10;L=float(li);}vec2 u=(wU+vec2(0.,hb*3.))*WS[li],bk=vec2(.5);float jn=0.,fw=1.,ct=st>2.5&&(li==7||li==14)?1.:0.;
+      float st=floor(L/16.+.001);L-=16.*st;int li=int(L+.5);float pc=0.;if(li==15){pc=st+1.;st=0.;li=pc<1.5?13:10;L=float(li);}float ca=0.;if(st>2.5&&li==12){li=13;L=13.;st=1.;ca=1.;}/* 60: the castle's smooth ashlar */vec2 u=(wU+vec2(0.,hb*3.))*WS[li],bk=vec2(.5);float jn=0.,fw=1.,ct=st>2.5&&(li==7||li==14)?1.:0.;
       if(ct>.5){ // the castle: every stone laid by itself, in courses a hand to a foot and a half high, here and there two thin ones in place of a thick one. Each is one of sixteen stones cut out of a photograph
         fw=max(length(fwidth(vWp))*.7,.0001);st=0.;float big=li==14?1.:0.,H=.62+.16*big;vec2 q=vec2(wx,wy),wo=(sin(q.yx*vec2(7.3,5.1)+hb*40.+1.7*sin(q*vec2(3.1,4.3)))*.012+sin(q.yx*vec2(19.,23.)+2.*sin(q*11.))*.0045)*(1.-.6*big);q+=wo;
         float p=floor(q.y/H+hb*7.),f=fract(q.y/H+hb*7.),s1=.20+.22*h1_(p,hb+.7),s2=.57+.18*h1_(p,hb+2.9),y0=0.,y1=s1,r=p*3.;if(f>s2){y0=s2;y1=1.;r+=2.;}else if(f>s1){y0=s1;y1=s2;r+=1.;}
@@ -71,7 +71,7 @@ let ready;export function wallMat(r){const N=SMALL?512:1024;
         vec2 q=vec2(wx,wy);fw=max(length(fwidth(vWp))*.7,.0001);float ch=st<1.5?.315:st<2.5?.345:.40,ln=st<1.5?.66:st<2.5?.84:1.10,v=q.y/ch+hb*7.,r=floor(v),b=q.x/ln+fract(r*.5)+.3*h1_(r,hb),i=floor(b);
         float j0=(h1_(i,r)-.5)*.42,j1=(h1_(i+1.,r)-.5)*.42;if(b<i+j0){i-=1.;j1=j0;j0=(h1_(i,r)-.5)*.42;}else if(b>i+1.+j1){i+=1.;j0=j1;j1=(h1_(i+1.,r)-.5)*.42;}
         vec2 lo=vec2(b-i-j0,fract(v))*vec2(ln,ch),hi=vec2(i+1.+j1-b,1.-fract(v))*vec2(ln,ch),d=min(lo,hi);bk=vec2(h1_(i,r),h1_(r+3.1,i));u=q*WS[li]+bk*7.3;
-        bool ca=st>2.5&&li==13;if(ca)st=1.;float wd=st>2.5?.016:.0026;if(st>2.5)d.x=max(d.x,.03);jn=1.-smoothstep(wd,wd*1.8+fw,min(d.x,d.y));jn*=clamp(wd*2.6/fw,.22,1.);
+        float wd=st>2.5?.016:.0026;if(st>2.5)d.x=max(d.x,.03);jn=1.-smoothstep(wd,wd*1.8+fw,min(d.x,d.y));jn*=clamp(wd*2.6/fw,.22,1.);
         vec2 e=smoothstep(vec2(st>2.5?.045:.014),vec2(.001),d)*(vec2(step(lo.x,hi.x),step(lo.y,hi.y))*-2.+1.)*clamp(.02/fw,0.,1.);wb_=vec3(e*(st>2.5?.62:.55)+(bk-.5)*.05,1.);}
       vec3 c;
       if(pc>.5){vec2 q=vec2(wx,wy);fw=max(length(fwidth(vWp))*.7,.0001);
@@ -85,7 +85,7 @@ let ready;export function wallMat(r){const N=SMALL?512:1024;
         vec3 ca=textureGrad(wA,vec3(u+oa,L),gx,gy).rgb,cb=textureGrad(wA,vec3(u+ob,L),gx,gy).rgb;float w=smoothstep(.36,.64,f+dot(ca-cb,vec3(.33))*.8);c=mix(ca,cb,w)/.30;wn_=mix(textureGrad(wB,vec3(u+oa,L),gx,gy),textureGrad(wB,vec3(u+ob,L),gx,gy),w);}
       else{c=texture(wA,vec3(u,L)).rgb/.30;wn_=texture(wB,vec3(u,L));}
       c=mix(vec3(dot(c,vec3(.3,.6,.1))),c,WK[li]);if(pc>1.5)c=mix(vec3(1.),c,.30);else if(pc>.5)c*=(.76+.42*bk.x)*mix(vec3(1.07,.98,.90),vec3(.94,1.,1.06),bk.y)*(1.-.38*step(.93,bk.y));
-      if(st>.5){if(L>12.5&&L<13.5&&vColor.r>240.){float z=fract(bk.x*7.7+bk.y*3.1);c*=mix(1.,.72+.56*bk.y,.5)*(z<.12?vec3(.92,1.,1.08)*.80:z<.26?vec3(1.07,.97,.90):z<.38?vec3(1.06,1.07,1.06)*1.06:vec3(1.));}c*=(.87+.26*bk.x)*mix(vec3(1.035,1.,.95),vec3(.975,1.,1.04),bk.y);c*=1.-.17*step(.93,bk.y);c*=1.-(st>2.5?.62:.36)*jn;
+      if(st>.5){if(ca>.5){float z=fract(bk.x*7.7+bk.y*3.1);c*=mix(1.,.72+.56*bk.y,.5)*(z<.12?vec3(.92,1.,1.08)*.80:z<.26?vec3(1.07,.97,.90):z<.38?vec3(1.06,1.07,1.06)*1.06:vec3(1.));}c*=(.87+.26*bk.x)*mix(vec3(1.035,1.,.95),vec3(.975,1.,1.04),bk.y);c*=1.-.17*step(.93,bk.y);c*=1.-(st>2.5?.62:.36)*jn;
 }
       // no two of its stones match: buff, grey, liver and slate. A black crust, chipped at the edges, holds on some of them in patches; the lime between them is pale
       if(ct>.5){float l=dot(c,vec3(.3,.6,.1));vec3 w=c/max(l,.05);float wm=smoothstep(1.35,1.62,tint.r/max(tint.b,.001));w=mix(vec3(1.),w,.85-.35*wm);float far=smoothstep(.10,.34,fw),tn=(.70+.56*fract(bk.x*5.3))*(fract(bk.y*9.1)>.87?.46:fract(bk.y*9.1)<.12?1.34:1.);
