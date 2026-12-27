@@ -80,7 +80,7 @@ export function dress(m,o={}){if(m.side===0)m.shadowSide=o.solid?null:2;
     if(o.uv)for(const k of['map_fragment','roughnessmap_fragment','normal_fragment_begin','normal_fragment_maps'])f=f.replace('#include <'+k+'>',THREE.ShaderChunk[k].replace(/v(Map|RoughnessMap|NormalMap)Uv/g,'pUv')+(k==='map_fragment'||k==='normal_fragment_begin'?'':'\n//#'+k));
     if(o.uv)f=f.replace('void main() {','vec2 pUv;\nvoid main() {\n'+o.uv).replace('//#roughnessmap_fragment',o.rough||'').replace('//#normal_fragment_maps',o.normal||'');
     if(o.grad)f=f.replace(/texture2D\(\s*(map|normalMap|roughnessMap),\s*pUv\s*\)/g,'textureGrad($1,pUv,dFdx(qUv),dFdy(qUv))').replace(/normal,\s*pUv\s*\)/g,'normal,qUv)');
-    f=f.replace('#include <color_fragment>','#include <color_fragment>\n'+(o.color||''))
+    f=f.replace('#include <color_fragment>','#include <color_fragment>\n'+(o.color||'')+(WORN[o.key]||''))
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+(o.rough||''))
       .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+(o.normal||''))
       .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+(o.emissive||''))
@@ -98,6 +98,14 @@ export const SOOT=`{vec2 q=vec2(vWp.x+vWp.z,vWp.y);vec3 big=textureLod(sootMap,q
 // along the kerb: a channel full of grit, dust and last year's leaves, and a dark line where the tar meets the stone
 export const GUT=`{float kd=(texture2D(greenMap,(vWp.xz-gb.xz)/(gb.yw-gb.xz)).a-.5)*5.,gt=texture2D(sootMap,vWp.xz*.83).g,g2=texture2D(sootMap,vWp.xz*4.1).r;
   float ch=smoothstep(.46,.20,kd+(gt-.36)*.55);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.66+vec3(.020,.016,.011)*g2,ch);diffuseColor.rgb*=1.-.5*smoothstep(.07,.0,kd);}`;
+// what a pavement wears after a wet week and a hundred thousand feet: spills that dried dark, gum trodden black outside the doors, fag ends and bits of leaf along the wall foot
+export const GRIME=`{vec2 P=vWp.xz;float wd=texture2D(openMap,(P-gb.xz)/(gb.yw-gb.xz)).g*5.-1.,k=length(vWp-cameraPosition),n1=texture2D(sootMap,P*.17+.31).r,n2=texture2D(sootMap,P*.83+.7).g,n3=texture2D(sootMap,P*3.1).b;
+  float sp=smoothstep(.50,.60,n1*.72+n2*.42+n3*.08);diffuseColor.rgb*=1.-.26*sp;diffuseColor.rgb*=1.-.20*smoothstep(2.2,.2,wd+n2*1.4);
+  if(k<22.){float fd=smoothstep(22.,12.,k),den=.30+.55*smoothstep(.40,.62,n1);vec2 q=P*4.6,c=floor(q),f=fract(q);float h=fract(sin(dot(c,vec2(39.35,11.14)))*4375.5),h2=fract(h*37.7),h3=fract(h*91.3),r=.055+.075*h2,d=length((f-.2-.6*vec2(h2,h3))*vec2(1.,.75+.5*h3));
+    if(h<den)diffuseColor.rgb*=1.-(.24+.26*h3)*fd*smoothstep(r,r*.6,d);
+    vec2 q2=P*2.3+7.,c2=floor(q2),f2=fract(q2);float g1=fract(sin(dot(c2,vec2(12.98,78.23)))*4375.5),g2=fract(g1*37.7),g3=fract(g1*91.3);if(g1<.10+.42*smoothstep(1.3,.2,wd)){float a=g2*6.28;vec2 e=f2-.25-.5*vec2(g3,g2);e=vec2(e.x*cos(a)+e.y*sin(a),e.y*cos(a)-e.x*sin(a));
+      bool leaf=g3>.45;float m=leaf?smoothstep(1.,.75,length(e/vec2(.085,.045))+abs(e.y)*4.):step(abs(e.x),.036)*step(abs(e.y),.010);diffuseColor.rgb=mix(diffuseColor.rgb,leaf?mix(vec3(.16,.075,.02),vec3(.09,.055,.03),g2):(e.x>.014?vec3(.36,.17,.06):vec3(.46,.45,.42)),m*fd);}}}`;
+const WORN={pave:'if(pk_<.5)'+GRIME,yard:'if(g_<.5)'+GRIME};
 // tar and stone underfoot get more of the sky than the walls do, and show it in the shade
 export const LIFT=k=>`{float dl=dot(reflectedLight.directDiffuse,vec3(.33))/max(dot(diffuseColor.rgb,vec3(.33)),.004);reflectedLight.indirectDiffuse*=mix(vec3(${(k*.985).toFixed(3)},${(k*1.005).toFixed(3)},${(k*.955).toFixed(3)}),vec3(1.08),clamp(dl*.8,0.,1.));}`;
 // the colour of dry tar

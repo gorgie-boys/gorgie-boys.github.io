@@ -6,6 +6,7 @@ import {T as TILE} from './tile.js';
 import {Person,ready,isFem,CLUB,HOLD} from './people.js';
 import {Mob,legOf,DRESS,free,take,hang} from './crowd.js';
 import {KIT,prams,dogs,PAD,MOV,COATS} from './carry.js';
+import {tied} from './clutter.js';
 import {speak,clear} from './say.js';
 import {notice,busy,mild,tut} from './polis.js';
 import {BK} from './bike.js';
@@ -224,7 +225,7 @@ export function folkTick(dt){K.clock.t=clk+=dt;made=0;const hop=Math.hypot(PL.x-
   for(const f of[...folk]){f.update(dt);if(f.gone||f.d>112)f.remove()}
   // whoever still ends up at the tip of your nose is not drawn at all: never a face that fills the picture, never one you can see through
   for(const f of folk){if(!(f.d<1.6)&&!f.m.hid)continue;const h=Math.hypot(f.x-PL.x,f.z-PL.z,(f.y||0)+(f.sat?1.25:1.6)*f.m.sc-(PL.y||H(PL.x,PL.z))-1.66)<(f.m.hid?.60:.50);f.m.hid=h;if(!f.p.stub)f.p.root.visible=!h}
-  PAD.length=MOV.length=0;if(X.G)X.G.carried=MOV;prams(X.scene,W.room?[]:folk.filter(f=>f.pram!==undefined&&f.d<90),ground);dogs(X.scene,W.room?[]:folk.filter(f=>f.dog&&f.d<90),ground,dt);
+  PAD.length=MOV.length=0;if(X.G)X.G.carried=MOV;prams(X.scene,W.room?[]:folk.filter(f=>f.pram!==undefined&&f.d<90),ground);dogs(X.scene,W.room?[]:[...folk.filter(f=>f.dog&&f.d<90),...tied.filter(t=>Math.hypot(t.x-PL.x,t.z-PL.z)<48)],ground,dt);
   if(folk.length-folk.filter(f=>f.keep).length>want+5){let b=null;for(const f of folk)if(!f.stay&&!f.keep&&(!b||f.d>b.d)&&unseen(f.x,f.z,f.d))b=f;if(b)b.remove()}
   // the closest get real bodies
   let n=0;const fx=-Math.sin(PL.yaw),fz=-Math.cos(PL.yaw);for(const f of folk)if(!f.p.stub){const s=(f.x-PL.x)*fx+(f.z-PL.z)*fz;if(f.shy||f.d>OUT+2.5||s<-2.5&&f.d>4)back(f);else n++}

@@ -85,7 +85,7 @@ export function wall(b,e){const{L,bx,bz,dx,dz,nx,nz,mx,mz,uo,trim,R,seg,top,fr,t
         if(f)ops.push(fit(lo,up(f),f));else ops.push(...foot(g,-1e9));
         q(mat,s,s0,ybot,yt,0,cl0);col1(s0,s1,ybot,yt,ops,cl0);for(const[a,z]of ops)win(s0,s1,a,z,f);s=s1;if(ten&&f>0&&R()<(wr.zone==='old'||wr.zone==='new'?0:rear?.05:.018))W.dish.push([...P(s1+.32,ops[0][0]+.5,.02),Math.atan2(nx,nz)])}
       q(mat,s,L,ybot,yt,0,cl0);
-      if(!f&&ten&&fr&&railed&&!sk&&L>4&&open(L/2,3.4))rails(b,e,K,dm);
+      if(!f&&(ten||stony&&wr.zone==='new')&&fr&&(railed||wr.zone==='new')&&!sk&&L>4&&open(L/2,3.4))rails(b,e,K,dm);
       if(!f&&fr&&mg===2)base(.46,.09,trim,ww/2+.17);else if(!f&&b.k==='flats'&&L>2&&!e.over)base(.40,.05,stony?trim:cast([.20,.195,.18]),ww/2+.02);else if(!f&&fr&&b.k==='house'&&L>2&&mg!==1)base(.34,.035,stony?trim:cast([.215,.205,.185]),Math.min(ww,1.04)/2+.15)}
     // the bands that run right across: always over the ground floor, and higher up as the builder fancied
     if(ten&&fr&&f<nUp&&L>1.2){if(!f){run('dress',yt-.06,yt+.14,.13,trim);run('dress',yt+.14,yt+.22,.22,trim);if(!shopf&&mat==='wall')stain(0,L,yt-.75,yt-.06,dirt*.7)}else if(style.band===1)run('dress',yt-.02,yt+.15,.075,trim);else if(style.band===2){const a=fit(yt,up(f+1),f+1)[0];run('dress',a-.17,a-.02,.09,trim)}}
@@ -211,21 +211,28 @@ export function aerial(x,y,z,yaw,s=1){if(!MAT.aerial)MAT.aerial=dress(new THREE.
 /* the well in front of a basement, laid on the walls of a box under the pavement: a stone wall with windows, a whitewashed one across from it, slabs at the bottom.
    uv: metres along and metres out from the wall; colour: length / 8, depth / 2, any number */
 function areaMat(){return MAT.area||(MAT.area=dress(new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-10}),{key:'area',vpars:'varying vec2 vA;',vbegin:'vA=uv;',fpars:'varying vec2 vA;',
-  color:`{vec3 vd=normalize(vWp-cameraPosition),N=normalize(vWn),T=normalize(cross(vec3(0.,1.,0.),N));float LN=vColor.r*8.,D=vColor.g*2.,sd=vColor.b,W=1.27;vec3 d=vec3(dot(vd,T),min(vd.y,-.002),dot(vd,N)),o=vec3(vA.x,0.,vA.y);d.xz+=vec2(1e-4);
+  color:`{vec3 vd=normalize(vWp-cameraPosition),N=normalize(vWn),T=normalize(cross(vec3(0.,1.,0.),N));float LN=vColor.r*8.,D=vColor.g*2.,sd=abs(vColor.b),W=D>2.3&&D<2.45?1.87:1.27;vec3 d=vec3(dot(vd,T),min(vd.y,-.002),dot(vd,N)),o=vec3(vA.x,0.,vA.y);d.xz+=vec2(1e-4);
    float t=D/-d.y,k=0.,a=d.z<0.?o.z/-d.z:(W-o.z)/d.z;if(a<t){t=a;k=d.z<0.?1.:2.;}a=d.x<0.?o.x/-d.x:(LN-o.x)/d.x;if(a<t){t=a;k=3.;}
+   // stone steps down along the house from the door's end, with an iron rail on the open side
+   float fl=vColor.b<0.?-1.:1.,st=step(1.5,W)*step(3.3,LN);if(st>.5){float ox=fl<0.?LN-o.x:o.x,ex=d.x*fl,rs=D/11.6;if(d.z<0.&&o.z>.86){a=(o.z-.86)/-d.z;float x=ox+ex*a,y=-d.y*a,g=x/.23*rs-.86,w=.012+length(fwidth(vWp))*.7;if(a<t&&x>0.&&x<2.53){if(y>(floor(x/.23)+.6)*rs){t=a;k=6.;}else if(abs(y-g)<w*1.5||y>g&&abs(fract(x/.46)-.5)*.46<w){t=a;k=7.;}}}
+     for(float i=0.;i<11.;i++){a=(i+.6)*rs/-d.y;vec2 q=vec2(ox+ex*a,o.z+d.z*a);if(a<t&&q.x>=i*.23&&q.x<=(i+1.)*.23&&q.y>0.&&q.y<.86){t=a;k=4.;}
+     if(ex<0.&&i>0.){a=(i*.23-ox)/ex;float y=-d.y*a/rs,z=o.z+d.z*a;if(a>0.&&a<t&&y>i-.4&&y<i+.6&&z>0.&&z<.86){t=a;k=5.;}}}}
    vec3 h=o+d*t;float dep=clamp(-h.y/D,0.,1.),n=textureLod(sootMap,vec2(h.x+h.z,h.y)/2.3+sd,2.-LV).g,n2=texture2D(sootMap,vec2(h.x,h.y+h.z)/.9+sd).r,fx=max(length(fwidth(vWp))*1.5,.004);vec3 c;
    if(k<.5){vec2 g=vec2(h.x/.8+floor(h.z/.63)*.5,h.z/.63),f=min(fract(g),1.-fract(g));c=vec3(.150,.143,.130)*(.6+.9*n)*(1.-.45*(1.-smoothstep(.0,.03+fx,min(f.x,f.y))));c=mix(c,vec3(.035,.045,.02),.6*smoothstep(.45,.62,n2+n*.3-.1));}
-   else if(k<1.5){float bn=max(1.,floor(LN/2.7)),p=LN/bn,x=abs(mod(h.x,p)-.5*p),y=-h.y;c=vec3(.205,.172,.128)*(.55+1.0*n)*(1.-.3*step(.5,fract(y/.62)*step(.1,fract(h.x/.9+floor(y/.62)*.5))*0.));float wn=(1.-smoothstep(.50,.50+fx,x))*smoothstep(.42,.42+fx,y)*(1.-smoothstep(D-.55,D-.55+fx,y)),gl=(1.-smoothstep(.44,.44+fx,x))*smoothstep(.49,.49+fx,y)*(1.-smoothstep(D-.63,D-.63+fx,y));
+   else if(k<1.5){float bn=max(1.,floor(LN/2.7)),p=LN/bn,x=abs(mod(h.x,p)-.5*p),y=-h.y;c=vec3(.205,.172,.128)*(.55+1.0*n)*(1.-.3*step(.5,fract(y/.62)*step(.1,fract(h.x/.9+floor(y/.62)*.5))*0.));float no=st*step(fl<0.?LN-h.x:h.x,2.62);float wn=(1.-no)*(1.-smoothstep(.50,.50+fx,x))*smoothstep(.42,.42+fx,y)*(1.-smoothstep(D-.55,D-.55+fx,y)),gl=(1.-no)*(1.-smoothstep(.44,.44+fx,x))*smoothstep(.49,.49+fx,y)*(1.-smoothstep(D-.63,D-.63+fx,y));
     gl*=1.-(1.-smoothstep(.015,.015+fx,abs(y-D*.5)));c=mix(c,vec3(.46,.45,.42),wn);c=mix(c,vec3(.016,.018,.020),gl);}
+   else if(k>6.5)c=vec3(.02);
+   else if(k>3.5){c=vec3(.235,.222,.198)*(.62+.8*n)*(k>5.5?.72:k>4.5?.62:1.)*(1.-.22*n2);}
    else c=(sd<.55?vec3(.36,.35,.32):vec3(.17,.148,.115))*(.45+1.1*n)*(1.-.35*smoothstep(.45,.7,n2));
-   c*=mix(.85,.19,sqrt(dep))*(k<.5?.9:1.);diffuseColor.rgb=c;}`,
+   c*=mix(.85,.19,sqrt(dep))*(k<.5||k==4.?.9:1.);diffuseColor.rgb=c;}`,
   normal:'normal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);',spec:'reflectedLight.directDiffuse*=.20;reflectedLight.directSpecular*=0.;reflectedLight.indirectSpecular*=0.;'}))}
 // a low wall between two points of the ground
 const slab=(mat,A,B,w,y0,y1,c)=>{const l=Math.hypot(B[0]-A[0],B[2]-A[2]),ux=(B[0]-A[0])/l,uz=(B[2]-A[2])/l,h=w/2,m=mb(mat,A[0],A[2]),p=(s,o,y)=>[A[0]+ux*s-uz*o,y,A[2]+uz*s+ux*o],F=(s0,o0,s1,o1,n,e)=>m.quad(p(s0,o0,y0),p(s1,o1,y0),p(s1,o1,y1),p(s0,o0,y1),n,[0,y0,e,y0,e,y1,0,y1],c);
   F(0,h,l,h,[-uz,0,ux],l);F(l,-h,0,-h,[uz,0,-ux],l);F(l,h,l,-h,[ux,0,uz],w);F(0,-h,0,h,[-ux,0,-uz],w);m.quad(p(0,h,y1),p(l,h,y1),p(l,-h,y1),p(0,-h,y1),[0,1,0],[0,0,l,0,l,w,0,w],c)};
 /* an area: railings on a stone kerb that step down with the street and turn back to the wall at both ends, with the well behind them */
-function rails(b,e,{P},dm){const{L,dx,dz,nx,nz,mx,mz,trim,bi,wr}=e,run=[],G=(s,o)=>{const q=P(s,0,o);return H(q[0],q[2])};let p=.11;for(const m of dm){run.push([p,m-.86]);p=m+.86}run.push([p,L-.11]);const D=wr.zone==='new'?2.5:1.5,sd=b.s*7919%101/101;
-  for(const[a0,z0]of run){const len=z0-a0;if(len<3)continue;let ok=1;for(let i=0;i<=4;i++){const q=P(a0+len*i/4,0,2.4);if(cell(q[0],q[2])!==0)ok=0}if(!ok)continue;areaMat();const n=Math.max(1,Math.ceil(len/3.4));
-    for(let i=0;i<n;i++){const a=a0+len*i/n,z=a0+len*(i+1)/n,A=P(a,0,1.39),B=P(z,0,1.39),ya=G(a,1.5),yz=G(z,1.5),y=Math.max(ya,yz)+.30,lo=Math.min(ya,yz)-.3,o=P(a,0,1.5);slab('dress',A,B,.26,lo,y,trim);addSeg({ax:o[0],az:o[2],dx,dz,L:z-a,nx,nz,y0:lo,y1:y+.12,fr:0,b:bi});fence([A[0],y,A[2]],[B[0],y,B[2]]);
-      mb('area',mx,mz).quad(P(a,G(a,1.27)+.03,1.27),P(z,G(z,1.27)+.03,1.27),P(z,G(z,.05)+.03,0),P(a,G(a,.05)+.03,0),[nx,0,nz],[a-a0,1.27,z-a0,1.27,z-a0,0,a-a0,0],[len/8,D/2,sd])}
-    for(const[s,k]of[[a0,-1],[z0,1]]){const A=P(s,0,0),B=P(s,0,1.5),y=Math.max(G(s,.2),G(s,1.5))+.30,o=k>0?B:A;slab('dress',A,B,.22,y-.7,y,trim);fence([A[0],y,A[2]],[B[0],y,B[2]]);addSeg({ax:o[0],az:o[2],dx:-k*nx,dz:-k*nz,L:1.5,nx:k*dx,nz:k*dz,y0:y-.7,y1:y+.12,fr:0,b:bi})}}}
+function rails(b,e,{P},dm){// the New Town's areas are deeper where there is the pavement for it
+  const{L,dx,dz,nx,nz,mx,mz,trim,bi,wr}=e,run=[],G=(s,o)=>{const q=P(s,0,o);return H(q[0],q[2])};let p=.11;for(const m of dm){run.push([p,m-.86]);p=m+.86}run.push([p,L-.11]);const D0=wr.zone==='new'?2.5:1.5,wd=wr.zone==='new'&&[.2,.5,.8].every(k=>{for(let o=2.4;o<4.9;o+=.5){const q=P(L*k,0,o);if(cell(q[0],q[2])!==0)return 0}return 1})?2.1:1.5,sd=b.s*7919%101/101,D=wd>2?2.4:D0;
+  for(const[a0,z0]of run){const len=z0-a0;if(len<3)continue;let ok=1;for(let i=0;i<=4;i++){const q=P(a0+len*i/4,0,wd+.9);if(cell(q[0],q[2])!==0)ok=0}if(!ok)continue;areaMat();const n=Math.max(1,Math.ceil(len/3.4));
+    for(let i=0;i<n;i++){const a=a0+len*i/n,z=a0+len*(i+1)/n,A=P(a,0,wd-.11),B=P(z,0,wd-.11),ya=G(a,wd),yz=G(z,wd),y=Math.max(ya,yz)+.30,lo=Math.min(ya,yz)-.3,o=P(a,0,wd);slab('dress',A,B,.26,lo,y,trim);addSeg({ax:o[0],az:o[2],dx,dz,L:z-a,nx,nz,y0:lo,y1:y+.12,fr:0,b:bi});fence([A[0],y,A[2]],[B[0],y,B[2]]);
+      const wi=wd-.23,V=(u,o)=>P(u,G(u,Math.max(.05,o))+.05,o),q2=wd>2&&Math.abs(G((a+z)/2,wi/2)-(G(a,wi)+G(z,wi)+G(a,.05)+G(z,.05))/4)>.025?2:1;for(let I=0;I<q2;I++)for(let O=0;O<q2;O++){const u0=a+(z-a)*I/q2,u1=a+(z-a)*(I+1)/q2,o0=wi*O/q2,o1=wi*(O+1)/q2;mb('area',mx,mz).quad(V(u0,o1),V(u1,o1),V(u1,o0),V(u0,o0),[nx,0,nz],[u0-a0,o1,u1-a0,o1,u1-a0,o0,u0-a0,o0],[len/8,D/2,wd>2&&a0<.3?-sd-.01:sd+.01])}}
+    for(const[s,k]of[[a0,-1],[z0,1]]){const A=P(s,0,0),B=P(s,0,wd),y=Math.max(G(s,.2),G(s,wd))+.30,o=k>0?B:A;slab('dress',A,B,.22,y-.7,y,trim);fence([A[0],y,A[2]],[B[0],y,B[2]]);addSeg({ax:o[0],az:o[2],dx:-k*nx,dz:-k*nz,L:wd,nx:k*dx,nz:k*dz,y0:y-.7,y1:y+.12,fr:0,b:bi})}}}

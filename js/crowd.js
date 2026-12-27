@@ -7,7 +7,7 @@ import {gear,gearMat,SHADE,PAD} from './carry.js';
 import {W,H} from './world.js';
 import {X,fans} from './state.js';
 import {FEW} from './few.js';
-import {bitmap} from './pix.js';
+import {bitmap,face4} from './pix.js';
 // the bones worth keeping; fingers go with the hand (bent the way they hang), the face with the head
 const BN=['Pelvis','Spine','Spine1','Spine2','Neck','Head','L_Thigh','L_Calf','L_Foot','L_Toe0','R_Thigh','R_Calf','R_Foot','R_Toe0','L_Clavicle','L_UpperArm','L_Forearm','L_Hand','R_Clavicle','R_UpperArm','R_Forearm','R_Hand'].map(s=>'Bip01_'+s),NB=BN.length,RH=256,CO=17,TW=NB*3*CO;
 const M4=()=>new THREE.Matrix4(),V3=()=>new THREE.Vector3(),Q4=()=>new THREE.Quaternion();
@@ -104,7 +104,7 @@ let mat,dep;function mats(){if(mat)return;mat=dress(new THREE.MeshStandardMateri
     spec:'reflectedLight.indirectSpecular*=.6;'});const f=mat.onBeforeCompile;mat.onBeforeCompile=s=>{f(s);s.vertexShader=s.vertexShader.replace('#include <beginnormal_vertex>',BODY+'vec3 objectNormal=N_;')};
   dep=new THREE.MeshDepthMaterial({colorWrite:false});dep.onBeforeCompile=s=>{s.uniforms.poseT=poseU;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+VP).replace('#include <begin_vertex>',BODY+'vec3 transformed=P_;')};dep.customProgramCacheKey=()=>'crowddep'}
 const CAP=FEW.most,IN=['iA','iB','iC','iD','iE','iF'];
-function mesh(o,cap,sh){const g=new THREE.BufferGeometry(),F=(a,n)=>new THREE.BufferAttribute(new Float32Array(a),n);g.setAttribute('position',F(o.P,3));g.setAttribute('normal',F(o.N,3));g.setAttribute('cuv',F(o.U,3));{const j=new Uint8Array(o.J.length/3*4);for(let i=0;i<o.J.length/3;i++)for(let c=0;c<3;c++)j[i*4+c]=o.J[i*3+c];g.setAttribute('skI',new THREE.BufferAttribute(j,4))};g.setAttribute('skW',F(o.w,3));g.setIndex(o.I);for(const k of IN){const a=new THREE.InstancedBufferAttribute(new Float32Array(cap*4),4);a.setUsage(THREE.DynamicDrawUsage);g.setAttribute(k,a)}
+function mesh(o,cap,sh){const g=new THREE.BufferGeometry(),F=(a,n)=>new THREE.BufferAttribute(new Float32Array(a),n);g.setAttribute('position',F(o.P,3));g.setAttribute('normal',new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(face4(o.N),4),3,0,true));g.setAttribute('cuv',F(o.U,3));{const j=new Uint8Array(o.J.length/3*4);for(let i=0;i<o.J.length/3;i++)for(let c=0;c<3;c++)j[i*4+c]=o.J[i*3+c];g.setAttribute('skI',new THREE.BufferAttribute(j,4))};g.setAttribute('skW',F(o.w,3));g.setIndex(o.I);for(const k of IN){const a=new THREE.InstancedBufferAttribute(new Float32Array(cap*4),4);a.setUsage(THREE.DynamicDrawUsage);g.setAttribute(k,a)}
   const I=new THREE.InstancedMesh(g,mat,cap);I.instanceMatrix.setUsage(THREE.DynamicDrawUsage);I.frustumCulled=false;I.userData.noocc=1;I.count=0;I.receiveShadow=true;I.castShadow=!!sh;I.customDepthMaterial=dep;I.visible=false;I.matrixAutoUpdate=false;I.at=IN.map(k=>g.attributes[k]);X.scene.add(I);return I}
 const LB={};
 // average brightness of what they have on their legs, off their own picture, so a new colour keeps the folds
