@@ -101,11 +101,18 @@ let ready;export function wallMat(r){const N=SMALL?512:1024;
       c*=pc>1.5?.90+.28*a2:.80+.62*a2;vec3 al=tint*c;if(pc>.5&&pc<1.5)al=mix(al,vec3(.235,.220,.190)*(.75+.6*a2),jn*.88);
       float g=clamp((.33-a1)*4.2+(.30-sk)*3.+.25+.35*smoothstep(1.4,0.,h),0.,1.);g=clamp(g*(.25+1.05*S)+S*.38,0.,1.);
       {float mt=texture2D(sootMap,q/2.7+vWn.xz*3.7).g,ms=texture2D(sootMap,vec2(q.x/.9+(a2-.33)*.12,q.y/3.4)+.2).r;g=max(g,(smoothstep(.43,.68,mt)*.7+smoothstep(.50,.68,ms)*.5*rm)*smoothstep(.3,.8,S));g*=1.-.45*hl;}
+      // smoke takes one block and leaves its neighbour: some went black a hundred years ago, the one beside it was renewed or has lost its skin and shows clean and warm
+      if(st>.5&&ca<.5){float nk=1.-smoothstep(.06,.18,fw),v=fract(bk.x*5.3+bk.y*2.7),ks=clamp(S*1.7+.12,0.,1.),gs=smoothstep(.22,.80,g*.80+(v-.42)*.95*ks);g=mix(g,gs,nk*.80);al*=mix(vec3(1.),mix(vec3(1.13,1.05,.90),vec3(.93,.95,.98),smoothstep(.2,.7,fract(v*9.7))),nk*.75*(1.-gs));}
       vec3 blk=mix(vec3(dot(al,vec3(.3,.55,.15))),al,.35)*vec3(.36,.355,.35)+.004;al=mix(al,blk,g*.92);
       al*=1.-(.12+.24*S)*rm*smoothstep(.40,.62,run)*smoothstep(.8,4.,h);
       al=mix(al,vec3(.047,.052,.032),.34*smoothstep(1.1,0.,h+run*.8-.25)*smoothstep(.25,.5,a2+S*.12));
       // splashed and trodden-up dirt along the foot of every wall
-      al*=1.-.25*smoothstep(.34,.02,h+run*.12-.05);al*=vec3(1.035,.99,.945);diffuseColor.rgb=al;}`,
+      al*=1.-.25*smoothstep(.34,.02,h+run*.12-.05);al*=vec3(1.035,.99,.945);
+      // the gatehouse's parapet: iron in the stone has bled out of it, rust red here and ochre there, and a hundred years of smoke runs down from the cope in black tears
+      if(ca>.5){float ru=smoothstep(1.55,1.95,tint.r/max(tint.b,.001));if(ru>0.){float n1=texture2D(sootMap,q/7.3+.17).g,n2=texture2D(sootMap,q/2.1+.6).r,t1=texture2D(sootMap,vec2(q.x/2.6+(n2-.4)*.10,q.y/16.)).g,t2=texture2D(sootMap,vec2(q.x/.62,q.y/9.)+.4).r,L_=dot(al,vec3(.3,.6,.1));
+        vec3 rc=mix(vec3(1.32,.95,.54),vec3(1.58,.83,.40),smoothstep(.34,.50,n1+(bk.x-.5)*.14));rc=mix(rc,vec3(1.16,1.,.74),smoothstep(.62,.86,bk.y+(n2-.4)*.6));vec3 o=rc*L_*.74;
+        float tr=clamp(smoothstep(.34,.47,t1*.62+t2*.38)*.95+.5*smoothstep(.40,.54,n2*.6+n1*.45)+.35*step(.90,fract(bk.x*3.3+bk.y)),0.,1.);o=mix(o,vec3(dot(o,vec3(.33)))*vec3(.30,.275,.25),tr*.86);al=mix(al,o,ru);}}
+      diffuseColor.rgb=al;}`,
     rough:'roughnessFactor=mix(.55,1.,wn_.b);',
     // a front with its back to the sun is lit by the bright street before it. The more open the street the more of it there is: at the foot of a close there is hardly any.
     // No wall gets more than an open street's share: the Castle on its rock keeps its dark weight

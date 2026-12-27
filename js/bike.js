@@ -7,6 +7,7 @@ import {W,H,footY,cell,pushOut,inside,outOf} from './world.js';
 import {scale} from './castle.js';
 import * as S from './sound.js';
 import {PL,turn} from './state.js';
+import {FEEL} from './feel.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const BK={on:false,x:-94,z:146,yaw:-1.3,v:0,lean:0,steer:0,crank:0,roll:0,pitch:0,y:0,wob:0,skid:0};let meta,bin,tex;
 export async function loadBike(){const[h,b,at]=await pack('pix/bike.gz');meta=h;bin=b.slice(at);tex=pic('bike_c',{flip:0,wrap:0})}
@@ -19,12 +20,22 @@ export class Bike{constructor(csm=true){this.g=new THREE.Group();this.g.userData
     this.gripL=V(.200,.9375,.306);this.gripR=V(-.200,.9375,.306);
     // brake levers: a clamp inboard of each grip, a perch, and a blade that runs in front of the grip where two fingers lie on it
     {const o=P.steer.position,bx=(w,h,d,x,y,z,ry=0)=>new THREE.BoxGeometry(w,h,d).rotateY(ry).translate(x-o.x,y-o.y,z-o.z),l=[];for(const s of[1,-1])l.push(bx(.018,.030,.030,s*.128,.9375,.308),bx(.014,.016,.040,s*.128,.930,.335),bx(.118,.012,.008,s*.190,.9275,.3505,s*.06),bx(.013,.015,.013,s*.250,.9275,.347));
-      const lm=new THREE.MeshStandardMaterial({color:0x17181a,roughness:.62,metalness:.2}),lv=new THREE.Mesh(mergeGeometries(l),csm?dress(lm,{}):lm);lv.frustumCulled=false;P.steer.add(lv)}
+      // and what else sits on a pair of bars: two cables that leave the levers, swing out in front and drop away behind the head tube, the clamp and its four bolts, a bell with its thumb lever, a wee lamp
+      const col=(g,c)=>{g=g.index?g.toNonIndexed():g;g.deleteAttribute('uv');const n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set(c,i*3);g.setAttribute('color',new THREE.BufferAttribute(a,3));return g},K=[.009,.010,.011],at=(g,x,y,z)=>g.translate(x-o.x,y-o.y,z-o.z),G=l.map(g=>col(g,K)),cy=(r,h,n=12)=>new THREE.CylinderGeometry(r,r,h,n),SV=[.075,.076,.082];
+      for(const s of[1,-1]){const c=new THREE.CatmullRomCurve3([[s*.118,.930,.352],[s*.095,.934,.405],[s*.055,.915,.452],[s*.020,.862,.450],[s*.012,.790,.400],[s*.012,.700,.365]].map(q=>V(q[0]-o.x,q[1]-o.y,q[2]-o.z)));G.push(col(new THREE.TubeGeometry(c,18,.0027,6),[.012,.012,.013]),col(at(cy(.0045,.016,8).rotateX(1.35),s*.118,.930,.358),SV))}
+      G.push(col(at(new THREE.BoxGeometry(.044,.036,.036),0,.936,.302),K));for(const x of[-.018,.018])for(const y of[-.014,.014])G.push(col(at(cy(.0042,.004,8).rotateX(Math.PI/2),x*.9,.936+y*.8,.3208),SV));
+      G.push(col(at(new THREE.SphereGeometry(.0245,18,8,0,6.2832,0,1.45).scale(1,.86,1),.083,.9585,.300),SV),col(at(cy(.0245,.004,18),.083,.9585,.300),[.10,.10,.11]),col(at(cy(.004,.004,8),.083,.9805,.300),K),col(at(cy(.010,.022,10),.083,.948,.300),K),col(at(new THREE.BoxGeometry(.008,.006,.030).rotateY(-.5),.060,.957,.285),K));
+      G.push(col(at(cy(.021,.040,16).rotateX(Math.PI/2),-.072,.9640,.318),K),col(at(cy(.0185,.003,16).rotateX(Math.PI/2),-.072,.9640,.3385),[.40,.40,.38]),col(at(new THREE.BoxGeometry(.012,.022,.020),-.072,.9465,.306),K));
+      for(const s of[1,-1])G.push(col(at(cy(.0178,.118,14).rotateZ(Math.PI/2),s*.205,.9375,.306),[.013,.013,.014]));for(const s of[1,-1])for(let i=0;i<7;i++)G.push(col(at(new THREE.TorusGeometry(.0182,.0016,5,14).rotateY(Math.PI/2),s*(.158+i*.0155),.9375,.306),[.016,.016,.017]));
+      const lm=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.42,metalness:.35}),lv=new THREE.Mesh(mergeGeometries(G),csm?dress(lm,{}):lm);lv.frustumCulled=false;P.steer.add(lv)}
+    this.sy=P.steer.position.y;this.fy=P.fw.position.y;
     this.seat=V(0,.965,-.29)}
   paint(id){const[r,g,b,w,f,m,c]=PAINT[id]||(/gold/.test(id)?PAINT.gold:PAINT.blue);this.bp.value.set(r,g,b,w);this.bf.value.set(f,m);this.m.clearcoat=c}
-  set(b){this.g.position.set(b.x,b.y,b.z);this.g.rotation.set(-b.pitch,b.yaw+Math.PI,0,'YXZ');this.body.rotation.z=b.lean;const P=this.p;P.steer.quaternion.setFromAxisAngle(AX,b.steer);P.fw.rotation.x=b.roll;P.rw.rotation.x=b.rr??b.roll;P.crank.rotation.x=b.crank;P.pedL.rotation.x=P.pedR.rotation.x=-b.crank;this.g.updateMatrixWorld(true)}
+  set(b){if(this.h9&&!b.on)this.rise(0);this.g.position.set(b.x,b.y,b.z);this.g.rotation.set(-b.pitch,b.yaw+Math.PI,0,'YXZ');this.body.rotation.z=b.lean;const P=this.p;P.steer.quaternion.setFromAxisAngle(AX,b.steer);P.fw.rotation.x=b.roll;P.rw.rotation.x=b.rr??b.roll;P.crank.rotation.x=b.crank;P.pedL.rotation.x=P.pedR.rotation.x=-b.crank;this.g.updateMatrixWorld(true)}
+  // seen from the saddle the bars stand a hand higher, or all you would see of the bike is its bell: the wheel stays on the road
+  rise(k,b){const P=this.p,on=k&&b&&b.sett&&Math.abs(b.v)>.8?Math.min(1,Math.abs(b.v)/5)*.0032*(Math.sin(b.x*37.+b.z*29.)+Math.sin(b.x*61.-b.z*53.)):0,h=k?.135+on:0;if(this.h9===h)return;this.h9=h;P.steer.position.y=this.sy+h;P.fw.position.y=this.fy-h;this.g.updateMatrixWorld(true)}
   // s>0 is the left hand; facing forward, left is +x
-  grip(s,o,y=0,z=0){const P=this.p.steer;o.copy(s>0?this.gripL:this.gripR).sub(P.position);o.y+=y;o.z+=z;return P.localToWorld(o)}
+  grip(s,o,y=0,z=0){const P=this.p.steer;o.copy(s>0?this.gripL:this.gripR).sub(P.position);o.y+=y+(this.h9||0);o.z+=z;return P.localToWorld(o)}
   out(s,o){return o.set(s,0,0).transformDirection(this.p.steer.matrixWorld)}
   pedal(s,o){const q=s>0?'pedR':'pedL'; return this.p[q].localToWorld(o.set(s>0?.105:-.105,.02,0))}}
 // how it rides. The legs give power, not a fixed shove: a hard push away from rest, less and less as the speed comes up, and the top speed on the flat is where
@@ -39,6 +50,8 @@ export function ride(dt,keys,look,st){const b=BK,up=(keys.KeyW||keys.ArrowUp)&&!
   b.bk=(b.bk||0)+((br&&!air?1:0)-(b.bk||0))*Math.min(1,dt*10);if(br&&!air)a-=b.v>.3?BRK*b.bk:(b.hs>.35&&b.v>-1.4?2:0);b.v+=a*dt;if(br&&!air&&b.hs<=.35&&Math.abs(b.v)<=.3)b.v=0;if(!br&&b.v<0)b.v=Math.min(0,b.v+4*dt);if(!up&&!br&&Math.abs(b.v)<.15)b.v=0;b.v=cl(b.v,-1.6,17);b.skid=b.bk>.8&&b.v>4.5?1:0;b.brk=br?1:0;
   b.ac=(b.ac||0)+((b.v-v0)/Math.max(dt,.001)-(b.ac||0))*Math.min(1,dt*4);
   let d=Math.atan2(Math.sin(look-b.yaw),Math.cos(look-b.yaw));const key=keys.ax??((keys.KeyA?1:0)-(keys.KeyD?1:0)),av=Math.abs(b.v),lim=Math.min(av/RMIN,GRIP*(1-.3*(b.bk||0))/Math.max(av,.1));
+  // a hard turn costs speed, as it does: the tyres scrub, nobody pedals through it, and so the corner is one you can get round between two kerbs
+  if(!air&&key){const h=cl((Math.abs(key)-.55)/.4,0,1);if(h&&b.v>FEEL.bike.slow)b.v=Math.max(FEEL.bike.slow,b.v-h*FEEL.bike.scrub*dt-(up?a*h*dt:0))}
   const want=air?b.om||0:cl(key?key*lim:Math.abs(d)<.02||b.v<-.1?0:d*3.4,-lim,lim)*(b.v<-.1?-1:1);b.om=(b.om||0)+(want-(b.om||0))*Math.min(1,dt*9/(1+av*.12));b.yaw+=b.om*dt*(b.skid?1.35:1);
   const L=-Math.atan((b.om+want)*.5*b.v/9.8)*.92;b.lean+=(L-b.lean)*Math.min(1,dt*8);b.steer+=((av<.3?cl(key?key*.45:d*.5,-.45,.45):cl(Math.atan(1.05*b.om/Math.max(av,.3)),-.7,.7))+(b.sett&&av>1.5?Math.sin(b.roll*7.3)*.012:0)-b.steer)*Math.min(1,dt*9);
   if(inside(b.x,b.z)){const o=outOf(b.x,b.z,.5);if(o){b.x=o.x;b.z=o.z;b.v=0}}const ox=b.x,oz=b.z,sy=Math.sin(b.yaw),cy=Math.cos(b.yaw),nose=inside(ox-sy*.62,oz-cy*.62),N=Math.max(1,Math.ceil(Math.abs(b.v)*dt/.2)),st_=b.v*dt/N;let px=0,pz=0;
@@ -48,7 +61,7 @@ export function ride(dt,keys,look,st){const b=BK,up=(keys.KeyW||keys.ArrowUp)&&!
   const pl=Math.hypot(px,pz);let bump=0,thump=0;const bv=b.v;if(pl>1e-5){const into=-(px*-Math.sin(b.yaw)+pz*-Math.cos(b.yaw))/pl*Math.sign(b.v||1),sd=Math.sign(px*-Math.cos(b.yaw)+pz*Math.sin(b.yaw))||1;
     if(into>0){b.yaw+=sd*Math.min(Math.asin(Math.min(1,into)),4*dt)*(into>.2?.5:1)*Math.sign(b.v||1);b.om*=Math.pow(.6,dt*60)}if(into>.2){bump=Math.abs(b.v)*into;b.v*=Math.pow(1-into*.75,Math.min(dt,(Math.asin(Math.min(1,into))-.2)/2)*30)}else b.v*=1-.3*dt}
   // a brush at a slant scrapes and goes on; square on, or hard, riding() stops you, and pushing on against the wall does not clatter again
-  b.rub=Math.max(0,(b.rub||0)-dt);if(bump>1.2&&bump<=3.6){if(bump>.7*Math.abs(bv)){if(b.rub<=.4){thump=(.1+.08*bump)/.16;S.clatter()}b.rub=1.2}else{bump=0;if(!b.rub){b.rub=.4;thump=1.25;S.clatter()}}}
+  b.rub=Math.max(0,(b.rub||0)-dt);if(bump>1.2&&bump<=FEEL.bike.off){if(bump>.8*Math.abs(bv)){if(b.rub<=.4){thump=(.1+.08*bump)/.16;S.clatter()}b.rub=1.2}else{bump=0;if(!b.rub){b.rub=.4;thump=1.25;S.clatter()}}}
   {const x0=b.x,z0=b.z;scale(b,ox,oz);if(Math.hypot(b.x-x0,b.z-z0)>.004){b.v*=Math.pow(.55,dt*60);bump=Math.max(bump,.5)}}
   // the ground under both wheels; a hop is on top of that, and comes down at the rate everything does
   const f=k=>footY(b.x-Math.sin(b.yaw)*k,b.z-Math.cos(b.yaw)*k),yf=f(.5),yb=f(-.5),ny=(yf+yb)/2;let g=b.y-(b.jy||0),land=0;const kq=yf+yb-2*f(0),ks=Math.abs(kq)>.045&&!air?Math.sign(kq):0,jolt=ks&&ks!==b.ks?1:0;b.ks=ks;g+=(ny-g)*Math.min(1,dt*22);

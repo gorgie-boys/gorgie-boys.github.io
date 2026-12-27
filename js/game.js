@@ -37,7 +37,7 @@ import * as HI from './history.js';
 import * as TR from './trips.js';
 import * as BACK from './back.js';
 import * as PB from './pubs.js';
-import * as POD from './pod.js';import * as BANG from './bang.js';import * as PLUG from './plug.js';import './tonight.js';
+import * as POD from './pod.js';import * as BANG from './bang.js';import * as PLUG from './plug.js';import './tonight.js';import './esplanade.js';
 export {PL};
 let G,scene,cam,tch=null,gone=0,warned=0,place='',st=0,sat=0,room='',lead='';const{key,mouse:mb,known,nag}=HUD;
 /* ---------- places to stand ---------- */

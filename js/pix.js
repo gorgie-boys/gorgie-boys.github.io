@@ -2,6 +2,8 @@
 import * as THREE from '../vendor/three.module.js';
 const Q=new URLSearchParams(location.search);
 // the light build: phones and tablets, or anything that asks for it
+// which way each corner faces, in four bytes instead of twelve
+export const face4=N=>{const n=N.length/3,o=new Int8Array(n*4);for(let i=0;i<n;i++)for(let c=0;c<3;c++)o[i*4+c]=Math.round(N[i*3+c]*127);return o};
 export const LITE=Q.has('lite')||!Q.has('full')&&!!(window.LD&&(LD.phone||LD.lite));
 // everything as it is on a big machine, but pictures of half the size: for one with little memory
 export const SMALL=LITE||!!(window.LD&&LD.small);

@@ -2,6 +2,7 @@
 import * as THREE from '../vendor/three.module.js';
 import {dress,SIDE} from './render.js';
 import {SPEC,AXES,cabin,shineU} from './shine.js';
+import {face4} from './pix.js';
 const lerp=(a,b,t)=>a+(b-a)*t,tab=(t,v)=>{if(v<=t[0][0])return t[0][1];for(let i=1;i<t.length;i++)if(v<=t[i][0])return lerp(t[i-1][1],t[i][1],(v-t[i-1][0])/(t[i][0]-t[i-1][0]));return t.at(-1)[1]};
 const RIDGE=[[-2.29,.60],[-2.285,.82],[-2.268,.905],[-2.23,.965],[-2.14,1.01],[-1.9,1.045],[-1.6,1.08],[-1.3,1.11],[-1.18,1.128],[-1.12,1.17],[-.94,1.36],[-.76,1.545],[-.62,1.665],[-.5,1.725],[-.18,1.785],[.3,1.825],[.7,1.834],[1.1,1.815],[1.42,1.77],[1.6,1.7],[1.72,1.6],[1.86,1.4],[1.99,1.2],[2.06,1.125],[2.14,1.085],[2.2,1.03],[2.25,.92],[2.28,.76],[2.29,.62]],
   WID=[[-2.29,.68],[-2.275,.765],[-2.235,.815],[-2.12,.858],[-1.85,.885],[-1.3,.89],[1.4,.89],[1.8,.878],[2.05,.848],[2.2,.79],[2.27,.71],[2.29,.60]],SILL=[[-2.29,.33],[-2.25,.25],[-1.9,.2],[1.9,.2],[2.25,.25],[2.29,.33]];
@@ -46,7 +47,7 @@ function body(){const xs=[-2.29,-2.286,-2.278,-2.266,-2.248,-2.225,-2.19,-2.13,-
   for(const a of WB)for(const s of[-1,1]){add(new THREE.BoxGeometry(.86,.62,.03).translate(a,.52,s*.60),1);const b=new THREE.CylinderGeometry(.425,.425,.30,14,1,true,-Math.PI/2,Math.PI).rotateX(-Math.PI/2),id=b.index;for(let i=0;i<id.count;i+=3){const t=id.getX(i+1);id.setX(i+1,id.getX(i+2));id.setX(i+2,t)}const q=b.attributes.normal;for(let i=0;i<q.count;i++)q.setXYZ(i,-q.getX(i),-q.getY(i),-q.getZ(i));add(b.translate(a,.36,s*.75),1);
     add(new THREE.CylinderGeometry(.335,.335,.20,20,1,true).rotateX(Math.PI/2).translate(a,.335,s*.76),1);const w=new THREE.CircleGeometry(.335,20);if(s<0)w.rotateY(Math.PI);add(w.translate(a,.335,s*.862),2)}
   for(const s of[-1,1]){add(new THREE.SphereGeometry(1,8,6).scale(.060,.078,.108).translate(-.93,1.115,s*.99),1);add(new THREE.BoxGeometry(.04,.03,.16).translate(-.91,1.055,s*.88),1)}
-  const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(PP,3));o.setAttribute('normal',new THREE.Float32BufferAttribute(NN,3));o.setAttribute('kd',new THREE.Float32BufferAttribute(K,1));o.setIndex(II);return o}
+  const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(PP,3));o.setAttribute('normal',new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(face4(NN),4),3,0,true));o.setAttribute('kd',new THREE.Float32BufferAttribute(K,1));o.setIndex(II);return o}
 export function cab(){const[t,k]=draw(),g=body();
   const m=dress(new THREE.MeshPhysicalMaterial({roughness:.2,metalness:0,clearcoat:1,clearcoatRoughness:.035}),{key:'cab',nocolor:true,uniforms:shineU({cabC:{value:t},cabM:{value:k}}),vpars:SIDE.v+'attribute float kd;varying vec3 vO,vK;varying float vKd;',vbegin:SIDE.b+'vO=position;vK=normal;vKd=kd;',fpars:SIDE.v+'uniform sampler2D cabC,cabM;varying vec3 vK;varying float vKd;float cEm=0.;float cId(){return .37;}\n'+cabin({xd:-1.24,xr:1.90,yb:1.055,yt:1.70,bp:-.05,ap:-1.06,hw:.76,xb:1.30}),
     color:`{${AXES}if(vKd<.5&&abs(vO.z)>.55&&vO.y<.82){vec2 a=vec2(min(abs(vO.x-(${WB[0].toFixed(3)})),abs(vO.x-${WB[1].toFixed(3)})),vO.y-.36);if(length(a)<.405||a.x<.405&&a.y<0.)discard;}

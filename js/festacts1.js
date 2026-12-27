@@ -1010,7 +1010,7 @@ function bonnet() {
 const BEATS = [[SET[0].to + .25, ovation], [SET[1].to + .25, ovation],
   [SET[0].to + 3.2, line('My own tune, that. Nobody else would have it.', 'Thank you. The next one\u2019s quicker. So am I.', 'You can sit down again. It\u2019s only a man and a bag.')],
   [SET[1].to + 3.2, line('Ta. I\u2019ll get my breath back, then you\u2019ll get the slow one.', 'That\u2019s the whole set. It goes round, like the bus.', 'Kind of you. The neighbours never clap.')]];
-const piper = {
+export const piper = {
   r: 1.5, hat: 1, bodies: ['Male_Adult_13'],
   make(a) {
     a.h = FE.body(a, this.bodies[0], {look: {a: BLACK, am: 1, b: BLACK, bm: 1, bot: BLACK}});

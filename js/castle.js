@@ -73,10 +73,13 @@ export const free=f=>{if(D)D.free=f};
 const GLSL=`uniform highp sampler2DArray cgA;uniform sampler2D cgC;uniform vec4 cgB;vec3 cgN=vec3(0.);float cgR=.95;
   vec3 cg(float l,vec2 p,vec2 a,vec2 b,float s){vec3 t=textureGrad(cgA,vec3(p*s,l),a*s,b*s).rgb;return vec3(t.r*t.r*4.,t.gb*2.-1.);}
   const mat2 RA=mat2(.921,.390,-.390,.921),RB=mat2(.829,-.559,.559,.829);vec3 cr(float l,vec2 p,vec2 a,vec2 b,float s,mat2 R){vec3 t=cg(l,R*p,R*a,R*b,s);t.yz=t.yz*R;return t;}
-  float cgH(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*4375.5);}`;
+  float cgH(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*4375.5);}
+  // the rock comes in blocks: which one this is (xy, a number for each) and how far it is to the crack beside it (z)
+  vec2 rk2(vec2 p){return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*4375.5453);}
+  vec3 rkB(vec2 p){vec2 n=floor(p),f=p-n,m=vec2(0.),r=vec2(0.);float d=9.;for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){vec2 g=vec2(i,j),o=g+.12+.76*rk2(n+g)-f;float e=dot(o,o);if(e<d){d=e;m=g;r=o;}}float c=9.;for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){vec2 g=m+vec2(i,j),o=g+.12+.76*rk2(n+g)-f;if(dot(o-r,o-r)>1e-4)c=min(c,dot(.5*(o+r),normalize(o-r)));}return vec3(rk2(n+m+17.),c);}`;
 const PAINT=`{vec2 P=vWp.xz,A=dFdx(P),B=dFdy(P),q=P-cgB.xy;vec4 w=texture2D(cgC,(q+vec2(320.,88.))*cgB.zw);vec3 N=normalize(vWn);
   float s0=texture2D(sootMap,P*.045).g,s1=texture2D(sootMap,P*.31).g,s2=texture2D(sootMap,P*1.7).g,fw=length(vec2(length(A),length(B)));
-  float ny=mix(N.y,abs(normalize(cross(dFdx(vWp),dFdy(vWp))).y),.85),pv=smoothstep(.875,.945,ny+(s1-.42)*.05),cS=smoothstep(.44,.56,w.x)*pv,cF=smoothstep(.44,.56,w.y)*pv,cG=smoothstep(.40,.60,w.z+(s1-.42)*.35+(s2-.42)*.3),cR=max(smoothstep(.34,.62,w.w+(s1-.42)*.6+(s2-.42)*.35),max(smoothstep(.60,.48,N.y),(1.-pv)*smoothstep(.50,.30,w.z)));vec3 c=vec3(0.),n=vec3(0.);
+  float ny=mix(N.y,abs(normalize(cross(dFdx(vWp),dFdy(vWp))).y),.85),pv=smoothstep(.875,.945,ny+(s1-.42)*.05),cS=smoothstep(.44,.56,w.x)*pv,cF=smoothstep(.44,.56,w.y)*pv,cG=smoothstep(.40,.60,w.z+w.w+(s1-.42)*.35+(s2-.42)*.3),cR=max(smoothstep(.34,.62,w.w+(s1-.42)*.6+(s2-.42)*.35),max(smoothstep(.60,.48,N.y),(1.-pv)*smoothstep(.50,.30,w.z)));vec3 c=vec3(0.),n=vec3(0.);
   float mc=dot(texture2D(macro,P/9.).rgb,vec3(.33))/.128,m2=dot(textureLod(macro,P/41.+.3,3.-LV).rgb,vec3(.33))/.128;
   if(cS+cF<1.99){// tarmac; on the Esplanade it lies in long strips, each its own grey
     vec3 t=cg(0.,P,A,B,.3125);float k=.031*t.x*mix(1.,mc,.7)*mix(1.,m2,.5);
@@ -89,15 +92,19 @@ const PAINT=`{vec2 P=vWp.xz,A=dFdx(P),B=dFdy(P),q=P-cgB.xy;vec4 w=texture2D(cgC,
   float st=1.-N.y;
   if(cG>.004){vec3 t=cg(2.,P,A,B,.385);float l=.105*t.x,l2=.105*cg(2.,P,A*4.,B*4.,.091).x;vec3 k=mix(vec3(.046,.055,.021),vec3(.104,.102,.043),clamp(s0*1.3+(s1-.33)*.9,0.,1.))*(.35+l*1.9)*(.55+l2*2.)*1.18;
     float wild=smoothstep(.10,.34,st+(s0-.42)*.2);k=mix(k,vec3(.190,.158,.078)*(.35+l*3.4),clamp((s0-.36)*1.9+(s1-.42)*1.5,0.,.85)*wild);k=mix(k,vec3(.075,.056,.034)*(.6+l*2.),smoothstep(.62,.8,s1+s0*.25)*.45);c=mix(c,k,cG);n=mix(n,vec3(t.y,0.,t.z)*.9,cG);cgR=mix(cgR,1.,cG);}
-  if(cR>.004){// the rock: old lava broken into slabs and knuckles, dark grey, dry ledges grown over
-    vec3 pa=vWp,pA=dFdx(vWp),pB=dFdy(vWp),bw=pow(abs(N),vec3(5.));bw/=bw.x+bw.y+bw.z;vec3 o=vec3(0.);float r=0.,d=0.,m=0.,g=0.;
-    if(bw.z>.05){vec3 a=cr(4.,pa.xy,pA.xy,pB.xy,.031,RA),b=cr(4.,pa.xy+7.3,pA.xy,pB.xy,.094,RB),e=cr(3.,pa.xy,pA.xy,pB.xy,.27,RA);g+=a.x*bw.z;m+=b.x*bw.z;r+=e.x*bw.z;o+=(vec3(a.yz,0.)*1.9+vec3(b.yz,0.)*1.7+vec3(e.yz,0.)*1.5)*bw.z;}
-    if(bw.x>.05){vec3 a=cr(4.,pa.zy+3.1,pA.zy,pB.zy,.031,RA),b=cr(4.,pa.zy+1.9,pA.zy,pB.zy,.094,RB),e=cr(3.,pa.zy,pA.zy,pB.zy,.27,RA);g+=a.x*bw.x;m+=b.x*bw.x;r+=e.x*bw.x;o+=(vec3(0.,a.z,a.y)*1.9+vec3(0.,b.z,b.y)*1.7+vec3(0.,e.z,e.y)*1.5)*bw.x;}
-    if(bw.y>.05){vec3 a=cr(4.,pa.xz+5.7,pA.xz,pB.xz,.031,RA),b=cr(4.,pa.xz,pA.xz,pB.xz,.094,RB),e=cr(3.,pa.xz,pA.xz,pB.xz,.27,RA);g+=a.x*bw.y;m+=b.x*bw.y;r+=e.x*bw.y;o+=(vec3(a.y,0.,a.z)*1.6+vec3(b.y,0.,b.z)*1.5+vec3(e.y,0.,e.z)*1.3)*bw.y;}
-    float dt=cg(3.,abs(N.x)>abs(N.z)?pa.zy:pa.xy,abs(N.x)>abs(N.z)?pA.zy:pA.xy,abs(N.x)>abs(N.z)?pB.zy:pB.xy,1.1).x,jn=texture2D(sootMap,vec2(pa.x+pa.z*.7,pa.y*.55)*.031).g,wt=smoothstep(.46,.66,texture2D(sootMap,vec2(pa.x+pa.z*.7,pa.y*.4)*.047+.6).r);
-    vec3 k=mix(vec3(.017,.0165,.015),vec3(.066,.063,.057),clamp(m*.34+g*.30-.10+(jn-.42)*.9,0.,1.))*(.45+.55*r)*(.72+.28*dt);k=mix(k,k*vec3(.46,.47,.49),wt*.7);k=mix(k,k*vec3(1.14,1.02,.88),smoothstep(.40,.60,s0));float sf=1./(1.+2.6*max(0.,N.y*.515+(N.z*.853-N.x*.522)*.857));k*=4.7*sf*vec3(1.03,1.,.84);
-    float up=normalize(N+o*.55).y,tf=smoothstep(.36,.56,up+(s1-.42)*.7+(s0-.42)*.5)*smoothstep(1.7,.8,m*.6+g*.4);vec3 gt=cg(2.,P,A,B,.385);
-    k=mix(k,mix(vec3(.046,.057,.021),vec3(.118,.106,.052),smoothstep(.24,.44,s0*.6+s1*.45))*(.32+gt.x*.62)*(.7+1.4*sf),tf*.94);c=mix(c,k,cR);n=mix(n,o,cR);cgR=mix(cgR,mix(.95,.70,wt),cR);}
+  if(cR>.004){// the rock: black basalt, laid on from the side and never from above. Big blocks lean this way and that and catch the light each in its own way, small ones break them up, cracks run between,
+    // pale lichen sits where the rain gets at it and grass holds on the ledges only
+    vec3 G=normalize(cross(dFdx(vWp),dFdy(vWp)));if(dot(G,N)<0.)G=-G;vec3 K=normalize(mix(N,G,.5));bool ax=abs(K.x)+(s0-.4)*.3>abs(K.z);vec2 u=ax?vWp.zy:vWp.xy,uA=dFdx(vWp).zy,uB=dFdy(vWp).zy;if(!ax){uA=dFdx(vWp).xy;uB=dFdy(vWp).xy;}
+    vec3 T=ax?vec3(0.,0.,1.):vec3(1.,0.,0.),Y=vec3(0.,1.,0.);float f=max(length(vec2(length(uA),length(uB))),.0004),flat_=smoothstep(.62,.9,K.y);if(flat_>.5){u=P;uA=A;uB=B;T=vec3(1.,0.,0.);Y=vec3(0.,0.,1.);}
+    vec2 wb=(texture2D(sootMap,u*.21).rg-.4)*1.0+(texture2D(sootMap,u*.9).rg-.4)*.22;vec3 a=rkB((u+wb*1.6)*vec2(.62,.27)*mat2(.94,.34,-.34,.94)),b=vec3(.5,.5,1.);if(f<.06)b=rkB((u+wb*.7)*vec2(1.5,1.15)+a.xy*7.);
+    vec3 v0=cr(4.,u+3.1,uA,uB,.031,RA),v1=cr(4.,u+1.9,uA,uB,.094,RB);float nb=smoothstep(.055,.012,f);vec3 e=cr(3.,u,uA,uB,.42,RA),h=cr(4.,u+a.xy*9.,uA,uB,.16,RB),e2=cr(3.,u+b.xy*5.,uA,uB,1.3,RB);float g1=texture2D(sootMap,u*.62).g,nr=clamp(.05/f,0.,1.);
+    float w1=.022+.05*g1,ca=(1.-smoothstep(w1*.4,w1+f*.46,a.z))*nb*smoothstep(.35,.60,a.x*.5+g1*.9),cb=(1.-smoothstep(.008,.045+f*1.6,b.z))*clamp(.05/f,0.,1.);
+    vec3 k=mix(vec3(.046,.043,.040),vec3(.150,.139,.122),clamp(-.06+.26*v1.x+.24*v0.x+(.30*(a.x-.5)+.26*(b.x-.5))*(.25+.75*nb)+(g1-.4)*.9,0.,1.));k=mix(k,dot(k,vec3(.33))*vec3(1.20,.98,.80),.5*smoothstep(.45,.62,s0));
+    k*=(.40+.62*e.x)*(.62+.40*h.x)*mix(1.,.30+.74*e2.x,nr);float li=smoothstep(.47,.58,texture2D(sootMap,u*.33+.6).b*.62+texture2D(sootMap,u*2.7).r*.42);k=mix(k,vec3(.205,.200,.168)*(.4+.65*e2.x),.55*li*smoothstep(-.1,.6,K.y+(a.y-.5)*.8));
+    float up1=texture2D(sootMap,vec2(u.x*.085+u.y*.02,u.y*.018)).g,up2=texture2D(sootMap,vec2(u.x*.27-u.y*.05,u.y*.055)+.3).r,hz=texture2D(sootMap,vec2(u.x*.02,u.y*.16)+.7).g;k*=mix(1.,mix(.44,1.18,smoothstep(.28,.50,up1))*mix(.56,1.12,smoothstep(.27,.46,up2))*mix(.62,1.12,smoothstep(.30,.46,hz)),1.-flat_*.8)*vec3(1.10,1.,.84);k*=(1.-.78*ca)*(1.-.55*cb);k*=1.-.42*smoothstep(.45,.65,texture2D(sootMap,vec2(u.x*.23,u.y*.03)).r)*(1.-flat_);
+    float tf=smoothstep(.60,.74,K.y*.70+.36*texture2D(sootMap,u*.47+.2).g+ca*.10+(b.y-.5)*.14+(1.-nb)*(.10+.7*(s0-.4)+.35*(.42-hz)));vec3 gt=cg(2.,P,A,B,.385);k=mix(k,mix(vec3(.046,.057,.021),vec3(.118,.106,.052),smoothstep(.24,.44,s0*.6+s1*.45))*(.32+gt.x*.75),tf*.95);
+    vec3 o=((T*(a.x-.5)+Y*(a.y-.42))*.95*(.2+.8*nb)+(T*v0.y+Y*v0.z)*1.5+(T*v1.y+Y*v1.z)*1.5+(T*(b.x-.5)+Y*(b.y-.5))*.65*nb+(T*e.y+Y*e.z)*.9+(T*h.y+Y*h.z)*.8+(T*e2.y+Y*e2.z)*.7*nr)*(1.-.75*tf);
+    float sf=1./(1.+2.2*max(0.,dot(normalize(N+o*.5),vec3(-.4475,.515,.731))));c=mix(c,k*1.75*sf,cR);n=mix(n,o,cR);cgR=mix(cgR,.93,cR);}
   diffuseColor.rgb=c;cgN=n;}`;
 async function ground(scene){const N=SMALL?512:1024,L=5,im=await bitmap(DIR+'castle_ground.webp',0),c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d',{willReadFrequently:true}),a=new Uint8Array(N*N*4*L);for(let i=0;i<L;i++){x.setTransform(1,0,0,-1,0,N);x.drawImage(im,0,i*N,N,N,0,0,N,N);a.set(x.getImageData(0,0,N,N).data,N*N*4*i)}
   const A=new THREE.DataArrayTexture(a,N,N,L);A.format=THREE.RGBAFormat;A.wrapS=A.wrapT=THREE.RepeatWrapping;A.minFilter=THREE.LinearMipmapLinearFilter;A.magFilter=THREE.LinearFilter;A.generateMipmaps=true;A.anisotropy=6;A.needsUpdate=true;A.onUpdate=()=>{A.image.data=null;A.onUpdate=null};
@@ -140,7 +147,7 @@ export const GUNS={argyle:[[-139.2,-10.8],[-144,-10.5],[-148.9,-10.2],[-153.8,-9
 const AGED=(r,g,b)=>{if(r<g*1.08)return[r,g,b];if(r>g*1.6)return D.near?[r*.84,g*1.21,b*1.58]:[r,g,b];const y0=.3*r+.6*g+.1*b,y=y0*(D.near?y0<.2?.60:.80:1);if(!D.near)return[y*1.125,y*.98,y*.765];const k=Math.min(1,Math.max(0,(y-.115)/.09));return[y*(1.09+.08*k),y,y*(.84-.135*k)]};
 const SUNNY=(n,c,m)=>{const w=m==='wall'||m==='round';if(!w&&m!=='smooth'&&m!=='trim')return c;const k=n[1]>.7?0:Math.max(0,n[2]*.853-n[0]*.522),f=1/(1+2.4*k),L=w?Math.floor(c[0]/4+.01):0,S=w?Math.floor(c[1]/4+.01):0,[r,g,b]=AGED(c[0]-4*L,c[1]-4*S,c[2]);return[r*f+4*(L===29?60:m==='wall'&&L===7?55:L===14?62:L),g*f+4*(r>g*1.3?Math.min(S,1):S),b*f]};
 const CS=(r,g,b,s=2,l=7)=>wc0(l,[r,g,b],s),wall=(id,o={})=>{const w=D.W?.[id];if(w)rampart(w.p,{i:w.i,o:w.o,c:CS(.150,.120,.082,4),cope:[.21,.165,.12],cc:[.22,.165,.112],...o})},way=(x,z,hw,h,y,arch)=>Object.assign([x,z],{hw,h,y,arch});
-function walls(){const moon=CS(.200,.186,.158,2),fore=CS(.200,.150,.098,4),lowr=CS(.150,.120,.082,4),gate=CS(.335,.245,.150,2),es=CS(.168,.130,.088,3);
+function walls(){const moon=CS(.150,.138,.114,3),fore=CS(.200,.150,.098,4),lowr=CS(.150,.120,.082,4),gate=CS(.335,.245,.150,2),es=CS(.168,.130,.088,3);
   wall(4,{top:135.5,c:moon,batter:.035,ports:GUNS.moon,gap:1.6,pw:.6,courses:[[2.05,.22,.12]],from:1.4,low:CS(.200,.150,.105,3),at:124});
   wall(37,{top:134.7,c:fore,sill:132.75,ports:GUNS.fore,batter:.02,courses:[[1.5,.2,.13]]});
   wall(31,{to:34.4,top:122.5,c:lowr,batter:.03,courses:[[1.1,.18,.12]]});wall(31,{from:34.4,to:86,top:121,c:lowr,batter:.03,ports:GUNS.argyle.map(p=>[p[0],p[1]]),gap:.72,pw:.75,courses:[[1.0,.18,.12]]});

@@ -9,6 +9,7 @@ import {CLUB,HOLD,ready,body,drape,fist} from './people.js';
 import {PL,X,fans,folk,R,cl} from './state.js';
 import {T as TILE,off} from './tile.js';
 import {SV,save} from './save.js';
+import {FEEL} from './feel.js';
 import {footY,cell,near} from './world.js';
 import {BK} from './bike.js';
 import {bubble,toast,nag,banner,hurtFrom} from './hud.js';
@@ -36,29 +37,30 @@ const POLE={r:{w:[17,34,21],e:[.6,-.7,-.4],d:[-.16,.08,.98],p:[-1,0,-.1]}},UP=((
    The numbers, for the fighting: hp health, sp how fast he comes at you (m/s), reach (m; he stops .45 short of it to swing), dmg what a blow of his takes off
    you, cour courage (0 runs at the first slap, 1 never runs), wind and rec: how long his wind-up and his breather after a swing are, against the Scarfer's
    (.45 s and 1 to 2 s); and what he alone does: slip (sways out of a punch thrown from farther off than this), heavy (cannot be blocked) and firm (cannot be
-   shoved or stopped), pie (what his throw costs you), jab (the hand with the pole), orb (how fast he circles), kick (boots, not fists), guard (how often his
+   shoved or stopped), wild (how often his swing is a great daft one that no guard stops and that leaves him wide open), str (so many more after the first), last (and the last of them a wild one),
+   feint (how often he only pretends), lungs (how long he can run, against the Scarfer), pie (what his throw costs you), jab (the hand with the pole), orb (how fast he circles), kick (boots, not fists), guard (how often his
    hands are up in time). role says it in words; lines are his own. */
 export const KINDS={
   scarfer:{name:'The Scarfer',bodies:['Male_Adult_06','Male_Adult_16','Male_Adult_09','Male_Adult_11'],tall:[.97,1.04],wide:[.98,1.03],top:(S,n,v)=>v.q<.28&&!RED.test(n)?{am:0}:kit(S),way:[2,2,1],walk:'walk',rest:'idle',
-    hp:[55,80],sp:4.35,reach:1.7,dmg:[8,13],cour:[.45,.75],role:'the plain one, and the measure for the rest: loud, comes straight at you',
+    hp:[55,80],sp:4.35,reach:1.7,dmg:[8,13],cour:[.45,.75],wild:.28,role:'the plain one, and the measure for the rest: loud, comes straight at you',
     lines:['Wrong end of town, pal.','Gorgie? Never heard of it.','That your paint, aye? Shame.','We\u2019ll have that wall back by full time.','Maroon\u2019s just brown that gave up.']},
   casual:{name:'The Casual',bodies:['Male_Adult_12','Male_Adult_17','Male_Adult_07','Male_Adult_20'],tall:[.98,1.04],wide:[.97,1.0],top:()=>({a:INK,b:WH,pat:8}),long:1,legs:DARK,way:[0],hat:[['cap','d','d'],['cap','k','k'],['cap','g','w']],soft:1,more:['collar'],walk:'walkpk',rest:'pocket',lean:.04,
-    hp:[60,75],sp:4.9,reach:1.7,dmg:[5,8],cour:[.55,.75],wind:.7,rec:.5,slip:1.5,role:'quick jabs, one after the other; swing at him from too far off and he is not there',
+    hp:[60,75],sp:4.9,reach:1.7,dmg:[5,8],cour:[.55,.75],wind:.8,rec:.6,slip:1.5,str:1,feint:.35,lungs:1.4,role:'quick jabs, one after the other; swing at him from too far off and he is not there',
     lines:['I\u2019ve took ma hands oot ma pockets for this.','Nice jaiket. Did yer mum pick it?','Mind the jacket, mind the jacket!','Ye swing like a linesman flags.','Too slow! Again? Too slow!']},
   lump:{name:'The Big Lump',bodies:['Male_Adult_11','Male_Adult_08','Male_Adult_06'],tall:[1.06,1.10],wide:[1.15,1.21],top:kit,way:[3,0],walk:'walk',rest:'cross',lean:-.09,
-    hp:[110,130],sp:3.6,reach:1.85,dmg:[18,23],cour:[.75,.9],wind:2.2,rec:1.8,heavy:1,firm:1,role:'one slow swing you can see coming, that hits like a bus; soaks up three punches more; cannot be shoved',
+    hp:[110,130],sp:3.6,reach:1.85,dmg:[18,23],cour:[.75,.9],wind:1.45,rec:1.6,heavy:1,firm:1,lungs:.5,role:'one slow swing you can see coming, that hits like a bus; soaks up three punches more; cannot be shoved',
     lines:['I had a pie the size of you at half-time, and I\u2019m still hungry.','Hurry up, eh? The chippy shuts at ten.','You\u2019ll need a bigger tin, son.','You shoving me? Are you shoving me?','Dinnae move. Naw, stay there. Right there.']},
   bucket:{name:'The Bucket Hat',bodies:['Male_Adult_01','Male_Adult_16','Male_Adult_09'],tall:[.96,1.03],wide:[.98,1.04],top:S=>S.pat?kit(S):{a:S.g,b:WH,pat:5},way:[0],hat:[['bucket','w','g'],['bucket','g','w']],more:['cup'],hold:HOLD.cup,grip:.5,walk:'stagger',rest:'stand',
-    hp:[50,65],sp:4.3,reach:1.7,dmg:[7,11],cour:[.5,.7],pie:6,role:'throws his pie or his cup from across the road before he comes',
+    hp:[50,65],sp:4.3,reach:1.7,dmg:[7,11],cour:[.5,.7],pie:6,wild:.4,lungs:.85,role:'throws his pie or his cup from across the road before he comes',
     lines:['Here, hold this for me!','Do you like the hat? Naebody ever says if they like the hat.','That pie cost me three pound and you\u2019re wearing it.','Heads!','Oh, that was barry! Did you see that?']},
   flag:{name:'The Flag Man',bodies:['Male_Adult_06','Male_Adult_11','Male_Adult_16'],tall:[1.0,1.06],wide:[1.0,1.05],top:kit,way:[1],more:['flag'],hold:POLE,grip:.9,walk:'walk',rest:'stand',
-    hp:[60,80],sp:4.0,reach:2.3,dmg:[9,13],cour:[.6,.75],wind:1.3,rec:1.9,jab:1,role:'the pole gives him the longest reach on the street; slow to get it back; knock him down and the flag lies where it fell',
+    hp:[60,80],sp:4.0,reach:2.3,dmg:[9,13],cour:[.6,.75],wind:1.2,rec:1.7,jab:1,lungs:.75,role:'the pole gives him the longest reach on the street; slow to get it back; knock him down and the flag lies where it fell',
     lines:['Mind the flag, it\u2019s ma dad\u2019s! Mind the flag!','You\u2019ll have to go round! I cannae see a thing!','Is that tangled? Has that got tangled?','I carried this fae Leith! On a bus!','Get back or I\u2019ll wave it at you!']},
   chant:{name:'The Chant Leader',bodies:['Male_Adult_09','Male_Adult_06','Male_Adult_01'],tall:[.97,1.03],wide:[.98,1.02],top:kit,way:[3],hat:[['bobble','g','w']],hold2:UP,walk:'walk',rest:'cheer',mad:'cheer',
     hp:[10,12],sp:4.2,reach:1.6,dmg:[4,6],cour:[.1,.2],role:'no fight in him: while he stands and sings the others are at you sooner; one punch, and they waver',
     lines:['Right, lads, after me. One, two, wait, I\u2019ve forgot it.','Louder! He can still hear himself think.','I just do the singing. Talk to them, eh?','Same again, but like ye mean it!','What\u2019s the second verse? Does anybody ken the second verse?']},
   runner:{name:'The Runner',bodies:['Male_Adult_20','Male_Adult_02','Male_Adult_16'],tall:[.96,1.02],wide:[.90,.94],top:S=>({a:S.g,b:S.g,pat:0}),long:1,legs:[BLK],shoes:1,way:[0],more:['hood'],walk:'walk',rest:'lookabout',lean:.10,
-    hp:[38,48],sp:5.3,reach:1.6,dmg:[5,8],cour:[.15,.3],wind:.85,role:'snatches your can and legs it: fifteen seconds to catch him, or it is lying down the road',
+    hp:[38,48],sp:5.3,reach:1.6,dmg:[5,8],cour:[.15,.3],wind:.85,lungs:2,role:'snatches your can and legs it: fifteen seconds to catch him, or it is lying down the road',
     lines:['Cheers for the tin, big man.','You\u2019ll no catch me! Naw, you will no!','Finders keepers.','Nash, boys, nash!','Chored it! I chored it!']},
   painter:{name:'The Painter',bodies:['Delivery_Male_01','Male_Adult_11','Male_Adult_16'],tall:[.97,1.03],wide:[.98,1.03],top:S=>({a:[.50,.50,.47],b:S.g,pat:7}),long:1,legs:[[.44,.44,.41]],way:[0],hat:[['beanie','k','k'],['beanie','d','d']],soft:1,more:['can'],grip:.8,walk:'walk',rest:'wait',
     hp:[48,60],sp:4.4,reach:1.7,dmg:[6,10],cour:[.35,.5],role:'goes for your hearts with a green tin, not for you; runs when he sees you; catch him and the wall is yours again',
@@ -67,10 +69,10 @@ export const KINDS={
     hp:[35,45],sp:2.6,reach:1.5,dmg:[2,4],cour:[0,.1],role:'only argues: stands in your road, wags a finger and never swings; hit him and it is you that looks bad',
     lines:['I saw the real thing, son, and it wasnae you.','We had a brush, son, and one tin between the four of us.','Does your mother ken you\u2019re oot here wi\u2019 that?','I was at the seven\u2013nil, son. I was there. Ask anybody.','What is that, is it a heart? Is it meant to be a heart?']},
   wee:{name:'The Wee Team',bodies:['Male_Adult_16','Male_Adult_01','Male_Adult_02'],tall:[.85,.89],wide:[.86,.9],top:(S,n,v)=>({a:v.i%2?BLK:S.g,b:WH,pat:6}),long:1,legs:[BLK,[.016,.02,.034]],shoes:1,way:[0,0,1],hat:[['cap','k','w'],null,['cap','g','g']],walk:'cool',rest:'text',
-    hp:[30,38],sp:4.8,reach:1.5,dmg:[3,5],cour:[.4,.55],wind:.7,rec:.55,orb:.9,kick:1,role:'two of them, round and round you, boots at your shins; gone when one drops',
+    hp:[30,38],sp:4.8,reach:1.5,dmg:[3,5],cour:[.4,.55],wind:.85,rec:.6,orb:.9,kick:1,str:1,lungs:1.4,role:'two of them, round and round you, boots at your shins; gone when one drops',
     lines:['Ma big brother\u2019ll batter you, and he does karate!','Here, mister. Mister. Yer heart\u2019s squint.','Who are you calling wee?','Mind yer shins.','There\u2019s two of us, ken! Count them!']},
   top:{name:'The Top Boy',bodies:['Male_Adult_07','Male_Adult_12','Male_Adult_08'],tall:[1.04,1.08],wide:[1.03,1.07],top:()=>({a:BLK,b:BLK,pat:0}),long:1,legs:[BLK],way:[2],more:['mask'],walk:'cool',rest:'cross',lean:-.06,
-    hp:[95,110],sp:4.7,reach:1.8,dmg:[10,14],cour:[1,1],wind:.8,rec:.75,guard:.5,role:'the leader and the best of them: his hands are up before yours, and he hits back; when he falls the rest scatter',
+    hp:[95,110],sp:4.7,reach:1.8,dmg:[10,14],cour:[1,1],wind:.85,rec:.8,guard:.4,str:2,last:1,feint:.3,lungs:1.5,role:'the leader and the best of them: his hands are up before yours, and he hits back; when he falls the rest scatter',
     lines:['Right. You\u2019ve had your fun.','Stand back, boys. I\u2019ll do this one.','You ken who I am, aye?','Is that it? Honestly, is that it?','That one was for free, pal.']},
   // the two big ones keep their bodies, their places and their fights; they dress like nobody else: a camel coat and a trilby; a bottle-green pinstripe suit
   eck:{name:'Leith Walk Eck',boss:1,bodies:[],top:()=>({a:CAMEL,b:CAMEL,pat:0}),long:1,way:[1],hat:[['trilby','g','w']],walk:'cool',rest:'idle',lean:-.05,hp:[240,240],sp:4.35,reach:1.7,dmg:[14,19],cour:[1,1],role:'Easter Road',lines:[]},
@@ -189,9 +191,12 @@ function pose(p,dt){const k=p.kd,c=p.cur,calm=p.guard<.06&&p.p.t>.55&&!p.fall&&!
   for(const n in HOLD){const w=p.w[n];if(w>.02)p.hold(HOLD[n],w*a)}
   const h=k.hold||k.hold2;if(h&&a*b>.02)p.hold(h,a*b);if(k.grip)fist(p.B,'R',k.grip*a*(h?b:1))}
 const WIND={r:{w:[33,60,-17],e:[.75,-.25,-.6],d:[.1,.45,.88],p:[-1,0,0]}},WAG={r:{w:[15,47,31],e:[.5,-.8,-.2],d:[0,.8,.6],p:[-1,0,.1]}};
+const KNEES={r:{w:[17,-22,30],e:[.8,.1,-.3],d:[-.1,-.9,.3],p:[0,-.2,-1]},l:{w:[17,-22,30],e:[.8,.1,-.3],d:[-.1,-.9,.3],p:[0,-.2,-1]}};
 // leaning back with the fist behind his ear (wind), a boot at your shins (kk), a finger in your face (wag): set by fight(), gone by themselves
-function more(p,dt){const w=p.wind||0;if(w>.02&&!p.fall){p.rot('Spine1',-.2*w,.1*w);p.rot('Spine2',-.14*w,0);p.hold(WIND,w);fist(p.B,'R',w)}p.wind=Math.max(0,w-dt*2.5);
+function more(p,dt){const w=p.wind||0;if(w>.02&&!p.fall){p.rot('Spine1',-.2*w,.1*w);p.rot('Spine2',-.14*w,0);/* the one with the pole leans back with it, the wee ones swing a leg */if(!p.kd.kick&&!p.kd.jab){p.hold(WIND,w);fist(p.B,'R',w)}else if(p.kd.kick){p.rot('R_Thigh',.5*w,0);p.rot('R_Calf',-.7*w,0)}}p.wind=Math.max(0,w-dt*2.5);
   if(p.kk>0){p.kk-=dt;const k=Math.sin(Math.PI*cl(1-p.kk/.36,0,1));if(!p.fall){p.rot('R_Thigh',-.95*k,0);p.rot('R_Calf',.2*k,0);p.rot('Spine1',-.1*k,0)}}
+  // bent over with his hands on his knees
+  {const b=p.pn9=(p.pn9||0)+((p.pant||0)-(p.pn9||0))*Math.min(1,dt*6);p.pant=0;if(b>.02&&!p.fall){const h=Math.sin(X.t*7.5)*.05;p.rot('Spine',(.42+h)*b,0);p.rot('Spine1',.24*b,0);p.rot('Neck',-.34*b,0);p.hold(KNEES,b)}}
   const g=p.wg=(p.wg||0)+((p.wag||0)-(p.wg||0))*Math.min(1,dt*5);p.wag=0;if(g>.05&&!p.fall&&p.stag<.2){WAG.r.w[0]=15+6*Math.sin(X.t*11);WAG.r.w[1]=47+2*Math.sin(X.t*5.5);p.hold(WAG,g);fist(p.B,'R',.55*g)}}
 function stance(p,k){p.style=k.walk;if(p.rv)return;p.rv=1;const up=p.update,an=p.anim,go=p.go,pu=p.punch;
   // the Flag Man jabs with the pole; the Wee Team use their feet
@@ -206,6 +211,12 @@ function stance(p,k){p.style=k.walk;if(p.rv)return;p.rv=1;const up=p.update,an=p
 const LINE={shame:['That\u2019s somebody\u2019s grandad!','He\u2019s about eighty, ya radge!','Pick on somebody your own age!','That\u2019s a shan thing to do, eh. He was only talking.'],
   waver:['Who\u2019s got the words? Has anybody got the words?','It\u2019s gone awfy quiet.','I only ken the chorus.'],top:['That\u2019s the Top Boy down. I\u2019m away.','Naebody telt me this could happen.','Every man for himsel!'],
   quit:['Ach, I\u2019ve got a bus to catch.','Right. Well. I\u2019ve said it now.'],fetch:'Ye want it? Fetch.'};
+const PUFF=['Wait. Wait a minute.','I\u2019ve got a stitch.','Is he still running?','I had a pie at the back of two.','Naw. Naw. On you go.'],BEAT=['Aye, keep running!','No worth it. I\u2019m sweating.','Did you see him go?','Tell him he won.'],DOM=['Watch it! I\u2019m on your side!','Get aff me!','That was my foot!'];
+export const puffed=f=>{f.p.stag=0;if(f.kd)tell(f,pk(PUFF))},beaten=f=>{if(f.kd)tell(f,pk(BEAT))};
+// one shoved into another: the pair of them
+export function domino(a,b){a.flung=0;if(b.kd&&b.kd.firm){a.p.stag=1;a.open=Math.max(a.open,FEEL.fight.openWall);S.tap();return}for(const f of[a,b]){f.p.stag=1;f.wu=0;f.str=0;f.tok=0;f.mv=null;f.cv=0;f.cd=1.5;f.open=Math.max(f.open,FEEL.fight.openShove);f.hp=Math.max(Math.min(f.hp,4),f.hp-5)}b.kx+=a.kx*.8;b.kz+=a.kz*.8;b.flung=.3;a.kx*=.3;a.kz*=.3;if(b.state==='wander'||b.state==='watch')b.alert();S.hit(pan(b),.8);S.grunt(pan(b),.5);if(R()<.6)tell(b,pk(DOM));nag('Two for one.',0,12)}
+// and into a wall, a car or a bin: he is all yours
+export function walled(f){f.flung=0;f.p.stag=1;f.open=Math.max(f.open,FEEL.fight.openWall);f.cd=Math.max(f.cd,1.7);f.wu=0;f.cv=0;f.hp=Math.max(Math.min(f.hp,4),f.hp-7);f.kx*=-.25;f.kz*=-.25;X.shake=Math.max(X.shake,SV.set.shake?.2:.04);S.fall(pan(f),.8);S.clatter()}
 const pk=a=>a[Math.floor(R()*a.length)],NAMED={},BARE={};
 function tell(f,t,hold){bubble(f,t,hold);if(f.p)f.p.tk=1+t.length*.045;/* he who only argues does not bawl */if(!(f.kd&&f.kd.id==='auld'))S.shout(pan(f),.16*cl(1.3-f.d/30,.1,1),f.p?f.p.g.scale.x*100:1,f.d)}
 export function say(f){const k=f.kd;if(!k||k.boss||!k.lines.length||R()<.4)return false;tell(f,pk(k.lines));return true}
@@ -287,6 +298,11 @@ function flagGeo(team){if(FG[team])return FG[team];const Sd=SIDE[team],A=[],C=[]
 function lob(f){const pie=R()<.5,g=pie?pieGeo():(cupG||(cupG=tint(new THREE.CylinderGeometry(.05,.037,.135,8),WH,SIDE[f.team].g))),m=new THREE.Mesh(g,propMat()),q=m.position,h=f.p.B.R_Hand;
   if(h)h.getWorldPosition(q);else q.set(f.x,footY(f.x,f.z)+1.5,f.z);const T=cl(f.d/9.5,.5,1.1),tx=PL.x+PL.vx*T*.6,tz=PL.z+PL.vz*T*.6,ty=footY(PL.x,PL.z)+1.3;m.castShadow=true;X.scene.add(m);
   SHOT.push({m,vx:(tx-q.x)/T,vy:(ty-q.y)/T+4.9*T,vz:(tz-q.z)/T,f,pie,t:0,rest:0,done:0});S.whoosh()}
+// and his hat, which goes its own way when he is hit hard enough. Once: he does not stop to look for it
+export function lid(f,ux,uz){const k=f.kd,p=f.p;if(!k||!k.hat||f.lid||k.boss||!p||!p.mesh||HATTED[p.name]||SHOT.length>6)return;f.lid=1;const v=f.vv||{i:0,t:.5},h=k.hat[(v.i+Math.floor(v.t*3))%k.hat.length];if(!h)return;const S9=SIDE[f.team],c=col(h[1],S9),brim=/bucket|trilby|cap|bunnet/.test(h[0])?.155:0;
+  const P=brim?[[brim,0],[.105,.012],[.10,.06],[.075,.085],[0,.092]]:[[.10,0],[.106,.03],[.095,.075],[.05,.105],[0,.112]],g=new THREE.LatheGeometry(P.map(q=>new THREE.Vector2(...q)),14);g.deleteAttribute('uv');const n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set(c,i*3);g.setAttribute('color',new THREE.BufferAttribute(a,3));
+  const m=new THREE.Mesh(g,propMat()),q=m.position,B=p.B&&p.B.Head;if(B){B.getWorldPosition(q);q.y+=.12}else q.set(f.x,footY(f.x,f.z)+1.75,f.z);m.castShadow=true;X.scene.add(m);SHOT.push({m,hat:1,own:g,vx:ux*2.6+(R()-.5)*1.6,vy:3.1+R()*1.2,vz:uz*2.6+(R()-.5)*1.6,t:0,rest:0,done:1,pie:1});
+  wear(p,{...k,id:k.id+'h',hat:null},f.team,v)}
 /* ---------- a pie from a pal ---------- */
 // from his hand to yours, wherever you have got to, and a third of your health is back. o: whoever throws it, or [x, y, z] when it comes from somebody you cannot see.
 // Nobody wastes one on you while you have more than `when`, and there is never a second one in the air
@@ -308,12 +324,12 @@ function given(s,dt,i){const f=s.f,away=()=>{if(s.m)s.m.removeFromParent();SHOT.
 export function splat(pie,side,hold=.2){if(SV.set.calm)return;if(!SP){SP=document.createElement('div');SP.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:6;opacity:0';document.body.append(SP)}
   const x=side>0?100:0,c=pie?['rgba(206,160,96,.94)','rgba(112,66,28,.92)']:['rgba(98,54,24,.92)','rgba(54,27,11,.9)'],b=(ox,y,w,h,i)=>`radial-gradient(${w}vmin ${h}vmin at ${x+(side>0?-ox:ox)}% ${y}%,${c[i]} 0,${c[i]} 56%,transparent 63%)`;
   SP.style.transition='none';SP.style.background=[b(5,31,8,11,0),b(8,66,11,8,0),b(13,57,3,4,0),b(1,52,25,33,1),b(3,79,7,8,1),b(10,43,5,5,1)].join(',');SP.style.opacity='1';void SP.offsetWidth;SP.style.transition=`opacity 1s ease-in ${hold}s`;SP.style.opacity='0'}
-function fly(dt){for(let i=SHOT.length-1;i>=0;i--){const s=SHOT[i];if(s.gift){given(s,dt,i);continue}const m=s.m,q=m.position;if(s.rest>0){if((s.rest-=dt)<=0){m.removeFromParent();SHOT.splice(i,1)}continue}
+function fly(dt){for(let i=SHOT.length-1;i>=0;i--){const s=SHOT[i];if(s.gift){given(s,dt,i);continue}const m=s.m,q=m.position;if(s.rest>0){if((s.rest-=dt)<=0){m.removeFromParent();if(s.own)s.own.dispose();SHOT.splice(i,1)}continue}
     s.t+=dt;s.vy-=9.8*dt;q.x+=s.vx*dt;q.y+=s.vy*dt;q.z+=s.vz*dt;m.rotation.x+=dt*9;m.rotation.z+=dt*6;const g=footY(q.x,q.z),ex=q.x-PL.x,ez=q.z-PL.z,py=q.y-footY(PL.x,PL.z);
     if(!s.done&&ex*ex+ez*ez<.27&&py>.15&&py<2.05&&PL.down<=0&&X.on){s.done=1;
       if(PL.safe>0);else if(PL.block&&PL.st>4){PL.st-=6;S.block();s.vx*=-.2;s.vz*=-.2;s.vy=1.2}
       else{PL.hp=Math.max(1,PL.hp-(s.f.kd.pie||6));PL.hurt=Math.max(PL.hurt,.75);X.shake=Math.max(X.shake,SV.set.shake?.3:.06);S.splat();S.hit(0,.5);hurtFrom(s.f.x,s.f.z);const a=pan(s.f);splat(s.pie,a>.05?1:a<-.05?-1:R()<.5?1:-1);toast(s.pie?'That was a pie. Steak, mibbe.':'Tea. Two sugars, by the taste.');m.removeFromParent();SHOT.splice(i,1);continue}}
-    if(q.y<=g+.03){q.y=g+.03;m.rotation.set(0,m.rotation.y,s.pie?0:HP);if(!s.pie)q.y+=.02;s.rest=9;if(ex*ex+ez*ez<200)S.splat()}else if(s.t>4||cell(q.x,q.z)===2){m.removeFromParent();SHOT.splice(i,1)}}
+    if(q.y<=g+.03){q.y=g+.03;m.rotation.set(0,m.rotation.y,s.pie?0:HP);if(!s.pie)q.y+=.02;s.rest=9;if(!s.hat&&ex*ex+ez*ez<200)S.splat()}else if(s.t>4||cell(q.x,q.z)===2){m.removeFromParent();if(s.own)s.own.dispose();SHOT.splice(i,1)}}
   for(let i=PROPS.length-1;i>=0;i--){const q=PROPS[i];if((q.t-=dt)<=0||Math.hypot(q.m.position.x-PL.x,q.m.position.z-PL.z)>160&&q.t<1e6){q.m.removeFromParent();PROPS.splice(i,1)}}}
 // for the test pages
 export const flying=()=>SHOT.filter(s=>!s.rest),lying=()=>PROPS.length,nocan=()=>NOCAN,chased=()=>PT,named=()=>HIM,_t={due(){BACK=-1},calm(){EASE=FLOOR=-1e9},clear(){canBack(0);PT=HIM=null;unring();for(const s of SHOT)s.m&&s.m.removeFromParent();SHOT.length=0;for(const q of PROPS)q.m.removeFromParent();PROPS.length=0;for(const k in NAMED)delete NAMED[k]}};
