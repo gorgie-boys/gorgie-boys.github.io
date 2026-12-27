@@ -3,7 +3,7 @@
 // The people are the game's own scanned bodies, photographed once: sitting and standing, a scarf on half of them (pix/crowd.webp).
 import * as THREE from '../vendor/three.module.js';
 import {W,rng} from './world.js';
-import {dress} from './render.js';
+import {dress,U} from './render.js';
 import {pic} from './pix.js';
 let TX=null;
 export const crowdMap=()=>TX||(TX=pic('crowd',{srgb:1,an:4,wrap:0}));
@@ -39,19 +39,19 @@ export function seatCol(K,kind,c,n,x,y){if(kind<1)return K[0];if(kind<3)return K
 /* rows: {a,b: ends [x,z] on the ground plan, left to right for somebody looking at them; y; n seats; f: [x,z] the way they face; id; team, fill, stand: shares 0..1;
    kind; ao; solid: has real seats close by; g: which piece it is drawn with; h: [x at a, x at b, y] in heart units} */
 export function terrace(scene,rows,K,club,near=32){
-  const uni={crowdT:{value:crowdMap()},kc:{value:K.map(v=>new THREE.Vector3(...v))},club:{value:new THREE.Vector3(...club)}},mat=dress(new THREE.MeshStandardMaterial({roughness:.88,side:2}),{key:'rows3',uniforms:uni,
-   vpars:'attribute vec4 sa,sb;attribute vec3 sc;attribute float so;varying vec4 vS,vT;varying vec3 vH;varying float vO;',vbegin:'vS=sa;vT=sb;vH=sc;vO=so;',fpars:'varying vec4 vS,vT;varying vec3 vH;varying float vO;uniform vec3 kc[8];'+FOLK+PAT,
-   color:`{vec2 toC=cameraPosition.xz-vWp.xz;float dc=length(vWp-cameraPosition),row=floor(vS.z+.5),n=floor(vS.w+.5),kind=floor(vT.z+.5),fill=fract(vT.y),solid=step(1.,vT.y),stand=vT.w,bk=step(dot(vWn.xz,toC),0.),here=solid*step(dc,NEAR);vec2 s=vS.xy;float c0=floor(s.x),fx=s.x-c0,wx=fwidth(s.x);vec2 gx=vec2(dFdx(s.x)*.0625,dFdx(s.y)*.125),gy=vec2(dFdy(s.x)*.0625,dFdy(s.y)*.125);float lod=max(0.,.5*log2(max(dot(gx,gx),dot(gy,gy))*1048576.));vec4 pc=vec4(0.);
-     if(here<.5)for(int i=0;i<2;i++){float c=i==0?c0:c0+(fx<.5?-1.:1.);if(c<0.||c>=n||(i==1&&dc>80.))continue;vec4 h=dice(c,row);if(h.x>fill)continue;if(kind>6.5){vec2 hq=vec2(mix(vH.x,vH.y,(c+.5)/n)/1.08,(vH.z+.16)/1.16);float f=dot(hq,hq)-1.;if(f*f*f-hq.x*hq.x*hq.y*hq.y*hq.y<0.&&h.x>fill*.07)continue;}
+  const uni={crowdT:{value:crowdMap()},gate:U.turnout,kc:{value:K.map(v=>new THREE.Vector3(...v))},club:{value:new THREE.Vector3(...club)}},mat=dress(new THREE.MeshStandardMaterial({roughness:.88,side:2}),{key:'rows3',uniforms:uni,
+   vpars:'attribute vec4 sa,sb;attribute vec3 sc;attribute float so;varying vec4 vS,vT;varying vec3 vH;varying float vO;',vbegin:'vS=sa;vT=sb;vH=sc;vO=so;',fpars:'varying vec4 vS,vT;varying vec3 vH;varying float vO;uniform float gate;uniform vec3 kc[8];'+FOLK+PAT,
+   color:`{vec2 toC=cameraPosition.xz-vWp.xz;float dc=length(vWp-cameraPosition),row=floor(vS.z+.5),n=floor(vS.w+.5),kind=floor(vT.z+.5),fill=fract(vT.y)*gate,solid=step(1.,vT.y),stand=vT.w,bk=step(dot(vWn.xz,toC),0.),here=solid*step(dc,NEAR);vec2 s=vS.xy;float c0=floor(s.x),fx=s.x-c0,wx=fwidth(s.x);vec2 gx=vec2(dFdx(s.x)*.0625,dFdx(s.y)*.125),gy=vec2(dFdy(s.x)*.0625,dFdy(s.y)*.125);float lod=max(0.,.5*log2(max(dot(gx,gx),dot(gy,gy))*1048576.));vec4 pc=vec4(0.);
+     if(here<.5&&gate>0.)for(int i=0;i<2;i++){float c=i==0?c0:c0+(fx<.5?-1.:1.);if(c<0.||c>=n||(i==1&&dc>80.))continue;vec4 h=dice(c,row);if(h.x>fill)continue;if(kind>6.5){vec2 hq=vec2(mix(vH.x,vH.y,(c+.5)/n)/1.08,(vH.z+.16)/1.16);float f=dot(hq,hq)-1.;if(f*f*f-hq.x*hq.x*hq.y*hq.y*hq.y<0.&&h.x>fill*.07)continue;}
        float st=step(h.z,stand),m=step(.5,fract(h.y*7.31))*2.-1.;vec2 q=vec2((s.x-c-.5)*.5*m+.5,(s.y+.02-bobs(h,st))*.5);if(q.x<.01||q.x>.99||q.y<0.||q.y>.996)continue;
        vec4 t=folk(h,q,st,vT.x,bk,gx*vec2(m,1.),gy*vec2(m,1.),lod);if(t.a>pc.a&&pc.a<.5)pc=t;}
      if(pc.a>.45)diffuseColor.rgb=pc.rgb;
      else{float w=clamp(wx,0.,1.),sx=smoothstep(.45+w*.5,.43-w*.2,abs(fx-.5)),in_=step(0.,c0)*step(c0,n-1.);if(sx*in_<.5||s.y<.36||s.y>.80||here>.5)discard;float h=fract(sin(c0*45.1+row*17.7)*4375.5);diffuseColor.rgb=seatCol(kind,c0,n,vec2(mix(vH.x,vH.y,(c0+.5)/n),vH.z))*(.80+.30*h)*mix(.55,1.10,smoothstep(.36,.78,s.y));}
      diffuseColor.rgb*=vO;}`.replace('NEAR',(near-1).toFixed(1))});
   // close by everyone stands on his own card and turns a little to where you are; go behind them and you see the backs of their heads
-  const one=dress(new THREE.MeshStandardMaterial({roughness:.88,side:2}),{key:'folk1',uniforms:uni,vpars:'uniform float time;attribute vec4 ia,ib;varying vec4 vI;varying vec4 vD;varying vec2 vQ;'+FOLK.slice(FOLK.indexOf(' vec4 dice')),
+  const one=dress(new THREE.MeshStandardMaterial({roughness:.88,side:2}),{key:'folk1',uniforms:uni,vpars:'uniform float time;uniform float gate;attribute vec4 ia,ib;varying vec4 vI;varying vec4 vD;varying vec2 vQ;'+FOLK.slice(FOLK.indexOf(' vec4 dice')),
    vbegin:`{vec3 io=instanceMatrix[3].xyz;vec2 to=cameraPosition.xz-io.xz;float dl=length(to);to/=max(dl,.01);vec2 f=ib.zw;float bk=step(dot(f,to),0.);vec2 d=bk>.5?-f:f;float an=clamp(atan(d.x*to.y-d.y*to.x,dot(d,to)),-1.05,1.05),ca=cos(an),sa=sin(an);vec2 nn=vec2(d.x*ca-d.y*sa,d.x*sa+d.y*ca);
-     vD=dice(ia.x,ia.y);float st=step(vD.z,ia.w);vQ=vec2(position.x+.5,position.y*.5);if((step(.5,fract(vD.y*7.31))>.5)!=(bk>.5))vQ.x=1.-vQ.x;vI=vec4(st,ib.x,bk,ib.y);transformed=vec3(nn.y*position.x,position.y-.02+bobs(vD,st),-nn.x*position.x);if(vD.x>ia.z||dl<.75)transformed=vec3(0.);}`,
+     vD=dice(ia.x,ia.y);float st=step(vD.z,ia.w);vQ=vec2(position.x+.5,position.y*.5);if((step(.5,fract(vD.y*7.31))>.5)!=(bk>.5))vQ.x=1.-vQ.x;vI=vec4(st,ib.x,bk,ib.y);transformed=vec3(nn.y*position.x,position.y-.02+bobs(vD,st),-nn.x*position.x);if(vD.x>ia.z*gate||gate<=0.||dl<.75)transformed=vec3(0.);}`,
    fpars:'varying vec4 vI,vD;varying vec2 vQ;'+FOLK,color:'{vec2 gx=dFdx(vQ)*vec2(.125,.25),gy=dFdy(vQ)*vec2(.125,.25);vec4 t=folk(vD,clamp(vQ,.01,.99),vI.x,vI.y,vI.z,gx,gy,0.);if(t.a<.45)discard;diffuseColor.rgb=t.rgb*vI.w;}'});
   const M=new Map();for(const s of rows)(M.get(s.g)||M.set(s.g,[]).get(s.g)).push(s);
   let tr=0;for(const A of M.values()){const N=A.length,p=new Float32Array(N*12),no=new Float32Array(N*12),a=new Float32Array(N*16),b=new Float32Array(N*16),hh=new Float32Array(N*12),oc=new Float32Array(N*4),ix=[];A.forEach((s,i)=>{const h=s.stand>0?2.0:1.62;p.set([s.a[0],s.y,s.a[1],s.b[0],s.y,s.b[1],s.b[0],s.y+h,s.b[1],s.a[0],s.y+h,s.a[1]],i*12);for(let k=0;k<4;k++){const j=i*4+k;no.set([s.f[0],.12,s.f[1]],j*3);a.set([k===1||k===2?s.n:0,k>1?h:0,s.id,s.n],j*4);b.set([s.team,Math.min(.999,s.fill)+(s.solid?1:0),s.kind,s.stand],j*4);if(s.h)hh.set(s.h,j*3);oc[j]=s.ao??1}ix.push(i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3)});
