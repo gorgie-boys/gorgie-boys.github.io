@@ -37,6 +37,9 @@ export function wall(){
   if(HAND)return set&&!wrong(set,0)?set+performance.now()-t0:null;
   if(left===null)left=SV.at&&SV.at.t||0;
   try{const ms=london(Date.now());return wrong(ms,left)?null:ms}catch{return null}}
+// what the player's own clock says, in the same kind of number: a day of his ends at his own midnight. For what is once a day or once a week for him (js/after.js); the gun, the bells and the
+// match go by Edinburgh. ?here=-5 for tests: so many hours from Edinburgh
+export function mine(){const ms=wall();return ms===null?null:HAND?ms+(+qs.get('here')||0)*36e5:Date.now()-new Date().getTimezoneOffset()*MIN}
 // 1 from the 29th to the bells, 2 from the bells to the end of 2 January, 0 the rest of the year
 export function season(ms){const d=new Date(ms),m=d.getUTCMonth(),n=d.getUTCDate();return m===11&&n>28?1:m===0&&n<3?2:0}
 // seconds from the bells: under nought before midnight on the 31st, over it after
