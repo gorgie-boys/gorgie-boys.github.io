@@ -5,7 +5,7 @@ import {civic} from './civic.js';
 import './mile.js';
 import './gateway.js';
 import {rails} from './tram.js';
-import {decked,low,under} from './bridge.js';
+import {decked,low,under,bare} from './bridge.js';
 import {lie,surface} from './water.js';
 import {raised} from './byhand.js';
 import {gorgie} from './gorgie.js';
@@ -33,7 +33,7 @@ import {wallMat,wallsReady,wear,zoneAt,wc,wc0,cast,CUT,OLD,HARL,BRICKC,dim} from
 import {isKirk,kirkMat,crown,scott} from './gothic.js';
 import {shape,above,roofs,kirkWall} from './roof.js';
 import {memorial} from './memorial.js';
-import {leadMat,ROCK,fetchCastle,inCastle,close as rock,level,heightTex,lay,yards,castle} from './castle.js';
+import {leadMat,ROCK,fetchCastle,inCastle,close as rock,level,heightTex,lay,yards,castle,rockAt} from './castle.js';
 import {hill,inPark,onHill,top as hillTop,park,hillMat} from './hill.js';
 import {isModern,modernFace} from './modern.js';
 import {pack,packOne,packRest} from './pack.js';
@@ -307,7 +307,7 @@ function building(b,bi,shops){if(EV!==W.map)evenUp();if(b.cut){for(const p of b.
     const N=[nx,0,nz],mx=(ax+bx)/2,mz=(az+bz)/2,seg={ax:bx,az:bz,dx,dz,L,nx,nz,y0:H(mx,mz)-.3,y1:top,fr,b:bi};
     if(skipEdge(b,nx,nz))continue;addSeg(seg);
     const uo=R()*9,trim=kind==='s'||ten?dress2:cast([.41*tv,.39*tv,.35*tv]);
-    const {P,q,ledge,glass,hole,sur,door,stain}=kit(bx,bz,dx,dz,nx,nz,mx,mz,uo,trim,R,fr?seg:null,b.y0+4.4);
+    const {P,q,ledge,glass,hole,sur,door,stain}=kit(bx,bz,dx,dz,nx,nz,mx,mz,uo,trim,R,seg,Math.max(b.y0,seg.y0)+4.8);
     if(kirk){let gm=b.y0;for(const t of[.1,.5,.9]){const p=P(L*t,0,.8);gm=Math.max(gm,H(p[0],p[2]))}const R2=LS?LS.prof[ri][i]:[[0,top],[L,top]],m=P(L/2,0,3);
       kirkWall(b,[bx,bz],[ax,az],y0,Math.min(gm,top-2.4),R2,FC,KT,{door:fr&&cell(m[0],m[2])===0&&L>5&&!shared,plain:shared||far&&L<4,dc:[[.05,.07,.16],[.16,.03,.03],[.05,.10,.07],[.13,.08,.045]][bi%4]});continue}
     if(LS)above(shared||ten&&!fr?'wall':front,P,L,top,LS.prof[ri][i],N,shared?PC:ten&&!fr?RC:FC);
@@ -364,7 +364,8 @@ function box(mat,cx,cz,ex,ez,l,w,y0,y1,col,sc){const m=mb(mat,cx,cz),h=l/2,k=w/2
 export function chimney(x,z,ex,ez,l,y0,y1,R,tone){box('wall',x,z,ex,ez,l,.85,y0,y1,tone.w,1);box('dress',x,z,ex,ez,l+.2,1.05,y1-.25,y1,tone.c,1);
   const n=Math.max(2,Math.round(l/.42)),s=.85+R()*.4;for(let i=0;i<n;i++){if(R()<.06)continue;const a=(i+.5)/n*l-l/2;W.pots.push([x+ex*a,y1,z+ez*a,s*(.92+R()*.16)])}
   if(R()<(tone.far?0:.55)){const a=(R()<.5?-1:1)*l*.42;aerial(x+ex*a-ez*.46,y1-.55,z+ez*a+ex*.46,-.7+R()*.5)}}
-W.pots=[];
+// a chimney pot belongs to the block of the house it stands on, also where the chimney reaches over the line
+W.pots=[];W.pots.push=function(q){if(MINE.all){q.own=1;q.rg=MINE.rg}this[this.length]=q};
 export const paintCell=(x,z,v)=>{const i=Math.floor(x-gb[0]),j=Math.floor(z-gb[2]);if(i>=0&&j>=0&&i<gw&&j<gh)gd[j*gw+i]=v};
 export function addSeg(s){const x0=Math.min(s.ax,s.ax+s.dx*s.L),x1=Math.max(s.ax,s.ax+s.dx*s.L),z0=Math.min(s.az,s.az+s.dz*s.L),z1=Math.max(s.az,s.az+s.dz*s.L);
   for(let i=Math.floor((x0-1)/10);i<=Math.floor((x1+1)/10);i++)for(let j=Math.floor((z0-1)/10);j<=Math.floor((z1+1)/10);j++){const k=i+','+j;(W.segs.get(k)||W.segs.set(k,[]).get(k)).push(s)}}
@@ -442,8 +443,8 @@ export function truth(){const[x0,x1,z0,z1]=BLOCK,w=x1-x0,h=z1-z0,d=new Uint8Arra
   for(let j=0;j<dh;j++)for(let i=0;i<dw;i++){const v=W.dirAt(x0+i*2+1,z0+j*2+1),o=(j*dw+i)*2;dir[o]=v[0]*127;dir[o+1]=v[1]*127}
   if(W.lake)for(let j=0;j<lh;j++)for(let i=0;i<lw;i++){const y=W.lake(x0+i*4+2,z0+j*4+2);if(y!==null&&y!==undefined){lake||=new Float32Array(lw*lh).fill(NaN);lake[j*lw+i]=y}}
   // the heights as the chip has them, if that is all there is to them; else measured, one a metre
-  const J=W.map;let g={a:J.hg.slice(),w:J.hw,h:J.hh,s:J.hs,b:J.b},off=0;{const f=heights(J);for(let j=0;j<=h;j+=3)for(let i=0;i<=w;i+=3)off=Math.max(off,Math.abs(f(x0+i,z0+j)-H(x0+i,z0+j)))}
-  if(off>.02){const a=new Float32Array((w+1)*(h+1));for(let j=0;j<=h;j++)for(let i=0;i<=w;i++)a[j*(w+1)+i]=H(x0+i,z0+j);g={a,w:w+1,h:h+1,s:1,b:[x0,x1,z0,z1]}}
+  const J=W.map;let g={a:J.hg.slice(),w:J.hw,h:J.hh,s:J.hs,b:J.b},off=0;{const f=heights(J);for(let j=0;j<=h;j+=3)for(let i=0;i<=w;i+=3)off=Math.max(off,Math.abs(f(x0+i,z0+j)-bare(()=>H(x0+i,z0+j))))}
+  if(off>.02){const a=new Float32Array((w+1)*(h+1));for(let j=0;j<=h;j++)for(let i=0;i<=w;i++)a[j*(w+1)+i]=bare(()=>H(x0+i,z0+j));g={a,w:w+1,h:h+1,s:1,b:[x0,x1,z0,z1]}}
   /* (whatever leads back to itself, or is a thing of the scene, stays behind) */const UP=new Set(),F=v=>{if(typeof v==='function')return undefined;if(v&&typeof v==='object'&&!ArrayBuffer.isView(v)){if(UP.has(v)||v.isObject3D||v.isMaterial||v.isBufferGeometry||v.isTexture)return undefined;UP.add(v);let o;if(Array.isArray(v))o=v.map(q=>F(q));else{o={};for(const k in v){const q=F(v[k]);if(q!==undefined)o[k]=q}}UP.delete(v);return o}return v},segs=new Set();for(const l of W.segs.values())for(const s of l)segs.add(s);
   const B=[];for(const b of J.B)if(!b.ctx)B.push(F({k:b.k,t:b.t,n:b.n,ix:b.ix,s:b.s,y0:b.y0,y:b.y,h:b.h,lv:b.lv,own:b.own,std:b.std,void:b.void,r:b.r.map(r=>({c:Array.from(r.c),e:Array.from(r.e||[])}))}));
   // and what the game goes by on it: streets and paths whole, whatever is one thing in one place only if it is this block's
@@ -489,7 +490,7 @@ const st=map.hs,under=st>11?(a,b)=>H(a,b):(()=>{const M=new Map();return(a,b)=>{
   paint(map);
 }
 W.tarps=[];
-W.lod=[];export function inst(scene,g,mat,list,sh=true,far=200){const cs={};for(const l of list){if(BLOCK&&!inBlock(l[0],l[2]))continue;const k=Math.floor(l[0]/55)+','+Math.floor(l[2]/55);(cs[k]||(cs[k]=[])).push(l)}for(const k in cs)inst1(scene,g,mat,cs[k],sh,far)}
+W.lod=[];export function inst(scene,g,mat,list,sh=true,far=200){const cs={};for(const l of list){if(BLOCK&&!MINE.all&&!l.own&&!inBlock(l[0],l[2]))continue;const k=Math.floor(l[0]/55)+','+Math.floor(l[2]/55)+(AHEAD&&l.rg?','+l.rg:'');(cs[k]||(cs[k]=[])).push(l)}for(const k in cs){const I=inst1(scene,g,mat,cs[k],sh,far);if(AHEAD&&cs[k][0].rg)I.userData.rg=cs[k][0].rg}}
 function inst1(scene,g,mat,list,sh,far){if(REC)for(const l of list)REC.inst(g,mat,l);const I=new THREE.InstancedMesh(g,mat,list.length),m=new THREE.Matrix4(),q=new THREE.Quaternion();list.forEach((l,i)=>{m.compose(new THREE.Vector3(l[0],l[1],l[2]),q.setFromEuler(new THREE.Euler(0,l[4]||0,0)),new THREE.Vector3(l[3]||1,l[3]||1,l[3]||1));I.setMatrixAt(i,m)});I.castShadow=sh;I.receiveShadow=true;I.computeBoundingSphere();scene.add(I);W.lod.push([I,far]);return I}
 async function props(scene,map){const R=rng(9);
   const pot=new THREE.CylinderGeometry(.13,.16,.7,8,1);pot.translate(0,.35,0);inst(scene,pot,dress(new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9}),{key:'pot',vpars:'varying float vK;',vbegin:'vK=fract(sin(dot(floor(instanceMatrix[3].xz/2.6),vec2(12.9898,78.233)))*43758.5453);',fpars:'varying float vK;',color:'diffuseColor.rgb=(vK<.6?vec3(.31,.255,.155):vec3(.190,.088,.052))*(.8+.4*fract(vK*7.3));'}),W.pots);
@@ -526,7 +527,7 @@ export async function build(scene,r){
   SP('floor map');gd=ra.d;gw=ra.w;gh=ra.h;GREEN.value=ra.green;let tf=null;sentOff(ra.green,d=>{tf=new Uint8Array(gw*gh);const w=gw,h=gh,x0=gb[0],z0=gb[2],lw=new Uint8Array(w*h+7>>3);for(let i=0;i<tf.length;i++){tf[i]=Math.max(d[i*4],d[i*4+1]);if(d[i*4]>70)lw[i>>3]|=1<<(i&7)}
     // (walk.js still asks where the lawns are when it measures a pavement you come near to: one bit a square metre is kept, for the same answer as cars.js gives)
     if(W.lawnAt)(OWN||W).lawnAt=(x,z)=>{const i=Math.min(h-1,Math.max(0,Math.floor(z-z0)))*w+Math.min(w-1,Math.max(0,Math.floor(x-x0)));return(lw[i>>3]>>(i&7)&1)===1}});W.turf=(x,z)=>{const i=Math.floor(x-gb[0]),j=Math.floor(z-gb[2]),o=j*gw+i;return i>=0&&j>=0&&i<gw&&j<gh?(tf?tf[o]:Math.max(ra.green.image.data[o*4],ra.green.image.data[o*4+1]))/255:0};W.wet=(x,z)=>{const i=Math.floor(x-gb[0]),j=Math.floor(z-gb[2]);return i>=0&&j>=0&&i<gw&&j<gh&&ra.wet[j*gw+i]===1};
-  materials(r);if(onHill())ofGround('hill',[M.grass,M.trail]);const BASE=new Set(Object.values(M));SP('paints');kirkMat();landmarkMat();leadMat();if(AHEAD)leaveOut(TILE,/[?&]test\b/.test(location.search));planStadium(map);planBowl(map);planRail(map);shadeRail(U.openMap.value,gb,ra.green,map.rails);SP('plans');ownGround(map);MINE.all=1;ground(map);MINE.all=0;MINE.rg=null;SP('ground');huts(map);rank(map,(x,z)=>streetKind(x,z,zoneAt(x,z,TILE.name)));SP('huts, shops ranked');MINE.all=1;map.B.forEach((b,i)=>{if(b.ctx)return;MINE.b=b;if(AHEAD&&SKIP.has(MINE.rg=homeOf(b)))return;building(b,b.ix??i,map.shops[b.ix??i])});MINE.all=0;MINE.b=null;MINE.rg=null;SP('houses');{const n=scene.children.length,g=stadLook();buildBowl(scene);buildStadium(scene);if(g||BOWL.on){const l=[MAT.fsign];for(const o of scene.children.slice(n))o.traverse(m=>{if(m.isMesh)l.push(...[].concat(m.material))});ofGround(TILE.k,l.filter(m=>m&&!BASE.has(m)))}}await castle(scene);memorial(scene,map);SP('stadium, castle');railBridges();track(map);SP('railway');hill(scene);SP('hill');await civic(scene);SP('civic');await wallsReady();SP('wall pictures');
+  materials(r);if(onHill())ofGround('hill',[M.grass,M.trail]);const BASE=new Set(Object.values(M));SP('paints');kirkMat();landmarkMat();leadMat();if(AHEAD)leaveOut(TILE,/[?&]test\b/.test(location.search));planStadium(map);planBowl(map);planRail(map);shadeRail(U.openMap.value,gb,ra.green,map.rails);SP('plans');ownGround(map);MINE.all=1;ground(map);MINE.all=0;MINE.rg=null;SP('ground');huts(map);rank(map,(x,z)=>streetKind(x,z,zoneAt(x,z,TILE.name)));SP('huts, shops ranked');MINE.all=1;map.B.forEach((b,i)=>{if(b.ctx)return;MINE.b=b;if(AHEAD&&SKIP.has(MINE.rg=homeOf(b)))return;building(b,b.ix??i,map.shops[b.ix??i])});MINE.all=0;MINE.b=null;MINE.rg=null;SP('houses');{const n=scene.children.length,g=stadLook();buildBowl(scene);buildStadium(scene);if(g||BOWL.on){const l=[MAT.fsign];for(const o of scene.children.slice(n))o.traverse(m=>{if(m.isMesh)l.push(...[].concat(m.material))});ofGround(TILE.k,l.filter(m=>m&&!BASE.has(m)))}}{/* (the castle belongs whole to the block its middle is in: it comes and goes in one piece) */const n=scene.children.length;MINE.all=1;if(AHEAD)MINE.rg=region(...rockAt());await castle(scene);if(AHEAD)for(const o of scene.children.slice(n))o.traverse(m=>{if(!m.userData.farc)m.userData.rg=MINE.rg});MINE.all=0;MINE.rg=null}memorial(scene,map);SP('stadium, castle');railBridges();track(map);SP('railway');hill(scene);SP('hill');await civic(scene);SP('civic');await wallsReady();SP('wall pictures');
   const[ac,ak]=signSheet(),at=new THREE.CanvasTexture(ac);at.colorSpace=THREE.SRGBColorSpace;at.anisotropy=8;at.repeat.y=ak;at.offset.y=1-ak;at.sharp=1;at.onUpdate=()=>{at.onUpdate=null;at.image={width:ac.width,height:ac.height};ac.width=ac.height=1};M.sign=dress(new THREE.MeshStandardMaterial({map:at,vertexColors:true,roughness:.5}),{});
   {const c=document.createElement('canvas');c.width=2048;c.height=320;const x=c.getContext('2d');const lk=stadLook()||{bg:'#333',sign:'STADIUM'};x.fillStyle=lk.bg;x.fillRect(0,0,2048,160);x.fillStyle='#efe7d6';x.font='800 132px "Arial Narrow",Arial';x.textAlign='center';x.textBaseline='middle';x.letterSpacing='22px';x.fillText(lk.sign,1024,88);x.translate(0,160);x.clearRect(0,0,2048,160);x.fillStyle='#2b3034';x.fillText(lk.sign,1024,88);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;M.stad=dress(new THREE.MeshStandardMaterial({map:t,alphaTest:.4,vertexColors:true,roughness:.45}),{});if(stadLook())ofGround(TILE.k,[M.stad])}
   SP('sign sheet');W.sun=SUN.toArray();cars(scene,map);SP('cars');bars(scene,map);SP('railings, walls');blades(scene);SP('blades');W.st=furniture(scene,map);SP('furniture');rails(scene,map);SP('tram');await detail(scene);SP('detail');feet(scene);SP('feet');

@@ -5,7 +5,7 @@ import {PL,X,fans,folk,cl,R} from './state.js';
 import {W,footY,cell,rayWall} from './world.js';
 import {T as TILE,CORE} from './tile.js';
 import {clear,pan,speak} from './say.js';
-import {toast,nag,bubble,banner,touch,keyName} from './hud.js';
+import {toast,nag,bubble,banner,touch,keyName,clear as place9} from './hud.js';
 import {bend} from './render.js';
 import * as S from './sound.js';
 import {need,ready} from './people.js';
@@ -155,12 +155,14 @@ function mark(){const w=P.w,on=(P.st==='warn'||P.st==='call')&&w&&X.on&&!X.talk&
   if(X.t>ut||X.t<ut-2){ut=X.t+1;uu=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u'))||1}
   const u=uu,cw=innerWidth,ch=innerHeight,v=bend(pv.set(w.x,footY(w.x,w.z)+2.12*(w.tall||1),w.z).project(X.cam),X.G.fin.mf.uniforms.lens.value,X.cam.aspect),back=v.z>1;
   let x=(v.x*.5+.5)*cw,y=(.5-v.y*.5)*ch;if(back){x=cw-x;y=ch}
-  const m=70*u,top=150*u,bot=ch-250*u,out=back||x<m||x>cw-m||y<50*u||y>bot+70*u,said=X.t<P.sT?P.said:'';let tr,t2='';
+  const m=70*u,top=150*u,bot=ch-250*u,out=back||x<m||x>cw-m||y<50*u||y>bot+70*u,said=X.t<P.sT?P.said:'';let side=0,t2='';
   // behind you or off to the side: the mark sits at the edge of the picture, pointing at them, with what they said (or what they are doing)
-  if(out){const cx=cw/2,cy=(top+bot)/2;let dx=x-cx,dy=y-cy;if(back){dy=Math.abs(dy)*.35;if(Math.abs(dx)<40)dx=dx<0?-40:40;dx*=50}const q=Math.min(Math.abs((cw/2-m)/(dx||1)),Math.abs((dy>0?bot-cy:cy-top)/(dy||1)));x=cx+dx*q;y=cy+dy*q;ar.style.transform=`rotate(${Math.atan2(dx,-dy).toFixed(2)}rad)`;t2=said||(k==='p'?'Phoning the polis':'Watching you');tr=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(${x<cw*.33?'0':x>cw*.67?'-100%':'-50%'},-50%)`}
-  else{const bub=w.pt>X.t+.4&&w.d<22;if(!bub)t2=said;y=bub?Math.max(110*u,y)-44*u:y-6*u;tr=`translate(${cl(x,60*u,cw-60*u).toFixed(1)}px,${Math.max(48*u,y).toFixed(1)}px) translate(-50%,-100%)`}
+  if(out){const cx=cw/2,cy=(top+bot)/2;let dx=x-cx,dy=y-cy;if(back){dy=Math.abs(dy)*.35;if(Math.abs(dx)<40)dx=dx<0?-40:40;dx*=50}const q=Math.min(Math.abs((cw/2-m)/(dx||1)),Math.abs((dy>0?bot-cy:cy-top)/(dy||1)));x=cx+dx*q;y=cy+dy*q;ar.style.transform=`rotate(${Math.atan2(dx,-dy).toFixed(2)}rad)`;t2=said||(k==='p'?'Phoning the polis':'Watching you');side=x<cw*.33?1:x>cw*.67?-1:0}
+  else{const bub=w.pt>X.t+.4&&w.d<22;if(!bub)t2=said;y=bub?Math.max(110*u,y)-44*u:y-6*u;x=cl(x,60*u,cw-60*u);y=Math.max(48*u,y)}
   const sa=out?'inline-block':'none';if(ar.style.display!==sa)ar.style.display=sa;if(tx.t!==t2){tx.t=t2;tx.textContent=t2;tx.style.display=t2?'inline-block':'none'}
-  if(!mk.on){mk.on=1;mk.style.display=''}mk.style.transform=tr}
+  if(!mk.on){mk.on=1;mk.style.display='';mk.s=''}
+  // clear of the buttons, the sign, the map and every other label (clear.js). Where there is no free place it stays where it is
+  const ks=k+t2+out+cw+u;if(mk.s!==ks){mk.s=ks;mk.w=mk.offsetWidth;mk.h=mk.offsetHeight}x+=side*mk.w/2;if(out)y+=mk.h/2;const q=place9(x,y,mk.w,mk.h,mk.of);if(q){mk.of=[q[0]-x,q[1]-y];x=q[0];y=q[1]}mk.style.transform=`translate(${(x-mk.w/2).toFixed(1)}px,${(y-mk.h).toFixed(1)}px)`}
 
 /* ---------- every frame (crew.js hands over what it has: spawn, openAt, streetAt, Flow) ---------- */
 export function tick(dt,api){A=api;if(P.grip&&X.t-P.gt>.5)P.grip=0;

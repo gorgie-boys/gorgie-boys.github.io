@@ -19,7 +19,7 @@ import {write, pace, rng} from './strokefont.js';
 import {Hand, due, offAt} from './hand.js';
 
 const OFF = new URLSearchParams(location.search).has('oneheart');
-const SZ = 2.6, N = LITE ? 512 : 768, K = N / SZ, HALF = SZ / 2, CAP = LITE ? 20 : 40, MAROON = [57, 13, 32];
+const SZ = 2.6, N = LITE ? 512 : 768, K = N / SZ, HALF = SZ / 2, CAP = LITE ? 20 : 40, MAROON = [96, 14, 36];
 const HEART = '<path d="M12 21.6C5 16.2 1.8 12.6 1.8 8.3 1.8 5 4.3 2.7 7.2 2.7c2 0 3.7 1 4.8 2.8 1.1-1.8 2.8-2.8 4.8-2.8 2.9 0 5.4 2.3 5.4 5.6 0 4.3-3.2 7.9-10.2 13.3z"/>';
 const LOCK = '<path d="M7 10V7.5a5 5 0 0 1 10 0V10h1.5v11h-13V10zm2.4 0h5.2V7.5a2.6 2.6 0 0 0-5.2 0z"/>';
 
@@ -27,10 +27,10 @@ const LOCK = '<path d="M7 10V7.5a5 5 0 0 1 10 0V10h1.5v11h-13V10zm2.4 0h5.2V7.5a
 export const KINDS = [];
 // A kind may come in several designs (looks: [{name, lock}]), each to be picked by itself on the card. For one that takes the street (claim; g_hearts.js)
 // the pick stays; the others go through theirs in turn, from the one picked. What the designs in a file that only counts them are called:
-const NAMES = {tag: ['Jambos', 'Gorgie', 'GBoys'], stencil: ['1874', 'Winged heart', 'Jambo'], piece: ['Hearts', 'Gorgie']};
+const NAMES = {tag: ['Jambos', 'Gorgie', 'GBoys', 'HMFC', '1874'], stencil: ['1874', 'Gorgie', 'Jambos'], piece: ['Hearts', 'Gorgie']};
 const ORDER = ['heart', 'hearts', 'htag', 'tag', 'throw', 'stencil', 'roller', 'piece'], place = k => { const i = ORDER.indexOf(k.id); return i < 0 ? 9 : i; };
 // the colours a plan may ask for besides the can's own
-export const COLS = {ink: [18, 14, 16], white: P.COL.white, gold: P.COL.gold, chalk: [205, 200, 188], maroon: MAROON};
+export const COLS = {ink: [18, 14, 16], white: P.COL.white, chalk: [205, 200, 188], maroon: MAROON};
 const byId = id => KINDS.find(k => k.id === id);
 const many = k => Math.max(1, Array.isArray(k.variants) ? k.variants.length : k.variants | 0);
 const of = (v, i) => Array.isArray(v) ? v[Math.min(i, v.length - 1)] : v;
@@ -58,7 +58,7 @@ const count = {};
 let next = null;
 function makePlan(k, v, seed, team, c, big = 1, z = 1, has = '') {
   const own = team ? P.COL[team] : c ? (c !== 'maroon' && c !== 'hearts' && P.COL[c] || MAROON) : P.COL.hearts;
-  const p = k.plan({v, seed, rnd: rng(seed), team: team || 'hearts', big, z, has, lite: LITE, cols: {own, ink: COLS.ink, white: COLS.white, gold: COLS.gold, chalk: COLS.chalk}});
+  const p = k.plan({v, seed, rnd: rng(seed), team: team || 'hearts', big, z, has, lite: LITE, cols: {own, ink: COLS.ink, white: COLS.white, chalk: COLS.chalk}});
   // as big as its dabs really reach, whatever it says of itself: paint past the last sheet would be cut off in a straight line
   let ex = p.w / 2, ey = p.h / 2;
   for (const s of p.stages) for (const d of s.dabs) { ex = Math.max(ex, Math.abs(d[0]) + d[2]); ey = Math.max(ey, Math.abs(d[1]) + d[2]); }
@@ -79,10 +79,15 @@ function place9(nx, h) {
   const k = nx.kind, g = ground(h); let poor = null;
   // two of three go up larger where there is nothing but wall, a gable end say, and only just where you are aiming
   if (k.grand && nx.seed % 3) { sized(nx, k.grand); const ft = room(h, nx.plan.w, nx.plan.h, 'blank', g); if (ft && !ft.poor && Math.abs(ft.u - h.u) < .9) return ft; }
-  for (const z of k.sizes || [1]) {
-    sized(nx, z); const ft = room(h, nx.plan.w, nx.plan.h, k.where, g);
-    if (ft && !ft.poor) return ft;                 // better a size smaller than behind a rain pipe
-    if (ft) poor ||= [ft, z]; else if (why === 'mine') break;
+  // where the front is all windows: a little further along, and then smaller still between two of them, rather than over the glass
+  for (const far of [0, 1]) {
+    const l = k.sizes || [1];
+    for (const z of far && k.wee ? [...l, k.wee] : l) {
+      sized(nx, z); const ft = room(h, nx.plan.w, nx.plan.h, k.where, g, far);
+      if (ft && !ft.poor) return ft;                 // better a size smaller than behind a rain pipe
+      if (ft) poor ||= [ft, z]; else if (why === 'mine') return poor && (sized(nx, poor[1]), poor[0]);
+    }
+    if (poor && !(poor[0].poor & 1)) break;          // over the edge of a stone is no great matter, a rain pipe is
   }
   return poor && (sized(nx, poor[1]), poor[0]);
 }
@@ -155,19 +160,22 @@ export function front(s, u, half, g, lo = g + .4, hi = g + 2.3, cars = null) {
   }
   return 0;
 }
-function room(h, w, hh, where, g) {
+function room(h, w, hh, where, g, far) {
   why = '';
   const s = h.s, W2 = w / 2 + .04, H2 = hh / 2 + .04, lowest = g + H2 + .2;
   const c = Math.max(lowest, Math.min(h.y, Math.max(lowest, g + 2.45 - H2)));
   const ys = where === 'high' ? [g + 2.85 + H2 - .4, g + 2.6 + H2 - .4, g + 3.1 + H2 - .4] : [c, c - .25, c + .25, c + .5];
-  const us = where === 'blank' || w > 2.4 ? [0, .4, -.4, .8, -.8, 1.2, -1.2, 1.6, -1.6, 2, -2] : [0, .3, -.3, .6, -.6, .9, -.9, 1.2, -1.2];
+  const beside = P.along(s, h.u, c - H2 + .3, c + H2 - .3, w * .97, far ? 2.6 : 1.2);        // the clear stretches between the windows
+  const us = far ? beside : where === 'blank' || w > 2.4 ? [0, .4, -.4, .8, -.8, 1.2, -1.2, 1.6, -1.6, 2, -2] : [0, .3, -.3, .6, -.6, .9, -.9, 1.2, -1.2];
+  if (!far) us.push(...beside);
   const ni = Math.max(5, Math.ceil(w / .28) + 1), nj = Math.max(4, Math.ceil(hh / .28) + 1);
   // hard up against a rain pipe on either side, too, and clear of it
-  if (where === 'wall') for (const q of pipesOn(s)) for (const e of [1, -1]) { const du = q + e * (w / 2 + .09) - h.u; if (Math.abs(du) < 1.3) us.push(du); }
+  if (where === 'wall' && !far) for (const q of pipesOn(s)) for (const e of [1, -1]) { const du = q + e * (w / 2 + .09) - h.u; if (Math.abs(du) < 1.3) us.push(du); }
   const places = [];
   for (const du of us) for (const y of ys) {
     const u = h.u + du;
     if (y - H2 < g + .12) continue;
+    if (P.onGlass(s, u, y, w * .97, hh * .98)) { why ||= 'glass'; continue; }
     let lo = 9, hi = -9, bad = 0, gl = 0; const mats = new Set();
     for (let j = 0; j < nj && !bad; j++) for (let i = 0; i < ni; i++) {
       const a = areaAt(s, u - W2 + W2 * 2 * i / (ni - 1), y - H2 + H2 * 2 * j / (nj - 1));
@@ -181,7 +189,7 @@ function room(h, w, hh, where, g) {
     const cost = (inWay ? 1.8 : 0) + Math.abs(du) * .8 + Math.abs(y - ys[0]) + (hi - lo > .03 ? 1.1 : 0) + gl / (ni * nj) * 1.4 + (mats.size > 1 ? 1.5 : 0);
     places.push({cost, u, y, hi, poor: (inWay ? 1 : 0) + (hi - lo > .03 ? 2 : 0) + (mats.size > 1 ? 4 : 0)});
   }
-  if (!places.length) return null;
+  if (!places.length) { if (P.onGlass(s, h.u, h.y, .5, .5)) why ||= 'glass'; return null; }
   // The cheapest place with nothing in front of it. Where there is none, a small work may still go behind bins (its letters are above them), a big word never,
   // and nothing goes behind a pier or a wall
   const by = about(s, h.u);
@@ -316,7 +324,7 @@ function begin(h) {
     const nx = upcoming(k), ft = place9(nx, h);
     if (!ft) {
       flashRing(); X.nofit = X.t + .6; S.tap();
-      nag(why === 'mine' ? 'You\u2019ve done this bit. Move along the wall.' : k.where === 'high' ? 'No room up there. Try a longer wall.' : why === 'front' ? 'Something\u2019s in the way. You\u2019d lose a bit of it.' : k.where === 'blank' ? 'It wants a bare wall, nothing on it.' : k.where === 'wall' ? 'No room between the windows. Try a shutter or a gable end.' : 'No room here. Try a flatter bit.');
+      nag(why === 'mine' ? 'You\u2019ve done this bit. Move along the wall.' : k.where === 'high' ? 'No room up there. Try a longer wall.' : why === 'glass' ? 'No room between the windows. Move along a bit.' : why === 'front' ? 'Something\u2019s in the way. You\u2019d lose a bit of it.' : k.where === 'blank' ? 'It wants a bare wall, nothing on it.' : k.where === 'wall' ? 'No room between the windows. Try a shutter or a gable end.' : 'No room here. Try a flatter bit.');
       return true;
     }
     const sheets = layout(ft.s, ft.u, ft.y, nx.plan.w, nx.plan.h);
@@ -377,7 +385,7 @@ function done(s) {
   if (k.claim) { claim(J); return; }
   const G = graf(), sg = J.h.s;
   if (!J.rec) {
-    J.rec = {k: TILE.k, kd: k.id, v: J.v, sd: J.seed, x: +(sg.ax + sg.dx * J.h.u - off9(TILE.k)[0]).toFixed(2), z: +(sg.az + sg.dz * J.h.u - off9(TILE.k)[1]).toFixed(2), y: +J.h.y.toFixed(2), nx: +sg.nx.toFixed(3), nz: +sg.nz.toFixed(3), c: J.c || 'maroon'};
+    J.rec = {k: TILE.k, kd: k.id, v: J.v, sd: J.seed, x: +(sg.ax + sg.dx * J.h.u - off9(TILE.k)[0]).toFixed(2), z: +(sg.az + sg.dz * J.h.u - off9(TILE.k)[1]).toFixed(2), y: +J.h.y.toFixed(2), nx: +sg.nx.toFixed(3), nz: +sg.nz.toFixed(3), c: J.c || 'maroon', sc: J.z === 1 ? undefined : J.z};
     G.push(J.rec);
     // no more than 14 in one part of town and 60 in all: the oldest weather away
     const here = G.filter(g => g.k === TILE.k);
@@ -462,6 +470,14 @@ function drawGuide(nx) {
   } else { if (resize) guide.material.map.dispose(); guide.material.map.needsUpdate = true; }
   gFor = nx.plan;
 }
+// The plain heart is act.js's own, and so is where it goes: over a tag of theirs it is as big as the tag, and none goes over one of yours
+const outline = {};
+function plain9(w) {
+  const p = P.patchAt(w); if (p && p.team === 'hearts') return null;
+  const f = P.fits(w, P.SIZES(p && p.team ? Math.min(2.2, Math.max(1.5, (p.tag || 1.5) * 1.1)) : 1.5), H(w.s.ax + w.s.dx * w.u, w.s.az + w.s.dz * w.u)); if (!f) return null;
+  const z = f.z, id = z.toFixed(2), l = outline[id] ||= {w: z + .06, h: z + .06, guide: [Array.from({length: 73}, (_, i) => { const [x, y] = P.heartPt(i / 72); return [x * z / 2, (y + .06) * z / 2]; })]};
+  return {s: f.h.s, u: f.h.u, y: f.h.y, off: proud(f.h.s, f.h.u, f.h.y), plan: l};
+}
 function tickGuide(dt) {
   // can away, or busy: two looks and out
   if (PL.mode !== 'can' || X.sten || !PL.wall || PL.wall.t >= 3.2 || X.job || BK.on || PL.on || PL.down > 0) { if (guide && guide.visible) guide.visible = false; gT = 0; return; }
@@ -470,9 +486,10 @@ function tickGuide(dt) {
     const k = chosen(), w = PL.wall;
     // the T key is news to somebody who has only ever made hearts: said once a visit, until a kind has been used
     if (!told && !k.plan && SV.hearts.length && !known('kind', 1)) { told = 1; toast(touch() ? 'Tap Design for more than hearts.' : `Press ${keyWord()} for other designs.`); }
-    if (k.plan && !refuse(w.s)) {
-      const on = resume(k, w), nx = on || upcoming(k);
-      gFit = on ? {s: on.h.s, u: on.h.u, y: on.h.y, off: on.off} : place9(nx, w);
+    if (!refuse(w.s)) {
+      const on = k.plan && resume(k, w), nx = k.plan ? on || upcoming(k) : {}, pf = !k.plan && plain9(w);
+      if (pf) nx.plan = pf.plan;
+      gFit = pf || !k.plan ? pf : on ? {s: on.h.s, u: on.h.u, y: on.h.y, off: on.off} : place9(nx, w);
       if (gFit) {
         if (gFor !== nx.plan) drawGuide(nx);
         const s = gFit.s, o = gFit.off + .014, pl = nx.plan;
@@ -702,11 +719,13 @@ function tickBack(dt, ms = Math.min(4, dt * 240)) {
     todo.splice(todo.indexOf(g), 1);
     const k = byId(g.kd), w = wallOf(g);
     if (!w || !k.plan) { if (!g.h && w) nowhere.add(g); return; }
-    const plan = makePlan(k, g.v | 0, g.sd | 0, null, g.c || 'maroon', 1, g.size || 1, g.o || '');
+    const plan = makePlan(k, g.v | 0, g.sd | 0, null, g.c || 'maroon', 1, g.size || g.sc || 1, g.o || '');
     // one put up behind a pier or bins, before that was refused, has lost a letter and says something else: it goes back further along the wall, at the nearest
     // place where the whole word can be read. No such place on that wall: it is left off it (the save keeps it)
     const gr = ground({s: w.s, u: w.u}), f = g.h ? 0 : front(w.s, w.u, plan.w / 2, gr, g.y - plan.h / 2 + .06, g.y + plan.h / 2 - .06);
-    if (f > 1 || f && plan.w > 2) {
+    // and one across a window, as they could be before release 12, moves over to clear wall; where there is none, the glass is left clean
+    const pane = !g.h && P.onGlass(w.s, w.u, g.y, plan.w, plan.h);
+    if (f > 1 || f && plan.w > 2 || pane) {
       let r = null;
       for (let i = 0; i < 17 && !r; i++) {
         const h = {s: w.s, u: w.u + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 1.5, y: g.y};
@@ -714,7 +733,8 @@ function tickBack(dt, ms = Math.min(4, dt * 240)) {
         h.y += ground(h) - gr; r = room(h, plan.w, plan.h, k.where, ground(h));
         if (r && k.fits && !k.fits(r, plan.w)) r = null;
       }
-      if (!r) { nowhere.add(g); return; }
+      if (!r && !pane || f > 1 && !r) { nowhere.add(g); return; }
+      if (!r) { r = {u: w.u, y: g.y}; (w.s.np ||= []).push([w.u - plan.w / 2, w.u + plan.w / 2, g.y - plan.h / 2, g.y + plan.h / 2]); }
       w.u = r.u; g.y = +r.y.toFixed(2); g.x = +(w.s.ax + w.s.dx * r.u - off9(g.k)[0]).toFixed(2); g.z = +(w.s.az + w.s.dz * r.u - off9(g.k)[1]).toFixed(2);
     }
     rj = {kind: k, h: {s: w.s, u: w.u, y: g.y}, plan, sheets: [], cols: plan.cols, v: g.v | 0, seed: g.sd | 0, st: 0, rec: g, heart: g.h, c: g.c, i: 0, off: proud(w.s, w.u, g.y), left: null, more: 1, upto: g.st === undefined ? plan.stages.length : Math.min(plan.stages.length, g.st)};
@@ -811,7 +831,7 @@ function tickMarks(dt) {
 }
 
 /* ---------- the tag: a name written fast, underlined, with a flick ---------- */
-const WORDS = {hearts: ['JAMBOS', 'GORGIE', 'GBOYS'], hibs: ['HIBEES', 'LEITH', 'HFC'], celtic: ['HOOPS', 'BHOYS']};
+const WORDS = {hearts: ['JAMBOS', 'GORGIE', 'GBOYS', 'HMFC', '1874'], hibs: ['HIBEES', 'LEITH', 'HFC'], celtic: ['HOOPS', 'BHOYS']};
 // corners cut once, as a quick hand cuts them
 const loose = s => { if (s.length < 3) return s; const o = [s[0]]; for (let i = 0; i < s.length - 1; i++) { const [a, b] = s[i], [c, d] = s[i + 1]; if (i) o.push([a + (c - a) * .22, b + (d - b) * .22]); if (i < s.length - 2) o.push([a + (c - a) * .78, b + (d - b) * .78]); } o.push(s[s.length - 1]); return o; };
 const ROOM = {GB: .17, JA: .06, AM: .17, MB: .19, BO: .07, OS: .05, OR: .07, RG: .06};       // letters that lean into each other, in heights
@@ -826,7 +846,7 @@ function flourish(e, x, hh, turn) {
   return [L([[-.03, b], [x * .55, b + .01], [x * .96, b + .017], [x + .03, b + .04], [x + .07, b + .085], [x + .09, b + .145]])];
 }
 function tagPlan(o) {
-  const list = WORDS[o.team] || WORDS.hearts, word = list[o.v % list.length], R = o.rnd, us = o.team === 'hearts' || !WORDS[o.team], big = o.big || 1;
+  const list = WORDS[o.team] || WORDS.hearts, word = list[o.v % list.length], R = o.rnd, us = o.team === 'hearts' || !WORDS[o.team], big = (o.big || 1) * (o.z || 1);
   const hand = us ? OURS : THEIRS[Math.floor(R() * 3) % 3], end = us ? (o.v + (R() < .35 ? 3 : 0)) % 4 : Math.floor(R() * 4) % 4;
   const hh = .33 + R() * .04, slant = hand.slant + (R() - .5) * .08; let L = [], x = 0;
   for (let n = 0; n < word.length; n++) {
@@ -843,7 +863,7 @@ function tagPlan(o) {
   pace(L, {r, flow: .8, ci: 0, speed: 1.6, ends: .5, wob: .006, rnd: R, dwell: 1}, dabs);
   if (end === 2) pace(last, {r: r * .95, flow: .8, ci: 0, rnd: R, dwell: 2}, dabs);
   else pace(last, {r: r * 1.08, flow: .9, ci: 0, speed: 1.9, ends: .55, wob: .008, taper: end === 1 ? .95 : .72, rnd: R, dwell: 1}, dabs);
-  return {w: 1.5, h: .62, cols: [o.cols.own], stages: [{name: 'Tag', dabs}], guide: [...L, ...(end === 2 ? last.map(([[a, b]]) => [[a - .012, b], [a + .012, b]]) : last)]};
+  return {w: 1.5 * Math.min(1, big), h: .62 * Math.min(1, big), cols: [o.cols.own], stages: [{name: 'Tag', dabs}], guide: [...L, ...(end === 2 ? last.map(([[a, b]]) => [[a - .012, b], [a + .012, b]]) : last)]};
 }
 
 /* ---------- the wall under the paint ---------- */
@@ -939,7 +959,7 @@ function tickWall() {
 /* ---------- on ---------- */
 if (!OFF) {
   KINDS.push({id: 'heart', name: 'Heart', icon: HEART, lock: () => '', where: 'low', variants: 1});
-  register({id: 'tag', name: 'Tag', w: 1.5, h: .62, T: 2, cost: 6, pay: 1, heat: 4, where: 'low', bike: 1, variants: 3, rival: 1, plan: tagPlan,
+  register({id: 'tag', name: 'Tag', w: 1.5, h: .62, T: 2, cost: 6, pay: 1, heat: 4, where: 'low', sizes: [1, .82], wee: .64, bike: 1, variants: 5, rival: 1, plan: tagPlan,
     icon: '<path d="M2.5 14.5c2.6-8 4.6-8 4.6-1.8 0 4.4 2.6 3.6 4.4-3 .9 6.2 2.9 6.2 4.6.4.9 4.8 2.7 4.8 5.4 1.6M3 20.2h15.5l2.6-3" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>'});
   hook.begin = begin; hook.same = same;
   if (!KEYS.some(k => k[0] === 'kind')) KEYS.splice(KEYS.findIndex(k => k[0] === 'shake') + 1, 0, ['kind', 'KeyT', 'Another kind of paint work'], ['look', 'KeyY', 'Another design of that kind']);
@@ -951,5 +971,5 @@ if (!OFF) {
   always.push(function backAtTitle(dt) { if (all && !X.on && M.on && M.kind === 'title' && X.scene) tickBack(dt, 9); });
   addEventListener('keydown', e => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; if (e.code === keyOf()) cycle(); else if (e.code === keyOf('look', 'KeyY')) cycleLook(); });
   Promise.all(['g_letters', 'g_stencil', 'g_piece', 'g_hearts'].map(m => import(`./${m}.js`).catch(() => 0))).then(() => { all = 1; });
-  if (new URLSearchParams(location.search).has('test')) window.DES = {KINDS, chosen, room, upcoming, open, up, rival, graf, cycle, cycleLook, lookOf, place9, shown, state: () => ({todo: todo.length, theirs: theirs.length, rj: !!rj, tile})};
+  if (new URLSearchParams(location.search).has('test')) window.DES = {why: () => why, KINDS, chosen, room, upcoming, open, up, rival, graf, cycle, cycleLook, lookOf, place9, shown, state: () => ({todo: todo.length, theirs: theirs.length, rj: !!rj, tile})};
 }

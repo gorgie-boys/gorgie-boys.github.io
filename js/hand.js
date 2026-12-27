@@ -1,7 +1,7 @@
 // The hand on the can. While a heart is going up you can steer: slide the thumb that holds the button (or the mouse, or the right stick) the way the line goes,
 // and the can goes that way. Where you miss, the paint goes where you sent it. Do nothing and the can finds its own way, as it always did, and that pays least.
 // No game imports: a line to follow, a thumb, and what comes of it. Metres on the wall, x to the right, y up.
-const hyp = Math.hypot, REACH = .11, GIVE = .40, BACK = 3.1, MOST = .20, LEAD = .10;      // REACH: how far the thumb goes for a full push, in the radians a look would turn
+const hyp = Math.hypot, REACH = .04, GIVE = .40, BACK = 3.1, MOST = .20, LEAD = .10;      // REACH: how far the thumb goes for a full push, in the radians a look would turn
 const smooth = v => v * v * (3 - 2 * v), clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 
 // marks: how good each bit of the line was, from how far off the can was and whether the thumb was going the right way

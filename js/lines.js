@@ -567,4 +567,4 @@ export const RIDES={
   ['They kept your can.','You kept your shoes. That\u2019s something.','He\u2019s humming. Is he allowed to hum?','What\u2019s he humming? Aw, naw. Now I\u2019ve got it.'],
   ['We passed four of yours on the way here.','The one on the bridge is squint.','I said squint, Kenny. I didnae say bad.']]};
 /* ---------- for somebody who was here before: one line, once. n goes up with every release that has something to say ---------- */
-export const NEWS={n:12,a:'New since you were here',t:'Go anywhere without a loading page. Every job is rewritten. And there\u2019s something every day.'};
+export const NEWS={n:12,day:'27 December',a:'New since you were here',t:'No loading between districts. Every job rewritten. A derby day crowd, and the Castle in real stone.'};

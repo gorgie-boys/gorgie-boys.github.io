@@ -3,10 +3,11 @@
 import {W,H,mb,cell} from './world.js';
 import {PL} from './state.js';
 import {inBlock,BLOCK} from './strip.js';
+import {on} from './plots.js';
 import {wc0,CUT} from './stone.js';
 let D=[],T=[],base=null,LOW=null;
-// where on a deck a point lies: [height, how far across, piece, how far along it]
-function on(d,x,z){if(x<d.b[0]||x>d.b[1]||z<d.b[2]||z>d.b[3])return null;const s=d.s;for(let i=0;i<s.length-1;i++){const a=s[i],b=s[i+1],p=-(x-a[0])*a[3]+(z-a[1])*a[2],q=(x-b[0])*b[3]-(z-b[1])*b[2];if(p<-1e-6||q<-1e-6||p+q<1e-6)continue;const f=p/(p+q),g=1-f,o=(x-a[0]*g-b[0]*f)*(a[2]*g+b[2]*f)+(z-a[1]*g-b[1]*f)*(a[3]*g+b[3]*f);if(o<=a[4]*g+b[4]*f&&o>=-a[5]*g-b[5]*f)return[a[6]*g+b[6]*f,o,i,f]}return null}
+// the ground without its bridges, for as long as f asks
+let OFF=0;export const bare=f=>{OFF=1;try{return f()}finally{OFF=0}};
 export const deckAt=(x,z)=>{for(const d of D){const a=on(d,x,z);if(a)return a}return null};
 /* ?ahead: a block of streets brings the ways through its own bridges along (mason.js sends what under() gives; js/ahead.js), in its own metres; they go again with it */
 let D9=[];const anyDeck=(x,z)=>{const a=deckAt(x,z);if(a)return a;for(const d of D9){const a=on(d,x,z);if(a)return a}return null},O9=[-1,-.7,-.4,-.15,.15,.4,.7,1];
@@ -30,7 +31,7 @@ export function decked(h0,map,ra){base=h0;D=[];T=[];LOW=null;W.onDeck=null;for(c
   const g=map.b;for(const d of D)for(let j=Math.max(0,Math.floor(d.b[2]-g[2]));j<=Math.min(ra.h-1,Math.floor(d.b[3]-g[2]));j++)for(let i=Math.max(0,Math.floor(d.b[0]-g[0]));i<=Math.min(ra.w-1,Math.floor(d.b[1]-g[0]));i++){const a=on(d,g[0]+i+.5,g[2]+j+.5),o=j*ra.w+i;if(!a||ra.d[o]!==2)continue;const p=d.s[a[2]],q=d.s[a[2]+1];if(a[1]<p[4]-.6&&a[1]>.6-p[5]){ra.d[o]=a[1]<p[7]&&a[1]>-p[8]?1:0;ra.wet[o]=0}}
   // and whoever stands on a deck is in the street, not inside the house the map has underneath (inside() in world.js asks here): 60 cm in from the edge, as above, with the width the deck has at that very spot
   W.onDeck=(x,z)=>{for(const d of D){const a=on(d,x,z);if(a){const p=d.s[a[2]],q=d.s[a[2]+1],f=a[3];if(a[1]<p[4]+(q[4]-p[4])*f-.6&&a[1]>.6-p[5]-(q[5]-p[5])*f)return true}}return false};
-  const h=(x,z)=>{for(const d of D){const a=on(d,x,z);if(a)return a[0]}return h0(x,z)};
+  const h=(x,z)=>{if(!OFF)for(const d of D){const a=on(d,x,z);if(a)return a[0]}return h0(x,z)};
   const along=(d,x,z)=>{let r=null;const s=d.s;for(let i=0;i<s.length-1;i++){const a=s[i],b=s[i+1],p=-(x-a[0])*a[3]+(z-a[1])*a[2],q=(x-b[0])*b[3]-(z-b[1])*b[2];if(p<-1e-6||q<-1e-6||p+q<1e-6)continue;const f=p/(p+q),g=1-f,o=Math.abs((x-a[0]*g-b[0]*f)*(a[2]*g+b[2]*f)+(z-a[1]*g-b[1]*f)*(a[3]*g+b[3]*f));if(o<26&&(!r||o<r[1]))r=[a[6]*g+b[6]*f,o]}return r};
   W.gy=(x,z,mx,mz)=>{for(const d of D){if(x<d.b[0]-9||x>d.b[1]+9||z<d.b[2]-9||z>d.b[3]+9)continue;if(on(d,mx,mz)){const v=along(d,x,z);return v?v[0]:H(x,z)}const v=on(d,x,z);if(v)return along(d,mx,mz)?h0(x,z):v[0]}return H(x,z)};
   W.flat=(x,z)=>{for(const d of D)if(x>d.b[0]-7.5&&x<d.b[1]+7.5&&z>d.b[2]-7.5&&z<d.b[3]+7.5)for(const s of d.s)if(Math.abs(x-s[0])+Math.abs(z-s[1])<24)return true;return false};

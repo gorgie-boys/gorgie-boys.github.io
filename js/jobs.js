@@ -8,6 +8,7 @@ import {top as hillTop} from './hill.js';
 import {GROUND} from './stadium.js';
 import {T as TILE,INDEX,off} from './tile.js';
 import {spotOf,waysOf,inPage,here as standing} from './places.js';
+import {built} from './plots.js';import {HEART} from './tram.js';
 import * as P from './paint.js';
 import * as S from './sound.js';
 import * as HUD from './hud.js';
@@ -23,7 +24,6 @@ import {shot} from './camera.js';
 import {scene,watch} from './scenes.js';
 import {TYPES,setOut,resetWalls,visit} from './missions.js';
 import {spot as clockAt} from './memorial.js';
-import {HEART} from './tram.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 export let C=null;export const npcs=[];
 /* ---------- the people in the story ---------- */
@@ -46,7 +46,7 @@ export const who=k=>npcs.find(n=>n.key===k);
 // a point along a named street: 0 is its west end
 export function along(name,t){let l=[];const k=X.job&&X.job.g.k||TILE.k,o9=off(k),G9=X.roam&&waysOf(name,k)||W.map.roads;for(const r of G9)if(r.n===name)for(let i=0;i<r.l.length;i+=2)if(Math.abs(r.l[i]-o9[0]-30)<455&&Math.abs(r.l[i+1]-o9[1])<335)l.push([r.l[i],r.l[i+1],r.w]);if(!l.length)return null;let A=l[0],B=l[0],m=-1;for(const a of l)for(const b of l){const d=(a[0]-b[0])**2+(a[1]-b[1])**2;if(d>m){m=d;A=a;B=b}}if(A[0]>B[0])[A,B]=[B,A];const px=A[0]+(B[0]-A[0])*t,pz=A[1]+(B[1]-A[1])*t;let q=null,e=1e9;for(const r of G9)if(r.n===name)for(let i=0;i<r.l.length-2;i+=2){const ax=r.l[i],az=r.l[i+1],dx=r.l[i+2]-ax,dz=r.l[i+3]-az,L=dx*dx+dz*dz||1,k=cl(((px-ax)*dx+(pz-az)*dz)/L,0,1),X1=ax+dx*k,Z1=az+dz*k,d=Math.hypot(X1-px,Z1-pz);if(d<e){e=d;q=[X1,Z1,Math.atan2(dx,dz),r.w]}}return q}
 export const geo=(la,lo)=>[(lo+3.2335)*62370-TILE.o[0],-(la-55.9385)*110574-TILE.o[1]];
-export const castleAt=(x,z)=>{const o=W.castle&&W.castle.o||[2087-TILE.o[0],-1124-TILE.o[1]];return[x+o[0],z+o[1]]};
+export const castleAt=(x,z)=>{const o=W.castle&&W.castle.o||[2215-TILE.o[0],-1158-TILE.o[1]];return[x+o[0],z+o[1]]};
 // where somebody stands: a set place, a spot on a street, or somewhere only the job knows
 const FIX={'0_0':{shutter:()=>OPEN.shug},castle:{tour:()=>castleAt(-21,40.4),gun:()=>castleAt(-171,-1.5),randolph:()=>FOOT()},'easter-road':{hibs:()=>GROUND.p?[GROUND.p.m[0]+GROUND.p.e[0]*3,GROUND.p.m[1]+GROUND.p.e[1]*3]:[0,0]},'arthurs-seat':{climb:()=>inPage('arthurs-seat',-86,96),celtic:()=>{const t=hillTop();return[t[0]+5,t[1]-4]}},'1_-1':{clock:()=>{const g=clockAt();return openAt(g[0]-2.5,g[1]+.6,5)}}};
 export const FOOT=()=>castleAt(-204,-88);
@@ -58,10 +58,10 @@ const START={me:[-86.2,134.2,1.42],bike:[-84.4,133.3,1.24],shug:[-94.9,134.3],wa
 export const OPEN={};for(const k in START)Object.defineProperty(OPEN,k,{enumerable:true,get(){const[x,z,...y]=START[k];return[...inPage('0_0',x,z),...y]}});
 /* ---------- what is open, and what is next ---------- */
 const did=id=>!!SV.done[id],openJob=j=>(j.need||[]).every(did);
-// on one big map the ground comes in by the block: nobody has a job for you before the thing it is about stands (the Heart in the setts, St Giles' door, the castle)
-const NEEDS={heart:()=>HEART,sanctuary:()=>W.kirk,tour:()=>W.castle,gun:()=>W.castle,randolph:()=>W.castle},stands=j=>!X.roam||!NEEDS[j.id]||!!NEEDS[j.id]();
 export const nextJob=()=>JOBS.find(j=>openJob(j)&&!did(j.id)&&j.k===TILE.k)||JOBS.find(j=>openJob(j)&&!did(j.id));
 // (?ahead: there is no line in the street where one district ends, so whoever is within sight of you over it is there as well)
+// on one big map the ground comes in by the block: nobody has a job for you before the thing it is about stands (the Heart in the setts, St Giles' door, the castle)
+const NEEDS={heart:()=>HEART,sanctuary:()=>W.kirk,tour:()=>W.castle,gun:()=>W.castle,randolph:()=>W.castle},stands=j=>!X.roam||!NEEDS[j.id]||!!NEEDS[j.id]();
 const here=()=>JOBS.filter(j=>openJob(j)&&stands(j)&&(j.k===TILE.k||X.roam&&(p=>p&&Math.hypot(p[0]-PL.x,p[1]-PL.z)<210)(spotOf(j)))).concat(X.side||[]);
 function givers(){const w=new Map();for(const j of here()){if(did(j.id)&&(j.t==='gran'||j.t==='spit'||j.t==='quiet'||j.t==='boss'&&!0||j.id==='gun')&&j.id!==redo)continue;const o=w.get(j.who);/* the one that is being done again comes before anything else he has for you */if(!o||j.id===redo||o.id!==redo&&did(o.id)&&!did(j.id))w.set(j.who,j)}return[...w.values()]}
 let gv=[],gT=0,redo='';
@@ -75,8 +75,13 @@ export function targets(){if(X.job)return X.job.t.map(t=>({main:1,...t}));if(X.s
   {const p=pin();/* not twice in one place: whoever is here has a mark of his own, and so has the next one across the town */if(p&&!(p.id&&(gv.some(j=>j.id===p.id)||nx&&nx.id===p.id&&nx.k!==TILE.k)))o.push(p)}if(X.marks)o.push(...X.marks);if(W.kirk&&!W.room)o.push({...W.kirk,y:3,label:'St Giles\u2019',bare:1,done:1});for(const t of tales)if(!SV.tales[t.id]&&Math.hypot(t.x-PL.x,t.z-PL.z)<48)o.push({x:t.x,z:t.z,y:2.1,label:t.name,bare:1});return o}
 export function panel(){const J=X.job;if(!J)return X.again?{title:X.again.title,line:X.again.keep?'Try again?':`Try again? ${Math.ceil(X.again.t)}`}:X.dare||null;return{title:J.g.title,nm:J.nm||J.g.title,line:J.line,time:J.time,part:J.part,boss:J.boss>0?J.boss:0,low:J.time<10}}
 export function hint(){const{key,mouse:mb,known}=HUD;if(X.job){const h=X.job.hint;if(h)return typeof h==='function'?h():h;return''}if(X.chased)return'';if(X.again)return HUD.touch()?'':`${key('use')}Try again ${key('leave')}Leave it`;const n=who('shug');if(!did('shutter')&&TILE.k==='0_0'&&n){if(HUD.touch()&&known('walk',1)&&!X.lk9)X.lk9=X.t+4;return X.lk9>X.t?'Right thumb looks round.':known('walk',1)?'Big Shug wants a word.':HUD.touch()?'Big Shug wants a word. Left thumb walks, right thumb looks.':`Big Shug wants a word. ${key('fwd')}to walk.`}return''}
+/* and he keeps it to himself till the ground it is played on stands: a job taken before that has no walls to paint. What each of them reaches for, beside what is round the giver, in the metres of its district.
+   Loose ends that never come are waited for no longer than twenty seconds */
+const PLAYS={randolph:[[-201,-78],[-207,-22],[-78,57]],tour:[[-180,-15],[-91,66]],gun:[[-180,-19]],heart:[[399.4,-59.6]],sanctuary:[[407,-55]]},wait9={id:'',at:0,seen:-9};
+function firm(j){if(!X.roam)return true;if(!stands(j))return false;const p=spotOf(j)||j.xz;
+  if((!p||built(p[0],p[1],90))&&(PLAYS[j.id]||[]).every(q=>standing(...inPage(j.k,...q))))return true;const now=performance.now()/1000;if(wait9.id!==j.id||now-wait9.seen>3){wait9.id=j.id;wait9.at=now}wait9.seen=now;return now-wait9.at>20}
 // the thing G would do here, as [words, what happens, works from the bike too]
-export function near(){if(X.talk||X.shot)return null;if(X.again)return['Try again',retry,1];const J=X.job;if(J)return J.near?J.near():null;/* nobody chats in the middle of a fight */if(X.chased||fans.some(f=>f.state==='chase'&&f.tg===PL&&f.d<9))return null;for(const j of gv){const n=who(j.who);if(n&&n.p&&!n.hide&&!(n.ends>X.t)&&n.d<3.2&&Math.abs(BK.on?BK.v:0)<1.6)return[`Talk to ${n.name}`,()=>offer(j),1]}return null}
+export function near(){if(X.talk||X.shot)return null;if(X.again)return['Try again',retry,1];const J=X.job;if(J)return J.near?J.near():null;/* nobody chats in the middle of a fight */if(X.chased||fans.some(f=>f.state==='chase'&&f.tg===PL&&f.d<9))return null;for(const j of gv){const n=who(j.who);if(n&&n.p&&!n.hide&&!(n.ends>X.t)&&n.d<3.2&&Math.abs(BK.on?BK.v:0)<1.6&&firm(j))return[`Talk to ${n.name}`,()=>offer(j),1]}return null}
 export const doneJobs=()=>`${Object.keys(SV.done).filter(k=>JOBS.some(j=>j.id===k)).length} of ${JOBS.length}`;
 const part=j=>PLACES[j.k]?PLACES[j.k][0]:'Haymarket',half=j=>did(j.id)?Math.ceil(j.pay/2):j.pay;
 export function list(){const l=ACTS.map((a,i)=>({t:typeof a==='string'?a:a[0]||a.t,l:JOBS.filter(j=>j.act===i+1).map(j=>({id:j.id,title:j.title,sub:`${WHO[j.who][0]}, ${part(j)}`,done:did(j.id),shut:!openJob(j),best:figure(j,best(j)),pay:half(j)}))})),s=SIDE9.list();if(s.length)l.push({t:'On the side',side:1,l:s});return l}
@@ -106,8 +111,8 @@ export function showMe(j){const h=j.k===TILE.k,[x,z]=h?(q=>[q[0]+TILE.o[0],q[1]+
 // You are taken there on a black card, and it lifts when whoever gives the job is standing there and it has begun. get: the job, or a function that has it sooner or later (nothing: not yet, false: no place for it here)
 export const leaveMenu=()=>C.begin();
 export function bring(get,word,was){const cap=PL.hp,t0=X.t;let j=typeof get==='function'?null:get,st=0,t1=0,n9=0;X.again=null;X.hold=1;paidOff();scatter(true);const quit=()=>{X.hold=0;redo='';sober(cap);HUD.toast('No here, and no just now. Try it in another part of town.',1);return true};
-  was=was||j&&figure(j,best(j));HUD.card(j?j.title:word||'','Go again.'+(was?` Your best is ${was}.`:''),()=>{/* a moment more on black, while whoever is coming for you is put in his place */if(st===2)return X.t-t1>.45;/* paused, or the phone is in his pocket: that is no time gone */if(!X.on||document.hidden===true)return false;if(X.t-t0>12||++n9>200)return quit();
-    if(!j){j=get();if(j===false)return quit();if(!j)return false}if(!stands(j))return false;if(!st){st=1;redo=j.id;if(!j.xz)j.xz=place(j);gather();stand(j)}const n=who(j.who);if(!n||!n.p)return false;
+  was=was||j&&figure(j,best(j));HUD.card(j?j.title:word||'','Go again.'+(was?` Your best is ${was}.`:''),()=>{/* a moment more on black, while whoever is coming for you is put in his place */if(st===2)return X.t-t1>.45;/* paused, or the phone is in his pocket: that is no time gone */if(!X.on||document.hidden===true)return false;if(X.t-t0>(X.roam?32:12)||++n9>(X.roam?420:200))return quit();
+    if(!j){j=get();if(j===false)return quit();if(!j)return false}if(!st){st=1;redo=j.id;if(!j.xz)j.xz=place(j);gather();stand(j)}const n=who(j.who);if(!n||!n.p||!firm(j))return false;
     /* a boss comes on as he did the first time; for the rest it is straight into it */st=2;t1=X.t;X.hold=0;stand(j);start(j,j.t==='boss'?0:1,cap);return false})}
 // lads that were paid to come along are no part of a job: they go home, and half of it comes back
 const paidOff=()=>{if(!fans.some(f=>f.hired))return;SV.quid+=20;save();setTimeout(()=>HUD.toast('The lads are away home. \u00a320 back.'),3200)};
@@ -140,7 +145,7 @@ function after(j,first){for(const n of npcs)n.ends=0;gather();if(!first)return;i
 export function lose(why){const J=X.job;if(!J)return;const j=J.g;TYPES[j.t].end&&TYPES[j.t].end(J,false);wash();for(const f of[...fans])if(f.jobbed||f.boss)f.remove();S.bad();HUD.banner(why||'No luck','',2.4);/* the first job of all waits for you: no clock on it */X.again={j,title:j.title,t:25,keep:j.id==='shutter'&&!did('shutter'),ph:j.t==='boss'?J.ph||0:0,cap:J.lent?J.cap:Math.max(1,PL.hp),wake:J.lent?1:0}}
 export function leaveJob(){const J=X.job;if(!J)return;TYPES[J.g.t].end&&TYPES[J.g.t].end(J,false);wash();for(const f of[...fans])if(f.jobbed||f.boss)f.remove();redo='';HUD.toast(J.lent&&sober(J.cap)?'Left it for now. The bruises are back.':'Left it for now.');gather()}
 // straight back in
-function retry(){const a=X.again;if(!a)return;X.again=null;const j=a.j,t9=X.t,go=()=>{if(!X.job)start(j,1+(a.ph||0),a.cap)};if(stands(j))HUD.card(j.title,'',.7,()=>{stand(j);go()});else HUD.card(j.title,'',()=>stands(j)||X.t-t9>12,()=>stand(j),go)}
+function retry(){const a=X.again;if(!a)return;X.again=null;const j=a.j;let n=0;X.hold=1;HUD.card(j.title,'',()=>{if(!n)stand(j);/* you may have ended far from where it begins: its streets come back first */if(++n<7||!firm(j)&&n<320)return false;X.hold=0;if(!firm(j)){HUD.toast('No here, and no just now. Try it again in a bit.',1);return true}stand(j);start(j,1+(a.ph||0),a.cap);return true})}
 // flat on your back in the middle of a job: you wake up ready for another go at it
 export function fail(kind){const J=X.job;if(!J)return null;const j=J.g,n=who(j.who);/* a kicking inside a job costs you nothing: what was in your pockets comes back */if(kind==='kicked'&&J.purse>SV.quid){const m=J.purse-SV.quid;SV.quid=J.purse;save();setTimeout(()=>HUD.toast(j.id==='shutter'?`Big Shug got your \u00a3${m} back off him.`:`Your \u00a3${m} is back in your pocket.`),900)}lose(kind==='kicked'?'You took a kicking.':kind==='police'||kind==='steward'?'Lifted.':'Down you go.');/* you come round as good as you went in, or 60: the full bars are for trying again */if(X.again){X.again.wake=1;X.again.cap=Math.max(60,J.cap)}const b=TYPES[j.t].back&&TYPES[j.t].back(j)||openAt((j.xz||[PL.x,PL.z])[0]+1.6,(j.xz||[PL.x,PL.z])[1]+1.2);void n;return[b[0],b[1],PL.yaw]}
 /* ---------- things that happen anywhere ---------- */

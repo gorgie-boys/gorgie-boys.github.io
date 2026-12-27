@@ -28,7 +28,7 @@ let np=0;class Patch{
     this.wake();this.clean();
     // lay the paint over whatever is there: stone, door, glass, each at its own depth
     const P=[],U=[],U1=[],C=[],I=[],ar=(s.ar&&s.ar.length?s.ar:[[0,s.L,s.y0,s.y1,0,'rubble',0]]),slats=ar.some(a=>a[5]==='shutter'&&u>a[0]&&u<a[1]&&y>a[2]&&y<a[3]);
-    for(const[a,b,c,d,o,mat,uo]of ar){const s0=Math.max(a,this.x0,0),s1=Math.min(b,this.x0+SZ,s.L),y0=Math.max(c,this.y0),y1=Math.min(d,this.y0+SZ);if(s1-s0<.01||y1-y0<.01)continue;const i=P.length/3,sc=SCL[mat]||2,cv=CAV[mat]||0;
+    for(const[a,b,c,d,o,mat,uo]of ar){if(s.np&&/glass|lead/.test(mat)&&s.np.some(q=>q[0]<b&&q[1]>a&&q[2]<d&&q[3]>c))continue;const s0=Math.max(a,this.x0,0),s1=Math.min(b,this.x0+SZ,s.L),y0=Math.max(c,this.y0),y1=Math.min(d,this.y0+SZ);if(s1-s0<.01||y1-y0<.01)continue;const i=P.length/3,sc=SCL[mat]||2,cv=CAV[mat]||0;
       for(const[S,Y]of[[s0,y0],[s1,y0],[s1,y1],[s0,y1]]){P.push(s.ax+s.dx*S+s.nx*(o+.004),Y,s.az+s.dz*S+s.nz*(o+.004));U.push((S-this.x0)/SZ,(Y-this.y0)/SZ);U1.push((S+uo)/sc,Y/sc);C.push(cv)}I.push(i,i+1,i+2,i,i+2,i+3)}
     const g=new THREE.BufferGeometry(),F=(n,a,k)=>g.setAttribute(n,new THREE.Float32BufferAttribute(a,k));F('position',P,3);F('uv',U,2);F('uv1',U1,2);F('cav',C,1);const nn=[];for(let i=0;i<P.length/3;i++)nn.push(s.nx,0,s.nz);F('normal',nn,3);g.setIndex(I);
     const m=dress(new THREE.MeshStandardMaterial({map:this.ta,transparent:true,depthWrite:false,roughness:.5,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),{key:'paint2',uniforms:{film:{value:this.tb},wn:{value:slats?W.M.shutter.normalMap:nm},hug:{value:slats?1:0},fine:this.fine={value:0},grit:{value:grit()},tdir:{value:new THREE.Vector3(s.dx,0,s.dz)}},
@@ -72,7 +72,8 @@ let np=0;class Patch{
     {const q=QN/N,rr=Math.min(3.3,Math.max(.6,S*1.25*q)),gn=Math.max(1,S*1.25*q/3.3*1.6),cx=X*q,cy=Y*q,me=c[0]>c[1]*1.6;for(let j=Math.max(0,Math.floor(cy-rr));j<=Math.min(QN-1,cy+rr);j++)for(let i=Math.max(0,Math.floor(cx-rr));i<=Math.min(QN-1,cx+rr);i++){const o=j*QN+i;if(Math.hypot(i+.5-cx,j+.5-cy)<=rr)this.sk[o]=me?Math.min(2,this.sk[o]+peak*gn):Math.max(0,this.sk[o]-peak*2)}}
     if(hot>3&&this.dr.length<26&&Math.random()<hot*.002+.03)this.run(hx,hy,c);this.mark(x0-4,y0-4,x1+4,y1+4)}
   drop(X,Y,r,a,c){const x0=Math.max(0,Math.floor(X-r-1)),x1=Math.min(N-1,Math.ceil(X+r+1)),y0=Math.max(0,Math.floor(Y-r-1)),y1=Math.min(N-1,Math.ceil(Y+r+1));if(x1<x0||y1<y0)return;this.mark(x0,y0,x1,y1);for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){const d=Math.hypot(i-X,j-Y),v=Math.min(1,Math.max(0,r+.5-d));if(v>0)this.put(j*N+i,a*v,c)}}
-  run(x,y,c){for(const d of this.dr)if(Math.abs(d.x-x)<13*Z&&y-d.y<70*Z&&d.y-y<20*Z){if(d.m<62)d.m+=.3;return}this.dr.push({x,y,m:0,v:0,c,age:0,ph:Math.random()*9})}
+  // (not everywhere it could: some spots hold, or there would be a comb of them all along the lower edge)
+  run(x,y,c){if((hash9(Math.floor(x/(24*Z))*31+(this.px*8|0))&7)>2)return;for(const d of this.dr)if(Math.abs(d.x-x)<13*Z&&y-d.y<70*Z&&d.y-y<20*Z){if(d.m<62)d.m+=.3;return}this.dr.push({x,y,m:0,v:0,c,age:0,ph:Math.random()*9})}
   // a run gathers wet paint, gets heavier and faster, leaves a thin trail, and stops when it has given it all away
   flow(dt){for(const d of this.dr){if(d.L){/* while the can is at work the run goes on by what is laid, not by the clock (g_hearts.js) */if(d.hold>0)d.hold-=dt;else if(!d.dead){d.age+=dt;this.trickle(d)}continue}d.age+=dt;const w=Math.min(5.2,1.3+Math.sqrt(Math.max(0,d.m))*.42)*Z,R=Math.ceil(w*2.2),X=Math.round(d.x),Y=Math.round(d.y);
       for(let j=-1;j<=R;j++)for(let i=-R;i<=R;i++){const a=X+i,b=Y+j;if(a<0||a>=N||b<0||b>=N)continue;const o=b*N+a,f=this.film[o];if(f>1.5&&d.m<62&&this.wet[o]>.22){const g=(f-1.5)*Math.min(1,dt*4);this.film[o]-=g;d.m+=g/ZZ}}
@@ -113,7 +114,9 @@ let np=0;class Patch{
       let I=0,Un=0,lo=0;const tp=new Uint8Array(48).fill(48);const cl=v=>Math.max(0,Math.min(n0-1,Math.floor(v)));for(let j=0;j<48;j++)for(let i=0;i<48;i++){const s=!out[cl(y0-r+(j+.5)/48*(h+2*r))*n0+cl(x0-r+(i+.5)/48*(w+2*r))],t=TPL[j*48+i];if(s&&j<tp[i])tp[i]=j;if(s&&t)I++;if(s||t)Un++;if(s&&j>40&&j<44)lo++}
       const lobe=Math.max(Math.min(...tp.slice(7,20)),Math.min(...tp.slice(28,41))),dip=Math.max(...tp.slice(21,27))-lobe,q=I/Un*(lo/144>.52?.6:1)*(dip<2?.62:1)*(1-r*.02);if(q>best){best=q;this.pt=lo/144}if(best>.6)break}return best}
 }
-export const COL={hearts:[57,13,32],hibs:[14,98,50],celtic:[20,126,58],white:[222,219,208],gold:[176,128,44],silver:[166,171,178],pink:[202,90,124]};
+export const COL={hearts:[96,14,36],hibs:[14,98,50],celtic:[20,126,58],white:[222,219,208],ink:[24,20,22]};
+// tins that are gone: what was sprayed with one is white now, or maroon
+COL.gold=COL.silver=COL.white;COL.pink=[96,14,36];
 export function patchAt(h,make){for(let i=patches.length-1;i>=0;i--){const p=patches[i];if(p.s===h.s&&Math.abs(h.u-p.u)<SZ/2-.12&&Math.abs(h.y-p.y)<SZ/2-.12)return p}return make?new Patch(h.s,h.u,h.y):null}
 // everything you have sprayed on this wall lately, so a heart is judged whole even where two paint tiles meet
 export const STK={s:null,d:[],b:null,t:0};export const newStroke=()=>{STK.d=[];STK.s=null};
@@ -156,7 +159,9 @@ function heartPath(k){const id=k.toFixed(2);if(PATHS[id])return PATHS[id];const 
   for(let row=0;row<13;row++)for(let i=0;i<=40;i++){const f=i/40,y=.72-row/13*1.5-f*.06,x=row%2?1-f*2:f*2-1;if(inside(x,y)&&gap(x,y)>.10/k)fill.push([x,y,.10])}
   return PATHS[id]={line,fill}}
 export const heartAt=(t,size)=>{const{line,fill}=heartPath(size/2),L=t<.42?line:fill,u=t<.42?(t/.21)%1:(t-.42)/.58;return L[Math.min(L.length-1,Math.floor(u*L.length))]};
-export function heartStroke(h,t,size,team='hearts',flow=1,off=null){const k=size/2,[x,y,r]=heartAt(t,size);let a=0,b=0;if(off)[a,b]=typeof off==='function'?off(t):heartOff(off,t,size);return sprayAt({s:h.s,u:h.u+x*k+a,y:h.y+(y+.06)*k+b},team,r,flow*(t<.42?.62:.9))}
+export function heartStroke(h,t,size,team='hearts',flow=1,off=null){const k=size/2,q=(h.u*2|0)*1.7;let[x,y,r]=heartAt(t,size),a=0,b=0;
+  // no arm goes round like a pair of compasses, and no can fills like a roller
+  x+=.022*Math.sin(y*5+q)+.010*Math.sin(y*11+q*2);y+=.020*Math.sin(x*4+q*3)+.010*Math.sin(x*10+q);if(t>.42)flow*=.78+.30*Math.sin(t*61+q)*Math.sin(t*173+q*2);else flow*=.95+.25*Math.sin(t*44+q);if(off)[a,b]=typeof off==='function'?off(t):heartOff(off,t,size);return sprayAt({s:h.s,u:h.u+x*k+a,y:h.y+(y+.06)*k+b},team,r,flow*(t<.42?.62:.9))}
 // One that was steered (hand.js): how far off its line the can was, from the notes, wherever it is by now. The second time round follows the first, and the
 // filling is pulled along with the outline beside it, less and less towards the middle. TAIL: the dabs at the end of a lap that only go down the point
 export const TAIL=25,lap=size=>heartPath(size/2).line.slice(0,-TAIL).map(([x,y])=>[x*size/2,(y+.06)*size/2]);
@@ -166,12 +171,31 @@ export function heartOff(n,t,size){if(t<.42){const m=heartPath(size/2).line.leng
 export const heartStep=size=>.0009*Math.pow(1.5/size,2);
 export function wholeHeart(h,size,flow=1.24,off=null){const d=heartStep(size)*2;let p;for(let t=0;t<1;t+=d)p=heartStroke(h,t,size,'hearts',flow,off);p.heart();p.team='hearts';newStroke();return p}
 // what the wall is made of at one spot, front-most first
-const areaAt=(s,u,y)=>{if(!s.ar||!s.ar.length)return u>0&&u<s.L&&y>s.y0&&y<s.y1?[0,s.L,s.y0,s.y1,0,'rubble']:null;let b=null;for(const a of s.ar)if(u>=a[0]&&u<=a[1]&&y>=a[2]&&y<=a[3]&&(!b||a[4]>b[4]))b=a;return b};
-// somewhere near where you are aiming that is flat enough for a heart this size: 21 tries, the calmest bit of wall wins
-export function fit(h,size,ground=-1e9){let best=null;const W2=size/2+.05,lo0=size*.49+.03,hi0=size*.40+.03;for(const du of[0,.3,-.3,.6,-.6,.9,-.9])for(const dy of[0,-.25,.25]){const u=h.u+du,y=h.y+dy;let lo=9,hi=-9,bad=0,gl=0,nm=new Set();
+export const areaAt=(s,u,y)=>{if(!s.ar||!s.ar.length)return u>0&&u<s.L&&y>s.y0&&y<s.y1?[0,s.L,s.y0,s.y1,0,'rubble']:null;let b=null;for(const a of s.ar)if(u>=a[0]&&u<=a[1]&&y>=a[2]&&y<=a[3]&&(!b||a[4]>b[4]))b=a;return b};
+// The openings of a wall: glass, leaded lights, doors and signs, but not those that a closed shutter hides. A heart, a tag or a rival's scribble keeps clear of
+// them: over a window it is cut in pieces, as the glass lies back in the wall and the stone round it stands out
+const PANE=/glass|door|sign|lead/,panes9=new WeakMap();
+export function panes(s){const ar=s.ar||NOTHING;let l=panes9.get(ar);if(!l||l.n!==ar.length){l=ar.filter(a=>PANE.test(a[5])&&!ar.some(b=>b[4]>a[4]+.004&&!PANE.test(b[5])&&b[0]<a[0]+.03&&b[1]>a[1]-.03&&b[2]<a[2]+.03&&b[3]>a[3]-.03));l.n=ar.length;panes9.set(ar,l)}return l}
+const NOTHING=[];
+// is there one within w by h about u,y (or a bay window, which stands before the wall)?
+export function onGlass(s,u,y,w,h){const a=u-w/2,b=u+w/2,c=y-h/2,d=y+h/2;for(const p of panes(s))if(p[0]<b&&p[1]>a&&p[2]<d&&p[3]>c)return true;return!!s.bays&&s.bays.some(q=>q[0]<b&&q[1]>a)}
+// The clear stretches between them from y0 to y1, W wide or more: how far along the wall from u the nearest place in each is, and its middle. [du...], none past max
+export function along(s,u,y0,y1,W,max){const c=panes(s).filter(p=>p[2]<y1&&p[3]>y0).map(p=>[p[0],p[1]]);if(s.bays)c.push(...s.bays);if(!c.length)return c;c.sort((a,b)=>a[0]-b[0]);c.push([s.L,s.L]);const o=[];let e=0;
+  for(const[a,b]of c){if(a-e>=W+.01){const l=e+W/2+.005,r=a-W/2-.005,m=(l+r)/2;for(const v of[Math.min(r,Math.max(l,u)),m])if(Math.abs(v-u)<=max&&!o.includes(v-u))o.push(v-u)}e=Math.max(e,b)}return o}
+// somewhere near where you are aiming that is flat enough for a heart this size: 21 tries, the calmest bit of wall wins. far: how much further along it may look
+// One from an old save that lies over a window goes to the nearest clear stretch of the same wall, smaller if it must. w, h: its size; up: how far its middle
+// lies above y; gr(u): the ground there; free(u,y,w,h): nothing else of yours there. Gives {u, y, k: how much smaller}, 0 when it lies well where it is, or null
+export function beside(s,u,y,w,h,up,gr,free){if(!onGlass(s,u,y+up,w,h))return 0;const at=(U,Y,k)=>{const W=w*k,H=h*k,m=Y+up*k;if(U-W/2<.05||U+W/2>s.L-.05||m-H/2<gr(U)+.15||onGlass(s,U,m,W+.06,H+.04)||!free(U,m,W,H))return false;
+    let lo=9,hi=-9;for(const i of[-.5,-.25,0,.25,.5])for(const j of[-.5,0,.5]){const a=areaAt(s,U+W*i,m+H*j);if(!a)return false;lo=Math.min(lo,a[4]);hi=Math.max(hi,a[4])}return hi-lo<.1};
+  for(const far of[2.4,6])for(const k of far>3?[1,.84,.7,.58,.46]:[1,.84,.7])for(let d=0;d<=far;d+=.15)for(const e of d?[d,-d]:[0]){const lowest=gr(u+e)+.17+(h/2-up)*k;for(const Y of[Math.max(y,lowest),Math.max(y-.3,lowest),lowest])if(Y<gr(u+e)+2&&at(u+e,Y,k))return{u:u+e,y:Y,k}}return null}
+const DU=[0,.3,-.3,.6,-.6,.9,-.9],AWAY=2.6;
+export function fit(h,size,ground=-1e9,far=0){let best=null;const W2=size/2+.05,lo0=size*.49+.03,hi0=size*.40+.03;const more=along(h.s,h.u,h.y-lo0+.3,h.y+hi0-.3,W2*2,far?AWAY:1.2);for(const du of far?more:more.length?[...DU,...more]:DU)for(const dy of[0,-.25,.25]){const u=h.u+du,y=h.y+dy;if(onGlass(h.s,u,y+(hi0-lo0)/2,W2*2,lo0+hi0))continue;let lo=9,hi=-9,bad=0,gl=0,nm=new Set();
     for(let j=0;j<6&&!bad;j++)for(let i=0;i<7;i++){const a=areaAt(h.s,u-W2+W2*2*i/6,y-lo0+(lo0+hi0)*j/5);if(!a||/door|sign/.test(a[5])||y-lo0<ground+.12){bad=1;break}lo=Math.min(lo,a[4]);hi=Math.max(hi,a[4]);if(a[5]==='glass')gl++;nm.add(a[5])}
     if(bad||hi-lo>.17)continue;const c=Math.abs(du)*.8+Math.abs(dy)+(hi-lo>.03?1.1:0)+gl/42*1.4+(nm.size>1?.5:0);if(!best||c<best.c)best={c,u,y}}
   return best&&{s:h.s,u:best.u,y:best.y}}
+// the biggest that goes up here, or a little further along; between two windows close together a wee one
+export const SIZES=z=>[z,1.3,1.05,.85,.7];
+export function fits(h,sizes,ground){for(const far of[0,1])for(const z of far?[...sizes,.55]:sizes){const f=fit(h,z,ground,far);if(f)return{h:f,z}}return null}
 // how solid the paint is where you aimed: 1 is a proper coat, a half-empty can leaves less
 export function solid(s){let n=0,k=0;for(const p of patches){if(p.s!==s||!p.used)continue;const q=N/QN;for(let j=0;j<QN;j++)for(let i=0;i<QN;i++){if(p.sk[j*QN+i]<=.22)continue;let a=0;const x0=i*q|0,y0=j*q|0;for(let b=0;b<8;b+=2)for(let c=0;c<8;c+=2)a+=p.cov?p.cov[(y0+b)*N+x0+c]:p.ca[((y0+b)*N+x0+c)*4+3]/255;n++;if(a/16>.5)k++}}return n?k/n:0}
 // hearts you drew yourself are kept as you drew them: up to 160 points, centimetres from the middle

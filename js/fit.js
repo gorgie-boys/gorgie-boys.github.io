@@ -16,7 +16,7 @@ import {U,SUN,SKY} from './render.js';
 // the can held up to be read
 const SHOW={r:{w:[15,27,29],e:[.75,-.65,-.2],d:[.30,.42,.86],p:[-1,.05,.1]}};
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),FOV=24,TALL=2.16,LOW=-.13; // how much of him the picture is high, in metres, and where its lower edge is
-const INK={maroon:[92,14,38],white:[238,235,226],gold:[176,136,46],silver:[172,177,184],pink:[212,96,132]},BAND=[125,17,48];
+const INK={maroon:[92,14,38],white:[238,235,226],ink:[26,22,24]},BAND=[125,17,48];
 let G=null,pic=null,rt=null,sc=null,cam=null,man=null,bike=null,can=null,card=null,flat=null,at=V();
 let up=false,ready=false,bad=false,k=0,t=0,yaw=0,drag=0,spin=0,lift=0,roll=0,jab=0,side=1,col=.42,low=.24,held=null,coat='';
 const menu=document.querySelector('#menu'),calm=()=>!!SV.set.calm,here=()=>M.on&&M.kind==='pause'&&M.page==='kit';

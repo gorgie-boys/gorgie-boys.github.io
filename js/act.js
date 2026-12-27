@@ -118,8 +118,8 @@ function begin(E,d){if(X.job&&X.job.floor)return;const o=X.sten;if(o&&o.off&&X.t
   const no=refuse(h.s);if(no){flashRing();S.tap();nag(no,1,6);return}
   if(hook.begin&&hook.begin(h,E,d))return;
   const p=P.patchAt(h),j=X.job&&X.job.size,own=p&&p.team==='hearts'&&!j;if(own&&p.heart()>.6){flashRing();S.tap();nag('This wall\u2019s already yours.');return}
-  const z=j?j+.1:p&&p.team&&p.team!=='hearts'?cl((p.tag||1.5)*1.1,1.5,2.2):1.5;let ft=null,size=z;const x=h.s.ax+h.s.dx*h.u,zz=h.s.az+h.s.dz*h.u;for(const k of j?[z,z*.92,z*.85]:[z,1.3,1.05]){ft=P.fit(h,k,H(x,zz));if(ft){size=k;break}}
-  if(!ft){flashRing();X.nofit=X.t+.6;S.tap();nag('No room here. Try a flatter bit.');return}
+  const z=j?j+.1:p&&p.team&&p.team!=='hearts'?cl((p.tag||1.5)*1.1,1.5,2.2):1.5;const x=h.s.ax+h.s.dx*h.u,zz=h.s.az+h.s.dz*h.u,f=P.fits(h,j?[z,z*.92,z*.85]:P.SIZES(z),H(x,zz)),ft=f&&f.h,size=f?f.z:z;
+  if(!ft){flashRing();X.nofit=X.t+.6;S.tap();nag(P.onGlass(h.s,h.u,h.y,.8,.8)?'No room between the windows. Move along a bit.':'No room here. Try a flatter bit.');return}
   X.sten={h:ft,t:0,size,g:.2,c:at(ft),at:at(ft),T:1.55+.9*size,p:null}}
 function can(dt){const E=PL.eye||X.cam.position,d=aimDir();PL.wall=rayWall(E,d,3.4);X.rattle=Math.max(0,(X.rattle||0)-dt);if(X.rattle>0){PL.can=Math.min(100,PL.can+dt*75);PL.press=1}let now=false;
   if(PL.mode==='can'||X.sten){
