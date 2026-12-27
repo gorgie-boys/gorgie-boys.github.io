@@ -42,7 +42,7 @@ export function spill(v,ux,uz,why){if(!BK.on)return;const sy=Math.sin(BK.yaw),cy
   // you: over the bars if something stopped the front wheel, off the side if it came from the side
   Q.x=BK.x;Q.z=BK.z;pushOut(Q,.5);if(inside(Q.x,Q.z)){Q.x=BK.x;Q.z=BK.z}PL.x=Q.x;PL.z=Q.z;PL.fy=undefined;const k=front?(why==='wall'?.35:.7):.45,t=front?0:Math.max(2.5,v*.8);
   PL.vx=fx*sp*k+ux*t;PL.vz=fz*sp*k+uz*t;if(front)PL.over=.8;{const q=SV.set.shake?1:.25;PL.kp=(PL.kp||0)-(front?.2:.06)*q;PL.ky=(PL.ky||0)+(front?0:lat>0?.2:-.2)*q}
-  const d=tumble(v);note(why,v,d);BUMP.last.bike=1;hurt(d);jolt(.8);if(PL.hp<=0){PL.fs=front?1:-1;BUMP.floored('car')}else flat(FEEL.bike.lie+Math.min(1,v*FEEL.bike.lieMore),front?1:-1)}
+  /* the first few of all are cheap: nobody can ride it yet. After that they cost what they cost */const n=SV.falls||0,d=tumble(v)*(n<FEEL.bike.soft?FEEL.bike.softCost:1);if(n<FEEL.bike.soft)SV.falls=n+1;note(why,v,d);BUMP.last.bike=1;hurt(d);jolt(.8);if(PL.hp<=0){PL.fs=front?1:-1;BUMP.floored('car')}else flat(FEEL.bike.lie+Math.min(1,v*FEEL.bike.lieMore),front?1:-1)}
 // B. Lying on the road: no. The bike lying a few steps off: walk over and pick it up. Out of sight or a minute gone: it comes to you as it always did
 export function pickUp(){if(PL.flat>0)return true;if(!BK.dn||BK.on)return false;const d=Math.hypot(BK.x-PL.x,BK.z-PL.z);
   if(d>FEEL.bike.pick&&d<45&&X.t-(BK.dnT||0)<60&&X.mine!==false){nag(LYING,1,3);return true}BK.dn=0;BK.lean=0;BK.sx=BK.sz=0;BK.yaw=PL.yaw;BK.y=footY(BK.x,BK.z);return false}
