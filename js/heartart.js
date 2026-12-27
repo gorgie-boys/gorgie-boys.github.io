@@ -393,7 +393,8 @@ function rainbow(o) {
 
 /* ---------- the tags: a word with a heart for one of its letters ---------- */
 // Fat letters in one go with a fat cap, a block of shade under them, a fade, then the outline with a thin cap
-function tagged(o, word, spot, {fill: F, fade, block, line, heart: C, lit}) {
+// edge: how wide the line round the letters is, for one that is an outline in its own right and not only the ink
+function tagged(o, word, spot, {fill: F, fade, block, line, heart: C, lit, edge = .024}) {
   const H = new Hand(o), R = H.R, n = word.length, hh = .47, r = .058, tilt = .045 + R() * .03, L = []; let x = 0;
   [...word].forEach((ch, i) => {
     const e = i === 0 || i === n - 1, hi = hh * (e ? 1.12 : .92 + R() * .08), dy = e ? -.01 : (i % 2 ? 1 : -1) * .022;
@@ -401,16 +402,18 @@ function tagged(o, word, spot, {fill: F, fade, block, line, heart: C, lit}) {
     const g = write(ch, {h: hi}), q = ch === 'I' ? .5 : .76, w = g.w * q, lean = .08 + R() * .08; L.push({ch, s: g.strokes.map(s => s.map(([a, b]) => [x + r + w / 2 + a * q + b * lean, b + dy]))}); x += w + r * 2 - .012;
   });
   const k = Math.min(1, 1.70 / x), put = l => spin(l.map(([a, b]) => [(a - x / 2) * k, b * k + .03]), tilt), T = L.filter(l => l.s).map(l => l.s.map(put)), hp = L.find(l => l.heart), [[hx, hy]] = put([[hp.x, hp.y]]), h0 = half(.225 * k), ht = l => move(spin(l, tilt - .04), hx, hy), E = ht(h0), G = ht(mirror(h0)), all = [...E, ...G.slice().reverse().slice(1, -1)], drop = [.034, -.040], S = T.flat();
+  const side = edge > .024 ? x * k / 2 - .15 : .78;          // the two mists stop short of the ends here: past them they are a pink haze on pale stone
   const low = [[-.76, -.375], [-.2, -.385], [.46, -.365], [.80, -.335], [.86, -.30], [.80, -.262]], under = spin(low, tilt);
   // the block of shade first, down and to the right; then the letters, the wall still in them here and there
   H.can(block); H.go([...S.map(l => move(l, ...drop)), ...[E, G].map(l => move(inner9(l, hx, .03), ...drop))], {w: r * k * 2.35, p: .74, v: 2.3, err: .006, spit: .4});
   H.can(F, {hide: bright(F) > 110 ? .95 : 1.1, pull: .14}); H.go(S, {w: r * k * 2.05, p: .92, v: 1.9, err: .005, spit: .5, ends: .6});
-  H.can(fade[0], {hide: .9}).mist([[[-.78, -.16], [-.3, -.165], [.2, -.13], [.8, -.10]]].map(l => spin(l, tilt)), {w: .12, p: .55}); H.can(fade[1], {hide: .8}).mist([[[-.78, .2], [-.3, .205], [.2, .22], [.8, .24]]].map(l => spin(l, tilt)), {w: .10, p: .5});
-  H.can(C[0]); H.go([[...inner9(E, hx, .028), ...inner9(G, hx, .028).reverse()], [[hx - .06, hy + .03], [hx + .06, hy + .01], [hx - .03, hy - .05], [hx + .02, hy - .1]]], {w: .062, p: .9, v: 1.9, err: .004, spit: .4}); H.can(C[1], {hide: .85}).mist([[[hx - .11, hy + .06], [hx - .05, hy + .1]]], {w: .08, p: .6});
+  H.can(fade[0], {hide: .9}).mist([[[-side, -.16], [-.3, -.165], [.2, -.13], [side + .02, -.10]]].map(l => spin(l, tilt)), {w: edge > .024 ? .09 : .12, p: .55}); H.can(fade[1], {hide: .8}).mist([[[-side, .2], [-.3, .205], [.2, .22], [side + .02, .24]]].map(l => spin(l, tilt)), {w: edge > .024 ? .07 : .10, p: .5});
+  H.can(C[0], edge > .024 ? {hide: 1.2, pull: 0} : undefined); if (edge > .024) H.go([[...inner9(E, hx, .07), ...inner9(G, hx, .07).reverse()], [[hx - .07, hy + .06], [hx + .07, hy + .05], [hx - .06, hy + .01], [hx + .05, hy - .01], [hx - .03, hy - .06], [hx + .02, hy - .1]]], {w: .066, p: 1.1, v: 1.9, err: .004, spit: 0});
+  H.go([[...inner9(E, hx, .028), ...inner9(G, hx, .028).reverse()], [[hx - .06, hy + .03], [hx + .06, hy + .01], [hx - .03, hy - .05], [hx + .02, hy - .1]]], {w: .062, p: .9, v: 1.9, err: .004, spit: .4}); H.can(C[1], {hide: .85}).mist([[[hx - .11, hy + .06], [hx - .05, hy + .1]]], {w: .08, p: .6});
   // round each letter in one line, or two where the hand had to come off
-  H.can(line); const loops = T.flatMap(l => fat(l.map(s => s), r * k * .98, .016).outline).filter(l => long(l) > .1).map(l => { const m = even(l, .022), a = Math.floor(R() * m.length); return [...m.slice(a), ...m.slice(1, a), ...m.slice(a, a + 2)]; });
-  H.go(loops, {w: .024, p: 1, v: 2.2, err: .004, wob: .003, ends: .7, spit: .25}); H.hand(.85, () => H.go([[...G.slice(1), [hx + .03, hy - .24 * k]], [...E, [E.at(-1)[0] + .004, E.at(-1)[1] + .01]]], {w: .032, v: 1.8, err: .005, spit: .5}));
-  H.can(block); H.hand(2.2, () => H.go(under, {w: .046, p: 1, v: 2.1, taper: .5, spit: .8, err: .01}));
+  H.can(line, edge > .024 ? {hide: 1.25, pull: 0} : undefined); const loops = T.flatMap(l => fat(l.map(s => s), r * k * (edge > .024 ? 1.06 : .98), .016).outline).filter(l => long(l) > .1).map(l => { const m = even(l, .022), a = Math.floor(R() * m.length); return [...m.slice(a), ...m.slice(1, a), ...m.slice(a, a + 2)]; });
+  H.go(loops, {w: edge, p: edge > .024 ? 1.25 : 1, v: 2.2, err: .004, wob: .003, ends: .7, spit: .25}); H.hand(.85, () => H.go([[...G.slice(1), [hx + .03, hy - .24 * k]], [...E, [E.at(-1)[0] + .004, E.at(-1)[1] + .01]]], {w: .032, v: 1.8, err: .005, spit: .5}));
+  H.can(edge > .024 ? line : block); H.hand(2.2, () => H.go(under, {w: .046, p: 1, v: 2.1, taper: .5, spit: .8, err: .01}));
   // light on the top left of the letters: a flick on each
   H.can(lit, {hide: 1, pull: .05}); H.go(S.map(l => even(l, .02)).filter(l => long(l) > .12).map(l => { const m = l.map(([a, b]) => [a - .018, b + .018]), i = m.reduce((b, p, j) => p[1] > m[b][1] ? j : b, 0), a = Math.max(0, i - 4); return m.slice(a, a + 7); }).filter(l => l.length > 2), {w: .014, p: 1, v: 2.8, taper: .6, ends: .85, spit: 0, err: .003}); H.go(ht([[-.13 * k, .06 * k], [-.12 * k, .12 * k], [-.075 * k, .15 * k]]), {w: .016, p: 1, v: 2.6, spit: .2});
   return H.end({w: 2.08, h: 1.06, z: o.z, guide: [...S, E, G, under]});
@@ -419,7 +422,8 @@ const inner9 = (l, hx, d) => { const s = l[Math.floor(l.length / 3)][0] > hx ? -
 const jambos = o => tagged(o, 'JAMBOS', 4, {fill: [70, 13, 35], fade: [PLUM, [128, 38, 66]], block: CREAM, line: INK, heart: [CREAM, [250, 246, 234]], lit: [250, 226, 222]});
 const gorgie = o => tagged(o, 'GORGIE', 1, {fill: [200, 146, 48], fade: [BRONZE, [246, 218, 140]], block: MAROON, line: INK, heart: [CLARET, ROSE], lit: [255, 250, 232]});
 const hearts = o => tagged(o, 'HEARTS', 2, {fill: [186, 191, 200], fade: [SLATE, [240, 242, 244]], block: MAROON, line: INK, heart: [CLARET, ROSE], lit: [255, 255, 255]});
-const boys = o => tagged(o, 'BOYS', 1, {fill: PINK, fade: [[178, 66, 106], [248, 206, 206]], block: MAROON, line: [58, 10, 26], heart: [PRIM, [250, 242, 206]], lit: [255, 250, 244]});
+// maroon with a white edge and a silver heart, whatever tins you have: it was pink once, and never will be again
+const boys = o => tagged(o, 'BOYS', 1, {fill: [112, 16, 44], fade: [[62, 9, 27], [132, 26, 54]], block: INK, line: [244, 242, 236], heart: [[186, 191, 200], [246, 248, 250]], lit: [255, 253, 250], edge: .034});
 
 /* ---------- all of them ---------- */
 const DRAW = {midlothian, solid, ribbon, tartan, crowned, winged, hoops, rainbow, jambos, gorgie, hearts, boys};

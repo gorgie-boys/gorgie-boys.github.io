@@ -36,7 +36,7 @@ const TAGS = [
   {art: 'jambos', name: 'Jambos tag', pay: 2, said: 'Jambos up, wi\u2019 a heart in it.', ...streets(2, 'htag0')},
   {art: 'gorgie', name: 'Gorgie tag', pay: 3, said: 'Gorgie in gold.', ...tin('gold')},
   {art: 'hearts', name: 'Hearts tag', pay: 3, said: 'Hearts in silver. That shines.', ...tin('silver')},
-  {art: 'boys', name: 'Boys tag', pay: 3, said: 'Boys, in pink. Pure class.', ...tin('pink')},
+  {art: 'boys', name: 'Boys tag', pay: 3, said: 'Boys in maroon, white round the edge. Pure class.', ...tin('white'), lock: () => SV.own.pink ? '' : tin('white').lock()},      // (it came with the pink tin once: who has that keeps it)
 ];
 
 /* ---------- the plan and the paint ---------- */
@@ -112,7 +112,7 @@ ticks.push(function cardPictures(dt) {
   nap9 = 2;                                        // all there: look again in a while, for a new tin of paint or a new colour
 });
 
-const kind = (o, L) => register({w: 1.8, h: 1.7, sizes: [1, .84, .7], grand: 1.3, heat: 8, pay: 5, claim: 1, where: 'wall', has, looks: L, shot: (i, make) => shot(L, i, make), plan: plan(L), paint, whole, ...o,
+const kind = (o, L) => register({w: 1.8, h: 1.7, sizes: [1, .84, .7, .58], wee: .42, grand: 1.3, heat: 8, pay: 5, claim: 1, where: 'wall', has, looks: L, shot: (i, make) => shot(L, i, make), plan: plan(L), paint, whole, ...o,
   lock: () => L.some(l => !l.lock()) ? '' : L[0].lock()});
 kind({
   id: 'hearts', name: 'Fancy heart', words: 'Takes the street, as any heart does', T: 5.5, cost: 34,
@@ -124,6 +124,6 @@ kind({
 }, TAGS);
 
 // what a tin of paint opens is said where it is sold
-const OPENS = {white: 'Ribbon and tartan hearts', gold: 'Crowned heart, Gorgie tag', silver: 'Winged heart, Hearts tag', pink: 'Primrose heart, Boys tag'};
+const OPENS = {white: 'Ribbon and tartan hearts, Boys tag', gold: 'Crowned heart, Gorgie tag', silver: 'Winged heart, Hearts tag', pink: 'Primrose heart'};
 for (const t of THINGS) if (t[4] === 'paint' && OPENS[t[0]] && !t[2].includes(OPENS[t[0]])) t[2] += `. ${OPENS[t[0]]}`;
 if (X.test) window.HART = {HEARTS, TAGS, has};
