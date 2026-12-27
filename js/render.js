@@ -105,7 +105,10 @@ export const GRIME=`{vec2 P=vWp.xz;float wd=texture2D(openMap,(P-gb.xz)/(gb.yw-g
     if(h<den)diffuseColor.rgb*=1.-(.24+.26*h3)*fd*smoothstep(r,r*.6,d);
     vec2 q2=P*2.3+7.,c2=floor(q2),f2=fract(q2);float g1=fract(sin(dot(c2,vec2(12.98,78.23)))*4375.5),g2=fract(g1*37.7),g3=fract(g1*91.3);if(g1<.10+.42*smoothstep(1.3,.2,wd)){float a=g2*6.28;vec2 e=f2-.25-.5*vec2(g3,g2);e=vec2(e.x*cos(a)+e.y*sin(a),e.y*cos(a)-e.x*sin(a));
       bool leaf=g3>.45;float m=leaf?smoothstep(1.,.75,length(e/vec2(.085,.045))+abs(e.y)*4.):step(abs(e.x),.036)*step(abs(e.y),.010);diffuseColor.rgb=mix(diffuseColor.rgb,leaf?mix(vec3(.16,.075,.02),vec3(.09,.055,.03),g2):(e.x>.014?vec3(.36,.17,.06):vec3(.46,.45,.42)),m*fd);}}}`;
-const WORN={pave:'if(pk_<.5)'+GRIME,yard:'if(g_<.5)'+GRIME};
+// the old town's and the New Town's paving is browner stone, much patched; floor.js says which
+export const PAVING={tone:null};
+const patched=t=>`{float pa=fract(sin(dot(sl_.xy,vec2(27.17,61.73)))*4375.5);diffuseColor.rgb*=vec3(${t})*(pa>.90?1.14:pa<.10?.86:1.);}`;
+const WORN={get pave(){const t=PAVING.tone;return(t?'if(pk_<.5)'+patched(t):'')+'if(pk_<.5)'+GRIME},get yard(){const t=PAVING.tone;return(t?'if(g_<.5&&texture2D(openMap,(vWp.xz-gb.xz)/(gb.yw-gb.xz)).a>.5)'+patched(t):'')+'if(g_<.5)'+GRIME}};
 // tar and stone underfoot get more of the sky than the walls do, and show it in the shade
 export const LIFT=k=>`{float dl=dot(reflectedLight.directDiffuse,vec3(.33))/max(dot(diffuseColor.rgb,vec3(.33)),.004);reflectedLight.indirectDiffuse*=mix(vec3(${(k*.985).toFixed(3)},${(k*1.005).toFixed(3)},${(k*.955).toFixed(3)}),vec3(1.08),clamp(dl*.8,0.,1.));}`;
 // the colour of dry tar
