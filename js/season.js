@@ -4,6 +4,7 @@
 import {foot,always} from './plug.js';
 import {M,bits,menu,touch} from './hud.js';
 import {SV,inPlace} from './save.js';
+import {X} from './state.js';
 import {PLACES,JOBS} from './lines.js';
 import {INDEX} from './tile.js';
 import * as S from './sound.js';
@@ -74,7 +75,7 @@ function open(){const b=bits(),f=figures();el=b.el;acts=f.hearts||f.fast.length?
   el.menu.style.display='';el.menu.className='pause season';el.hud.style.display=el.bubs.style.display='none';
   el.h1.textContent='Your season';b.fit();el.ld.textContent='So far.';
   el.nav.innerHTML=acts.map((a,i)=>`<button data-a="${a}"${i?'':' class="on"'}>${a==='send'?'Send this':'Back'}</button>`).join('');
-  el.page.className='page';el.page.innerHTML=`<p>${says(f,b.esc).join(' ')}</p>`;el.page.scrollTop=0;size();S.pick()}
+  el.page.className='page';el.page.innerHTML=(X.week?X.week():'')+`<p>${says(f,b.esc).join(' ')}</p>`;el.page.scrollTop=0;size();S.pick()}
 function back(){S.tick();menu('pause')}
 function pick(i){const n=acts.length;sel=(i+n)%n;for(let k=0;k<n;k++)el.nav.children[k].classList.toggle('on',k===sel);S.tick()}
 function act(a){if(a==='send')send();else back()}

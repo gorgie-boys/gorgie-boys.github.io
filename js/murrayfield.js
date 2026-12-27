@@ -7,6 +7,7 @@ import {dress} from './render.js';
 import {T as TILE} from './tile.js';
 import {GROUND,mats} from './stadium.js';
 import {terrace} from './terrace.js';
+import {gates} from './fixture.js';
 const MID=[-466.11,-412.53],US=[-.3621,-.9321],VS=[.9321,-.3621];
 export const BOWL={on:false,full:false};
 let c,g,S=[],B=[],GI,GX,GZ;const GN=352;
@@ -86,7 +87,7 @@ function atlas(){const cv=document.createElement('canvas');cv.width=cv.height=10
   {const[w,h]=box('exit','#0f7a45');T('EXIT',w/2,h*.27,40);x.fillStyle='#1b86c9';x.fillRect(0,h*.5,w,h*.5);T('MURRAYFIELD',w/2,h*.77,24,'#fff',w-10,700);x.restore()}
   {const[w,h]=box('dial');x.fillStyle='#f1efe6';x.beginPath();x.arc(w/2,h/2,46,0,7);x.fill();x.strokeStyle='#14181c';x.lineWidth=3;x.beginPath();x.arc(w/2,h/2,44,0,7);x.stroke();for(let i=0;i<12;i++){const a=i*PI/6;x.beginPath();x.moveTo(w/2+Math.sin(a)*33,h/2-Math.cos(a)*33);x.lineTo(w/2+Math.sin(a)*41,h/2-Math.cos(a)*41);x.stroke()}x.lineWidth=5;x.beginPath();x.moveTo(w/2,h/2);x.lineTo(w/2+Math.sin(1.35)*21,h/2-Math.cos(1.35)*21);x.moveTo(w/2,h/2);x.lineTo(w/2+Math.sin(3.8)*33,h/2-Math.cos(3.8)*33);x.stroke();x.restore()}
   for(const[k,a,b]of[['secN','NORTH STAND','SECTIONS 21 – 23 – 25 – 27 – 29'],['secS','SOUTH STAND','SECTIONS 8 – 10 – 12 – 14 – 16 – 18'],['secW','WEST STAND','SECTIONS 1 – 3 – 5 – 7 – 9'],['secE','EAST STAND','SECTIONS 31 – 33 – 35 – 37 – 39']]){const[w,h]=box(k,'#f2f3f1');T(a,w/2,16,27,'#1a2431',w-20,700);T(b,w/2,36,17,'#1a2431',w-20,600);x.restore()}
-  {const[w,h]=box('kick','#0a2350');x.globalAlpha=.35;cross(w,h,20);x.globalAlpha=1;thistle(46,66,42);T('MURRAYFIELD',w/2+34,52,46,'#fff',w-110);T('KICK OFF 3.00',w/2+34,100,34,'#ffd98a',w-110,600);x.restore()}{const[w,h]=box('inscr');T('1914 – 1918',w/2,h/2+2,32,'#2c2a26',w-10,600);x.restore()}{const[w,h]=box('tsn','#14376f');T('MURRAYFIELD   EAST TURNSTILES',w/2,h/2+2,32,'#fff',w-20,700);x.restore()}{const[w,h]=box('flag','#123a78');cross(w,h,13);x.restore()}{const[w,h]=box('led','#050608');for(let i=0;i<3;i++){thistle(40+i*241,h/2-3,13,'#cfe0ff');T('MURRAYFIELD',150+i*241,h/2+2,32,'#dfe8ff',180)}x.restore()}
+  {const[w,h]=box('kick','#0a2350');x.globalAlpha=.35;cross(w,h,20);x.globalAlpha=1;thistle(46,66,42);T('MURRAYFIELD',w/2+34,52,46,'#fff',w-110);T('WELCOME',w/2+34,100,34,'#ffd98a',w-110,600);x.restore()}{const[w,h]=box('inscr');T('1914 – 1918',w/2,h/2+2,32,'#2c2a26',w-10,600);x.restore()}{const[w,h]=box('tsn','#14376f');T('MURRAYFIELD   EAST TURNSTILES',w/2,h/2+2,32,'#fff',w-20,700);x.restore()}{const[w,h]=box('flag','#123a78');cross(w,h,13);x.restore()}{const[w,h]=box('led','#050608');for(let i=0;i<3;i++){thistle(40+i*241,h/2-3,13,'#cfe0ff');T('MURRAYFIELD',150+i*241,h/2+2,32,'#dfe8ff',180)}x.restore()}
   const PC=[['#0c5a34','#ffe9a8'],['#223a5a','#fff'],['#e9e6da','#13478a'],['#0a3a7a','#fff'],['#e8e4d4','#a03c14'],['#16161a','#f2c51a'],['#efece0','#1c1c20'],['#101014','#e8e4d6']];PB.forEach((n,i)=>{const[w,h]=box('pb'+i,PC[i][0]);T(n,w/2,h/2+2,33,PC[i][1],w-24);x.restore()});
   const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
 function materials(){mats();
@@ -186,6 +187,7 @@ export function buildBowl(scene){if(!BOWL.on)return;W.bowlAt=(x,z)=>{const r=rel
     // the name in silver on the north lip, where the cameras see it
     {const q=B.find(q=>q.sec==='N'&&q.j===3),a=B.find(q=>q.sec==='N'&&q.j===4),L=at(q,.1,q.A.rf-.05),Z=at(a,.9,q.A.rf-.05);pic('sign',q.k,[w3(L,26.95),w3(Z,26.95),w3(Z,28.7),w3(L,28.7)],In(q),'names')}
     BOWL.tris=terrace(scene,rows,[[.014,.026,.066],[.135,.205,.325],[.085,.125,.205],[.35,.15,.27],[.017,.075,.046],[.58,.58,.56],[0,0,0],[0,0,0]],[.012,.032,.105],30)}
+  if(full)gates('murrayfield',B.filter(q=>q.way).map(q=>{const h=WAY/wd(q,q.bw+.35);return{a:at(q,.5-h,q.bw+.35),b:at(q,.5+h,q.bw+.35),h:4.1}}),[.014,.026,.075],[-133,133,-76,110],1);
   // hand it all over, a piece at a time
   let n=0;const far={stp:58,fin:70,fin2:120};for(const key in BF){const[m,k]=key.split('|'),b=BF[key];if(!b.k)continue;const G=b.geo(m==='glass'||m==='lamp'),o=new THREE.Mesh(G,M[{stp:'con',far:'con',fin:'con',fin2:'con',stl:'con'}[m]||m]);n+=b.k*2;o.matrixAutoUpdate=false;o.receiveShadow=true;o.castShadow=!/^(lamp|sign|glow|far|stp|fin2|vault)$/.test(m);if(far[m])W.lod.push([o,far[m]]);else if(m==='far'){o.userData.near=58;W.lod.push([o,420])}scene.add(o)}BOWL.tris=(BOWL.tris||0)+n;BF=null}
 /* ---------- outside: buff columns, two open decks with railings, a ring beam, tiled stair towers; along the east the banners ---------- */

@@ -6,6 +6,7 @@ export const FEW={
   faces:f(14,6),    // different bodies in a district; .6 to 1.5 MB each to download
   fest:f(17,6),     // the same on the High Street, where the festival is
   folk:f(86,12),    // people about, within some 80 m. Whoever has a fixed place (stewards, cafe tables, the rings) comes on top
+  match:f(190,124),  // round Tynecastle on a match day, all of them walking there
   crowd:f(210,24),  // the same on the High Street
   gap:f(.14,.62),   // how much of the rings round the performers stays empty
   near:f(10,3),     // so many of the nearest are whole bodies with fingers and a face, within 13 m
