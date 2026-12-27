@@ -21,12 +21,12 @@ const PITCH=new Map(),spot9=p=>Math.round(p.m[0]/9)+','+Math.round(p.m[1]/9),pit
 const ways=(a,b)=>{if(!a||!b)return a||b;const L=b.L.filter(g=>!a.L.some(q=>Math.hypot((q.a[0]+q.b[0]-g.a[0]-g.b[0])/2,(q.a[1]+q.b[1]-g.a[1]-g.b[1])/2)<1.5)),B=[0,1,2,3].map(i=>Math[i%2?'max':'min'](a.box[i],b.box[i]));return L.length||B.some((v,i)=>Math.abs(v-a.box[i])>.1)?{...a,L:a.L.concat(L),box:B}:a};
 export function begin(){if(GROUND.p)PITCH.set(spot9(GROUND.p),GROUND.p);for(const k of LONG)for(const r of W.map[k]||[]){const n=name(r,k);if(!by.has(n))by.set(n,{k,r,at:new Set(['home'])})}roam.now=T.k}
 const put=(o,k,f,add)=>{o[k]=(o[k]||[]).filter(f).concat(add)};
-const outside=mine=>{const m=W.map,no=f=>q=>!mine(...f(q)),xy=q=>[q[0],q[1]],p=q=>[q.x,q.z];return[[m,'trees',no(xy)],[m,'lamps',no(xy)],[m,'stops',no(xy)],[m,'bars',no(q=>half(q.l))],[W,'sig',no(xy)],[W,'stopAt',no(p)],[W,'halts',no(p)],[W,'lampL',no(p)],[W,'doors',no(p)],[W,'shopf',no(q=>{const c=q.P((q.a+q.z)/2,0,0);return[c[0],c[2]]})]]};
+const outside=mine=>{const m=W.map,no=f=>q=>!mine(...f(q)),xy=q=>[q[0],q[1]],p=q=>[q.x,q.z];return[[m,'trees',no(xy)],[m,'lamps',no(xy)],[m,'stops',no(xy)],[m,'bars',no(q=>half(q.l))],[W,'sig',no(xy)],[W,'stopAt',no(p)],[W,'halts',no(p)],[W,'lampL',no(p)],[W,'doors',no(p)],[W,'tied',no(p)],[W,'shopf',no(q=>{const c=q.P((q.a+q.z)/2,0,0);return[c[0],c[2]]})]]};
 const long=()=>{const o={roads:[],ways:[],rails:[]};for(const e of by.values())o[e.k].push(e.r);for(const k of LONG)W.map[k]=o[k]};
 const away=(l,dx,dz)=>{for(let i=0;i<l.length;i+=2){l[i]+=dx;l[i+1]+=dz}return l};
 export function*stand(n){const t=n.truth.town,{dx,dz}=n,mine=(x,z)=>x>=n.x0&&x<n.x1&&z>=n.z0&&z<n.z1,B=n.S.plot.n;
   for(const k of LONG)for(const r of t[k]){away(r.l,dx,dz);const q=name(r,k),e=by.get(q);e?e.at.add(n.id):by.set(q,{k,r,at:new Set([n.id])})}long();yield 1;
-  for(const k of['trees','lamps','stops','sig'])for(const q of t[k]){q[0]+=dx;q[1]+=dz}for(const b of t.bars)away(b.l,dx,dz);for(const k of['stopAt','halts','lampL','doors'])for(const q of t[k]){q.x+=dx;q.z+=dz}
+  for(const k of['trees','lamps','stops','sig'])for(const q of t[k]){q[0]+=dx;q[1]+=dz}for(const b of t.bars)away(b.l,dx,dz);for(const k of['stopAt','halts','lampL','doors','tied'])for(const q of t[k]){q.x+=dx;q.z+=dz}
   for(const q of t.shopf){const bx=q.bx+dx,bz=q.bz+dz,{dx:u,dz:v,nx,nz}=q;q.P=(s,y,o=0)=>[bx+u*s+nx*o,y,bz+v*s+nz*o]}for(const x of t.x){x[1]+=dx;x[2]+=dz;x[3]+=dx;x[4]+=dz}
   for(const[o,k,f]of outside(mine)){put(o,k,f,t[k]);yield 1}W.map.B=W.map.B.filter(b=>!b.off).concat(n.S.plot.hs);W.map.shops={...W.map.shops};for(const k in t.shops)W.map.shops[B+ +k]=t.shops[k];W.seats=null;yield 1;
   // (what is walked on is measured by the block's own stretches of road, as you come near)
