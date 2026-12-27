@@ -12,7 +12,7 @@ import {W,cell,pushOut} from './world.js';
 import {WHO,MINUTES,TEXT} from './lines.js';
 import {Fan,Flow,openAt} from './crew.js';
 import {TYPES,TOOLS,facade} from './missions.js';
-import {wall,key,dice,book,HAND} from './today.js';
+import {wall,mine as today,key,dice,book,HAND} from './today.js';
 import {BK} from './bike.js';
 import {mark as pinAt} from './trips.js';
 import {inPage,here} from './places.js';
@@ -25,13 +25,16 @@ const {mark,far,gang,mate,foes,word,muster,mine}=TOOLS,DAY=864e5,R=Math.random,{
 const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],page={};
 const monday=ms=>key(ms-(new Date(ms).getUTCDay()+6)%7*DAY),sum=o=>{let n=0;for(const k in o||{})if(!/^min_/.test(k))n+=+o[k]||0;return n};
 // {k: the Monday, d: a letter for each day, p: the pins, each by the Monday of its week}
-function week(ms){const w=HAND||X.test?page.week||(page.week={}):SV.week||(SV.week={}),k=monday(ms);if(!Array.isArray(w.p))w.p=[];if(w.k!==k){w.k=k;w.d='0000000'}return w}
+function week(ms){const w=HAND||X.test?page.week||(page.week={}):SV.week||(SV.week={}),k=monday(ms);if(!Array.isArray(w.p))w.p=[];
+  // a card from a week that has not begun where you are (stamped by Edinburgh's clock, or on the far side of the world) is kept till you get there
+  if(w.k!==k&&!ahead(w,ms)){w.k=k;w.d='0000000'}return w}
+const ahead=(w,ms)=>{const d=Date.parse(w.k)-ms;return d>0&&d<2*DAY},dayOf=(w,ms)=>ahead(w,ms)?0:(new Date(ms).getUTCDay()+6)%7;
 const stamps=w=>[...w.d].filter(c=>c==='1').length;
 // everything that counts as having been out: it only ever goes up, but for a new game
-const doing=ms=>sum(SV.done)+sum(SV.side&&SV.side.n)+tv().n+(book(ms).w?1:0);
+const doing=()=>{const ms=wall();return sum(SV.done)+sum(SV.side&&SV.side.n)+tv().n+(ms!==null&&book(ms).w?1:0)};
 let was=-1,wk=0,busy=0;
 function weekly(ms){
-  const n=doing(ms),i=(new Date(ms).getUTCDay()+6)%7,w=week(ms);if(was<0||n<was||n>was+3){was=n;return}
+  const n=doing(),w=week(ms),i=dayOf(w,ms);if(was<0||n<was||n>was+3){was=n;return}
   if(n===was||w.d[i]==='1'){was=n;return}
   // not on top of the end of the thing itself
   if(X.job||X.talk||X.shot||HUD.talking()){busy=0;return}if((busy+=1)<6)return;busy=0;was=n;
@@ -59,7 +62,7 @@ const INK=[M9,'#1f4e79','#8a5a14','#5b2a6e'];
 const number=k=>Math.round(Date.parse(k)/DAY/7),pin=k=>{const n=number(k);return PINS[(n%PINS.length+PINS.length)%PINS.length]},ink=k=>INK[(Math.floor(number(k)/PINS.length)%4+4)%4];
 const draw=(k,s=1)=>`<svg viewBox="0 0 48 48" style="width:${s}em;height:${s}em;vertical-align:-.12em" fill="none" stroke="${G}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-label="${pin(k)[0]}">${pin(k)[1](ink(k))}</svg>`;
 // what goes at the top of the page behind "Your season"
-X.week=()=>{const ms=wall();if(ms===null)return'';const w=week(ms),c=stamps(w),i=(new Date(ms).getUTCDay()+6)%7,p=w.p,has=p.includes(w.k);
+X.week=()=>{const ms=today();if(ms===null)return'';const w=week(ms),c=stamps(w),i=dayOf(w,ms),p=w.p,has=p.includes(w.k);
   const d=DAYS.map((n,j)=>`<span style="${w.d[j]==='1'?'color:var(--o)':j===i?'text-decoration:underline;text-decoration-thickness:.07em;text-underline-offset:.14em':'opacity:.28'}">${n[0]}</span>`).join(' ');
   return`<p style="margin:0 0 .5em"><span style="letter-spacing:.02em">${d}</span> ${has?draw(w.k,1.1):''}<br>${has?'This week\u2019s pin is yours.':c?`${['','One day','Two days','Three days','Four days'][c]||'Five days'} oot this week. ${5-c>0?`${['','One','Two','Three','Four'][5-c]} more for the pin.`:''}`:'One job, one dare, anything at all, and the day\u2019s stamped. Five days for the pin.'}${p.length>(has?1:0)?`<br><span style="letter-spacing:.1em">${p.filter(k=>k!==w.k).slice(-14).reverse().map(k=>draw(k)).join(' ')}</span>`:''}</p>`};
 
@@ -143,13 +146,13 @@ TYPES.minute={
   begin(J){const m=J.g.m;J.time=m.time||999;J.i=0;ERRAND[m.t].begin(J,m)},
   tick(J,dt){J.hint='';ERRAND[J.g.m.t].tick(J,dt,J.g.m)},
   heart(J,p,q,k){const e=ERRAND[J.g.m.t];return e.heart?e.heart(J,p,q,k):false},
-  end(J,ok){X.hold=0;if(!ok)return;const t=tv(),ms=wall(),n=++t.n;if(ms!==null)t.k=key(ms);delete J.g.kind;
+  end(J,ok){X.hold=0;if(!ok)return;const t=tv(),ms=today(),n=++t.n;if(ms!==null)t.k=key(ms);delete J.g.kind;
     const s=n<8?'1\u20131':n<11?'2\u20131':'3\u20131';J.done=n<11?`${80+n} minutes gone, ${s}`:'That\u2019s it watched';
     setTimeout(()=>{delete SV.done[J.g.id];if(n<11)HUD.toast('That\u2019s it paused again till the morn.',1);else{HUD.toast('The telly goes back to ma cousin. The chair stays.',1)}save()},9000);/* he stays where he is for his last word */J.g.gone=X.t+10},
   back:J=>openAt(spot()[0]+1.6,spot()[1]+1.2)};
-{const s=JB.SIDE9,l0=s.list,g0=s.go,row=()=>{const ms=wall(),m=ms===null?null:next(ms);return m?[{id:m.id,title:m.title,sub:WHO[m.who][0]+', at the green shutter',done:false,far:!up,here:!!up,best:'',pay:12}]:[]};
+{const s=JB.SIDE9,l0=s.list,g0=s.go,row=()=>{const ms=today(),m=ms===null?null:next(ms);return m?[{id:m.id,title:m.title,sub:WHO[m.who][0]+', at the green shutter',done:false,far:!up,here:!!up,best:'',pay:12}]:[]};
   s.list=()=>[...row(),...l0()];s.go=id=>{if(!/^min_/.test(id))return g0(id);const q=spot();pinAt(q[0]+TILE.o[0],q[1]+TILE.o[1],'The green shutter');HUD.toast('The green shutter, Gorgie Road. Follow the mark.',1);return''}}
 
 /* ---------- once a second of play ---------- */
-ticks.push(function comeback(dt){if((tick9-=dt)>0)return;tick9=1;const ms=wall();if(ms===null||!X.on||X.title)return;if((SV.hearts||[]).length>2||SV.done.scarves||X.test)weekly(ms);if(W.room)return;daily(ms)});
+ticks.push(function comeback(dt){if((tick9-=dt)>0)return;tick9=1;const ms=today();if(ms===null||!X.on||X.title)return;if((SV.hearts||[]).length>2||SV.done.scarves||X.test)weekly(ms);if(W.room)return;daily(ms)});
 if(new URLSearchParams(location.search).has('test'))window.AFTER={MINUTES,PINS,ERRAND,tv,week,next,page,draw,get up(){return up},number,pin};
