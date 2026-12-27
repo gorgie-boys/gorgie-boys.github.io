@@ -16,10 +16,12 @@ const AT={'0_0':[66.7,-50.8,76,160,-69,1.763],murrayfield:[-466.1,-412.5,118,-29
 /* ---------- the calendar ---------- */
 // Gorgie: the day the story starts on is derby day. Once that is won there is a game on a Wednesday, a Saturday and a Sunday. (?test&match=0: a quiet day, to look at)
 let base=null;export const matchDay=()=>base??=Q.has('test')&&Q.has('match')?+Q.get('match'):!(SV.done&&SV.done.derby)||[0,3,6].includes(new Date().getDay())?1:0;
-export const live=k=>{const j=X.job&&X.job.g&&X.job.g.id;return k==='murrayfield'?j==='rugby'?1:0:k==='0_0'?j==='hame'?0:j==='derby'?1:matchDay():0};
+export const live=k=>{const j=X.job&&X.job.g&&X.job.g.id;return k==='murrayfield'?j==='rugby'?1:0:k==='easter-road'?j==='hibs'?1:0:/* the whole of Leith has come to see Eck */k==='0_0'?j==='hame'?0:j==='derby'?1:matchDay():0};
 export const on=()=>GROUND.p&&GROUND.p.gates?live(GROUND.p.gates.k):0;
 /* ---------- inside or out ---------- */
-const within=(x,z)=>{const p=GROUND.p,g=p&&p.gates;if(!g)return false;if(GROUND.in&&g.k==='murrayfield'&&p===own0)return GROUND.in(x,z);const[a,b]=GROUND.at(x,z),B=g.box,u=(a-(B[0]+B[1])/2)/(B[1]-B[0])*2,v=(b-(B[2]+B[3])/2)/(B[3]-B[2])*2;return g.round?Math.abs(u)**3+Math.abs(v)**3<1:Math.abs(u)<1&&Math.abs(v)<1};
+// (whoever stands before a gate, on the street's side of its line, is outside it, also where the box round the stands reaches over the pavement at a corner)
+const before=(p,x,z)=>p.gates.L.some(g=>{const cx=(g.a[0]+g.b[0])/2,cz=(g.a[1]+g.b[1])/2,D=Math.hypot(g.b[0]-g.a[0],g.b[1]-g.a[1]);let nx=-(g.b[1]-g.a[1])/D,nz=(g.b[0]-g.a[0])/D;if(nx*cx+nz*cz>0){nx=-nx;nz=-nz}const u=x-p.m[0]-cx,v=z-p.m[1]-cz,s=u*nx+v*nz;return s<-.3&&s>-22&&Math.abs(u*nz-v*nx)<D/2+7});
+const within=(x,z)=>{const p=GROUND.p,g=p&&p.gates;if(!g||before(p,x,z))return false;if(GROUND.in&&g.k==='murrayfield'&&p===own0)return GROUND.in(x,z);const[a,b]=GROUND.at(x,z),B=g.box,u=(a-(B[0]+B[1])/2)/(B[1]-B[0])*2,v=(b-(B[2]+B[3])/2)/(B[3]-B[2])*2;return g.round?Math.abs(u)**3+Math.abs(v)**3<1:Math.abs(u)<1&&Math.abs(v)<1};
 const known=(x,z)=>{for(const k in AT){const a=AT[k];if(Math.hypot(x+TILE.o[0]-a[0],z+TILE.o[1]-a[1])<a[2])return k}return''};
 function clear(x,z,yaw){for(let i=0;i<120;i++){const r=.8*Math.sqrt(i),t=i*2.4,a=x+Math.cos(t)*r,b=z+Math.sin(t)*r;if(cell(a,b)!==0||cell(a+1,b)===2||cell(a-1,b)===2||cell(a,b+1)===2||cell(a,b-1)===2||within(a,b)||W.cars.some(c=>!c.dyn&&Math.hypot(c.x-a,c.z-b)<(c.l>1?3.1:.9)))continue;return[a,b,yaw]}return[x,z,yaw]}
 export const gateSpot=k=>{const a=AT[k||known(...GROUND.p.m)];return clear(a[3]-TILE.o[0],a[4]-TILE.o[1],a[5])};
@@ -51,7 +53,7 @@ function gateTick(dt){const p=GROUND.p,G=p&&p.gates;if(!G||!X.scene){if(cur)down
   const d=Math.hypot(p.m[0]-PL.x,p.m[1]-PL.z);if(cur!==p||curG!==G||wait<=0&&L.some(g=>Math.abs(foot(g)-g.y)>.15)){if(d<340||cur)hangAll(p);else return}
   const o=live(G.k),f=full.value;if(f!==o)full.value=o>f?Math.min(o,f+dt*.4):Math.max(o,f-dt*.4);
   if((wait-=dt)>0)return;wait=.25;if(!L.length)return;for(const g of L)if(!W.cars.includes(g.c))W.cars.push(g.c);
-  const J=X.job,want=within(PL.x,PL.z)||!o&&(G.k==='0_0'||!!(J&&(J.m&&within(...J.m)||(J.t||[]).some(t=>t&&within(t.x,t.z))))||!!(npcs&&npcs.some(n=>within(n.x,n.z))));hang(want);
+  const J=X.job,want=within(PL.x,PL.z)||!(o&&G.k==='0_0')&&(G.k==='0_0'||!!(J&&(J.m&&within(...J.m)||(J.t||[]).some(t=>t&&within(t.x,t.z))))||!!(npcs&&npcs.some(n=>within(n.x,n.z))));hang(want);
   // what comes over the roofs while it is on
   const v=o?Math.round(.46*Math.max(0,1-Math.max(0,d-70)/210)*25)/25:0;if(!X.floor||X.floor===own||v>X.floor)X.floor=own=v;else own=0;
   if(v>.05&&X.on&&!X.talk&&(cry-=.25)<0){cry=14+R()*22;S.cheer(v*(.5+R()*.5),0)}}
