@@ -574,6 +574,14 @@ Everyone sits down in the stand. Shug gets his phone out.
 
 Shug goes home and cannot press play. It is one each with ten minutes left, and for as long as it is paused, Hearts are champions. He manages one minute a day. Each day he texts, and somebody is waiting for you beside the green shutter.
 
+Once, after the derby: *Shug: I’ve still got the last day recorded. It’s on pause at 80. I’m no ready. When all this is done, eh?*
+
+On the page "Your season": *Shug’s got the last day on pause, at eighty minutes. He’ll press play when you’ve done the lot. Shug’s at the green shutter wi’ his finger on the button. Shug’s got it paused at {n}. He’ll be ready again the morn.*
+
+When a day is stamped, one of: *Shug wants a hand the morn. It’s never just a hand. Isla’s asking for you the morn. She’s got a list. Tam’s looking for you the morn. Bring a jaiket. Deek’s had an idea for the morn. Sorry. The Kitman wants you the morn. He never said that. A big man in Leith wants a word the morn. Jean’s up the hill the morn. She’ll no wait. The Big Man’s free the morn. Have your tea first. Isla’s gran’s making soup the morn. Shug presses play again the morn. There’s a new dare the morn.*
+
+Once, to somebody with an old save: *New since you were here. Go anywhere without a loading page. Every job is rewritten. And there’s something every day.*
+
 **Eighty minutes, paused.** *Text from Shug:* Got the football on here. Sort of. Come by the shutter.
 
 > **Big Shug:** I’ve no watched the end of it. I had it on pause.
