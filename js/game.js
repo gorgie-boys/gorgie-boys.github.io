@@ -7,6 +7,7 @@ import {W,H,cell,footY,rng,rayWall,go as walk} from './world.js';
 import {inCastle} from './castle.js';
 import {onHill,inPark} from './hill.js';
 import {bakeCrowd} from './stadium.js';
+import {away} from './fixture.js';
 import {tickTram} from './tram.js';
 import * as FR from './fringe.js';
 import {initTouch,isTouch} from './touch.js';
@@ -50,7 +51,7 @@ function face(x,z){let b=[-1,0],w=[-1,0];for(let i=0;i<24;i++){const a=i*Math.PI
 // (?ahead: only where the streets stand. In a district you rode into, or where the usual place is not up, a street a bit away from here)
 function home(){const own=!HM.b||HM.k===TILE.k||TILE.k==='0_0'||INDEX[TILE.k].s,h=own&&home0();if(h&&built(h[0],h[1],40))return h;let b=null,d=1e9;for(const r of W.map.roads){if(!r.n||/service|footway|path/.test(r.c||''))continue;for(let i=0;i<r.l.length;i+=2){const x=r.l[i],z=r.l[i+1],q=Math.hypot(x-PL.x,z-PL.z);if(q>45&&q<d&&built(x,z,40)){d=q;b=[x,z]}}}const[x,z]=open(...(b||[PL.x,PL.z]));return[x,z,face(x,z)]}
 function home0(){if(TILE.k==='0_0')return[-93.1+off()[0],148+off()[1],.345];const s=TILE.k==='arthurs-seat'?[-300,215]:TILE.k==='easter-road'?[-115,-10]:TILE.k==='castle'?[190,-22]:TILE.k==='murrayfield'?[259,17]:W.route&&W.route.length?W.route[W.route.length>>1]:[30,0],[x,z]=open(...(W.route&&W.route.includes(s)?s:[s[0]+off()[0],s[1]+off()[1]]));return[x,z,face(x,z)]}
-function arrive(){const a=TILE.at||(!X.test&&SV.at&&SV.at.k===TILE.k?SV.at:null);let x,z,yaw;if(a){[x,z]=[cl(a.x,CORE[0]+6,CORE[1]-6),cl(a.z,CORE[2]+6,CORE[3]-6)];yaw=a.yaw||0;if(a.stop)[x,z,yaw]=TR.spot(x,z,open);if(cell(x,z)===2||!a.bike&&cell(x,z)!==0)[x,z]=open(x,z);PL.tp=a.tp||0;PL.hp=a.hp||100;PL.heat=a.heat||0}else[x,z,yaw]=home();PL.x=x;PL.z=z;PL.yaw=yaw;BK.x=x+1.4;BK.z=z+.6;BK.yaw=yaw;if(cell(BK.x,BK.z)===2){BK.x=x;BK.z=z}if(a&&a.bike){BK.x=x;BK.z=z;BK.on=true}}
+function arrive(){const a=TILE.at||(!X.test&&SV.at&&SV.at.k===TILE.k?SV.at:null);let x,z,yaw;if(a){[x,z]=[cl(a.x,CORE[0]+6,CORE[1]-6),cl(a.z,CORE[2]+6,CORE[3]-6)];yaw=a.yaw||0;if(a.stop)[x,z,yaw]=TR.spot(x,z,open);const o=away(x,z,1);if(o)[x,z,yaw]=o;if(cell(x,z)===2||!a.bike&&cell(x,z)!==0)[x,z]=open(x,z);PL.tp=a.tp||0;PL.hp=a.hp||100;PL.heat=a.heat||0}else[x,z,yaw]=home();PL.x=x;PL.z=z;PL.yaw=yaw;BK.x=x+1.4;BK.z=z+.6;BK.yaw=yaw;if(cell(BK.x,BK.z)===2){BK.x=x;BK.z=z}if(a&&a.bike){BK.x=x;BK.z=z;BK.on=true}}
 /* ---------- over the edge of a district you are in the next one ---------- */
 // (?ahead: the streets go on. Only where the next block is not here yet do you stop, and if it does not come within a few seconds the old way is taken)
 let okx=0,okz=0,held=0,heldAt=-9;
@@ -87,7 +88,7 @@ function getOff(){if(BK.on&&BK.v>3.5&&!BK.off&&!(PL.down>0)){BK.off=1;return}ste
 function stepOff(){const on=BK.on,v=Math.min(BK.v,6),y=BK.yaw;BK.off=0;A.hop();if(on&&!BK.on&&v>0){PL.vx=-Math.sin(y)*v*.9;PL.vz=-Math.cos(y)*v*.9}}
 function use(){if(BK.on){const j=JB.near();if(j&&j[2])j[1]();return}const n=near();if(n)n[1]()}
 function hint(){const n=!BK.on||X.job?near():null;if(n&&!(BK.on&&!n[2]))return HUD.touch()?'':`${key('use')}${n[0]}${X.again&&n[0]==='Try again'?` ${key('leave')}Leave it`:''}`;const mug=X.on&&!BK.on&&!(known('block')&&known('step'))&&fans.some(f=>f.state==='chase'&&f.tg===PL&&f.d<4&&f.team!=='police'),j=mug?'':JB.hint();if(j)return j;if(BK.on)return known('ride',2)||HUD.touch()&&JB.near()?'':HUD.touch()?'Push up to pedal. Push further to go harder.':`${key('fwd')}Pedal ${key('run')}Harder ${key('bike')}Get off`;
-  if(X.sten&&!X.sten.off)return HUD.touch()?'Keep holding':`${key('heart')}Hold`;const f=fans.some(f=>f.state==='chase'&&f.tg===PL&&f.d<4&&f.team!=='police');if(f&&HUD.touch())return!known('block')?'Block as he swings, then punch':!known('step')?'Flick your left thumb to step aside':'';if(f)return!known('block')?`${usingPad()?'':'<kbd>C</kbd>or'}${mb(1)}Block as he swings ${mb(0)}Hit him`:!known('step')?`${key('step')}Step out of the way ${key('shove')}Shove`:'';
+  if(X.sten&&!X.sten.off)return HUD.touch()?'Keep holding':`${key('heart')}Hold`;const f=fans.some(f=>f.state==='chase'&&f.tg===PL&&f.d<4&&f.team!=='police');if(f&&HUD.touch())return!known('block')?'Block as he swings, then punch':!known('step')?'Press Step, or flick your left thumb':'';if(f)return!known('block')?`${usingPad()?'':'<kbd>C</kbd>or'}${mb(1)}Block as he swings ${mb(0)}Hit him`:!known('step')?`${key('step')}Step out of the way ${key('shove')}Shove`:'';
   if(PL.mode==='can'){if(PL.can<=2)return`${key('shake')}Shake the can`;if(PL.wall&&PL.wall.t<3&&!known('heart')&&!CL.refuse(PL.wall.s))return HUD.touch()?'Hold Heart to paint one':`${key('heart')}Hold to paint a heart`}const nx=X.job||X.chased||W.room||known('map',1)?null:JB.nextJob();return nx&&nx.k!==TILE.k?HUD.touch()?'Tap the pin at the top to open the map':`${key('map')}Open the map`:''}
 /* ---------- set up ---------- */
 export async function init(g){G=g;X.G=g;scene=X.scene=g.scene;cam=X.cam=g.cam;X.test=g.test;X.home=home;X.open=open;const map=W.map;if(g.test)noSave();else{loadSave();/* it asked too much of this phone (index.html) */if(LD.bigoff){SV.set.pages=1;save();try{localStorage.removeItem('gb-big')}catch{}}}

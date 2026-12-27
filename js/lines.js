@@ -4,7 +4,7 @@ export const WHO={shug:['Big Shug','Male_Adult_05',1.07],isla:['Wee Isla','Femal
 export const MET={shug:[2,'Has a cousin for everything.'],isla:[3,'Never off her phone.'],tam:[4,'Was there in \u201998. Was there in \u201986 and aw.'],deek:[5,'Knows every polis by first name.'],jean:[6,'Up the hill before her tea.'],kit:[7,'Counts every sock.'],gran:[8,'Ninety-one. Knitted the scarf.'],eck:[9,'Leith born. Cannae be helped.'],big:[10,'Through for the day. Brought his pals.']};
 export const ACTS=['Oor end','Up the toon','Doon Leith','The hill','Hame'];
 // the few words before it all starts
-export const OPEN=['16 May. The last day of the season.','Hearts have been top for 250 days. They need a draw.','87 minutes. It\u2019s a draw.','August. Derby week. The Festival\u2019s on.'];
+export const OPEN=['Edinburgh. The last day of the football.','Hearts have been top of the league for 250 days. A draw will do it.','87 minutes. It\u2019s a draw.','It was not a draw.'];
 // the places that count, and how many hearts each one wants: fifty in all, one for every five days at the top
 export const PLACES={'0_0':['Gorgie',8,1],'1_-1':['Dalry and Haymarket',5,1],murrayfield:['Murrayfield',4,2],'2_-1':['Lothian Road',5,2],'3_-3':['New Town',5,2],castle:['Old Town',6,2],'4_-3':['Abbeyhill',4,3],'4_-5':['Leith Walk',6,3],'easter-road':['Easter Road',1,3],'4_-2':['Holyrood',4,4],'arthurs-seat':['Arthur\u2019s Seat',1,4],hame:['Tynecastle',1,5]};
 /* the jobs, in story order. k: district; need: jobs that must be done first; bit: which fifth of the 1914 flag it brings home.
@@ -13,8 +13,8 @@ export const PLACES={'0_0':['Gorgie',8,1],'1_-1':['Dalry and Haymarket',5,1],mur
    Deek: an artist, and a snob about it. The Kitman: was never here; socks. Jean: Morningside, not a word of Scots. Gran: tiny and fierce. Eck: Leith, his da, his drum. The Big Man: Glasgow, very polite, always has a piece with him */
 export const JOBS=[
  {id:'shutter',act:1,k:'0_0',who:'shug',t:'shutter',title:'Ma cousin\u2019s shutter',pay:8,
-  say:['Look at that. That\u2019s ma cousin\u2019s shutter, eh. He only went in for a pee!','Mind in May, there was a heart on every shutter fae here to Haymarket? You couldnae buy a roll without somebody greetin\u2019.','Then we lost it on the last day and everybody scrubbed them off. Ma cousin used his wife\u2019s toothbrush, and she\u2019s no over it, ken, it was electric.','So start wi\u2019 that one. I\u2019d do it masel but I\u2019ve a pie on the go.'],
-  mid:['You get marks for artistic impression.','That\u2019s ma cousin greetin\u2019. Dinnae worry about it, he greets at the weather.'],end:['So we were top for two hundred and fifty days. And I was lying in ma bed thinking, what if you did a heart for every five?','That\u2019s fifty. I did it on ma phone, so it\u2019s right. You up for it?']},
+  say:['Look at that! Hibs! On ma cousin\u2019s shutter! He only went in for a pee!','In May there was a heart on every shutter fae here to Haymarket. Then we lost it on the last day, and ma cousin scrubbed his off wi\u2019 his wife\u2019s toothbrush.','It was electric. She\u2019s no over it. So stick a heart back on that, eh? I\u2019d do it masel but I\u2019ve a pie on the go.'],
+  mid:['You get marks for artistic impression.','That\u2019s ma cousin greetin\u2019. Dinnae worry about it, he greets at the weather.'],end:['Two hundred and fifty days we were top. So I\u2019m lying in ma bed thinking, what about a heart for every five?','That\u2019s fifty hearts, right across the city. I did it on ma phone, so it\u2019s right. You up for it?']},
  {id:'scarves',act:1,k:'0_0',who:'shug',t:'scarves',title:'Scarves for the lads',pay:20,need:['shutter'],
   say:['There\u2019s six of the boys out there wi\u2019 nae scarf on and it\u2019s baltic. August, and it\u2019s baltic.','Take ma bike. The brakes are a bit shan, so, ken, plan ahead.','And just lob them. Dinnae stop and talk or wee Davie\u2019ll show you his scar. He shows everybody his scar.'],
   end:['That\u2019s all of them! You should\u2019ve been a postie, eh. Ma uncle was a postie.']},
@@ -492,3 +492,79 @@ guard_end_0 M03.7 |
 hibs_say_0 M14.4 |
 gran_end_0 BF02.3 |
 hame_mid_0 F12.2 |`;
+/* ---------- after the story: the last ten minutes, one a day ---------- */
+// one a day. t: what sort of errand (js/after.js)
+export const MINUTES=[
+  {id:'min_80',who:'shug',title:'Eighty minutes, paused',time:100,t:'fetch',from:'The roll shop',thing:'Roll and sausage',
+    say:['I\u2019ve no watched the end of it. I had it on pause.','It\u2019s one each wi\u2019 ten minutes left. So long as it\u2019s paused, we\u2019re champions.','Ma cousin needs his telly back, but. So I\u2019ll do a minute a day. I cannae do it on an empty stomach.'],
+    end:['Right. Pressing play.','That\u2019s eighty-one. Nothing happened! That\u2019s the best minute of ma life.']},
+  {id:'min_81',who:'deek',title:'Eighty-one',t:'paint',n:1,
+    say:['He\u2019ll no press play unless there\u2019s a new heart where he can see it from the telly. He says it\u2019s science.','I\u2019d do it, but I\u2019m between styles.'],
+    end:['Eighty-two, and still one each.','I\u2019ll be honest, the left side\u2019s a bit commercial.']},
+  {id:'min_82',who:'gran',title:'Eighty-two',t:'doors',n:3,
+    say:['There\u2019s nine folk in that back shop and four chairs.','Chap some doors, son. Say it\u2019s for me. They\u2019ll no say naw twice.'],
+    end:['That\u2019s a good chair. That\u2019s Betty\u2019s good chair.','Eighty-three. I had ma eyes shut.']},
+  {id:'min_83',who:'kit',title:'Eighty-three',time:85,t:'fetch',bike:1,far:1,from:'The man wi\u2019 the batteries',thing:'Two batteries',
+    say:['The remote\u2019s went. That\u2019s not a sign. That\u2019s batteries.','There\u2019s a fella has two spare, and he shuts early. You never got them from me.'],
+    end:['They\u2019re oot the scoreboard, them. Put them back after.','Eighty-four. He watched it through his fingers.']},
+  {id:'min_84',who:'jean',title:'Eighty-four',t:'walk',
+    say:['He has not taken a breath since the eighty-third minute. I\u2019ve been counting.','Take him round the block. Briskly, please. No shops.'],
+    end:['Better. There\u2019s some pink in him.','Eighty-five, he says. I don\u2019t follow the football. I follow the breathing.']},
+  {id:'min_85',who:'big',title:'Eighty-five',t:'fetch',slow:1,time:120,from:'Ma wife\u2019s cousin',thing:'A trifle',
+    say:['I know how it finishes, pal. I was there. I\u2019ve not said a word, so I\u2019ve not, and it\u2019s giving me hives.','There\u2019s a trifle for the big fella. It\u2019s not gloating. It\u2019s sherry.','Don\u2019t run with it. It\u2019s not set.'],
+    end:['In one piece! You\u2019ve a waiter\u2019s wrists, so you have.','Eighty-six. I\u2019ll wait outside for this next bit, if it\u2019s all the same.']},
+  {id:'min_86',who:'eck',title:'Eighty-six',t:'fight',n:2,
+    say:['Two of mine are coming to shout the score through the letterbox.','I cannae stand yous. But that\u2019s no right. There\u2019s rules.','I never told you. See them off.'],
+    end:['Did they get it oot? Naw? Good.','Eighty-seven\u2019s next. I\u2019d maybe hold his hand.']},
+  {id:'min_87',who:'tam',title:'Eighty-seven',t:'gather',n:5,
+    say:['Eighty-seven. He kens fine whit\u2019s in this yin. He\u2019s got the cushion ower his face.','Naebody should see that on their ain. Get folk. Five\u2019ll dae.'],
+    end:['Twa\u2013wan. The hale back shop went quiet.','And then some wee lassie says \u201cthere\u2019s still ten minutes\u201d. There\u2019s aye wan.']},
+  {id:'min_88',who:'isla',title:'Eighty-eight',t:'find',n:4,time:150,
+    say:['He\u2019s paused it again. He says we could just stop here. Like, for good.','Folk have been leaving him wee notes round about. Could you get them before the rain does?'],
+    end:['\u201cDear Shug. Second is still up there.\u201d That\u2019s from the bookies.','He\u2019s reading them out. He\u2019s doing voices. Eighty-nine!']},
+  {id:'min_89',who:'sd_papers',title:'Eighty-nine',t:'round',n:4,time:100,bike:1,
+    say:['It\u2019s the last bit tonight, is it? I\u2019ve told nobody. I\u2019ve told about forty.','Get round the ones I\u2019ve missed, will you? Say half seven. Say bring crisps.'],
+    end:['That\u2019s them all told. They knew. I\u2019d told them.','Mind and get a seat. Betty\u2019s chair\u2019s the good one.']},
+  {id:'min_90',who:'shug',title:'And seven more',t:'sit',
+    say:['Added time. Seven minutes of it. I ken what happens. Everybody kens what happens.','Come on in. I\u2019m no doing this one masel.'],
+    end:['Three\u2013one. The very last kick.','Naw, leave it on. Leave it. Look, they\u2019re singing. They\u2019ve lost the league and they\u2019re singing.','Right. What time\u2019s the football on Saturday?']}];
+// what he texts on the day
+export const TEXT=['Shug: Got the football on here. Sort of. Come by the shutter.','Shug: Eighty-one. Ma hands are sweating.','Shug: Eighty-two. Bring naebody. Naw, bring everybody.','Shug: Eighty-three. Remote\u2019s no working. NOT A SIGN.','Shug: Eighty-four. Jean says I\u2019ve went grey.','Shug: Eighty-five. There\u2019s a big man at the door wi\u2019 a trifle.','Shug: Eighty-six. Eck\u2019s here?? He\u2019s being nice??','Shug: Eighty-seven. I\u2019m no in.','Shug: Eighty-eight. We could just leave it there, eh.','Shug: Eighty-nine. The paper wifie\u2019s telt the street.','Shug: Last bit. Come now. Please.'];
+
+/* ---------- what is said on the way across town (js/trip.js) ---------- */
+// One of these to a ride, said in order, one every five seconds or so: a driver, or whoever sits behind you. Every one of a kind has had his turn before any comes back, and now and then nobody says a thing. New ones go anywhere
+export const RIDES={
+ cab:[
+  ['Twenty mile an hour. I got overtaken by a pram on Tuesday. The wean waved.','They\u2019re digging that up again. I think they\u2019ve lost something.','Dinnae get me started on the Sheriffhall roundabout.','[He starts on the Sheriffhall roundabout.]','[He is still on the Sheriffhall roundabout.]','Anyway. Mustn\u2019t grumble.'],
+  ['I don\u2019t follow the football, doll. I follow the snooker.','Ma husband\u2019s the football. He\u2019s been in a huff since May.','Is that paint? Keep your hands on your knees for me.','You\u2019ve a nice face. You\u2019re like ma sister\u2019s boy.','He\u2019s in the jail.'],
+  ['I\u2019m on chapter nine, so if you don\u2019t mind.','[A detective has found a glove.]','It\u2019s the gardener.','[It is not the gardener.]','I was sure it was the gardener.'],
+  ['I\u2019d a fella in the back with forty pair of socks.','I says, are you with the football? He says, I was never here.','I says, well, that\u2019s eight pound forty.','He paid me in laces.'],
+  ['It\u2019s ma first day. Is this left? Is that what we\u2019re calling left?','You\u2019ve to learn every street, ken. I\u2019ve done the As.','Does it start with an A, where you\u2019re going?','That was a red. Was that a red?','You shout when you see it, eh.'],
+  ['I went to the Fringe once. The boy was a tree for an hour.','Twelve pound.','Then he was a smaller tree.','Ma wife was in tears. I never asked.'],
+  ['Busy the day?','Aye.','[That was the conversation.]'],
+  ['See that lamp post? I proposed at that lamp post.','See that one? That\u2019s where she said naw.','See the wee bench? That\u2019s where I met her pal.','Thirty-one years, me and her pal.'],
+  ['Is that you that does the hearts?','I\u2019ve one on ma gable end. I never asked for it.','The wife\u2019s took a photo and put it on the fridge.','So I\u2019m not saying do it again. I\u2019m saying I\u2019m at ma work till six.']],
+ bus:[
+  ['Move down the bus, please.','There\u2019s plenty room upstairs.','There\u2019s nae room upstairs. Sorry. Come back down.','Whoever\u2019s dog that is, it\u2019s driving better than me.'],
+  ['I\u2019m on the bus. The BUS.','Naw, the bus.','That\u2019s us at the thing. The big thing. With the clock.','I cannae hear you, I\u2019m on the bus.','I\u2019ll get you in the hoose. I said the HOOSE.'],
+  ['She never.','She did.','In front of her mother?','Her mother was holding the trifle.','Was that our stop?'],
+  ['Mum. Mum. That man\u2019s got a can.','Mum, is he a painter?','Can I be a painter?','[His mum looks at your hands.]','You can be a dentist.'],
+  ['I used to get this bus with ma da, every second Saturday.','He\u2019d never say a word till the Haymarket.','Then he\u2019d say: we\u2019ll get beat.','And then he\u2019d buy me a pie.'],
+  ['Somebody\u2019s pressed the bell.','Naebody\u2019s getting off.','Right, who\u2019s pressing the bell?','[It was you. You leaned on it.]']],
+ tram:[
+  ['Tickets, please.','That\u2019s a library card.','That\u2019s a different library card.','Fair play. That\u2019s a lot of libraries.'],
+  ['Please hold on. The tram is about to move.','The tram has moved.','Please go on holding on.'],
+  ['Is this the train?','It\u2019s the tram.','Does it go to the airport?','It does nothing but go to the airport.','We do not want the airport.'],
+  ['It was a lot of money, this tram.','It\u2019s nice, but.','It was a LOT of money.','Goes quiet, does it no? Like a big fridge.']],
+ train:[
+  ['We are sorry to announce that this train is on time.','[Nobody knows what to do.]'],
+  ['Anything from the trolley?','There\u2019s a tea, and there\u2019s the last of the tea.','It\u2019s three pound for the cup. The tea\u2019s free.'],
+  ['Is somebody sitting there?','Is that your bag sitting there?','Has your bag got a ticket?']],
+ van:[
+  ['Mind your heid.','He\u2019s got paint on the seat.','That\u2019s ma good seat.','Is that a heart? That\u2019s quite good, that.','Don\u2019t encourage him.'],
+  ['You again.','We don\u2019t fill in the form now. We\u2019ve just had your name printed on it.','Do you want the window down? It doesn\u2019t go down.'],
+  ['Have you ever thought about watercolours?','Ma wife does watercolours.','Naebody chases her.'],
+  ['They kept your can.','You kept your shoes. That\u2019s something.','He\u2019s humming. Is he allowed to hum?','What\u2019s he humming? Aw, naw. Now I\u2019ve got it.'],
+  ['We passed four of yours on the way here.','The one on the bridge is squint.','I said squint, Kenny. I didnae say bad.']]};
+/* ---------- for somebody who was here before: one line, once. n goes up with every release that has something to say ---------- */
+export const NEWS={n:12,a:'New since you were here',t:'Go anywhere without a loading page. Every job is rewritten. And there\u2019s something every day.'};

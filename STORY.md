@@ -37,10 +37,10 @@ The five pals and everyone you meet are made up. The battalion, the league table
 
 ## Before the title
 
-*16 May. The last day of the season.*  
-*Hearts have been top for 250 days. They need a draw.*  
+*Edinburgh. The last day of the football.*  
+*Hearts have been top of the league for 250 days. A draw will do it.*  
 *87 minutes. It’s a draw.*  
-*August. Derby week. The Festival’s on.*
+*It was not a draw.*
 
 ## Act 1. Oor end
 
@@ -52,13 +52,11 @@ You learn to paint, ride and fight, and win Gorgie back street by street. *Heart
 
 The kebab shop is shut. HIBEES is sprayed across the shutter. Shug is beside it with a pie. You paint your first heart over the top. The game teaches you to spray here, and nothing attacks you until it is done.
 
-> **Big Shug:** Look at that. That’s ma cousin’s shutter, eh. He only went in for a pee!
+> **Big Shug:** Look at that! Hibs! On ma cousin’s shutter! He only went in for a pee!
 >
-> **Big Shug:** Mind in May, there was a heart on every shutter fae here to Haymarket? You couldnae buy a roll without somebody greetin’.
+> **Big Shug:** In May there was a heart on every shutter fae here to Haymarket. Then we lost it on the last day, and ma cousin scrubbed his off wi’ his wife’s toothbrush.
 >
-> **Big Shug:** Then we lost it on the last day and everybody scrubbed them off. Ma cousin used his wife’s toothbrush, and she’s no over it, ken, it was electric.
->
-> **Big Shug:** So start wi’ that one. I’d do it masel but I’ve a pie on the go.
+> **Big Shug:** It was electric. She’s no over it. So stick a heart back on that, eh? I’d do it masel but I’ve a pie on the go.
 
 *During it:*
 
@@ -68,9 +66,9 @@ The kebab shop is shut. HIBEES is sprayed across the shutter. Shug is beside it 
 
 *After it:*
 
-> **Big Shug:** So we were top for two hundred and fifty days. And I was lying in ma bed thinking, what if you did a heart for every five?
+> **Big Shug:** Two hundred and fifty days we were top. So I’m lying in ma bed thinking, what about a heart for every five?
 >
-> **Big Shug:** That’s fifty. I did it on ma phone, so it’s right. You up for it?
+> **Big Shug:** That’s fifty hearts, right across the city. I did it on ma phone, so it’s right. You up for it?
 
 ### 2. Scarves for the lads
 
@@ -572,6 +570,150 @@ Everyone sits down in the stand. Shug gets his phone out.
 >
 > **Auld Tam:** Sit doon, son. It’s only a game.
 
+## After the story: the last ten minutes
+
+Shug goes home and cannot press play. It is one each with ten minutes left, and for as long as it is paused, Hearts are champions. He manages one minute a day. Each day he texts, and somebody is waiting for you beside the green shutter.
+
+**Eighty minutes, paused.** *Text from Shug:* Got the football on here. Sort of. Come by the shutter.
+
+> **Big Shug:** I’ve no watched the end of it. I had it on pause.
+
+> **Big Shug:** It’s one each wi’ ten minutes left. So long as it’s paused, we’re champions.
+
+> **Big Shug:** Ma cousin needs his telly back, but. So I’ll do a minute a day. I cannae do it on an empty stomach.
+
+*After it:*
+
+> **Big Shug:** Right. Pressing play.
+
+> **Big Shug:** That’s eighty-one. Nothing happened! That’s the best minute of ma life.
+
+**Eighty-one.** *Text from Shug:* Eighty-one. Ma hands are sweating.
+
+> **Deek:** He’ll no press play unless there’s a new heart where he can see it from the telly. He says it’s science.
+
+> **Deek:** I’d do it, but I’m between styles.
+
+*After it:*
+
+> **Deek:** Eighty-two, and still one each.
+
+> **Deek:** I’ll be honest, the left side’s a bit commercial.
+
+**Eighty-two.** *Text from Shug:* Eighty-two. Bring naebody. Naw, bring everybody.
+
+> **Isla’s Gran:** There’s nine folk in that back shop and four chairs.
+
+> **Isla’s Gran:** Chap some doors, son. Say it’s for me. They’ll no say naw twice.
+
+*After it:*
+
+> **Isla’s Gran:** That’s a good chair. That’s Betty’s good chair.
+
+> **Isla’s Gran:** Eighty-three. I had ma eyes shut.
+
+**Eighty-three.** *Text from Shug:* Eighty-three. Remote’s no working. NOT A SIGN.
+
+> **The Kitman:** The remote’s went. That’s not a sign. That’s batteries.
+
+> **The Kitman:** There’s a fella has two spare, and he shuts early. You never got them from me.
+
+*After it:*
+
+> **The Kitman:** They’re oot the scoreboard, them. Put them back after.
+
+> **The Kitman:** Eighty-four. He watched it through his fingers.
+
+**Eighty-four.** *Text from Shug:* Eighty-four. Jean says I’ve went grey.
+
+> **Hill Runner Jean:** He has not taken a breath since the eighty-third minute. I’ve been counting.
+
+> **Hill Runner Jean:** Take him round the block. Briskly, please. No shops.
+
+*After it:*
+
+> **Hill Runner Jean:** Better. There’s some pink in him.
+
+> **Hill Runner Jean:** Eighty-five, he says. I don’t follow the football. I follow the breathing.
+
+**Eighty-five.** *Text from Shug:* Eighty-five. There’s a big man at the door wi’ a trifle.
+
+> **The Big Man:** I know how it finishes, pal. I was there. I’ve not said a word, so I’ve not, and it’s giving me hives.
+
+> **The Big Man:** There’s a trifle for the big fella. It’s not gloating. It’s sherry.
+
+> **The Big Man:** Don’t run with it. It’s not set.
+
+*After it:*
+
+> **The Big Man:** In one piece! You’ve a waiter’s wrists, so you have.
+
+> **The Big Man:** Eighty-six. I’ll wait outside for this next bit, if it’s all the same.
+
+**Eighty-six.** *Text from Shug:* Eighty-six. Eck’s here?? He’s being nice??
+
+> **Leith Walk Eck:** Two of mine are coming to shout the score through the letterbox.
+
+> **Leith Walk Eck:** I cannae stand yous. But that’s no right. There’s rules.
+
+> **Leith Walk Eck:** I never told you. See them off.
+
+*After it:*
+
+> **Leith Walk Eck:** Did they get it oot? Naw? Good.
+
+> **Leith Walk Eck:** Eighty-seven’s next. I’d maybe hold his hand.
+
+**Eighty-seven.** *Text from Shug:* Eighty-seven. I’m no in.
+
+> **Auld Tam:** Eighty-seven. He kens fine whit’s in this yin. He’s got the cushion ower his face.
+
+> **Auld Tam:** Naebody should see that on their ain. Get folk. Five’ll dae.
+
+*After it:*
+
+> **Auld Tam:** Twa–wan. The hale back shop went quiet.
+
+> **Auld Tam:** And then some wee lassie says “there’s still ten minutes”. There’s aye wan.
+
+**Eighty-eight.** *Text from Shug:* Eighty-eight. We could just leave it there, eh.
+
+> **Wee Isla:** He’s paused it again. He says we could just stop here. Like, for good.
+
+> **Wee Isla:** Folk have been leaving him wee notes round about. Could you get them before the rain does?
+
+*After it:*
+
+> **Wee Isla:** “Dear Shug. Second is still up there.” That’s from the bookies.
+
+> **Wee Isla:** He’s reading them out. He’s doing voices. Eighty-nine!
+
+**Eighty-nine.** *Text from Shug:* Eighty-nine. The paper wifie’s telt the street.
+
+> **The Paper Wifie:** It’s the last bit tonight, is it? I’ve told nobody. I’ve told about forty.
+
+> **The Paper Wifie:** Get round the ones I’ve missed, will you? Say half seven. Say bring crisps.
+
+*After it:*
+
+> **The Paper Wifie:** That’s them all told. They knew. I’d told them.
+
+> **The Paper Wifie:** Mind and get a seat. Betty’s chair’s the good one.
+
+**And seven more.** *Text from Shug:* Last bit. Come now. Please.
+
+> **Big Shug:** Added time. Seven minutes of it. I ken what happens. Everybody kens what happens.
+
+> **Big Shug:** Come on in. I’m no doing this one masel.
+
+*After it:*
+
+> **Big Shug:** Three–one. The very last kick.
+
+> **Big Shug:** Naw, leave it on. Leave it. Look, they’re singing. They’ve lost the league and they’re singing.
+
+> **Big Shug:** Right. What time’s the football on Saturday?
+
 ## Things you can do at any time
 
 - **Spit on the Heart of Midlothian.** Walk up to it outside St Giles’ and press G. It brings you luck, and passers-by have opinions.
@@ -617,6 +759,52 @@ There is no painting on the castle, on churches or on war memorials. Try it and 
 | **Seventeen coffins** | 1836. Laddies efter rabbits found seventeen wee coffins in a hole up here. Wee carved folk inside, dressed and aw. Naebody’s ever found oot why. |
 | **Oors** | The club near died in 2013. Folk paid in every month tae keep it. Since 2021 it’s belonged tae the folk in the seats. |
 | **Fower times** | 1965. Needed no tae lose by two. Lost by two. 1986. Seven minutes left. 2026. Three. I’ve still got ma season ticket. |
+
+## On the way across town
+
+One driver to a ride, or whoever is sitting behind you. Now and then nobody says a thing.
+
+**In a cab**
+
+- Twenty mile an hour. I got overtaken by a pram on Tuesday. The wean waved. / They’re digging that up again. I think they’ve lost something. / Dinnae get me started on the Sheriffhall roundabout. / [He starts on the Sheriffhall roundabout.] / [He is still on the Sheriffhall roundabout.] / Anyway. Mustn’t grumble.
+- I don’t follow the football, doll. I follow the snooker. / Ma husband’s the football. He’s been in a huff since May. / Is that paint? Keep your hands on your knees for me. / You’ve a nice face. You’re like ma sister’s boy. / He’s in the jail.
+- I’m on chapter nine, so if you don’t mind. / [A detective has found a glove.] / It’s the gardener. / [It is not the gardener.] / I was sure it was the gardener.
+- I’d a fella in the back with forty pair of socks. / I says, are you with the football? He says, I was never here. / I says, well, that’s eight pound forty. / He paid me in laces.
+- It’s ma first day. Is this left? Is that what we’re calling left? / You’ve to learn every street, ken. I’ve done the As. / Does it start with an A, where you’re going? / That was a red. Was that a red? / You shout when you see it, eh.
+- I went to the Fringe once. The boy was a tree for an hour. / Twelve pound. / Then he was a smaller tree. / Ma wife was in tears. I never asked.
+- Busy the day? / Aye. / [That was the conversation.]
+- See that lamp post? I proposed at that lamp post. / See that one? That’s where she said naw. / See the wee bench? That’s where I met her pal. / Thirty-one years, me and her pal.
+- Is that you that does the hearts? / I’ve one on ma gable end. I never asked for it. / The wife’s took a photo and put it on the fridge. / So I’m not saying do it again. I’m saying I’m at ma work till six.
+
+**On the bus**
+
+- Move down the bus, please. / There’s plenty room upstairs. / There’s nae room upstairs. Sorry. Come back down. / Whoever’s dog that is, it’s driving better than me.
+- I’m on the bus. The BUS. / Naw, the bus. / That’s us at the thing. The big thing. With the clock. / I cannae hear you, I’m on the bus. / I’ll get you in the hoose. I said the HOOSE.
+- She never. / She did. / In front of her mother? / Her mother was holding the trifle. / Was that our stop?
+- Mum. Mum. That man’s got a can. / Mum, is he a painter? / Can I be a painter? / [His mum looks at your hands.] / You can be a dentist.
+- I used to get this bus with ma da, every second Saturday. / He’d never say a word till the Haymarket. / Then he’d say: we’ll get beat. / And then he’d buy me a pie.
+- Somebody’s pressed the bell. / Naebody’s getting off. / Right, who’s pressing the bell? / [It was you. You leaned on it.]
+
+**On the tram**
+
+- Tickets, please. / That’s a library card. / That’s a different library card. / Fair play. That’s a lot of libraries.
+- Please hold on. The tram is about to move. / The tram has moved. / Please go on holding on.
+- Is this the train? / It’s the tram. / Does it go to the airport? / It does nothing but go to the airport. / We do not want the airport.
+- It was a lot of money, this tram. / It’s nice, but. / It was a LOT of money. / Goes quiet, does it no? Like a big fridge.
+
+**On the train**
+
+- We are sorry to announce that this train is on time. / [Nobody knows what to do.]
+- Anything from the trolley? / There’s a tea, and there’s the last of the tea. / It’s three pound for the cup. The tea’s free.
+- Is somebody sitting there? / Is that your bag sitting there? / Has your bag got a ticket?
+
+**In the back of the van**
+
+- Mind your heid. / He’s got paint on the seat. / That’s ma good seat. / Is that a heart? That’s quite good, that. / Don’t encourage him.
+- You again. / We don’t fill in the form now. We’ve just had your name printed on it. / Do you want the window down? It doesn’t go down.
+- Have you ever thought about watercolours? / Ma wife does watercolours. / Naebody chases her.
+- They kept your can. / You kept your shoes. That’s something. / He’s humming. Is he allowed to hum? / What’s he humming? Aw, naw. Now I’ve got it.
+- We passed four of yours on the way here. / The one on the bridge is squint. / I said squint, Kenny. I didnae say bad.
 
 ## Voices in the street
 

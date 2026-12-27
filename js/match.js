@@ -7,9 +7,12 @@ import {W,H,cell,pushOut} from './world.js';
 import {T as TILE} from './tile.js';
 import {dress} from './render.js';
 import {GROUND} from './stadium.js';
+import {matchDay,on as live} from './fixture.js';
 import {speak} from './say.js';
 import {built,home} from './plots.js';
 import {day,more,fanLook,faces} from './folk.js';
+import {FEW} from './few.js';
+import {ease} from './traffic.js';
 import * as K from './walk.js';
 import * as S from './sound.js';
 // (and whoever else lives round here)
@@ -17,6 +20,7 @@ const FANS=['Male_Adult_06','Male_Adult_16','Male_Adult_09','Male_Adult_11','Mal
 const VEST={a:[.62,.74,.03],am:1,b:[.62,.74,.03],bot:[.016,.017,.02],bm:.9,hair:[.05,.03,.02],hm:.5,pat:0,sc:0};
 // somebody whose body has arrived
 const some=l=>{const a=l.filter(ready),b=a.length?a:[...['Male_Adult_08','Male_Adult_07','Male_Adult_20','Male_Adult_09','Male_Adult_11'],...faces().filter(n=>!isFem(n))].filter(ready);return b.length?pick(a.length?a:[b[0]]):l[0]};
+let near0=false,pies;const jam=(x,z)=>.30+.70*cl((Math.hypot(x-spot.road[0],z-spot.road[1])-150)/60,0,1);
 let gates=[],shop=null,spot=null,n0=-1,clk=0,own=0,said=0;const knots=new Set();
 // the doors of the main stand, worked out from the wall itself
 // (?ahead: the ground may have come as a block, and then what is known of the stand is where it lies)
@@ -27,7 +31,8 @@ function find(){const s=main();if(!s)return false;const hu=(s.u0+s.u1)/2,c=s.P(h
 // open turnstiles in the closed maroon doors: dark ways in, steel posts and a sign over them. One mesh for all of them
 function build(){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');scarves(x);x.fillStyle='#4a0a18';x.fillRect(0,0,512,128);x.fillStyle='#efe9dd';x.textBaseline='middle';x.textAlign='center';gates.forEach((g,i)=>{x.font='700 26px Heros,Arial,sans-serif';x.fillText(`TURNSTILES ${i*3+1}\u2013${i*3+3}      HOME SUPPORT`,256,21+i*42)});const G=x.createLinearGradient(0,128,0,256);G.addColorStop(0,'#050404');G.addColorStop(1,'#1c1613');x.fillStyle=G;x.fillRect(0,128,256,128);x.fillStyle='#565b60';x.fillRect(256,128,256,128);
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;const P=[],N=[],U=[],I=[];const quad=(g,a,b,y0,y1,o,uv,n)=>{const k=P.length/3,q=(u,y,o2)=>P.push(g.x+g.dx*u+g.nx*o2,g.y+y,g.z+g.dz*u+g.nz*o2);const r=g.dx*-g.nz+g.dz*g.nx;q(a,y0,o);q(b,y0,o);q(b,y1,o);q(a,y1,o);for(let i=0;i<4;i++)N.push(g.nx,0,g.nz);U.push(uv[0],.5+uv[1]/2,uv[2],.5+uv[1]/2,uv[2],.5+uv[3]/2,uv[0],.5+uv[3]/2);I.push(k,k+1,k+2,k,k+2,k+3)};
-  gates.forEach((g,i)=>{const fl=g.dx*g.nz-g.dz*g.nx>0?1:-1;const v1=1-(i*42)/256,v0=1-(i*42+42)/256;quad(g,-2.05*fl,2.05*fl,2.68,3.16,.10,[0,v0,1,v1]);for(const o of[-1.25,0,1.25]){quad(g,(o-.40)*-fl,(o+.40)*-fl,0,2.05,.075,[.02,.02,.48,.48]);for(const e of[-.46,.46])for(const d of[.05,.62])quad(g,(o+e-.035)*-fl,(o+e+.035)*-fl,0,d<.1?2.15:1.05,d+.05,[.6,.1,.7,.4]);quad(g,(o-.46)*-fl,(o+.46)*-fl,2.05,2.15,.10,[.6,.1,.7,.4])}});
+  // with no match on the maroon doors behind them stay shut
+  if(matchDay())gates.forEach((g,i)=>{const fl=g.dx*g.nz-g.dz*g.nx>0?1:-1;const v1=1-(i*42)/256,v0=1-(i*42+42)/256;quad(g,-2.05*fl,2.05*fl,2.68,3.16,.10,[0,v0,1,v1]);for(const o of[-1.25,0,1.25]){quad(g,(o-.40)*-fl,(o+.40)*-fl,0,2.05,.075,[.02,.02,.48,.48]);for(const e of[-.46,.46])for(const d of[.05,.62])quad(g,(o+e-.035)*-fl,(o+e+.035)*-fl,0,d<.1?2.15:1.05,d+.05,[.6,.1,.7,.4]);quad(g,(o-.46)*-fl,(o+.46)*-fl,2.05,2.15,.10,[.6,.1,.7,.4])}});
   stall(P,N,U,I);
   const b=new THREE.BufferGeometry();b.setAttribute('position',new THREE.Float32BufferAttribute(P,3));b.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));b.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));b.setIndex(I);const m=new THREE.Mesh(b,dress(new THREE.MeshStandardMaterial({map:t,roughness:.7,side:2}),{key:'gates'}));m.castShadow=m.receiveShadow=true;if(home.b)/* (put up while you play: not drawn before the chip knows how) */m.userData.dyn=1;X.scene.add(m)}
 // scarves, eight ways, on the lower half of the sheet: bars, halves, a plain one with a word on it. No crests
@@ -43,18 +48,26 @@ function stall(P,N,U,I){const s=spot.s;let o=null;for(const[a,b]of[[-17,21],[18,
 // (the modules load in a circle, so nothing of folk.js is touched before the first tick)
 function hook(){
 // across the bricks to one of the ways in
-day.gate=w=>{if(!gates.length)return null;const g=[...gates].sort((a,b)=>Math.hypot(a.x-w.x,a.z-w.z)-Math.hypot(b.x-w.x,b.z-w.z))[R()<.6?0:gates.length>1?1:0],o=pick([-1.25,0,1.25]),q=2.8+R()*1.4;return{p:[[g.x+g.dx*(o+R()*.5-.25)+g.nx*q,g.z+g.dz*(o+R()*.5-.25)+g.nz*q],[g.x+g.dx*o-g.nx*.95,g.z+g.dz*o-g.nz*.95]],i:0,k:'g'}};
-more.push(put=>{if(!spot)return;const s=spot.s,on=(a,b)=>s.P(spot.hu+a,s.v1+b);
-  for(const g of gates)for(const e of[-2.3,2.3])put('steward',g.x+g.dx*e+g.nx*1.5,g.z+g.dz*e+g.nz*1.5,Math.atan2(g.nx,g.nz)+e*-.08,{must:1,any:['Male_Adult_11','Male_Adult_09','Male_Adult_20','Male_Adult_08','Male_Adult_17','Male_Adult_02'],look:VEST,does:['idle','stand','wait','lookabout'],stay:1});
+if(matchDay())day.gate=w=>{if(!gates.length)return null;const g=[...gates].sort((a,b)=>Math.hypot(a.x-w.x,a.z-w.z)-Math.hypot(b.x-w.x,b.z-w.z))[R()<.6?0:gates.length>1?1:0],o=pick([-1.25,0,1.25]),q=2.8+R()*1.4;return{p:[[g.x+g.dx*(o+R()*.5-.25)+g.nx*q,g.z+g.dz*(o+R()*.5-.25)+g.nz*q],[g.x+g.dx*o-g.nx*.95,g.z+g.dz*o-g.nz*.95]],i:0,k:'g'}};
+more.push(put=>{if(!spot)return;queue(put);const s=spot.s,M=matchDay(),on=(a,b)=>s.P(spot.hu+a,s.v1+b);
+  if(M)for(const g of gates)for(const e of[-2.3,2.3])put('steward',g.x+g.dx*e+g.nx*1.5,g.z+g.dz*e+g.nz*1.5,Math.atan2(g.nx,g.nz)+e*-.08,{must:1,any:['Male_Adult_11','Male_Adult_09','Male_Adult_20','Male_Adult_08','Male_Adult_17','Male_Adult_02'],look:VEST,does:['idle','stand','wait','lookabout'],stay:1});
   if(shop){const who=some(['Male_Adult_12']),p=shop.at(0,-.35,0),c=shop.at(.55,2.2,0),ya=Math.atan2(s.V[0],s.V[1]);put('steward',p[0],p[2],ya,{must:1,names:[who],look:{...fanLook(who),sc:1},does:['talk','stand','idle','wave','show'],stay:1});put('meet',c[0],c[2],ya+Math.PI+.5,{g:2,team:'hearts',from:FANS,does:['talk','lookabout','pocket','chat','laugh','cross']})}
-  for(const[a,b,k]of[[-17,8,3],[13,14,4],[-6,17,2],[24,9,3],[4,6,2]]){const p=on(a,b);put('meet',p[0],p[1],a*1.3,{g:k,team:'hearts',from:FANS,does:['chat','talk','pocket','laugh','cross','photo','wave']})}
-  for(const[a,b]of[[31,19],[-27,17]]){const p=on(a,b);put('police',p[0],p[1],Math.atan2(s.V[0],s.V[1])+a*.02,{must:1,g:2,names:['Police_Male_03','Police_Male_03'],own:1,does:['stand','idle','lookabout','wait'],stay:1,line:1})}});
+  for(const[a,b,k]of M?[[-17,8,3],[13,14,4],[-6,17,2],[24,9,3],[4,6,2]]:[[13,14,2],[-6,17,2]]){const p=on(a,b);put('meet',p[0],p[1],a*1.3,{g:k,team:'hearts',from:FANS,does:['chat','talk','pocket','laugh','cross','photo','wave']})}
+  if(M)for(const[a,b]of[[31,19],[-27,17]]){const p=on(a,b);put('police',p[0],p[1],Math.atan2(s.V[0],s.V[1])+a*.02,{must:1,g:2,names:['Police_Male_03','Police_Male_03'],own:1,does:['stand','idle','lookabout','wait'],stay:1,line:1})}});
 day.knot=knot}
-export function matchTick(dt){if(TILE.k!=='0_0'||W.room)return;clk+=dt;if(n0<0){if(!GROUND.F.length&&!(GROUND.p&&GROUND.p.main&&built(GROUND.p.m[0],GROUND.p.m[1],60)))return;n0=0;if(!find())return;hook();build();day.share=.5;day.from=[...new Set([...FANS,...faces()])];day.sing=1;X.busy=1.25}
+export function matchTick(dt){if(TILE.k!=='0_0'){if(near0){near0=false;day.march=day.max=0;ease.f=null}return}if(W.room)return;clk+=dt;if(n0<0){if(!GROUND.F.length&&!(GROUND.p&&GROUND.p.main&&built(GROUND.p.m[0],GROUND.p.m[1],60)))return;n0=0;if(!find())return;hook();build();day.share=matchDay()?.92:.22;day.from=[...new Set([...FANS,...faces()])];day.sing=1;if(matchDay())X.busy=2.4}
   if(!spot)return;
+  // the nearer the ground the thicker they come; what goes by on wheels goes at the pace of the folk in front of it
+  {const near=matchDay()&&day.gate&&day.goal&&Math.hypot(spot.c[0]-PL.x,spot.c[1]-PL.z)<360;if(near!==near0){near0=near;day.march=near?1:0;day.max=near?FEW.match:0;ease.f=near?jam:null}}
   // learn the streets between here and the ground, then how far it is from each corner
-  if(K.work(spot.c[0],spot.c[1],270,.9)&&n0!==K.strips.length){n0=K.strips.length;for(const s of K.strips)if(!s.md&&/McLeod Street|Gorgie Road/.test(s.r.n||'')&&Math.min(Math.hypot(s.x0-spot.c[0],s.z0-spot.c[1]),Math.hypot(s.x1-spot.c[0],s.z1-spot.c[1]))<330){s.md=1;s.den=Math.max(s.den*1.35,15)}day.goal=K.aim(spot.road[0],spot.road[1])}
+  if(K.work(spot.c[0],spot.c[1],270,.9)&&n0!==K.strips.length){n0=K.strips.length;for(const s of K.strips)if(!s.md&&/McLeod Street|Gorgie Road/.test(s.r.n||'')&&Math.min(Math.hypot(s.x0-spot.c[0],s.z0-spot.c[1]),Math.hypot(s.x1-spot.c[0],s.z1-spot.c[1]))<330){s.md=1;s.den=matchDay()?Math.max(s.den*2.4,30):Math.max(s.den*1.35,15)}
+    // (the pavement by the ground, not the paths on the bricks before it: nothing leads there from the street)
+    if(matchDay()){let b=null,bd=60;for(const s of K.strips)if(s.md)for(let i=0;i<s.n;i++){const d=Math.hypot(s.x[i]-spot.road[0],s.z[i]-spot.road[1]);if(d<bd){bd=d;b=[s.x[i],s.z[i]]}}day.goal=b?K.aim(b[0],b[1]):null}}
   // the song: they clap and roar for a while, then back to the talk and the pints
-  let noise=cl(1-Math.hypot(spot.c[0]-PL.x,spot.c[1]-PL.z)/150,0,1)*.32;for(const k of knots){const l=k.l.filter(w=>!w.gone);if(!l.length){knots.delete(k);continue}const d=l[0].d,t=(clk+k.o)%26,on=t<12;if(on!==k.on){k.on=on;l.forEach((w,i)=>{w.does=on?['clap','party','clap','cheer','clap','clap'][i%6]:['pocket','drink','laugh','drink','chat','cross'][i%6]});if(on&&d<32&&X.on&&!X.talk&&clk-said>9){said=clk;speak(l[1]||l[0],'hearts',pick([0,3,4]));S.cheer(.2*(1-d/36))}}noise=Math.max(noise,(on?.5:.16)*cl(1-d/42,0,1))}
+  let noise=cl(1-Math.hypot(spot.c[0]-PL.x,spot.c[1]-PL.z)/150,0,1)*(live()?.32:0);for(const k of knots){const l=k.l.filter(w=>!w.gone);if(!l.length){knots.delete(k);continue}const d=l[0].d,t=(clk+k.o)%26,on=t<12;if(on!==k.on){k.on=on;l.forEach((w,i)=>{w.does=on?['clap','party','clap','cheer','clap','clap'][i%6]:['pocket','drink','laugh','drink','chat','cross'][i%6]});if(on&&d<32&&X.on&&!X.talk&&clk-said>9){said=clk;speak(l[1]||l[0],'hearts',pick([0,3,4]));S.cheer(.2*(1-d/36))}}noise=Math.max(noise,(on?.5:.16)*cl(1-d/42,0,1))}
   if(!X.floor||X.floor===own)X.floor=own=noise<.02?0:Math.round(noise*50)/50}
+// a pie before the game: the line out of the baker's door and along the wall, everybody facing the door
+export const pie=()=>pies;
+function queue(put){if(!matchDay())return;if(pies===undefined){pies=null;let d0=1e9;for(const s of W.shopf||[]){if(s.closed||!/Bakehouse|Grieg/.test(s.n||''))continue;const p=s.P((s.a+s.z)/2,0,1),d=Math.hypot(p[0]-spot.c[0],p[2]-spot.c[1]);if(d>=d0)continue;for(const e of[1,-1]){const l=[];for(let i=0;i<8;i++){const q=s.P((s.a+s.z)/2+e*(.5+i*.93),0,.95+(i%2)*.10);if(cell(q[0],q[2])!==0||K.wall(q[0],q[2]))break;l.push(q)}if(l.length>4){d0=d;pies=l;break}}}}
+  if(pies)pies.forEach((q,i)=>{const a=pies[i?i-1:1],f=i?1:-1;put('meet',q[0],q[2],Math.atan2((a[0]-q[0])*f,(a[2]-q[2])*f)+(i%3-1)*.22,{must:1,stay:1,g:1,team:'hearts',from:FANS,any:FANS,does:['wait','pocket','lookabout','text','cross','idle','chat']})})}
 const knot=l=>knots.add({l,o:R()*26,on:null});

@@ -14,6 +14,8 @@ import {late} from './crowd.js';
 import {FEW} from './few.js';
 import {X,PL} from './state.js';
 import {route as sign,serves} from './blinds.js';
+// where something holds the traffic up: f(x,z,ux,uz) gives how much of their speed is left
+export const ease={f:null};
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),R=Math.random,CAP=FEW.cars;
 /* ---------- the streets ---------- */
 // vehicles on a hundred metres of street, and who gives way to whom
@@ -142,6 +144,8 @@ export function initTraffic(scene){RACE=null;W.route=route();pk=null;graph();for
   {POOL=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:poolTex(),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),CAP);POOL.frustumCulled=false;POOL.renderOrder=1.5;POOL.userData.noocc=1;POOL.instanceMatrix.setUsage(THREE.DynamicDrawUsage);POOL.count=0;scene.add(POOL)}
   for(let i=0;i<CAP;i++){const c={id:i,on:0,dir:1,s:0,v:0,m:0,b:false,want:9,L:4,stop:0,box:{x:1e5,z:1e5,ux:1,uz:0,l:2,w:.9,dyn:1},col:[1,1,1],cab:false,tour:false,hail:0,off:0,q:[],ks:[],roll:0,st:0,br:0,wt:0};V.push(c);W.cars.push(c.box)}W.moving=[];return V}
 export const lanes=()=>LA;
+// nobody about, and you want to be driven: one is put on the road not far off
+export function send(pl){if(!V||!V.length)return null;const c=V.find(c=>!c.on)||V[0];if(c.on)off(c);look(pl);for(let i=0;i<6;i++)if(place(c,pl,true))return c;return null}
 // The streets round about are others now (?ahead, js/roam.js): all of it once more for the piece of town you are in, a little at a time beside the traffic that goes on meanwhile, and then
 // everybody who is on the road goes on from where he is, on the new lanes
 export function*regraph(){const mid=[PL.x,PL.z],was=()=>[nodes,LA,OW,pk,MID],set=q=>{[nodes,LA,OW,pk,MID]=q},old=was();let cur=[new Map(),[],[],null,mid];
@@ -159,25 +163,27 @@ const bends=(g,c)=>{const L=G(g,c),k=c.b?'bb':'bc',w=c.b?3.2:1.25;if(L[k])return
 const slow=(g,c,D,lim)=>{const B=bends(g,c);for(let i=0;i<B.length;i+=2){const d=B[i]+D,v=B[i+1];if(d>36)break;if(d>-.3&&v<lim)lim=Math.min(lim,Math.sqrt(v*v+3.2*Math.max(0,d-1.5)))}return lim};
 const m4=new THREE.Matrix4(),qt=new THREE.Quaternion(),e=new THREE.Euler(),one=new THREE.Vector3(1,1,1),p3=new THREE.Vector3(),pA={x:0,z:0,tx:0,tz:0},pB={x:0,z:0,tx:0,tz:0},s3=new THREE.Vector3();
 /* ---------- every frame ---------- */
+// the one you sit in yourself (js/trip.js): it is not drawn, and does not stop for you
+const rid=c=>c===X.inside;
 // people: anything that might be stood in the road; hit(v,dx,dz): called when a car reaches the player
 const reach=(f,p,X,Z,d,v)=>{const la=(f.x-X)*p.tz-(f.z-Z)*p.tx,lv=(f.v||0)*((f.ux||0)*p.tz-(f.uz||0)*p.tx);return la*lv<0?Math.min(2.6,Math.abs(lv)*Math.min(1.6,d/Math.max(2,v))):0};
-let hoot=0;export function tickTraffic(dt,pl,people,hit,horn){let best=null;if(!V.length)return best;hoot-=dt;const onRoad=cell(pl.x,pl.z)===1;const jump=Math.hypot(pl.x-lx,pl.z-lz)>60;lx=pl.x;lz=pl.z;if(jump)for(const c of V)if(c.on)off(c);if((wt-=dt)<0||jump){wt=1;look(pl)}
+let hoot=0;export function tickTraffic(dt,pl,people,hit,horn){let best=null;if(!V.length)return best;hoot-=dt;const onRoad=cell(pl.x,pl.z)===1;const jump=Math.hypot(pl.x-lx,pl.z-lz)>60;lx=pl.x;lz=pl.z;if(jump)for(const c of V)if(c.on&&!rid(c))off(c);if((wt-=dt)<0||jump){wt=1;look(pl)}
   let live=0;for(const c of V)if(c.on)live++;for(const c of V){if(live>=want)break;if(!c.on&&(jump||R()<dt*6)&&place(c,pl,jump))live++}
   const T=U.time.value,mv=W.moving=[],dyn=[];for(const b of W.cars)if(b.dyn&&!b.ho&&b.x<9e4&&!V.some(v=>v.box===b))dyn.push(b);for(const c of V)if(c.on)mv.push(c);const fx=-Math.sin(pl.yaw||0),fz=-Math.cos(pl.yaw||0);
-  for(const c of V){if(!c.on)continue;if(c.pass>T+6)c.pass=0;if(c.gh>T+6)c.gh=0;const x=c.box,g=c.g,L=G(g,c),front=L.len-(g.sl||0)-c.s-c.L/2;let gap=1e9,lv=0,block=0,lim=Math.min(c.want,g.v||9);c.by=null;c.res=0;const stopAt=(d,v=0,w=null,r=0)=>{if(d<gap){gap=Math.max(.01,d);lv=v;c.by=w;c.res=r}};
+  for(const c of V){if(!c.on)continue;if(c.pass>T+6)c.pass=0;if(c.gh>T+6)c.gh=0;const x=c.box,g=c.g,L=G(g,c),front=L.len-(g.sl||0)-c.s-c.L/2;let gap=1e9,lv=0,block=0,lim=Math.min(c.want,g.v||9)*(ease.f?ease.f(x.x,x.z,x.ux,x.uz):1);c.by=null;c.res=0;const stopAt=(d,v=0,w=null,r=0)=>{if(d<gap){gap=Math.max(.01,d);lv=v;c.by=w;c.res=r}};
     // the speed the next bends allow
     {let D=L.len-c.s-c.L*.3;lim=slow(g,c,-c.s,lim);if(c.pv.length&&c.pv[0].turn)lim=slow(c.pv[0],c,-c.s-G(c.pv[0],c).len,lim);for(const k of c.q){if(D>36)break;const v=k.v||9;if(v<lim)lim=Math.min(lim,Math.sqrt(v*v+3.2*Math.max(0,D)));lim=slow(k,c,D+c.L*.3,lim);D+=G(k,c).len}}
     // lights and zebras on the lane it is in
     c.red=0;if(!g.turn){for(const q of g.sg){const d=q.s-c.s-c.L/2-(q.end?.2:.9);if(d<-1.3||d>60)continue;const t=sigState(q.ph,T);if(t<2||t===3&&d>c.v*c.v/7){stopAt(d);c.red=1}}
       if(g.xn!==cross.length){g.xn=cross.length;g.xs=[];for(const z of cross){if(z.k!==2)continue;for(let i=0;i<g.X.length-1;i++){const ax=g.X[i],az=g.Z[i],ux=g.X[i+1]-ax,uz=g.Z[i+1]-az,vx=z.b[0]-z.a[0],vz=z.b[1]-z.a[1],n=ux*vz-uz*vx;if(Math.abs(n)<1e-6)continue;const s=((z.a[0]-ax)*vz-(z.a[1]-az)*vx)/n,t=((z.a[0]-ax)*uz-(z.a[1]-az)*ux)/n;if(s>=0&&s<=1&&t>-.1&&t<1.1){g.xs.push({s:g.S[i]+s*(g.S[i+1]-g.S[i]),z});break}}}}
       for(const q of g.xs){const d=q.s-c.s-c.L/2-2.3;if(d<-.6||d>40)continue;const z=q.z;let on2=z.t>clock.t-.2;if(!on2){const vx=z.b[0]-z.a[0],vz=z.b[1]-z.a[1],l2=vx*vx+vz*vz,t=cl(((pl.x-z.a[0])*vx+(pl.z-z.a[1])*vz)/l2,-.12,1.12);on2=Math.hypot(pl.x-z.a[0]-vx*t,pl.z-z.a[1]-vz*t)<1.5}if(on2&&d>c.v*c.v/11-.4)stopAt(d)}
-      if(c.b&&c.stop<=0&&!c.tour)for(const s of g.st){if(c.done===g&&c.ds===s)continue;const d=s-c.s;if(d>-1&&d<45&&d<gap){stopAt(Math.max(.01,d));if(d<4.5&&c.v<.8){c.stop=7+R()*6;c.done=g;c.ds=s}}}}
+      if(c.b&&c.stop<=0&&!c.tour)for(const s of g.st){if(c.done===g&&c.ds===s)continue;const d=s-c.s;if(d>-1&&d<45&&d<gap){stopAt(Math.max(.01,d));if(d<4.5&&c.v<.8){c.stop=rid(c)?3:7+R()*6;c.done=g;c.ds=s}}}}
     // the junction in front
     const k=!g.turn&&c.q[0],mine=k&&c.ks.some(e=>e.k===k);if(k&&!mine&&front<30){const l=c.pass>T?[k]:chain(c);NAR=null;if(l.every(t=>allowed(c,t,front))){if(front<Math.max(5,c.v*1.6)){for(const t of l)hold(c,t);c.wt=0;c.not=null}}else{stopAt(front-.25,0,WHO,1);
       // the narrow street is full of people coming out: then he takes another one
       if(NAR&&c.wt>5&&c.v<.2){c.not=NAR;c.q=[];plan(c);c.wt=1+R()*3}}}if(k&&front<8&&c.v<.6&&!mine)c.wt+=dt;
     // whoever is in the way, looked for along the road it is going to take
-    const see=Math.min(30,4+c.v*2.3),cand=[];for(const v of V){if(v===c||!v.on)continue;const D=Math.hypot(v.box.x-x.x,v.box.z-x.z);if(D<see+v.L/2+c.L/2)cand.push(v.box,v)}for(const b of dyn)if(!(Math.abs(b.fy-x.fy)>2.5)&&Math.hypot(b.x-x.x,b.z-x.z)<see+b.l+c.L)cand.push(b,null);const ppl=[];for(const f of[pl,...people])if(!(Math.abs(f.fy-x.fy)>2.5)&&Math.abs(f.x-x.x)+Math.abs(f.z-x.z)<see*1.4+c.L)ppl.push(f);
+    const see=Math.min(30,4+c.v*2.3),cand=[];for(const v of V){if(v===c||!v.on)continue;const D=Math.hypot(v.box.x-x.x,v.box.z-x.z);if(D<see+v.L/2+c.L/2)cand.push(v.box,v)}for(const b of dyn)if(!(Math.abs(b.fy-x.fy)>2.5)&&Math.hypot(b.x-x.x,b.z-x.z)<see+b.l+c.L)cand.push(b,null);const ppl=[];for(const f of rid(c)?people:[pl,...people])if(!(Math.abs(f.fy-x.fy)>2.5)&&Math.abs(f.x-x.x)+Math.abs(f.z-x.z)<see*1.4+c.L)ppl.push(f);
     // somebody beside me whose lane runs into mine further on: whoever has his nose in front goes first
     for(let i=0;i<cand.length;i+=2){const v=cand[i+1],b=cand[i];if(!v||c.gh>T||v.by===c)continue;const al=b.ux*x.ux+b.uz*x.uz;if(al<.6)continue;const rx=b.x-x.x,rz=b.z-x.z,lo=rx*x.ux+rz*x.uz,la=Math.abs(-rx*x.uz+rz*x.ux),lead=lo+b.l-x.l;if(la<x.w+b.w-.05||la>7||lead<-.4||lead<=.4&&c.id<v.id)continue;for(let D=2;D<=18;D+=2.5){const p=ahead(c,D,pA),X=p.x,Z=p.z,tx=p.tx,tz=p.tz,q=ahead(v,D-lo,pB);if(Math.abs(-(q.x-X)*tz+(q.z-Z)*tx)<x.w+b.w+.1){stopAt(Math.max(D-x.l-1,lo-b.l-x.l),Math.max(0,v.v*al),v);break}}}
     // the corners of its own nose: a long one swings out further than the line it follows
@@ -206,7 +212,7 @@ let hoot=0;export function tickTraffic(dt,pl,people,hit,horn){let best=null;if(!
     let bl=0;if(c.g.turn)bl=c.g.side;else if(c.q[0]&&c.q[0].turn&&L.len-c.s<34)bl=c.q[0].side;if(!bl&&c.b){if(pull&&c.stop<=1.6)bl=c.stop>0?-1:1;else if(c.off>.25&&!pull)bl=-1}if(!bl&&c.hail>0)bl=1;c.ind=bl;
     const D=Math.hypot(X-pl.x,Z-pl.z),bh=(X-pl.x)*fx+(Z-pl.z)*fz;if(!best||D<best.d)best={d:D,v:c.v,b:c.b,x:X,z:Z};
     if(D>262||D>95&&!c.q.length&&c.s>G(c.g,c).len-2||c.still>26&&D>40&&(bh<-10||D>150||!clear(X,Z,pl.x,pl.z))||live>want+1&&D>120&&bh<-20){off(c);live--;continue}
-    if(hit&&c.v>2.4&&!(Math.abs(pl.fy-x.fy)>2.5)){const ex=pl.x-X,ez=pl.z-Z,A=ex*dx+ez*dz,q=-ex*dz+ez*dx;if(A>x.l-.9&&A<x.l+.55&&Math.abs(q)<x.w+.3){const cv=c.v-(pl.v||0)*((pl.ux||0)*dx+(pl.uz||0)*dz);if(hit(cv,dx,dz)){c.v*=.6;if(W.bump)W.bump.driver(c,cv)}}}
+    if(hit&&!rid(c)&&c.v>2.4&&!(Math.abs(pl.fy-x.fy)>2.5)){const ex=pl.x-X,ez=pl.z-Z,A=ex*dx+ez*dz,q=-ex*dz+ez*dx;if(A>x.l-.9&&A<x.l+.55&&Math.abs(q)<x.w+.3){const cv=c.v-(pl.v||0)*((pl.ux||0)*dx+(pl.uz||0)*dz);if(hit(cv,dx,dz)){c.v*=.6;if(W.bump)W.bump.driver(c,cv)}}}
     const hf=H(X+dx*c.L*.3,Z+dz*c.L*.3),hb=H(X-dx*c.L*.3,Z-dz*c.L*.3),y=(hf+hb)/2-.12;x.fy=y+.12;
     // the springs: the nose goes down as it brakes and the top leans out of a bend, and both take their time (a bus is long: less dip, more lean)
     const yw=Math.atan2(dz,-dx),dy=c.hd===undefined?0:Math.atan2(Math.sin(yw-c.hd),Math.cos(yw-c.hd)),yr=Math.abs(dy)>.4||!dt?0:dy/dt;c.hd=yw;
@@ -217,7 +223,7 @@ let hoot=0;export function tickTraffic(dt,pl,people,hit,horn){let best=null;if(!
 // just before the picture: whoever is in it, near or far, and the shadows of those close by
 const up=(a,n)=>{a.clearUpdateRanges();a.addUpdateRange(0,n*a.itemSize);a.needsUpdate=true};
 function show(cam,shots){if(!M.length)return;for(const l of[M,F,S])for(const I of l){I.count=0;I.visible=false}let np=0;if(!W.room){const E=cam.matrixWorld.elements,fx=-E[8],fz=-E[10],h=Math.hypot(fx,fz)||1,top=-E[9]<-.75,cx=cam.position.x,cy=cam.position.y,cz=cam.position.z,tn=Math.tan(cam.fov*Math.PI/360)*cam.aspect*1.1,zm=Math.max(.35,Math.tan(cam.fov*Math.PI/360)/.839);
-  for(const c of V){if(!c.on||!c.mx)continue;const x=c.mx,dx=x[12]-cx,dz=x[14]-cz,d=Math.hypot(dx,dz),f=(dx*fx+dz*fz)/h,s=Math.abs(dx*fz-dz*fx)/h;if(d>262)continue;if(d<66&&S[c.m].count<CM[c.m]){const I=S[c.m],A=I.instanceMatrix.array,o=I.count++*16;for(let k=0;k<16;k++)A[o+k]=x[k]*(k<7?.97:k<11?.94:1)}
+  for(const c of V){if(!c.on||!c.mx||c===X.inside)continue;const x=c.mx,dx=x[12]-cx,dz=x[14]-cz,d=Math.hypot(dx,dz),f=(dx*fx+dz*fz)/h,s=Math.abs(dx*fz-dz*fx)/h;if(d>262)continue;if(d<66&&S[c.m].count<CM[c.m]){const I=S[c.m],A=I.instanceMatrix.array,o=I.count++*16;for(let k=0;k<16;k++)A[o+k]=x[k]*(k<7?.97:k<11?.94:1)}
     if(!(top||cy-x[13]>12||f>-c.L&&s<Math.max(0,f)*tn+c.L+1))continue;const I=(d*zm<FAR?M:F)[c.m],i=I.count;if(i>=CM[c.m])continue;I.count++;I.instanceMatrix.array.set(x,i*16);I.instanceColor.array.set(c.col,i*3);const w=I.geometry.attributes.iW.array;w[i*4]=c.roll;w[i*4+1]=c.st;w[i*4+2]=c.br;w[i*4+3]=c.bl;
     if(d<130&&np<CAP){const A=POOL.instanceMatrix.array,o=np++*16,a=c.L*PS[0],b=meta[c.m].hb*2*PS[1];for(let k=0;k<16;k++)A[o+k]=x[k]*(k<3?a:k>7&&k<11?b:1);A[o+13]+=.012}}}
   for(const l of[M,F])for(const I of l)if(I.count){I.visible=true;up(I.instanceMatrix,I.count);up(I.instanceColor,I.count);up(I.geometry.attributes.iW,I.count)}for(const I of S)if(I.count){up(I.instanceMatrix,I.count);shots.push(I)}POOL.count=np;POOL.visible=np>0;if(np)up(POOL.instanceMatrix,np)}

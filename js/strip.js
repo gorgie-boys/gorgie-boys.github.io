@@ -31,7 +31,8 @@ export function cutTo(J){J.B.forEach((b,i)=>{b.ix??=i});if(!BLOCK)return;const P
   for(const k in J.G)if(k!=='water'&&J.G[k]&&J.G[k].i)J.G[k]=tris(J.G[k],(a,b,c,d,e,f)=>near(Math.min(a,c,e),Math.max(a,c,e),Math.min(b,d,f),Math.max(b,d,f),P));if(J.slab)J.slab=tris(J.slab,(a,b,c,d,e,f)=>near(Math.min(a,c,e),Math.max(a,c,e),Math.min(b,d,f),Math.max(b,d,f),P));
   J.kerb=J.kerb.filter(k=>runs(k,P));J.roads=J.roads.filter(r=>runs(r.l,P));J.bars=J.bars.filter(r=>runs(r.l,8));J.rails=(J.rails||[]).filter(r=>runs(r.l,P));J.ways=(J.ways||[]).filter(r=>runs(r.l,P));
   J.lamps=J.lamps.filter(l=>at(l[0],l[1]));J.trees=J.trees.filter(l=>at(l[0],l[1]));J.stops=J.stops.filter(l=>at(l[0],l[1]));J.fur=J.fur.filter(l=>at(l[1],l[2]));
-  J.pitches=(J.pitches||[]).filter(l=>line(l.slice(0,8),0));if(J.rb)J.rb=J.rb.filter(a=>runs(a[13],P));
+  /* (a stand is laid out by the pitch it looks on, and that can lie outside the block) */const gr=(J.stad||[]).filter(q=>line(q.c,P)).map(q=>{const X=q.c.filter((_,i)=>!(i%2)),Z=q.c.filter((_,i)=>i%2);return[Math.min(...X),Math.max(...X),Math.min(...Z),Math.max(...Z)]});
+  J.pitches=(J.pitches||[]).filter(l=>{const x=(l[0]+l[4])/2,z=(l[1]+l[5])/2;return line(l.slice(0,8),0)||gr.some(g=>x>g[0]&&x<g[1]&&z>g[2]&&z<g[3])});if(J.rb)J.rb=J.rb.filter(a=>runs(a[13],P));
   const m=J.mk;for(const k of['e','c','p'])m[k]=m[k].filter(a=>runs(a[1],P));for(const k of['s','g','q','d','i'])m[k]=m[k].filter(a=>at(a[0],a[1]));for(const k of['x','w','z'])m[k]=m[k].filter(a=>at(a[1],a[2]));
   if(J.st){const s=J.st;for(const k of['e','z','b','c'])s[k]=s[k].filter(a=>runs(a[1],P));for(const k of['a','y','k','s','g','l'])s[k]=s[k].filter(a=>at(a[0],a[1]));for(const k of['kerb','cut','mv','cu2','hg','by'])delete s[k]}
   if(J.bays){const o=[];for(let i=0;i<J.bays.length;i+=5)if(at(J.bays[i]/40,J.bays[i+1]/40))for(let k=0;k<5;k++)o.push(J.bays[i+k]);J.bays=Int16Array.from(o)}

@@ -10,12 +10,13 @@ export const G=(x,z)=>SINK?GF(x,z):H(x+X,z+Z);
 export const lin=h=>[1,3,5].map(i=>{const c=parseInt(h.slice(i,i+2),16)/255;return c<.04045?c/12.92:((c+.055)/1.055)**2.4});
 // a stone wall's colour, how sooty it is, and which photographed masonry it is built of
 export const ST=(hex,soot=3,layer=14)=>wc(layer,lin(hex),soot);
-const at=p=>[p[0]+X,p[1],p[2]+Z],M=(m,p)=>SINK?SINK(m):mb(m,p[0]+X,p[2]+Z),two=v=>Array.isArray(v)?v:[v,v];
+const at=p=>[p[0]+X,p[1],p[2]+Z],M=(m,p)=>SINK?SINK(m):mb(TONE&&OWN[m]||m,p[0]+X,p[2]+Z),two=v=>Array.isArray(v)?v:[v,v];
 const norm=(a,b,c)=>{const e=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],f=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],n=[e[1]*f[2]-e[2]*f[1],e[2]*f[0]-e[0]*f[2],e[0]*f[1]-e[1]*f[0]],l=Math.hypot(...n)||1;return[n[0]/l,n[1]/l,n[2]/l]};
 // where on the photograph a point falls: along and up a wall, along and up a roof, or flat on the ground
 const uvOf=(m,n)=>{const s=SC[m]||1,h=Math.hypot(n[0],n[2]);if(h<.06||m!=='slate'&&Math.abs(n[1])>.8)return p=>[p[0]/s,p[2]/s];const tx=n[2]/h,tz=-n[0]/h;if(m==='slate')return p=>[(p[0]*tx+p[2]*tz)/s,(-p[0]*tz+p[2]*tx)/s/Math.max(.35,Math.abs(n[1]))];return p=>[(p[0]*tx+p[2]*tz)/s,p[1]/s]};
 // a builder may tone its stone by the way a face looks: tone(f), f(normal, colour, material); tone(null) puts it back
-let TONE=null;export const tone=f=>{TONE=f};
+// (the Castle's dressings have a material of their own, only while its walls are being built)
+let TONE=null;const OWN={smooth:'dressed'};export const tone=f=>{TONE=f};
 export function Q(m,a,b,c,d,col,uv){const n=norm(a,b,d);if(n[0]===0&&n[1]===0&&n[2]===0)return;if(TONE)col=TONE(n,col,m);let u=uv;if(!u){const f=uvOf(m,n),A=f(at(a)),B=f(at(b)),C=f(at(c)),E=f(at(d));u=[A[0],A[1],B[0],B[1],C[0],C[1],E[0],E[1]]}M(m,a).quad(at(a),at(b),at(c),at(d),n,u,col)}
 export function T3(m,a,b,c,col){const n=norm(a,b,c),f=uvOf(m,n);if(TONE)col=TONE(n,col,m);M(m,a).tri([at(a),at(b),at(c)],n,[f(at(a)),f(at(b)),f(at(c))],col)}
 // a flat shape with any number of corners, given anticlockwise as seen from above (or below, with down)
