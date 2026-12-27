@@ -37,14 +37,14 @@ const POLE={r:{w:[17,34,21],e:[.6,-.7,-.4],d:[-.16,.08,.98],p:[-1,0,-.1]}},UP=((
    The numbers, for the fighting: hp health, sp how fast he comes at you (m/s), reach (m; he stops .45 short of it to swing), dmg what a blow of his takes off
    you, cour courage (0 runs at the first slap, 1 never runs), wind and rec: how long his wind-up and his breather after a swing are, against the Scarfer's
    (.45 s and 1 to 2 s); and what he alone does: slip (sways out of a punch thrown from farther off than this), heavy (cannot be blocked) and firm (cannot be
-   shoved or stopped), wild (how often his swing is a great daft one that no guard stops and that leaves him wide open), str (so many more after the first), last (and the last of them a wild one),
+   shoved or stopped), wise (how often he has seen a shove coming and stands fast), wild (how often his swing is a great daft one that no guard stops and that leaves him wide open), str (so many more after the first), last (and the last of them a wild one),
    feint (how often he only pretends), lungs (how long he can run, against the Scarfer), pie (what his throw costs you), jab (the hand with the pole), orb (how fast he circles), kick (boots, not fists), guard (how often his
    hands are up in time). role says it in words; lines are his own. */
 export const KINDS={
   scarfer:{name:'The Scarfer',bodies:['Male_Adult_06','Male_Adult_16','Male_Adult_09','Male_Adult_11'],tall:[.97,1.04],wide:[.98,1.03],top:(S,n,v)=>v.q<.28&&!RED.test(n)?{am:0}:kit(S),way:[2,2,1],walk:'walk',rest:'idle',
     hp:[55,80],sp:4.35,reach:1.7,dmg:[8,13],cour:[.45,.75],wild:.28,role:'the plain one, and the measure for the rest: loud, comes straight at you',
     lines:['Wrong end of town, pal.','Gorgie? Never heard of it.','That your paint, aye? Shame.','We\u2019ll have that wall back by full time.','Maroon\u2019s just brown that gave up.']},
-  casual:{name:'The Casual',bodies:['Male_Adult_12','Male_Adult_17','Male_Adult_07','Male_Adult_20'],tall:[.98,1.04],wide:[.97,1.0],top:()=>({a:INK,b:WH,pat:8}),long:1,legs:DARK,way:[0],hat:[['cap','d','d'],['cap','k','k'],['cap','g','w']],soft:1,more:['collar'],walk:'walkpk',rest:'pocket',lean:.04,
+  casual:{name:'The Casual',wise:0.3,bodies:['Male_Adult_12','Male_Adult_17','Male_Adult_07','Male_Adult_20'],tall:[.98,1.04],wide:[.97,1.0],top:()=>({a:INK,b:WH,pat:8}),long:1,legs:DARK,way:[0],hat:[['cap','d','d'],['cap','k','k'],['cap','g','w']],soft:1,more:['collar'],walk:'walkpk',rest:'pocket',lean:.04,
     hp:[60,75],sp:4.9,reach:1.7,dmg:[5,8],cour:[.55,.75],wind:.8,rec:.6,slip:1.5,str:1,feint:.35,lungs:1.4,role:'quick jabs, one after the other; swing at him from too far off and he is not there',
     lines:['I\u2019ve took ma hands oot ma pockets for this.','Nice jaiket. Did yer mum pick it?','Mind the jacket, mind the jacket!','Ye swing like a linesman flags.','Too slow! Again? Too slow!']},
   lump:{name:'The Big Lump',bodies:['Male_Adult_11','Male_Adult_08','Male_Adult_06'],tall:[1.06,1.10],wide:[1.15,1.21],top:kit,way:[3,0],walk:'walk',rest:'cross',lean:-.09,
@@ -71,7 +71,7 @@ export const KINDS={
   wee:{name:'The Wee Team',bodies:['Male_Adult_16','Male_Adult_01','Male_Adult_02'],tall:[.85,.89],wide:[.86,.9],top:(S,n,v)=>({a:v.i%2?BLK:S.g,b:WH,pat:6}),long:1,legs:[BLK,[.016,.02,.034]],shoes:1,way:[0,0,1],hat:[['cap','k','w'],null,['cap','g','g']],walk:'cool',rest:'text',
     hp:[30,38],sp:4.8,reach:1.5,dmg:[3,5],cour:[.4,.55],wind:.85,rec:.6,orb:.9,kick:1,str:1,lungs:1.4,role:'two of them, round and round you, boots at your shins; gone when one drops',
     lines:['Ma big brother\u2019ll batter you, and he does karate!','Here, mister. Mister. Yer heart\u2019s squint.','Who are you calling wee?','Mind yer shins.','There\u2019s two of us, ken! Count them!']},
-  top:{name:'The Top Boy',bodies:['Male_Adult_07','Male_Adult_12','Male_Adult_08'],tall:[1.04,1.08],wide:[1.03,1.07],top:()=>({a:BLK,b:BLK,pat:0}),long:1,legs:[BLK],way:[2],more:['mask'],walk:'cool',rest:'cross',lean:-.06,
+  top:{name:'The Top Boy',wise:0.5,bodies:['Male_Adult_07','Male_Adult_12','Male_Adult_08'],tall:[1.04,1.08],wide:[1.03,1.07],top:()=>({a:BLK,b:BLK,pat:0}),long:1,legs:[BLK],way:[2],more:['mask'],walk:'cool',rest:'cross',lean:-.06,
     hp:[95,110],sp:4.7,reach:1.8,dmg:[10,14],cour:[1,1],wind:.85,rec:.8,guard:.4,str:2,last:1,feint:.3,lungs:1.5,role:'the leader and the best of them: his hands are up before yours, and he hits back; when he falls the rest scatter',
     lines:['Right. You\u2019ve had your fun.','Stand back, boys. I\u2019ll do this one.','You ken who I am, aye?','Is that it? Honestly, is that it?','That one was for free, pal.']},
   // the two big ones keep their bodies, their places and their fights; they dress like nobody else: a camel coat and a trilby; a bottle-green pinstripe suit
@@ -228,11 +228,11 @@ export function fight(f,dt,T,dx,dz,d,los,o){const k=f.kd,me=T===PL,p=f.p;
   if(f.wv>X.t){o.guard=0;f.tok=0;f.wu=0;f.face(Math.atan2(dx,dz),dt);if(d<5.5)f.go2(-dx,-dz,1.5,dt);else f.sp*=.8;return true}   // the singing has stopped: a step back, and a think
   switch(k.id){
   // one great swing you can see coming from the far end of the street: nothing stops it, and it cannot be blocked; when it misses he is wide open
-  case'lump':if(f.mv==='swing'){const b=f.mt;f.mt-=dt;f.wu=Math.max(.01,f.mt);p.wind=Math.min(1,(f.mT-f.mt)/.3)*Math.min(1,f.mt/.22);o.anim='angry';f.face(Math.atan2(dx,dz),dt*.5);if(d>1.35)f.go2(dx,dz,.8,dt);
+  case'lump':if(f.mv==='swing'){const b=f.mt;f.mt-=dt;f.wu=Math.max(.01,f.mt);if(me&&b>FEEL.fight.red&&f.mt<=FEEL.fight.red)nag('Now! Step aside.',0,45);p.wind=Math.min(1,(f.mT-f.mt)/.3)*Math.min(1,f.mt/.22);o.anim='angry';f.face(Math.atan2(dx,dz),dt*.5);if(d>1.35)f.go2(dx,dz,.8,dt);
       if(b>.26&&f.mt<=.26){p.punch(-1);S.whoosh()}
       if(d>4.2){f.mv=null;f.wu=0;f.tok=0;f.cd=.9;return true}
       if(f.mt<=0){f.mv=null;f.wu=0;f.tok=0;f.cd=(1.05+R()*1.1)*k.rec;const r=d<k.reach?f.land(T,dx/d,dz/d,hit(f),1):'miss';if(r==='miss'||r==='none'){f.open=Math.max(f.open,1.3);p.stag=Math.max(p.stag,.45)}}return true}
-    if(f.wu>0){f.mv='swing';f.mT=f.mt=f.wu;if(me)nag('Big swing coming. Step aside.',0,45);return true}break;
+    if(f.wu>0){f.mv='swing';f.mT=f.mt=f.wu;return true}break;
   // his pie or his cup first, from across the road; then he comes
   case'bucket':if(f.thrown||!me)break;
     if(f.mv==='lob'){f.mt-=dt;f.sp*=.8;f.tok=0;f.face(Math.atan2(dx,dz),dt);p.wind=f.lobbed?0:Math.min(1,(.85-f.mt)/.3);o.anim='angry';if(!f.lobbed&&f.mt<=.3){f.lobbed=1;p.punch(-1);lob(f)}if(f.mt<=0){f.mv=null;f.thrown=1;wear(p,bare(k),f.team,f.vv)}return true}
@@ -253,14 +253,17 @@ export function fight(f,dt,T,dx,dz,d,los,o){const k=f.kd,me=T===PL,p=f.p;
   case'painter':if(!f.jobbed&&shy(f))return true;break}
   return false}
 // somebody lands one on him: what he makes of it
-export function struck(f,dmg,dx,dz,from,kind){const k=f.kd;if(from!==PL)return;
+// (the Auld Heid is a pensioner: nobody hurts him, nobody puts him down, and there is nothing in it for you but the shame. He turns his back on you and goes)
+export function struck(f,dmg,dx,dz,from,kind){const k=f.kd;
+  if(k.id==='auld'){if(from!==PL)return'none';f.p.stag=Math.max(f.p.stag,.25);if(f.jobbed)f.hurtAt=X.t;else{f.quit=X.t+90;f.state='wander';f.t=0;f.node=null;f.tok=0;f.wu=0}
+    if(!(f.sh>X.t)){f.sh=X.t+3;PL.heat=Math.min(100,PL.heat+24);let w=null;for(const q of folk)if(q.d<24&&q.p&&(!w||q.d<w.d))w=q;if(!w)for(const q of fans)if(q!==f&&q.kd&&q.state!=='down'&&q.d<24&&(!w||q.d<w.d))w=q;if(w)tell(w,pk(LINE.shame));else toast('That was an auld man. Folk saw.')}return'none'}
+  if(from!==PL)return;
   if(k.firm&&kind==='shove'){f.keep=[f.open,f.wu,f.tok,f.cd];S.tap();nag('He doesnae budge. Hit him when he misses.',0,30);return'none'}
   if(kind==='punch'&&f.state==='chase'&&!(f.open>0)){
     // swung at from too far off, he is not there any more
     if(k.slip&&f.p.stag<.2&&!(f.slipT>X.t)&&f.d>k.slip){f.slipT=X.t+2.6;const s=f.side||1;f.kx+=-dz*s*4.2+dx*1.5;f.kz+=dx*s*4.2+dz*1.5;f.cd=Math.min(f.cd,.3);S.whoosh();nag('He slipped it. Get in close first.',0,25);return'slip'}
     // his guard is up before your fist is: and he comes straight back
-    if(k.guard&&f.p.stag<.25&&!f.wu&&R()<k.guard){if(!(f.cv>0))f.cv=.5;f.q=0;f.kx+=dx*1.2;f.kz+=dz*1.2;f.cd=Math.min(f.cd,.15);S.block();return'cover'}}
-  if(k.id==='auld'&&kind!=='counter'&&!(f.sh>X.t)){f.sh=X.t+3;PL.heat=Math.min(100,PL.heat+24);let w=null;for(const q of folk)if(q.d<24&&q.p&&(!w||q.d<w.d))w=q;if(!w)for(const q of fans)if(q!==f&&q.kd&&q.state!=='down'&&q.d<24&&(!w||q.d<w.d))w=q;if(w)tell(w,pk(LINE.shame));else toast('That was an auld man. Folk saw.')}}
+    if(k.guard&&f.p.stag<.25&&!f.wu&&R()<k.guard){if(!(f.cv>0))f.cv=.5;f.q=0;f.kx+=dx*1.2;f.kz+=dz*1.2;f.cd=Math.min(f.cd,.15);S.block();return'cover'}}}
 // he goes down
 export function fell(f,from){const k=f.kd;if(HIM&&HIM.f===f)settle();else if(from===PL&&!k.boss&&!NAMED[k.id]){NAMED[k.id]=1;toast(k.name.replace(/^The /,'')+'. Down.')}f.egg=0;f.mv=null;if(f.p)f.p.wind=0;
   if(k.id==='flag'&&!f.bare){f.bare=1;setTimeout(()=>{if(!fans.includes(f)||!f.p.mesh)return;wear(f.p,bare(k),f.team,f.vv);const a=f.yaw+1.3,x=f.x+Math.sin(a)*.9,z=f.z+Math.cos(a)*.9;prop(flagGeo(f.team),x,footY(x,z)+.03,z,f.yaw+1+R(),90)},560)}

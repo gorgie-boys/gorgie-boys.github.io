@@ -19,16 +19,18 @@ export const FEEL={
   bike:{bend:1.35,scrub:4.2,slow:4.2,off:6.4,lie:1.35,lieMore:.06,kerb:10.6,kerbKeep:.74,pick:5.5,see:.5,grab:8,soft:3,softCost:.4},
   /* the scrap. jab: what a quick punch takes off him (and up to so much more), every: seconds between two, cost: puff; big: the one that ends a run at an open man; load: held this long the punch is wound up,
      ready after so much more, and goes by itself after so much; loadHit, loadCost: what it does and costs.
+     loadAgain: hit while you wind it up, it begins again after this long;
      wind: how long his fist is back before it comes (his kind makes it longer or shorter, never under windMin); set: after this long a jab does not stop him any more;
      red: the ring goes red when this much is left, and a guard put up inside it catches him cold (again: not if you were blocking a moment ago); safe: how long a step keeps you out of it;
      gap: never two blows closer together than this; crowd: from so many on two of them may come at once; wait: how far off the others stand; sight: farther round than this he is out of your sight, and comes round to the front first,
      unless you have had your back to him for behind seconds; notice: how fast they follow the way you are facing;
      boss: the same breath for the two big ones, so much shorter each time he loses a third of himself, and so much longer when it is your second go at him;
      cover: after this many quick punches in a row he covers up, so often, for so long, and comes back at you this quickly; breath: between two swings of his, and up to so much more; openStep, openCounter, openMiss, openShove, openWall: how long he is wide open after each;
+     plant: a shove works on the same man once in so long; shoveBack, shoveMiss: how long you are out of it when he was ready for it, and when there was nobody there;
      stop: how long the picture hangs on a jab, a big one, the last one */
-  fight:{jab:9.5,jabMore:3,every:.33,cost:8,big:22,load:.26,loadT:.40,loadMax:1.2,loadHit:27,loadCost:18,
-    wind:.95,windMin:.72,windFirst:1.15,set:.18,red:.48,again:.45,safe:.30,gap:.95,crowd:4,boss:1.9,bossRage:.42,bossMore:1,bossEase:.8,wait:3.4,sight:.88,behind:2.2,notice:1.5,cover:2,coverOften:.85,coverT:.8,back:.62,breath:.85,breathMore:.95,
-    openStep:1.35,openCounter:1.5,openMiss:.75,openShove:1.3,openWall:1.8,stop:[.05,.12,.17]},
+  fight:{jab:9.5,jabMore:3,every:.33,cost:8,big:22,load:.26,loadT:.40,loadMax:1.2,loadHit:27,loadCost:18,loadAgain:.25,
+    wind:.95,windMin:.72,windFirst:1.15,set:.18,red:.48,again:.45,safe:.45,gap:.95,crowd:4,boss:1.9,bossRage:.42,bossMore:1,bossEase:.8,wait:3.4,sight:.88,behind:2.2,notice:1.5,cover:2,coverOften:.85,coverT:.8,back:.62,breath:.85,breathMore:.95,
+    openStep:1.35,openCounter:1.5,openMiss:.75,openShove:1.15,shoveCost:22,plant:4,shoveBack:.34,shoveMiss:.4,openWall:1.8,stop:[.05,.12,.17]},
   /* a chase: how long he can run before he has to stop and get his breath (his kind makes it longer or shorter), how long he stands there, and how far off you have to be then for him to let it go */
   chase:{lungs:8,rest:2.8,lose:17},
   /* the polis. pace: how fast they run; after tire seconds of it they slow down, over so many more, to least; second: how much slower the other one is;

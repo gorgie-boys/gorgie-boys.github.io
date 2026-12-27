@@ -52,9 +52,10 @@ export function initTouch(c){const{PL,keys,mouse,SV,playing,pause,BK}=c;if(!isTo
       mv.run=l>R*(mv.run?F.runOut:F.runIn)&&up<(BK.on?(mv.run?-.62:-.78):mv.run?-.12:-.3);/* (on the bike: out of the saddle only when you mean straight on) */ring.classList.toggle('run',mv.run);mv.pull=l>R*F.runIn&&ny>.82&&!BK.on;
       // how far you push is how fast you go; nearly straight up is straight up, and there is no jump where that ends
       const w=Math.abs(nx),sx=w<F.straight?0:w<F.veer?Math.sign(nx)*(w-F.straight)/(F.veer-F.straight)*F.veer:nx;X.stick=a?{x:sx*a*m,y:ny*a*m,t:1}:null;keys.ShiftLeft=mv.run;if(PL.nab>0&&Math.abs(x)>R*.5)struggle(x<0?'KeyA':'KeyD')}
-    else if(lk&&e.pointerId===lk.id){look(e.clientX-lk.x,e.clientY-lk.y,e.timeStamp);lk.x=e.clientX;lk.y=e.clientY}});
+    else if(lk&&e.pointerId===lk.id){lk.m=(lk.m||0)+Math.abs(e.clientX-lk.x)+Math.abs(e.clientY-lk.y);look(e.clientX-lk.x,e.clientY-lk.y,e.timeStamp);lk.x=e.clientX;lk.y=e.clientY}});
   const up=e=>{if(mv&&e.pointerId===mv.id){// a flick is a quick step out of the way
       if(e.timeStamp-mv.t<210&&Math.hypot(mv.dx||0,mv.dy||0)>30&&PL.mode==='fists'){key('Space',1);key('Space',0)}stop()}if(lk&&e.pointerId===lk.id)lk=null;LD.full&&LD.full(1)};
+  /* a thumb that has looked round and is still down: you are looking where you want to look (act.js, turning) */X.eyes=()=>!!lk&&lk.m>8;
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
   // no finger on the glass: nothing is held, whatever was or was not said about it
   let n9=0;for(const t of['touchstart','touchend','touchcancel'])addEventListener(t,e=>{n9=e.touches.length;if(!n9)setTimeout(()=>{if(n9)return;for(const k in B)B[k].free();if(mv)stop();lk=null},40)},{passive:true,capture:true});

@@ -73,7 +73,7 @@ function mate(k,slot){const n=who(k),b=WHO[k];let at=n&&n.d<60?[n.x,n.z]:openAt(
 // one lot seen off and the next not here yet: whichever of your pals is nearer has a pie for you, if you have taken a few; and when you are in a bad way, so has the other
 function pie(J){if(!J.wave)return;if(J.pw!==J.wave){J.pw=J.wave;J.pn=0;J.pf=null}if(J.pn>1||PL.hp>=(J.pn?70:90))return;let b=null;for(const f of fans)if(f.crew==='mates'&&f.state==='mate'&&f!==J.pf&&f.d<24&&(!b||f.d<b.d))b=f;if(b&&feed(b)){J.pn++;J.pf=b}}
 const lend=()=>{const a=openAt(PL.x+Math.cos(PL.yaw)*1.5,PL.z-Math.sin(PL.yaw)*1.5,6);if(!BK.on&&Math.hypot(BK.x-PL.x,BK.z-PL.z)>5){BK.x=a[0];BK.z=a[1];BK.yaw=PL.yaw;BK.v=0;BK.y=footY(...a)}};
-const words=t=>`<span>${t}</span>`,K=(a,t)=>{if(!HUD.touch())return HUD.key(a)+t;if(a==='use'){X.holdG=[X.t,t];return''}if(a==='heart')return t==='Hold'?'Hold Heart':t.replace(/^Hold\b/,'Hold Heart');if(a==='step')return t.startsWith('Can')?t+'. Press Step.':'Press Step, or flick your left thumb';return t};
+const words=t=>`<span>${t}</span>`,K=(a,t)=>{if(!HUD.touch())return HUD.key(a)+t;if(a==='use'){X.holdG=[X.t,t];return''}if(a==='heart')return t==='Hold'?'Hold Heart':t.replace(/^Hold\b/,'Hold Heart');if(a==='step')return t.startsWith('Can')?t+'. Tap Step when it goes red.':'Tap Step, or flick your left thumb';return t};
 on.wind=f=>{if(!HUD.known('block',2)&&rival(f)){X.slow=.6;X.slowK=.3}};
 /* ---------- a heart on the ground, painted as you hold the key ---------- */
 const hearts=new Map();
