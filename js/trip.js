@@ -28,6 +28,6 @@ function watch(c){if(cur!==c)return;const t=performance.now();/* put away: no ti
 // the far end stands: you are put there, and it is drawn under the card till it has settled
 function land(c){c.st=3;c.fr=0;c.t3=performance.now();const{G,C}=c;PL.x=c.x;PL.z=c.z;PL.cd=undefined;const k=district();if(k)G.into(k);G.TR.put(c.x,c.z);C.moved();X.leaving=0;LD.p(1);if(G.fin)G.fin.mf.uniforms.bw.value=0;G.still=0}
 function lost(c){clearInterval(c.tm);cur=null;X.leaving=0;X.on=true;c.old(c.say)}
-function end(c){clearInterval(c.tm);cur=null;c.C.go();HUD.banner(c.n||TILE.name,c.word||'',3);X.trips=(X.trips||0)+1}
+function end(c){clearInterval(c.tm);cur=null;c.C.go();/* a blink more of the card, till the sign, the little map and the buttons are those of this street */{const m=document.querySelector('#menu');if(!HUD.M.on){m.style.display='';setTimeout(()=>{if(!HUD.M.on&&!cur&&!X.leaving)m.style.display='none'},260)}}HUD.banner(c.n||TILE.name,c.word||'',3);X.trips=(X.trips||0)+1}
 // js/ahead.js says when nothing is left to build there, or that it could not be
 export const ready=bad=>{if(cur&&cur.st===1){cur.done=1;if(bad)cur.fail=1}};
