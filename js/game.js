@@ -134,7 +134,7 @@ export function tick(dt){pollPad(dt);if(tch)tch(dt);const fr=dt;PLUG.idle(dt);if
   if(X.on&&(sat-=dt)<0){sat=6;keep();save()}PLUG.run(dt);
   if(X.on||PL.down>0){if(BK.off&&(!BK.on||BK.v<=3.5)){if(BK.on)stepOff();else BK.off=0}player(dt);if(!W.room){FR.tickFringe(dt);JB.tick(dt,fr);TR.tick(dt);CL.tickClaims(dt)}}
   if(!W.room){tickTram(dt,PL,()=>S.gong(.6));tickCrew(dt);const b=roadTick(dt);if(b)S.passBy(b.d,b.v,b.b);JB.tickConfetti(dt)}P.tickPaint(dt,X.test?null:cam.position);X.shake=Math.max(0,X.shake-dt*1.8);
-  camera(dt);arms(dt);PB.tick(dt);HUD.tick(fr);tune(dt);HI.tick()}
+  camera(dt);X.aimed&&X.aimed();arms(dt);PB.tick(dt);HUD.tick(fr);tune(dt);HI.tick()}
 const player=A.player;
 // drums when somebody squares up, claps when there are two of them, and the ground humming when you are nearly done
 // a fight has an end: the score, a couple of pounds out of their pockets, and your own pals shouting from the side

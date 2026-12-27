@@ -44,10 +44,12 @@ const TAGS = [
 ];
 
 /* ---------- the plan and the paint ---------- */
+// about as long as the plain heart takes, whatever it is. fr: where each dab lies along what could be steered once, for those put back
+const slow = (c, fr) => { const k = Math.max(1, 2.8 / c.T); return {tt: c.tt.map(t => t * k), T: c.T * k, legs: [], fr}; };
 const plan = L => o => {
   const a = art(L[o.v % 100].art, {seed: o.seed, own: o.cols.own, has: o.has || '', turn: Math.floor(o.v / 100), z: o.z || 1});
   const on = a.z === 1 ? a.dabs : a.dabs.map(([x, y, ...k]) => [x * a.z, y * a.z, ...k]);          // the same dabs, where they are on the wall: for the hand and the eye
-  return {time: clock(on, a.hands), w: a.w * a.z, h: a.h * a.z, cols: [o.cols.own], stages: [{name: 'Heart', dabs: on}], guide: a.guide, art: a, on};
+  return {time: slow(clock(on), clock(on, a.hands).fr), w: a.w * a.z, h: a.h * a.z, cols: [o.cols.own], stages: [{name: 'Heart', dabs: on}], guide: a.guide, art: a, on};
 };
 const cards = new WeakMap();                       // for each work, the card in the hand as it lies over each of its sheets
 let live = null, can9 = 0;                         // the work in the hand, and which of its cans
@@ -78,7 +80,7 @@ function whole(job) { const n = job.plan.art.dabs.length, i = job.at9 | 0; if (i
 // how far off its place dab i went, where you were steering (hand.js): from the thumb now, from the notes when it is put back
 function astray(job, i, back, off) {
   const f = job.plan.time.fr[i], n = job.hd || job.rec && job.rec.hd; off[0] = off[1] = 0; if (f < 0) return;
-  if (!back && job.ex) { off[0] = job.ex[i * 2]; off[1] = job.ex[i * 2 + 1]; } else if (n) offAt(n, f, off);
+  if (n) offAt(n, f, off);
 }
 function drip(job, p, r, k, off) {
   const [X, Y] = px(p, job, r.x * job.plan.art.z + off[0], r.y * job.plan.art.z + off[1]), d = {x: X, y: Y, L: r.L * k, w: Math.max(1.3, r.w * k), c: r.c, age: 0, ph: r.ph, jig: r.jig, hold: .3};

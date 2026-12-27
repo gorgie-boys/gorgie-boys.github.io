@@ -92,14 +92,6 @@ function still(G){const was=G.hold;G.hold=1;let on=1;const go=()=>{if(!on)return
 function faceOn(G,p,f){const c=ST.X.cam,b=p.box||{u:p.u,y:p.y,size:1.4},s=p.s,q=c.position.clone(),r=c.quaternion.clone(),nv=G.novs,x=s.ax+s.dx*b.u,z=s.az+s.dz*b.u;
   const want=b.size*.86/Math.tan(c.fov*.008727),near=Math.abs((q.x-x)*s.nx+(q.z-z)*s.nz),d=Math.max(1.2,Math.min(want,near+.6)),a=d*.16;G.novs=1;
   try{c.position.set(x+s.nx*d+s.dx*a,b.y+.05,z+s.nz*d+s.dz*a);c.lookAt(x,b.y,z);c.updateMatrixWorld(true);/* the lens has jumped: two frames for the smear of that to go */G.draw();G.draw();return f()}finally{c.position.copy(q);c.quaternion.copy(r);c.updateMatrixWorld(true);G.novs=nv}}
-// claims.js leaves the last one in X.fresh. For a few seconds there is a button for it, under a thumb only: a mouse is caught by the game, and has the pause sheet
-let chip=null,seen=null,up9=0;
-function fresh(){const X=ST.X,h=X.fresh;if(h&&h!==seen){seen=h;up9=HUD.touch()?X.t+8:0}
-  const on=!!(up9&&seen&&X.on&&X.t>seen.t+.5&&X.t<up9&&!(HUD.M&&HUD.M.on)&&!HUD.talking()&&!X.sten&&!X.shot&&!X.leaving&&!(ST.PL.down>0)&&!document.documentElement.classList.contains('picking')&&Math.hypot(ST.PL.x-seen.p.px,ST.PL.z-seen.p.pz)<6);
-  if(!on){if(chip&&chip.style.display!=='none')chip.style.display='none';return}
-  if(!chip){chip=document.createElement('button');chip.id='snap';chip.textContent='Send a picture';chip.style.cssText='position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;border:0;min-height:44px;padding:0 20px;background:#fff;color:'+MAROON+';font:700 17px/1 var(--f);letter-spacing:-.02em;touch-action:manipulation;-webkit-user-select:none;user-select:none';
-    for(const t of['pointerdown','touchstart','mousedown'])chip.addEventListener(t,e=>e.stopPropagation());chip.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();up9=0;chip.style.display='none';take(seen)});document.body.append(chip)}
-  if(chip.style.display!=='')chip.style.display=''}
 // The link goes in on the first frame, once the game knows whether thumbs are in use. Under a thumb it is given more room to be hit, downwards and to the sides only
 // (the menu's last line is just above it), and nothing moves for it. After that this only shuts the sheet if the pause under it has gone.
-always.push(function photo(){if(!made){made=1;try{link=foot(LINK,'pause',take);if(link&&document.querySelector('.touch #menu')){link.style.padding='calc(12*var(--u)) calc(8*var(--u)) calc(38*var(--u))';link.style.margin='0 calc(-8*var(--u)) calc(-26*var(--u))'}}catch(e){link=null}}else if(sheet&&!sheet.go&&!paused())shut();fresh()});
+always.push(function photo(){if(!made){made=1;try{link=foot(LINK,'pause',take);if(link&&document.querySelector('.touch #menu')){link.style.padding='calc(12*var(--u)) calc(8*var(--u)) calc(38*var(--u))';link.style.margin='0 calc(-8*var(--u)) calc(-26*var(--u))'}}catch(e){link=null}}else if(sheet&&!sheet.go&&!paused())shut()});
