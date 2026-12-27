@@ -101,6 +101,8 @@ let ready;export function wallMat(r){const N=SMALL?512:1024;
       c*=pc>1.5?.90+.28*a2:.80+.62*a2;vec3 al=tint*c;if(pc>.5&&pc<1.5)al=mix(al,vec3(.235,.220,.190)*(.75+.6*a2),jn*.88);
       float g=clamp((.33-a1)*4.2+(.30-sk)*3.+.25+.35*smoothstep(1.4,0.,h),0.,1.);g=clamp(g*(.25+1.05*S)+S*.38,0.,1.);
       {float mt=texture2D(sootMap,q/2.7+vWn.xz*3.7).g,ms=texture2D(sootMap,vec2(q.x/.9+(a2-.33)*.12,q.y/3.4)+.2).r;g=max(g,(smoothstep(.43,.68,mt)*.7+smoothstep(.50,.68,ms)*.5*rm)*smoothstep(.3,.8,S));g*=1.-.45*hl;}
+      // smoke takes one block and leaves its neighbour: some went black a hundred years ago, the one beside it was renewed or has lost its skin and shows clean and warm
+      if(st>.5&&ca<.5){float nk=1.-smoothstep(.06,.18,fw),v=fract(bk.x*5.3+bk.y*2.7),ks=clamp(S*1.7+.12,0.,1.),gs=smoothstep(.22,.80,g*.80+(v-.42)*.95*ks);g=mix(g,gs,nk*.80);al*=mix(vec3(1.),mix(vec3(1.13,1.05,.90),vec3(.93,.95,.98),smoothstep(.2,.7,fract(v*9.7))),nk*.75*(1.-gs));}
       vec3 blk=mix(vec3(dot(al,vec3(.3,.55,.15))),al,.35)*vec3(.36,.355,.35)+.004;al=mix(al,blk,g*.92);
       al*=1.-(.12+.24*S)*rm*smoothstep(.40,.62,run)*smoothstep(.8,4.,h);
       al=mix(al,vec3(.047,.052,.032),.34*smoothstep(1.1,0.,h+run*.8-.25)*smoothstep(.25,.5,a2+S*.12));

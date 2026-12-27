@@ -36,7 +36,7 @@ export const row=(x,z,zone,fr)=>{const k=streetKind(x,z,zone);return fr===2||k==
 const ROW=/^(Princes Street|George Street|Shandwick Place)$/;
 export const manner=(b,st,sh=true)=>{let u=b.s*48271%2147483647%997/997;if(!sh)u*=.84;return st==='princes'?(u<.20?'plain':u<.46?'bays':u<.70?'order':u<.80?'palazzo':'frame'):(u<.42?'plain':u<.66?'palazzo':u<.84?'order':u<.92?'bays':'frame')};
 // each in its own stone: cleaned, weathered or black with a century of trains. Changes the wall colour c in place, and what the sills and chimneys are cut from
-const STONE={bays:[[.186,.143,.107,2],[.128,.119,.101,4],[.200,.166,.118,2]],order:[[.232,.200,.148,1],[.176,.158,.126,2],[.104,.098,.086,4]],palazzo:[[.222,.194,.150,1],[.112,.106,.094,4],[.190,.160,.114,2]],frame:[[.262,.248,.215,1],[.236,.213,.168,1]]};
+const STONE={bays:[[.186,.143,.107,2],[.128,.119,.101,4],[.200,.166,.118,2]],order:[[.232,.198,.142,2],[.176,.156,.120,3],[.104,.098,.086,4]],palazzo:[[.222,.192,.145,2],[.112,.106,.094,4],[.190,.160,.114,2]],frame:[[.262,.248,.215,1],[.236,.213,.168,1]]};
 export const suit=(b,mn,c,wr,wc0)=>{const l=STONE[mn];if(!l||c.length!==3)return;const s=l[Math.floor(b.s/7)%l.length],t=s.slice(0,3);c.splice(0,3,...wc0(45,t,s[3]));wr.t=t;wr.s=s[3];wr.trim=cast(t.map(v=>v*1.10),Math.max(0,s[3]-1))};
 export const front2=(sk,b,shops)=>sk==='princes'||sk==='george'&&(shops||(b.n?BLOCK.test(b.n):b.s%5>0))||(sk==='mile'||sk==='bow')&&(shops||!b.n);
 /* one wall. e: everything building() knows about it; over and rng: the neighbour's roof it rises from, where it is a party wall */
