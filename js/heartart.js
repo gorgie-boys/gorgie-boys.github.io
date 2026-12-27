@@ -4,13 +4,11 @@
 import {write, fat, pace, rng} from './strokefont.js';
 
 /* ---------- the paints ---------- */
-export const PAINT = {white: [222, 219, 208], gold: [176, 128, 44], silver: [178, 183, 192], pink: [224, 122, 156]};
-const INK = [20, 15, 17], CREAM = [226, 213, 184], {white: WHITE, gold: GOLD, silver: SILVER, pink: PINK} = PAINT, PRIM = [232, 212, 128];
-const PLUM = [35, 8, 19], MAROON = [66, 13, 34], CLARET = [100, 18, 45], ROSE = [168, 72, 98], BRONZE = [112, 70, 22], SLATE = [92, 98, 112];
+// Two cans and the wall. DEEP is the maroon of the scarves, dry; INK is black
+export const PAINT = {white: [226, 223, 214], ink: [22, 18, 20]};
+const {white: WHITE, ink: INK} = PAINT, DEEP = [92, 13, 34];
 const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], bright = c => (c[0] * .5 + c[1] + c[2] * .5) / 2;
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
-// the colour that is in the can, and one either side of it: deep, itself, light, lightest
-const shades = c => bright(c) > 90 ? [mix(c, INK, .7), c, mix(c, [255, 252, 244], .45), [250, 247, 238]] : [PLUM, MAROON, CLARET, ROSE];
 
 /* ---------- lines ---------- */
 const TAU = Math.PI * 2, DEG = Math.PI / 180, hyp = Math.hypot;
@@ -165,7 +163,7 @@ class Hand {
     return L;
   }
   // Where it has gone on too thick it runs: how much paint of one can lies on each bit of wall is added up, dab by dab, and what the wall will not hold goes down it
-  end({w, h, guide, most = 9, hold = 1.5, z = 1}) {
+  end({w, h, guide, most = 9, hold = 1.5, z = 1, apart = .034}) {
     const G = .015, nx = Math.ceil(w / G) + 40, ny = Math.ceil(h / G) + 40, F = new Float32Array(nx * ny), S = new Int32Array(nx * ny), at = new Map(), D = this.dabs, R = rng(this.o.seed ^ 0x3c6ef35);
     D.forEach((d, n) => {
       const st = this.styles[d[4]]; if (!(d[3] > 0) || st.card) return; const s = d[5], r = Math.max(G * .8, s * 1.6), u = d[0] / G + nx / 2, v = d[1] / G + ny / 2, q = r / G, k = 1 / (2 * s * s + G * G * .5);
@@ -175,7 +173,7 @@ class Hand {
       }
     });
     const runs = []; for (const c of [...at.values()].map(c => ({...c, q: (c.f - hold) * (.35 + R())})).sort((a, b) => b.q - a.q)) {
-      if (runs.length >= most) break; if (runs.some(r => Math.abs(r.x - c.x) < .034 && Math.abs(r.y - c.y) < .3)) continue;
+      if (runs.length >= most) break; if (runs.some(r => Math.abs(r.x - c.x) < apart && Math.abs(r.y - c.y) < .3)) continue;
       const m = clamp(c.q * .9, 0, 1), L = this.bare(c, .035 + (.05 + .36 * R() ** 1.6) * (.35 + .65 * m)); if (L < .03) continue; runs.push({i: Math.min(D.length - 1, c.n + 4), x: c.x + (R() - .5) * G, y: c.y - c.s * .5, L, w: .0075 + .0065 * R() ** 2 + (c.s > .02 ? .002 : 0), c: c.c, ph: R() * 9, jig: .35 + R() * 1.1});
     }
     const g = (guide || []).map(l => this.bend(l)); this.runs = runs;
@@ -194,239 +192,91 @@ function outline(H, h, {w = MEDIUM, p = 1, d = 0, gap = .012, past = .075, ends 
 const lean = R => (R() < .5 ? -1 : 1) * (.06 + R() ** 1.3 * .95);
 // the heart filled: cut in round the edge with a medium cap, then over it with a fat one
 const fill = (H, h, {w = FAT, p = .72, gap = .088, in: d = .042, tilt = null} = {}) => H.go([h, mirror(h)].map(l => inner(l, d)), {w: .06, p: .8, v: 2.2, err: .005}).go(scrub(whole(h), gap, d + .035, tilt ?? lean(H.R), H.R), {w, p, v: 2.3, ends: .7, wob: .012});
-// quick flicks of white along a lobe, on those that have any
-function flick(H, h, {d = .09, w = .02, c = WHITE, a = .36, b = .62, dot = 1} = {}) {
-  if (!H.shine) return H; const [side, by, len, two] = H.shine, a1 = a + by, b1 = a1 + (b - a) * len; dot = dot && two;
-  const l = inner(side < 0 ? mirror(h) : h, d), n = l.length, s = l.slice(Math.floor(n * a1), Math.ceil(n * b1)), e = l[Math.floor(n * (a1 - .09))];
-  H.can(c, {hide: 1, pull: .06}).go(s, {w, p: 1.1, v: 2.6, taper: .55, ends: .8, err: .004, spit: .3}); if (dot && e) H.go([e, [e[0] + .025, e[1] + .012]], {w: w * .95, p: 1, v: 2.4, spit: 0}); return H;
-}
-// two short quick ones side by side, where the light catches the other lobe (two that crossed would look like a cross, all the more when one of them runs)
-const glint = (x, y, s) => [[[x - s * .75, y - s * .8], [x + s * .1, y + s * .9]], [[x + s * .15, y - s * .45], [x + s * .7, y + s * .65]]];
-
 // on past the end of a line, the way it was going
 const away = (l, d = .06) => { const e = l.at(-1), q = l.at(-4), u = e[0] - q[0], v = e[1] - q[1], m = hyp(u, v) || 1; return [...l, [e[0] + u / m * d, e[1] + v / m * d]]; };
 
-/* ---------- b. cut like a stone ---------- */
-function solid(o) {
-  const H = new Hand(o), R = H.R, h = half(.68), S = shades(o.own), all = whole(h), pale = bright(o.own) > 90;
-  const at = f => h[Math.min(h.length - 1, Math.round(f * (h.length - 1)))], O = [0, .2, .36, .52, .68, .85, 1].map(at), k = .56, I = O.map(([x, y], i) => [x * k, .03 + (y - .03) * (i ? k : .72)]);
-  H.can(S[1]); H.go([h.slice(3), mirror(h).slice(5)], {w: SKINNY, p: .8, v: 3, err: .02, spit: .6});
-  fill(H, h);
-  // light from the upper left, mist from further off; dark low on the right
-  H.can(S[2]).mist([[[-.52, .36], [-.3, .52], [-.12, .42]], [[-.1, .3], [-.36, .3], [-.5, .12]], [[-.3, .1], [0, .12], [.2, .42]]], {w: .22, p: .62});
-  H.can(S[0]).mist([[[.6, .1], [.42, -.18], [.1, -.5]], [[.5, .42], [.62, .22]], [[.0, -.55], [.3, -.2]]], {w: .2, p: .7});
-  // the facets: the edge of a card along each cut, and a pass of mist down one side of it. Now and then the card is not down on the wall, and that edge is soft
-  const cut = (a, b, side, p = .8) => { const up = R() < .4 ? .016 + R() * .026 : .004 + R() * .005; const m = hyp(b[0] - a[0], b[1] - a[1]) || 1, n = [-(b[1] - a[1]) / m, (b[0] - a[0]) / m], w = .055; if (side < 0) [a, b, n[0], n[1]] = [b, a, -n[0], -n[1]].map((v, i) => v); H.go([[a[0] + n[0] * .012, a[1] + n[1] * .012], [b[0] + n[0] * .012, b[1] + n[1] * .012]], {w, far: .5, p, v: 2.4, card: ruler(a, b, up), raw: 1, wob: .006, spit: 0}); };
-  const L = mirror(O), J = mirror(I), B = l => H.bend(l), [Ob, Ib, Lb, Jb] = [O, I, L, J].map(B);
-  for (let i = 1; i < 6; i++) { cut(Ib[i], Ob[i], i < 4 ? -1 : 1); if (i > 2) cut(Lb[i], Jb[i], -1, .7); } cut(Ib[6], Ob[6], 1);
-  for (let i = 1; i < 6; i++) cut(Ib[i + 1], Ib[i], -1, .75);
-  H.can(S[3], {hide: .7});
-  for (let i = 1; i < 5; i++) { cut(Jb[i], Lb[i], i < 3 ? 1 : -1, .5); cut(Jb[i], Jb[i + 1], 1, .5); } for (let i = 1; i < 3; i++) cut(Ob[i], Ib[i], -1, .4);
-  H.can(pale ? MAROON : INK); H.hand(2.5, () => outline(H, h, {w: .058})).hand(0, () => H.go(beside(h, .02).slice(9, -2), {w: .055, p: .8, v: 2, err: .008}), 1);
-  flick(H, h); if (H.shine && H.shine[3] && H.shine[0] < 0) H.go(glint(.36, .46, .06), {w: .016, p: 1, v: 2.6, ends: .8, taper: .7, spit: .2});
-  return H.end({w: 1.72, h: 1.66, z: o.z, guide: [h, mirror(h), ...O.slice(1).map((p, i) => [p, I[i + 1]]), ...L.slice(1).map((p, i) => [p, J[i + 1]]), I, J]});
+/* ---------- the hearts: one lad, one or two cans, not long to do it ---------- */
+// The filling as it comes out when nobody is taking care: to and fro with a fat cap, the wall showing between the passes, thicker where he lingered
+function rough(H, h, c, {gap = .115, w = .115, p = .66, d = .02} = {}) {
+  const R = H.R, all = whole(h), t = lean(R);
+  H.can(c); H.go([inner(h, .03), inner(mirror(h), .03)], {w: .075, p: .75, v: 2, err: .012, wob: .012, spit: 1, lively: .5}).go(scrub(all, gap, d + .03, t, R), {w, p, v: 2.3, ends: .8, wob: .02, lively: .55, spit: .8});
+  // and a few loose ones over the thin bits, never all of them
+  const again = scrub(all, gap * 1.9, .12, t + .5 + R() * .4, R); H.go(again.filter(() => R() < .7), {w: w * .9, p: p * .55, far: .3, v: 2.6, wob: .02, lively: .6, spit: .3}); return H;
+}
+// round it in two pulls, each from the dip down to the point. One goes past, the other stops where it meets it, or a bit before
+function twice(H, h, w, k = {}) {
+  const R = H.R, e = h.at(-1), q = h.at(-4), u = e[0] - q[0], v = e[1] - q[1], m = hyp(u, v) || 1, t = (.04 + R() * .09) / m, one = [...h.slice(1), [e[0] + u * t, e[1] + v * t]], two = [[h[0][0] + (R() - .3) * .05, h[0][1] + .02 + R() * .04], ...h.slice(1, R() < .3 ? -3 : undefined)], left = R() < .5;
+  return H.hand(1.7, () => H.go([left ? mirror(one) : one, left ? two : mirror(two)], {w, p: 1.02, v: 1.8, ends: .85, wob: .008, lively: .45, spit: 1, ...k}));
+}
+const HALF = (R, k = .68) => half(k * (.97 + R() * .06), {dip: .46 + R() * .1, side: .34 + R() * .12, f: 40 + R() * 8});
+function heart1(o, inC, edgeC, {w = .062, hard = 0} = {}) {
+  const H = new Hand(o), h = HALF(H.R); rough(H, h, inC, hard ? {gap: .10, p: .74} : {});
+  H.can(edgeC, bright(edgeC) > 130 ? {hide: 1.15, pull: .03} : {hide: 1.2, pull: .02}); twice(H, h, w, {err: .012});
+  // round once more where the first line came out thin: not all the way
+  const q = H.R() < .5 ? h : mirror(h), a = Math.floor(q.length * H.R() * .4); H.go(beside(q, .012).slice(a, a + Math.floor(q.length * .5)), {w: w * .8, p: .8, v: 2.4, err: .01, lively: .5, spit: .4});
+  return H.end({w: 1.72, h: 1.62, z: o.z, guide: [h, mirror(h)], most: 6, hold: 1.4, apart: .075});
+}
+const edged = o => heart1(o, DEEP, WHITE), pale = o => heart1(o, WHITE, DEEP, {hard: 1}), black = o => heart1(o, DEEP, INK, {w: .07});
+// no filling: twice round in one colour and away
+function line(o) {
+  const H = new Hand(o), R = H.R, h = HALF(R), c = bright(o.own) > 90 ? o.own : DEEP;
+  H.can(c); twice(H, h, .075, {err: .012}); const g = HALF(R, .665); H.go([mirror(g).slice(1), g.slice(2, -2 - Math.floor(R() * 8))], {w: .06, p: .8, v: 2.8, err: .03, wob: .012, lively: .5, spit: .6, ends: .8});
+  return H.end({w: 1.72, h: 1.62, z: o.z, guide: [h, mirror(h)], most: 6, hold: 1.4, apart: .075});
 }
 
-/* ---------- a. the Heart of Midlothian, as it lies in the setts of the Royal Mile ---------- */
-// Dark ground first, by hand; then the setts, through holes cut in card: the left side of the heart, the right side with the same card turned over, and the
-// wheel in the middle. Three cans, one card each. No card goes up twice in the same place
-function midlothian(o) {
-  const H = new Hand(o), R = H.R, h = half(.74, {dip: .56, side: .36, low: -.1, f: 45}), all = whole(h), gold = o.has.includes('g'), y0 = .10;
-  // stones on end along half the heart, between two depths: each a wee bit off square
-  const course = (d0, d1, wide, joint) => {
-    const m = even(inner(h, (d0 + d1) / 2), .01).filter(p => p[0] > .012), L = long(m), n = Math.round(L / wide), out = [];
-    for (let i = 0; i < n; i++) {
-      const at = f => { const k = clamp(f, 0, 1) * (m.length - 1), a = Math.floor(k), b = Math.min(m.length - 1, a + 1); return [m[a][0] + (m[b][0] - m[a][0]) * (k - a), m[a][1] + (m[b][1] - m[a][1]) * (k - a)]; };
-      const g = joint / 2 / L, a = i / n + g + R() * .06 / n, b = (i + 1) / n - g - R() * .06 / n, p = at(a), q = at(b), u = q[0] - p[0], v = q[1] - p[1], M = hyp(u, v) || 1, N = [-v / M, u / M], t = (d1 - d0) / 2 - joint / 2, j = () => (R() - .5) * .010;
-      const D = [N[0] * t, N[1] * t]; out.push([[p[0] + D[0] + j(), p[1] + D[1] + j()], [q[0] + D[0] + j(), q[1] + D[1] + j()], [q[0] - D[0] * .97 + j(), q[1] - D[1] * .97 + j()], [p[0] - D[0] * .97 + j(), p[1] - D[1] * .97 + j()]]);
+/* ---------- the words ---------- */
+// Capitals by hand: each its own height, a bit up or down, a bit squint. rows: [[word, h]...] from the top. Gives a list of letters, each with its strokes
+function capitals(R, rows, r, {wide = 1.74, air = .4} = {}) {
+  const out = []; let H9 = 0; for (const [, h] of rows) H9 += h; H9 += (rows.length - 1) * r * 1.9; let y = H9 / 2;
+  for (const [word, h, at = 0] of rows) {
+    const L = []; let x = 0;
+    for (const ch of word) {
+      const hi = h * (.84 + R() * .3), g = write(ch, {h: hi}), q = (ch === 'I' || ch === '1' ? .85 : ch === '4' ? 1.05 : .76) * (.9 + R() * .2), w = g.w * q, t = (R() - .5) * .20, dy = (R() - .5) * h * .16;
+      L.push(g.strokes.map(s => spin((s.length > 1 && s.length < 7 ? even(s, .05) : s).map(([a, b]) => [a * q + b * .06, b]), t).map(([a, b]) => [x + r + w / 2 + a, y - h / 2 + b + dy]))); x += w + r * (1.7 + air * (.6 + R() * .8));
     }
-    return out;
-  };
-  const block = (r0, r1, a, b) => { const j = () => (R() - .5) * .008, g = .010 / r1, l = [...arc(0, y0, r1, a + g, b - g, 3), ...arc(0, y0, r0, b - g * r1 / r0, a + g * r1 / r0, 2)]; return l.map(([x, y]) => [x + j(), y + j()]); };
-  const setts = course(.022, .205, .170, .034), wheel = [], pale = [], cross = [];
-  for (let q = 0; q < 4; q++) for (let i = 0; i < 3; i++) { const a = (q * 90 + 45 + 11 + i * 22.7) * DEG, b = a + 22.7 * DEG; (i === 1 ? wheel : pale).push(block(.20, .315, a, b)); }
-  for (let q = 0; q < 4; q++) { const a = (q * 90 + 45) * DEG; cross.push(spin([[.075, -.036], [.32, -.043], [.322, .043], [.075, .036]].map(([x, y]) => [x + (R() - .5) * .008, y]), a).map(([x, y]) => [x, y + y0])); for (const k of [0, 1]) wheel.push(block(.085, .165, a + (10 + k * 0) * DEG + k * 40 * DEG, a + 50 * DEG + k * 32 * DEG - k * 0)); }
-  // the ground: ink, filled in a hurry, so the wall is in it
-  H.can(PLUM); H.go([h.slice(2), mirror(h).slice(4)], {w: SKINNY, p: .8, v: 3, err: .015}); fill(H, h, {in: .02, gap: .082, p: .72});
-  // rows of setts laid level inside it, cut in a card of their own
-  const shape = whole(inner(h, .205)), floor = []; for (let y = .49, r = 0; y > -.62; y -= .104, r++) for (let x = -.60 + (r & 1) * .075; x < .66; x += .150) { const w = .062 + R() * .005, q = [[x - w, y - .039], [x + w, y - .038], [x + w * .98, y + .039], [x - w, y + .038]].map(([a, b]) => [a + (R() - .5) * .012, b + (R() - .5) * .010]); if (q.every(([a, b]) => within(shape, a, b) && hyp(a, b - y0) > .322)) floor.push(q); }
-  const card = (holes, box, up, t) => stencil(holes, box, up, t), t = () => [(R() - .5) * .012, (R() - .5) * .014, (R() - .5) * .022];
-  // to and fro along the course with a fat cap, quicker here and slower there
-  const sweep = (side, d, p, w = .085) => { const l = even(inner(h, d), .05); return l.map(([x, y]) => [x * side, y]); };
-  const boxR = [-.035, -.80, .84, .80], one = (holes, side, up, tr) => card(side > 0 ? holes : holes.map(mirror), side > 0 ? boxR : [-.84, -.80, .035, .80], up, tr);
-  const L = one(setts, -1, [[-.6, .55, .16], [-.36, -.42, .13]], t()), Q = one(setts, 1, [[.66, .1, .15], [.05, -.62, .12], [.3, .7, .1]], t());
-  H.can([128, 66, 72], {hide: 1}); H.go(scrub(shape, .085, .03, .1, R), {w: .10, p: .66, v: 2.8, card: card(floor, [-.6, -.62, .6, .5], [[-.4, .2, .16], [.3, -.2, .14]], t()), raw: 1, far: .1, lively: .5, spit: 0});
-  H.can([112, 18, 46], {hide: 1}); for (const [c, s] of [[L, -1], [Q, 1]]) H.go([sweep(s, .06), sweep(s, .115), sweep(s, .170).reverse()], {w: .08, p: .62, v: 2.6, card: c, raw: 1, far: .15, lively: .45, spit: .3});
-  // a second can over some of them only, through the same holes
-  H.can(gold ? [206, 164, 92] : [206, 150, 138], {hide: .85}); for (const [c, s] of [[L, -1], [Q, 1]]) { const l = sweep(s, .09), n = l.length; for (let k = 0; k < 4; k++) { const a = Math.floor(n * (k / 4 + R() * .14)); H.go(l.slice(a, a + 4), {w: .10, p: .5 + R() * .3, v: 2.4, card: c, raw: 1, far: .1, spit: 0}); } }
-  const box = [-.37, y0 - .37, .37, y0 + .37], ring = (r, a = 0) => arc(0, y0, r, a, a + TAU * 1.03, 28), W1 = card([...pale, ...cross], box, [[.24, y0 - .22, .14]], t()), W2 = card(wheel, box, [[-.24, y0 + .2, .12]], t());
-  H.can(CREAM, {hide: .85}); H.go([ring(.255, 1), ...[1, 3].map(q => [[-Math.cos(q * 45 * DEG) * .32, y0 - Math.sin(q * 45 * DEG) * .32], [Math.cos(q * 45 * DEG) * .32, y0 + Math.sin(q * 45 * DEG) * .32]])], {w: .10, p: .68, v: 2.3, card: W1, raw: 1, lively: .4, spit: .4});
-  H.can([112, 22, 48], {hide: 1}); H.go([ring(.255, 2.4), ring(.125, .4)], {w: .095, p: .66, v: 2.4, card: W2, raw: 1, lively: .4, spit: .3});
-  H.can(INK); H.dot([[0, y0]], {w: .055, n: 3, p: .8}); H.hand(2, () => outline(H, h, {w: .034, d: -.012, v: 1.9}));
-  return H.end({w: 1.74, h: 1.66, z: o.z, guide: [h, mirror(h), ...setts.map(l => [...l, l[0]]), ...setts.map(l => mirror([...l, l[0]])), ring(.32), ring(.18)]});
+    const k = Math.min(1, wide / x); out.push(...L.map(l => l.map(s => s.map(([a, b]) => [(a - x / 2) * k + at, b])))); y -= h + r * 1.9;
+  }
+  const t = (R() - .35) * .08; return out.map(l => l.map(s => spin(s, t)));
 }
-
-/* ---------- c. a ribbon across it, with a word ---------- */
-const bent = (word, h, wide, f, track) => { const t = write(word, {h, track}), k = wide / t.w; return t.strokes.map(s => (s.length > 1 ? even(s, .03) : s).map(([x, y]) => { x *= k; const g = (f(x + .01) - f(x - .01)) / .02, m = hyp(1, g); return [x - g / m * y, f(x) + y / m]; })); };
-const RIBBON = ['HEARTS', 'GORGIE', 'JAMBOS'];
-function ribbon(o) {
-  const H = new Hand(o), R = H.R, h = half(.68), S = shades(o.own), dark = bright(o.own) > 150 ? MAROON : S[1], X = .74, f = x => .02 + .06 * Math.cos(x * 2.1) - .04 * x, run = (a, b, dy, n = 12) => Array.from({length: n + 1}, (_, i) => { const x = a + (b - a) * i / n; return [x, f(x) + dy]; });
-  H.can(dark); H.go([h.slice(3), mirror(h).slice(5)], {w: SKINNY, p: .8, v: 3, err: .02, spit: .6}); fill(H, h);
-  H.can(CLARET).mist([[[-.55, .4], [-.3, .56], [-.1, .42]], [[.12, .42], [.34, .58], [.52, .44]], [[-.2, -.4], [.0, -.5], [.18, -.42]]], {w: .22, p: .62});
-  // the ribbon: a white fat cap there and back, and the two tails lower down, behind it
-  const tail = s => [[[s * .70, f(s * .7) - .13], [s * .84, f(s * .8) - .10], [s * .96, f(s * .9) - .15]], [[s * .72, f(s * .7) - .21], [s * .85, f(s * .8) - .185], [s * .92, f(s * .9) - .22]]];
-  H.can(WHITE, {hide: .82, pull: .14}); H.go([...tail(-1), ...tail(1)], {w: .10, p: .8, v: 2.4, ends: .8, spit: .4});
-  H.hand(2.2, () => H.go([[...run(-X, X, .068), ...run(X, -X, 0), ...run(-X, X, -.068)]], {w: .115, p: .86, v: 2.1, ends: .75, spit: .8, wob: .008})).go(run(-X * .9, X * .9, .02), {w: .11, p: .55, v: 2.8, spit: 0});
-  // where it turns under itself: shade along the edge of a card
-  H.can([150, 120, 122], {hide: .9}); for (const s of [-1, 1]) { const [a, b] = H.bend([[s * .70, f(s * .7) - .30], [s * .705, f(s * .7) + .16]]); H.go([[a[0] + s * .02, a[1] + .02], [b[0] + s * .02, b[1] - .16]], {w: .07, far: .4, p: .7, v: 2.4, raw: 1, spit: 0, card: s > 0 ? ruler(b, a) : ruler(a, b)}); }
-  H.mist([run(-.5, .5, -.10)], {w: .07, p: .32});
-  H.can(INK); const lid = [...run(-X, X, .13)], foot = run(-X, X, -.13);
-  H.go([[[-X, f(-X) - .13], [-X - .012, f(-X)], ...lid], [[X, f(X) + .15], [X + .01, f(X)], ...foot.reverse()]], {w: .032, v: 2, err: .006, spit: .6});
-  for (const s of [-1, 1]) H.go([[[s * X, f(s * X) - .02], [s * .9, f(s * .85) - .035], [s * 1.0, f(s * .9) - .075], [s * .91, f(s * .9) - .165], [s * .99, f(s * .9) - .275], [s * .84, f(s * .8) - .25], [s * .68, f(s * .7) - .275], [s * .67, f(s * .7) - .14]]], {w: .028, v: 2.1, err: .006, spit: .3});
-  const all = whole(h), out = q => !(Math.abs(q[1] - f(q[0])) < .14 && Math.abs(q[0]) < X + .03) && !(Math.abs(q[0]) > .62 && Math.abs(q[1] - f(q[0]) + .15) < .16), E = even(h, .02), G = mirror(E), cutUp = l => { const r = []; let q = null; for (const p of l) if (out(p)) { if (q) q.push(p); else r.push(q = [p]); } else q = null; return r.filter(l => l.length > 3); };
-  H.go([...cutUp(G), ...cutUp(E)], {w: .052, err: .007, spit: .8});
-  const T = bent(RIBBON[(o.turn | 0) % 3], .165, 1.16, f, .30); H.can(dark, {hide: 1.1}); H.go(T, {w: .036, p: 1.05, v: 1.7, err: .005, ends: .55, spit: .15, dwell: 1});
-  flick(H, h, {a: .3, b: .47, d: .085});
-  return H.end({w: 2.06, h: 1.54, z: o.z, guide: [h, mirror(h), lid, foot, ...T]});
+// how he ends it: a slash under it, or nothing
+const slash = (R, w, y) => { const s = R() < .5 ? 1 : -1; return [[-w * s, y - .01], [-w * .2 * s, y + .015 - R() * .03], [w * .75 * s, y + .02], [w * (1 + R() * .1) * s, y + .05]]; };
+// in: the letters' colour, edge: the line round them (none: one can and that is it), r: half a letter's stroke
+function word(o, rows, {fill: F, edge = null, r = .05, w = 2.0, h = 1.06, under = .5, wide, air}) {
+  const H = new Hand(o), R = H.R, L = capitals(R, rows, r, {wide, air}), S = L.flat(), pale9 = bright(F) > 130;
+  H.can(F, pale9 ? {hide: 1, pull: .05} : {});
+  // a letter at a time, some of them thin where the can wanted shaking
+  const lay = () => { for (const l of L) { const dry = R() < .28; H.go(l, {w: r * 2.1, p: dry ? .5 : .85 + R() * .3, v: 1.9 + R() * .7, err: .008, wob: .009, lively: .45, ends: .7, spit: .8}); } };
+  if (edge) {
+    lay(); H.go(S.filter(() => R() < .55), {w: r * 1.5, p: .5, v: 2.6, err: .012, spit: .2, lively: .5});
+    H.can(edge, bright(edge) > 130 ? {hide: 1.2, pull: .02} : {hide: 1.2, pull: .02});
+    const loops = L.flatMap(l => fat(l, r * 1.12, .016).outline).filter(l => long(l) > .12).map(l => { const m = even(l, .022), a = Math.floor(R() * m.length), n = m.length + 1 - Math.floor(R() < .4 ? R() * m.length * .16 : 0); return [...m.slice(a), ...m.slice(1, a + 1)].slice(0, n); });
+    H.hand(1.6, () => H.go(loops, {w: edge === WHITE ? .022 : .027, p: .95, v: 2, err: .012, wob: .008, ends: .75, lively: .5, spit: .6}));
+  } else H.hand(1.8, lay);
+  if (R() < under) { const y = Math.min(...S.flat().map(p => p[1])) - r - .085; H.go(slash(R, Math.max(...S.flat().map(p => p[0])) * .9, y), {w: edge ? .045 : r * 1.6, p: 1, v: 2.8, err: .01, taper: .6, lively: .4, spit: 1}); }
+  return H.end({w, h, z: o.z, guide: S, most: 7, hold: 1.35, apart: .06});
 }
-
-/* ---------- d. tartan, made on the wall ---------- */
-function tartan(o) {
-  const H = new Hand(o), R = H.R, h = half(.68), all = whole(h), own = bright(o.own) > 150 ? CLARET : mix(shades(o.own)[1], CLARET, .5), gold = o.has.includes('g');
-  H.can(own); H.go([h.slice(3), mirror(h).slice(5)], {w: SKINNY, p: .8, v: 3, err: .02, spit: .6}); fill(H, h, {p: .78, gap: .08});
-  // the bands: each one a pass or two of the can from a bit further back, straight across the heart and off again, and never quite straight
-  const lean = (R() - .5) * .10, sag = () => (R() - .5) * .035, across = (y, d = .02) => clip(spin([[-.8, y + sag()], [0, y + sag()], [.8, y + sag()]], lean), all, d), down = (x, d = .02) => clip(spin([[x + sag(), .8], [x + sag(), 0], [x + sag(), -.85]], lean), all, d), U = [-.42, -.02, .39], V = [.40, .03, -.34];
-  H.can(PLUM, {hide: 1.05}); const band = [...V.flatMap(y => across(y)), ...U.flatMap(x => down(x))]; H.hand(3, () => H.go(band.map((l, i) => i & 1 ? l.slice().reverse() : l), {w: .105, far: .25, p: .62, v: 2.6, err: .008, ends: .85, lively: .4, spit: .5}));
-  H.can(INK, {hide: 1}); H.go([...V.flatMap(y => across(y + .012)), ...U.flatMap(x => down(x + .01))].map((l, i) => i & 1 ? l.slice().reverse() : l), {w: .045, far: .3, p: .6, v: 2.9, err: .01, ends: .9, lively: .5, spit: .2});
-  H.can(ROSE, {hide: .75}); H.go([...[.22, -.16].flatMap(y => across(y)), ...[-.22, .19].flatMap(x => down(x))], {w: .05, far: .35, p: .5, v: 2.8, ends: .9, lively: .5, spit: .2});
-  // the thin lines, freehand, white and yellow, that miss their mark now and then
-  H.can(WHITE, {hide: .95, pull: .06}); H.go([...V.flatMap(y => across(y + .085, .03)), ...U.flatMap(x => down(x - .085, .03))], {w: .017, p: .95, v: 2.4, err: .008, wob: .006, ends: .7, spit: .4});
-  H.can(gold ? [204, 152, 54] : PRIM, {hide: .95, pull: .06}); H.go([...V.flatMap(y => across(y - .09, .03)), ...U.flatMap(x => down(x + .088, .03))].reverse(), {w: .016, p: .95, v: 2.5, err: .008, wob: .006, ends: .7, spit: .4});
-  H.can(INK); outline(H, h, {w: .056});
-  return H.end({w: 1.72, h: 1.62, z: o.z, guide: [h, mirror(h), ...band]});
+const jambos = o => word(o, [['JAMBOS', .50]], {fill: DEEP, edge: WHITE, r: .056});
+const gorgie = o => word(o, [['GORGIE', .50]], {fill: WHITE, edge: DEEP, r: .054});
+const hearts = o => word(o, [['HEARTS', .50]], {fill: DEEP, edge: INK});
+const boys = o => word(o, [['GORGIE', .36], ['BOYS', .40, .04]], {fill: DEEP, edge: WHITE, r: .050, h: 1.24, wide: 1.8, under: 0});
+const hmfc = o => word(o, [['HMFC', .56]], {fill: bright(o.own) > 90 ? o.own : DEEP, r: .042, under: 1, wide: 1.6, air: 1.6});
+const year = o => word(o, [['1874', .50]], {fill: WHITE, edge: INK, r: .052, under: .2, wide: 1.5});
+// A bar scarf, flat along the wall: maroon and white blocks, a rough edge, the tassels flicked down at both ends
+function scarf(o) {
+  const H = new Hand(o), R = H.R, W = .86, T = .15, n = 7, sag = x => -.035 * Math.cos(x * 1.6) + .02, st = W * 2 / n, bar = i => -W + st * i;
+  const block = i => { const a = bar(i) + .035, b = bar(i + 1) - .035, l = []; let f = R() < .5; for (let y = T - .04; y > -T + .02; y -= .062 * (.8 + R() * .4)) { const p = [a + (R() - .5) * .03, y + sag(a)], q = [b + (R() - .5) * .03, y + sag(b)]; l.push(...(f ? [p, q] : [q, p])); f = !f; } return l; };
+  H.can(WHITE, {hide: 1, pull: .05}); H.go([1, 3, 5].map(block), {w: .085, p: .85, v: 2.3, wob: .01, lively: .5, spit: .8});
+  H.can(DEEP); H.go([0, 2, 4, 6].map(block), {w: .09, p: .85, v: 2.2, wob: .01, lively: .5, spit: .8});
+  const top = [], low = []; for (let x = -W; x <= W + .01; x += .08) { top.push([x, T + sag(x)]); low.push([x, -T + sag(x)]); }
+  H.can(INK, {hide: 1.2, pull: .02}); H.hand(1.9, () => H.go([[...top, ...low.slice().reverse(), top[0], top[1]]], {w: .04, p: 1, v: 2, err: .008, wob: .006, lively: .4, spit: .6}));
+  H.go([1, 2, 3, 4, 5, 6].map(i => [[bar(i), T - .01 + sag(bar(i))], [bar(i) + (R() - .5) * .02, -T + .01 + sag(bar(i))]]), {w: .03, p: .9, v: 2.4, err: .006, spit: .2});
+  // tassels
+  for (const s of [-1, 1]) H.go(Array.from({length: 6}, (_, i) => { const y = T - .03 - i * (T * 2 - .06) / 5; return [[s * W, y + sag(W)], [s * (W + .07 + R() * .03), y + sag(W) - .015 - R() * .03]]; }), {w: .026, p: 1, v: 2.6, err: .004, taper: .7, spit: .1});
+  return H.end({w: 2.05, h: .62, z: o.z, guide: [[...top, ...low.slice().reverse(), top[0]], ...[1, 2, 3, 4, 5, 6].map(i => [[bar(i), T + sag(bar(i))], [bar(i), -T + sag(bar(i))]])], most: 7, hold: 1.3});
 }
-
-/* ---------- e. with a crown on it ---------- */
-function crowned(o) {
-  const H = new Hand(o), R = H.R, dy = -.20, h0 = half(.60), at = l => move(l, 0, dy), S = shades(o.own), g = [150, 104, 36], hi = [236, 196, 104], pale = bright(o.own) > 90, line = pale ? MAROON : INK;
-  const low = x => .27 + .05 * (x / .46) ** 2, tips = [[-.60, .70], [-.32, .77], [0, .82], [.32, .77], [.60, .70]], dips = [[-.225, .50], [-.11, .52], [.11, .52], [.225, .50]].map(([x, y], i) => [[-.40, .49], [-.15, .52], [.15, .52], [.40, .49]][i]);
-  const L = at(h0), M = at(mirror(h0)), rim = Array.from({length: 13}, (_, i) => { const x = -.46 + .92 * i / 12; return [x, low(x)]; }), top = [[-.47, .39], tips[0], dips[0], tips[1], dips[1], tips[2], dips[2], tips[3], dips[3], tips[4], [.47, .39]], crown = [...top, ...rim.slice().reverse()];
-  H.can(S[1]); H.go([L.slice(3), M.slice(5)], {w: SKINNY, p: .8, v: 3, err: .02, spit: .6});
-  const inL = (l, d) => at(inner(move(l, 0, -dy), d)), all = [...L, ...M.slice().reverse().slice(1, -1)];
-  H.go([inL(L, .042), inL(M, .042)], {w: .06, p: .8, v: 2.2, err: .005}).go(scrub(all, .088, .077, .4 + R() * .25, R), {w: FAT, p: .72, v: 2.3, ends: .7, wob: .012});
-  H.can(S[2]).mist([at([[-.46, .34], [-.28, .48], [-.1, .36]]), at([[-.1, .2], [-.34, .2], [-.44, .02]]), at([[.1, .36], [.28, .46], [.42, .34]])], {w: .2, p: .62});
-  H.can(S[0]).mist([at([[.54, .08], [.36, -.2], [.08, -.46]]), at([[0, -.5], [.26, -.2]])], {w: .18, p: .7});
-  // the dip goes up behind the crown: a couple of quick passes there, or the wall looks out from under it
-  H.can(S[1]); H.go([[[-.10, .235], [.02, .16], [.10, .24], [0, .25], [-.04, .17]]], {w: .085, p: .8, v: 2.2, spit: .2});
-  // the crown: gold, a stroke up and down each point, and along the rim
-  H.can(GOLD, {hide: .85}); H.go([[...rim.map(([x, y]) => [x, y + .035]), ...rim.slice().reverse().map(([x, y]) => [x, y + .09])]], {w: .075, p: .85, v: 2, spit: .8}); H.go(tips.map(([x, y], i) => { const b = [[-.44, .39], [-.25, .42], [0, .43], [.25, .42], [.44, .39]][i]; return [[b[0] - .05, b[1]], [x * .97 + b[0] * .03, y - .05], [b[0] + .05, b[1]], [b[0] + (x - b[0]) * .5, b[1] + (y - b[1]) * .45]]; }), {w: .065, p: .8, v: 1.9, spit: .4});
-  H.dot(tips.map(([x, y]) => [x, y + .01]), {w: .068, p: .85, n: 3});
-  H.can(BRONZE, {hide: .95}).mist([rim.slice(4).map(([x, y]) => [x, y + .02]), ...[1, 2, 3].map(i => [[tips[i][0] * .9 + .045, .44], [tips[i][0] + .02, tips[i][1] - .10]])], {w: .055, p: .5});
-  H.can(hi, {hide: .85}).mist([[[-.44, .43], [-.2, .39], [.05, .385]], ...[0, 1, 2, 3].map(i => [[tips[i][0] * .86 - .02, .47], [tips[i][0] * .97 - .015, tips[i][1] - .07]])], {w: .05, p: .55});
-  H.can(line); const side = l => l.slice(l.findIndex(q => Math.abs(q[0]) > .40)); H.go([away(side(inL(M, 0))), side(inL(L, 0)).slice(0, -2)], {w: .052, err: .007, spit: 1, ends: .72, lively: .35});
-  H.hand(1.45, () => H.go([[[-.45, low(-.45) - .01], ...top.slice(0, 6)], [...top.slice(5).map((p, i) => i ? p : [p[0] + .01, p[1] - .01]), [.455, low(.45)]]], {w: .030, v: 1.8, err: .006, spit: .4})); H.go([[...rim.map(([x, y]) => [x, y - .012])], rim.slice(1, -1).map(([x, y]) => [x, y + .125])], {w: .030, v: 1.8, err: .006, spit: .4});
-  H.can(o.has.includes('s') ? [214, 219, 228] : CREAM, {hide: 1}); H.dot([-.3, 0, .3].map(x => [x, low(x) + .06]), {w: .04, n: 2, p: .9}); H.can(CLARET); H.dot([-.155, .155].map(x => [x, low(x) + .058]), {w: .042, n: 3});
-  flick(H, at(h0).map(([x, y]) => [x, y]), {d: .085, a: .40, b: .62, dot: 0}); if (!H.shine) H.can(WHITE, {hide: 1, pull: .06}); H.go([[[tips[2][0] - .02, tips[2][1] + .03], [tips[2][0] + .012, tips[2][1] + .035]], [[-.62, .72], [-.60, .735]], [[-.495, .50], [-.545, .61]], [[-.065, .57], [-.022, .70]]], {w: .014, p: 1, v: 2.6, spit: 0});
-  return H.end({w: 1.46, h: 1.84, z: o.z, guide: [side(L), side(M), crown.concat([crown[0]])]});
-}
-
-/* ---------- f. with wings ---------- */
-function winged(o) {
-  const H = new Hand(o), R = H.R, dy = -.12, h0 = half(.52), L = move(h0, 0, dy), M = move(mirror(h0), 0, dy), S = shades(o.own), gold = o.has.includes('g'), all = [...L, ...M.slice().reverse().slice(1, -1)], line = bright(o.own) > 90 ? MAROON : INK;
-  // the arm of the wing, from behind the heart up and out; the feathers hang from it, the long ones first, the short ones over them. Each is one flick, from the
-  // root out, and bends back a little at the end. No two wings alike
-  const arm = bez([.26, .10], [.38, .40], [.60, .56], [.82, .50], 20), on = t => { const k = clamp(t) * 20, i = Math.min(19, Math.floor(k)); return [0, 1].map(j => arm[i][j] + (arm[i + 1][j] - arm[i][j]) * (k - i)); };
-  const row = (s, n, t0, t1, a0, a1, l0, l1) => Array.from({length: n}, (_, i) => { const t = i / (n - 1), [x, y] = on(t0 + (t1 - t0) * t), g = (a0 + (a1 - a0) * t + (R() - .5) * 13) * DEG, l = (l0 + (l1 - l0) * t) * (.82 + R() * .34), c = Math.cos(g), d = Math.sin(g), w = l * .10; return bez([x, y], [x + c * l * .35 - d * w, y + d * l * .35 + c * w], [x + c * l * .7 - d * w, y + d * l * .7 + c * w], [x + c * l, y + d * l], 9).map(([p, q]) => [p * s, q]); });
-  const W = [-1, 1].map(s => [row(s, 5, .40, 1, -66, 16, .36, .33), row(s, 3, .46, .90, -54, -8, .19, .18)]), arms = [-1, 1].map(s => arm.map(([x, y]) => [x * s, y]));
-  H.can(SLATE).mist([-1, 1].map(s => [[s * .44, .06], [s * .64, .20], [s * .82, .36]]), {w: .22, p: .5});
-  H.can(SILVER, {hide: .95}); for (const w of W) H.go(w[0], {w: .125, p: .92, v: 2.3, ends: .7, taper: .72, err: .005, spit: .25, lively: .15});
-  if (gold) { H.can([206, 156, 62], {hide: .9}); for (const w of W) H.mist(w[0].map(l => l.slice(5)), {w: .095, p: .95}); }
-  H.can([240, 240, 238], {hide: .9}); for (const w of W) H.go(w[1], {w: .10, p: .85, v: 2.5, ends: .6, taper: .5, err: .005, spit: .2, lively: .15}); H.hand(1.7, () => { for (const a of arms) H.go([a.slice(2), a.slice(5).reverse()], {w: .07, p: .85, v: 2, spit: .6}); });
-  // The black: a skinny cap along the under side of a feather, round its end and off. Each starts clear of the one before, so that they never pile up at the root,
-  // and those next to the heart get none
-  H.can(INK); const seen = [], clear = (l, d) => { let i = 0; while (i < l.length - 4 && seen.some(([x, y]) => hyp(x - l[i][0], y - l[i][1]) < d)) i++; const q = l.slice(i); seen.push(...even(q, .015)); return q; };
-  const under = (l, d, from, back) => { const g = Math.sign(l[0][0]), m = even(l, .02), a = beside(m, -d * g), b = beside(m, d * g), n = m.length, e = m.at(-1), q = m.at(-3), k = hyp(e[0] - q[0], e[1] - q[1]) || 1, u = (e[0] - q[0]) / k, v = (e[1] - q[1]) / k; return [...a.slice(Math.floor(n * from), -2), [a.at(-1)[0] * .7 + e[0] * .3 + u * d * .5, a.at(-1)[1] * .7 + e[1] * .3 + v * d * .5], [e[0] + u * d * .95, e[1] + v * d * .95], [b.at(-1)[0] * .7 + e[0] * .3 + u * d * .5, b.at(-1)[1] * .7 + e[1] * .3 + v * d * .5], ...b.slice(-2 - back, -2).reverse()]; };
-  W.forEach((w, i) => {
-    const thin = {w: .022, p: .95, v: 2.4, taper: .8, err: .012, spit: .15}, top = beside(arms[i], (i ? 1 : -1) * .040);
-    const far = w[0].at(-1), over = even(beside(far, (i ? 1 : -1) * .058), .02); H.go(clear([...top.slice(6, -2), ...over.slice(4, -1), even(far, .02).at(-1).map((v, k) => v + (k ? .004 : (i ? 1 : -1) * .046))], 0), {...thin, w: .024});
-    H.go(w[0].slice(0).reverse().map((l, j) => clear(under(l, .058, .22, j ? 1 : 0), .055)), thin);
-  });
-  H.can(S[1]); const inL = (l, d) => move(inner(move(l, 0, -dy), d), 0, dy); H.go([inL(L, .036), inL(M, .036)], {w: .055, p: .85, v: 2.2, err: .005, spit: .6}).go(scrub(all, .08, .065, lean(R), R), {w: .105, p: .78, v: 2.2, ends: .7});
-  H.can(S[2]).mist([[[-.42, .17], [-.25, .32], [-.08, .19]], [[-.08, .04], [-.32, .04]]], {w: .18, p: .62}); H.can(S[0]).mist([[[.46, -.03], [.32, -.30], [.08, -.52]]], {w: .16, p: .7});
-  H.can(line); H.hand(2.3, () => H.go([away(M.slice(1)), L.slice(1, -2)], {w: .046, err: .007, spit: .9, ends: .72, lively: .35}));
-  flick(H, L, {d: .068, w: .018});
-  return H.end({w: 2.34, h: 1.52, z: o.z, guide: [L, M, ...arms.map(a => a.slice(5)), ...W.flatMap(w => w[0].slice(2))], most: 6, hold: 1.75});
-}
-
-/* ---------- g. primrose and pink ---------- */
-function hoops(o) {
-  const H = new Hand(o), R = H.R, h = half(.68), all = whole(h), lean = -.10 + (R() - .5) * .06, A = [PRIM, [244, 228, 164]], B = [PINK, [196, 88, 126]], hh = [.50, .27, .04, -.19, -.42, -.62];
-  // a hoop is three passes of a fat cap, there, back and there again, and off the edge a bit where the arm did not stop in time
-  const hoop = y => [.052, 0, -.052].flatMap((d, i) => { const l = clip(spin([[-.8, y + d + (R() - .5) * .03], [0, y + d + (R() - .5) * .035], [.8, y + d + (R() - .5) * .03]], lean), all, .035); return i & 1 ? l.map(q => q.slice().reverse()).reverse() : l; });
-  H.can(A[0], {hide: .86}); H.go([h.slice(3), mirror(h).slice(5)], {w: SKINNY, p: .8, v: 3, err: .02, spit: .6}); H.go([0, 2, 4].flatMap(i => hoop(hh[i])), {w: .10, p: .86, v: 2.2, ends: .75, wob: .01, spit: .5});
-  H.can(B[0], {hide: .92, pull: .16}); H.hand(3.2, () => H.go([1, 3, 5].flatMap(i => hoop(hh[i])), {w: .10, p: .84, v: 2.2, ends: .75, wob: .01, spit: .5}));
-  H.can(B[1], {hide: .85}); H.mist([1, 3].flatMap(i => clip(spin([[-.1, hh[i] - .06], [.8, hh[i] - .07]], lean), all, .05)), {w: .09, p: .55}); H.can(BRONZE, {hide: .5}); H.mist([2, 4].flatMap(i => clip(spin([[.05, hh[i] - .07], [.8, hh[i] - .07]], lean), all, .05)), {w: .08, p: .3});
-  H.can([250, 244, 226], {hide: .8}); H.mist([[[-.52, .38], [-.34, .54], [-.16, .48]], [[.2, .52], [.36, .58]]], {w: .16, p: .5});
-  H.can(MAROON); outline(H, h, {w: .06}); H.go(beside(h, .022).slice(9, -2), {w: .05, p: .8, v: 2, err: .008}); flick(H, h, {d: .09});
-  return H.end({w: 1.72, h: 1.62, z: o.z, guide: [h, mirror(h), ...hh.slice(0, 5).flatMap(y => clip(spin([[-.8, y - .115], [.8, y - .115]], lean), all, 0))]});
-}
-
-/* ---------- h. every colour in the bag ---------- */
-function rainbow(o) {
-  const H = new Hand(o), R = H.R, h = half(.68), all = whole(h), has = o.has, l = [shades(o.own)[1]]; if (has.includes('p')) l.push(PINK); if (has.includes('g')) l.push([214, 158, 52]); if (has.includes('w')) l.push([236, 226, 196]); if (has.includes('s')) l.push([134, 150, 178]);
-  if (l.length < 3) l.push(CLARET, ROSE); l.push(CLARET);
-  // from the point to the lobes, each colour a few loose passes over the end of the one before, so that they fade into each other
-  const lean = .30 + (R() - .5) * .16, n = l.length, y0 = -.74, y1 = .62, st = (y1 - y0) / n;
-  H.can(l[0]); H.go([h.slice(3), mirror(h).slice(5)], {w: SKINNY, p: .7, v: 3, err: .02, spit: .6});
-  l.forEach((c, i) => {
-    if (i) H.can(c, {hide: bright(c) > 130 ? .88 : 1, pull: .2}); const rows = [], y = y0 + st * i, m = Math.max(2, Math.round(st / .072)) + 1; let f = i & 1;
-    for (let k = 0; k < m; k++) { const a = y + st * k / (m - 1) * 1.02, q = clip(spin([[-.95, a + (R() - .5) * .04], [0, a + (R() - .5) * .04], [.95, a + (R() - .5) * .04]], lean), all, .045); rows.push(...(f ? q.map(z => z.slice().reverse()).reverse() : q)); f ^= 1; }
-    if (rows.length) H.go(rows, {w: .118, far: .18, p: .86, v: 2.3, ends: .8, wob: .012, spit: .4});
-    if (i && rows.length) H.mist(clip(spin([[-.95, y - .055], [0, y - .04], [.95, y - .06]], lean), all, .06), {w: .16, p: .5});
-  });
-  // a handful of dots flicked off the cap, in the colours there are
-  for (const c of [l[1], l[2]]) { H.can(c, {hide: 1}); H.dot(Array.from({length: 4}, () => { const a = R() * TAU, r = .78 + R() * .08, x = Math.cos(a) * r * .95, y = Math.sin(a) * r * .8 + .06; return within(all, x, y) ? [x * 1.3, y + .1] : [x, y]; }).filter(q => Math.abs(q[0]) < .82 && Math.abs(q[1]) < .8 && !within(all, ...q)), {w: .022 + R() * .012, n: 2, spit: .6, err: .02}); }
-  H.can(bright(o.own) > 90 ? MAROON : INK); H.hand(2, () => outline(H, h, {w: .06})).hand(0, () => H.go(beside(h, .022).slice(9, -2), {w: .05, p: .8, v: 2, err: .008}), 1);
-  flick(H, h, {d: .09}); if (H.shine && H.shine[3] && H.shine[0] < 0) H.go(glint(.38, .42, .06), {w: .016, p: 1, v: 2.6, ends: .8, taper: .7, spit: .2});
-  return H.end({w: 1.8, h: 1.7, z: o.z, guide: [h, mirror(h), ...l.slice(1).flatMap((_, i) => clip(spin([[-.95, y0 + st * (i + 1)], [.95, y0 + st * (i + 1)]], lean), all, 0))]});
-}
-
-/* ---------- the tags: a word with a heart for one of its letters ---------- */
-// Fat letters in one go with a fat cap, a block of shade under them, a fade, then the outline with a thin cap
-// edge: how wide the line round the letters is, for one that is an outline in its own right and not only the ink
-function tagged(o, word, spot, {fill: F, fade, block, line, heart: C, lit, edge = .024}) {
-  const H = new Hand(o), R = H.R, n = word.length, hh = .47, r = .058, tilt = .045 + R() * .03, L = []; let x = 0;
-  [...word].forEach((ch, i) => {
-    const e = i === 0 || i === n - 1, hi = hh * (e ? 1.12 : .92 + R() * .08), dy = e ? -.01 : (i % 2 ? 1 : -1) * .022;
-    if (i === spot) { L.push({x: x + .20, y: dy, heart: 1}); x += .42; return; }
-    const g = write(ch, {h: hi}), q = ch === 'I' ? .5 : .76, w = g.w * q, lean = .08 + R() * .08; L.push({ch, s: g.strokes.map(s => s.map(([a, b]) => [x + r + w / 2 + a * q + b * lean, b + dy]))}); x += w + r * 2 - .012;
-  });
-  const k = Math.min(1, 1.70 / x), put = l => spin(l.map(([a, b]) => [(a - x / 2) * k, b * k + .03]), tilt), T = L.filter(l => l.s).map(l => l.s.map(put)), hp = L.find(l => l.heart), [[hx, hy]] = put([[hp.x, hp.y]]), h0 = half(.225 * k), ht = l => move(spin(l, tilt - .04), hx, hy), E = ht(h0), G = ht(mirror(h0)), all = [...E, ...G.slice().reverse().slice(1, -1)], drop = [.034, -.040], S = T.flat();
-  const side = edge > .024 ? x * k / 2 - .15 : .78;          // the two mists stop short of the ends here: past them they are a pink haze on pale stone
-  const low = [[-.76, -.375], [-.2, -.385], [.46, -.365], [.80, -.335], [.86, -.30], [.80, -.262]], under = spin(low, tilt);
-  // the block of shade first, down and to the right; then the letters, the wall still in them here and there
-  H.can(block); H.go([...S.map(l => move(l, ...drop)), ...[E, G].map(l => move(inner9(l, hx, .03), ...drop))], {w: r * k * 2.35, p: .74, v: 2.3, err: .006, spit: .4});
-  H.can(F, {hide: bright(F) > 110 ? .95 : 1.1, pull: .14}); H.go(S, {w: r * k * 2.05, p: .92, v: 1.9, err: .005, spit: .5, ends: .6});
-  H.can(fade[0], {hide: .9}).mist([[[-side, -.16], [-.3, -.165], [.2, -.13], [side + .02, -.10]]].map(l => spin(l, tilt)), {w: edge > .024 ? .09 : .12, p: .55}); H.can(fade[1], {hide: .8}).mist([[[-side, .2], [-.3, .205], [.2, .22], [side + .02, .24]]].map(l => spin(l, tilt)), {w: edge > .024 ? .07 : .10, p: .5});
-  H.can(C[0], edge > .024 ? {hide: 1.2, pull: 0} : undefined); if (edge > .024) H.go([[...inner9(E, hx, .07), ...inner9(G, hx, .07).reverse()], [[hx - .07, hy + .06], [hx + .07, hy + .05], [hx - .06, hy + .01], [hx + .05, hy - .01], [hx - .03, hy - .06], [hx + .02, hy - .1]]], {w: .066, p: 1.1, v: 1.9, err: .004, spit: 0});
-  H.go([[...inner9(E, hx, .028), ...inner9(G, hx, .028).reverse()], [[hx - .06, hy + .03], [hx + .06, hy + .01], [hx - .03, hy - .05], [hx + .02, hy - .1]]], {w: .062, p: .9, v: 1.9, err: .004, spit: .4}); H.can(C[1], {hide: .85}).mist([[[hx - .11, hy + .06], [hx - .05, hy + .1]]], {w: .08, p: .6});
-  // round each letter in one line, or two where the hand had to come off
-  H.can(line, edge > .024 ? {hide: 1.25, pull: 0} : undefined); const loops = T.flatMap(l => fat(l.map(s => s), r * k * (edge > .024 ? 1.06 : .98), .016).outline).filter(l => long(l) > .1).map(l => { const m = even(l, .022), a = Math.floor(R() * m.length); return [...m.slice(a), ...m.slice(1, a), ...m.slice(a, a + 2)]; });
-  H.go(loops, {w: edge, p: edge > .024 ? 1.25 : 1, v: 2.2, err: .004, wob: .003, ends: .7, spit: .25}); H.hand(.85, () => H.go([[...G.slice(1), [hx + .03, hy - .24 * k]], [...E, [E.at(-1)[0] + .004, E.at(-1)[1] + .01]]], {w: .032, v: 1.8, err: .005, spit: .5}));
-  H.can(edge > .024 ? line : block); H.hand(2.2, () => H.go(under, {w: .046, p: 1, v: 2.1, taper: .5, spit: .8, err: .01}));
-  // light on the top left of the letters: a flick on each
-  H.can(lit, {hide: 1, pull: .05}); H.go(S.map(l => even(l, .02)).filter(l => long(l) > .12).map(l => { const m = l.map(([a, b]) => [a - .018, b + .018]), i = m.reduce((b, p, j) => p[1] > m[b][1] ? j : b, 0), a = Math.max(0, i - 4); return m.slice(a, a + 7); }).filter(l => l.length > 2), {w: .014, p: 1, v: 2.8, taper: .6, ends: .85, spit: 0, err: .003}); H.go(ht([[-.13 * k, .06 * k], [-.12 * k, .12 * k], [-.075 * k, .15 * k]]), {w: .016, p: 1, v: 2.6, spit: .2});
-  return H.end({w: 2.08, h: 1.06, z: o.z, guide: [...S, E, G, under]});
-}
-const inner9 = (l, hx, d) => { const s = l[Math.floor(l.length / 3)][0] > hx ? -d : d; return beside(l, s); };
-const jambos = o => tagged(o, 'JAMBOS', 4, {fill: [70, 13, 35], fade: [PLUM, [128, 38, 66]], block: CREAM, line: INK, heart: [CREAM, [250, 246, 234]], lit: [250, 226, 222]});
-const gorgie = o => tagged(o, 'GORGIE', 1, {fill: [200, 146, 48], fade: [BRONZE, [246, 218, 140]], block: MAROON, line: INK, heart: [CLARET, ROSE], lit: [255, 250, 232]});
-const hearts = o => tagged(o, 'HEARTS', 2, {fill: [186, 191, 200], fade: [SLATE, [240, 242, 244]], block: MAROON, line: INK, heart: [CLARET, ROSE], lit: [255, 255, 255]});
-// maroon with a white edge and a silver heart, whatever tins you have: it was pink once, and never will be again
-const boys = o => tagged(o, 'BOYS', 1, {fill: [112, 16, 44], fade: [[62, 9, 27], [132, 26, 54]], block: INK, line: [244, 242, 236], heart: [[186, 191, 200], [246, 248, 250]], lit: [255, 253, 250], edge: .034});
 
 /* ---------- all of them ---------- */
-const DRAW = {midlothian, solid, ribbon, tartan, crowned, winged, hoops, rainbow, jambos, gorgie, hearts, boys};
+const DRAW = {edged, line, pale, black, jambos, gorgie, hearts, boys, hmfc, year, scarf};
 // name, and {seed, own: the colour in the can, has: the bought ones as letters (w g s p), turn: how many of these there have been, z: how large, 1 as drawn}
 export const art = (name, o) => DRAW[name](o);
 

@@ -9,7 +9,9 @@ export const lost=()=>!!bad;
 export const noSave=()=>{off=true};
 export function loadSave(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch{}try{const t=sessionStorage.getItem(KEY);if(t){d=JSON.parse(t);tab=1}}catch{}try{localStorage.setItem(KEY+'-try','1');localStorage.removeItem(KEY+'-try')}catch{bad=1}if(d)merge(d);SV.set.lens=1;return SV}
 // what was kept, laid over a new game: a field that save had not got yet keeps what it starts with
-const merge=d=>{for(const k in SV)if(d[k]!==undefined)SV[k]=SV[k]&&typeof SV[k]==='object'&&!Array.isArray(SV[k])?{...SV[k],...d[k]}:d[k];/* the lens used to be very wide out of the box */if(!SV.set.lens&&SV.set.fov===80)SV.set.fov=64;SV.set.lens=1};
+const merge=d=>{for(const k in SV)if(d[k]!==undefined)SV[k]=SV[k]&&typeof SV[k]==='object'&&!Array.isArray(SV[k])?{...SV[k],...d[k]}:d[k];/* the lens used to be very wide out of the box */if(!SV.set.lens&&SV.set.fov===80)SV.set.fov=64;SV.set.lens=1;
+  // the gold, silver and pink tins are off the shelf: your money back, and white in the can if one of them was in it
+  for(const[k,c]of[['gold',40],['silver',60],['pink',60]])if(SV.own[k]){SV.quid+=c;delete SV.own[k]}if(/gold|silver|pink/.test(SV.wear.paint))SV.wear.paint=SV.own.white?'white':'maroon'};
 // where it cannot be written for good it is at least kept for as long as this tab is open, so the next district still knows you
 export function save(){if(off)return;const t=JSON.stringify(SV);try{localStorage.setItem(KEY,t);bad=0;stay();if(tab){tab=0;sessionStorage.removeItem(KEY)}}catch{bad=1;try{sessionStorage.setItem(KEY,t);tab=1}catch{}}}
 // a new game keeps your settings
@@ -50,7 +52,7 @@ export const THINGS=[['supper','Fish supper','Salt and sauce. Full health, right
 ['pod','Aye Pod','House tunes and a big pair of headphones',120],
 ['away','Away top','White wi\u2019 a maroon collar',25,'top'],['old','Old top','Maroon and white stripes, like yer da had',35,'top'],['xmas','Christmas jumper','Yer granny knitted it. You\u2019re wearing it',50,'top'],['rose','Primrose and pink','A lord\u2019s racing colours. They wore them, tae',75,'top'],['night','Black top','For quiet jobs',90,'top'],
 ['bobble','Bobble hat','Maroon, wi\u2019 the bobble',20,'hat'],['santa','Santa hat','It\u2019s allowed till January',25,'hat'],['tammy','Tartan tammy','The ginger hair is attached',30,'hat'],['bunnet','Bunnet','Tweed. Adds forty years',35,'hat'],
-['white','White paint','For walls that are already maroon',15,'paint'],['gold','Gold paint','For the posh ones',40,'paint'],['silver','Silver paint','For second place. Never needed it',60,'paint'],['pink','Pink paint','Goes wi\u2019 the primrose',60,'paint'],
+['white','White paint','For walls that are already maroon',15,'paint'],['ink','Black paint','For going round the edges',30,'paint'],
 ['green','Racing bike, maroon','Shug says it goes faster. It doesn\u2019t',30,'bike'],['black','Racing bike, black','They\u2019ll no see you coming',90,'bike'],['gold9','Racing bike, gold','You\u2019ve got money. Now everybody knows',500,'bike']];
 const FREE={paint:'maroon',top:'home',bike:'blue',hat:''};
 /* ---------- shin pads: they take seven tenths of a blow until they are done ---------- */

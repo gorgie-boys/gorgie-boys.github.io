@@ -72,7 +72,8 @@ let np=0;class Patch{
     {const q=QN/N,rr=Math.min(3.3,Math.max(.6,S*1.25*q)),gn=Math.max(1,S*1.25*q/3.3*1.6),cx=X*q,cy=Y*q,me=c[0]>c[1]*1.6;for(let j=Math.max(0,Math.floor(cy-rr));j<=Math.min(QN-1,cy+rr);j++)for(let i=Math.max(0,Math.floor(cx-rr));i<=Math.min(QN-1,cx+rr);i++){const o=j*QN+i;if(Math.hypot(i+.5-cx,j+.5-cy)<=rr)this.sk[o]=me?Math.min(2,this.sk[o]+peak*gn):Math.max(0,this.sk[o]-peak*2)}}
     if(hot>3&&this.dr.length<26&&Math.random()<hot*.002+.03)this.run(hx,hy,c);this.mark(x0-4,y0-4,x1+4,y1+4)}
   drop(X,Y,r,a,c){const x0=Math.max(0,Math.floor(X-r-1)),x1=Math.min(N-1,Math.ceil(X+r+1)),y0=Math.max(0,Math.floor(Y-r-1)),y1=Math.min(N-1,Math.ceil(Y+r+1));if(x1<x0||y1<y0)return;this.mark(x0,y0,x1,y1);for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){const d=Math.hypot(i-X,j-Y),v=Math.min(1,Math.max(0,r+.5-d));if(v>0)this.put(j*N+i,a*v,c)}}
-  run(x,y,c){for(const d of this.dr)if(Math.abs(d.x-x)<13*Z&&y-d.y<70*Z&&d.y-y<20*Z){if(d.m<62)d.m+=.3;return}this.dr.push({x,y,m:0,v:0,c,age:0,ph:Math.random()*9})}
+  // (not everywhere it could: some spots hold, or there would be a comb of them all along the lower edge)
+  run(x,y,c){if((hash9(Math.floor(x/(24*Z))*31+(this.px*8|0))&7)>2)return;for(const d of this.dr)if(Math.abs(d.x-x)<13*Z&&y-d.y<70*Z&&d.y-y<20*Z){if(d.m<62)d.m+=.3;return}this.dr.push({x,y,m:0,v:0,c,age:0,ph:Math.random()*9})}
   // a run gathers wet paint, gets heavier and faster, leaves a thin trail, and stops when it has given it all away
   flow(dt){for(const d of this.dr){if(d.L){/* while the can is at work the run goes on by what is laid, not by the clock (g_hearts.js) */if(d.hold>0)d.hold-=dt;else if(!d.dead){d.age+=dt;this.trickle(d)}continue}d.age+=dt;const w=Math.min(5.2,1.3+Math.sqrt(Math.max(0,d.m))*.42)*Z,R=Math.ceil(w*2.2),X=Math.round(d.x),Y=Math.round(d.y);
       for(let j=-1;j<=R;j++)for(let i=-R;i<=R;i++){const a=X+i,b=Y+j;if(a<0||a>=N||b<0||b>=N)continue;const o=b*N+a,f=this.film[o];if(f>1.5&&d.m<62&&this.wet[o]>.22){const g=(f-1.5)*Math.min(1,dt*4);this.film[o]-=g;d.m+=g/ZZ}}
@@ -113,7 +114,9 @@ let np=0;class Patch{
       let I=0,Un=0,lo=0;const tp=new Uint8Array(48).fill(48);const cl=v=>Math.max(0,Math.min(n0-1,Math.floor(v)));for(let j=0;j<48;j++)for(let i=0;i<48;i++){const s=!out[cl(y0-r+(j+.5)/48*(h+2*r))*n0+cl(x0-r+(i+.5)/48*(w+2*r))],t=TPL[j*48+i];if(s&&j<tp[i])tp[i]=j;if(s&&t)I++;if(s||t)Un++;if(s&&j>40&&j<44)lo++}
       const lobe=Math.max(Math.min(...tp.slice(7,20)),Math.min(...tp.slice(28,41))),dip=Math.max(...tp.slice(21,27))-lobe,q=I/Un*(lo/144>.52?.6:1)*(dip<2?.62:1)*(1-r*.02);if(q>best){best=q;this.pt=lo/144}if(best>.6)break}return best}
 }
-export const COL={hearts:[57,13,32],hibs:[14,98,50],celtic:[20,126,58],white:[222,219,208],gold:[176,128,44],silver:[166,171,178],pink:[202,90,124]};
+export const COL={hearts:[57,13,32],hibs:[14,98,50],celtic:[20,126,58],white:[222,219,208],ink:[24,20,22]};
+// tins that are gone: what was sprayed with one is white now, or maroon
+COL.gold=COL.silver=COL.white;COL.pink=[57,13,32];
 export function patchAt(h,make){for(let i=patches.length-1;i>=0;i--){const p=patches[i];if(p.s===h.s&&Math.abs(h.u-p.u)<SZ/2-.12&&Math.abs(h.y-p.y)<SZ/2-.12)return p}return make?new Patch(h.s,h.u,h.y):null}
 // everything you have sprayed on this wall lately, so a heart is judged whole even where two paint tiles meet
 export const STK={s:null,d:[],b:null,t:0};export const newStroke=()=>{STK.d=[];STK.s=null};
@@ -156,7 +159,9 @@ function heartPath(k){const id=k.toFixed(2);if(PATHS[id])return PATHS[id];const 
   for(let row=0;row<13;row++)for(let i=0;i<=40;i++){const f=i/40,y=.72-row/13*1.5-f*.06,x=row%2?1-f*2:f*2-1;if(inside(x,y)&&gap(x,y)>.10/k)fill.push([x,y,.10])}
   return PATHS[id]={line,fill}}
 export const heartAt=(t,size)=>{const{line,fill}=heartPath(size/2),L=t<.42?line:fill,u=t<.42?(t/.21)%1:(t-.42)/.58;return L[Math.min(L.length-1,Math.floor(u*L.length))]};
-export function heartStroke(h,t,size,team='hearts',flow=1,off=null){const k=size/2,[x,y,r]=heartAt(t,size);let a=0,b=0;if(off)[a,b]=typeof off==='function'?off(t):heartOff(off,t,size);return sprayAt({s:h.s,u:h.u+x*k+a,y:h.y+(y+.06)*k+b},team,r,flow*(t<.42?.62:.9))}
+export function heartStroke(h,t,size,team='hearts',flow=1,off=null){const k=size/2,q=(h.u*2|0)*1.7;let[x,y,r]=heartAt(t,size),a=0,b=0;
+  // no arm goes round like a pair of compasses, and no can fills like a roller
+  x+=.022*Math.sin(y*5+q)+.010*Math.sin(y*11+q*2);y+=.020*Math.sin(x*4+q*3)+.010*Math.sin(x*10+q);if(t>.42)flow*=.78+.30*Math.sin(t*61+q)*Math.sin(t*173+q*2);else flow*=.95+.25*Math.sin(t*44+q);if(off)[a,b]=typeof off==='function'?off(t):heartOff(off,t,size);return sprayAt({s:h.s,u:h.u+x*k+a,y:h.y+(y+.06)*k+b},team,r,flow*(t<.42?.62:.9))}
 // One that was steered (hand.js): how far off its line the can was, from the notes, wherever it is by now. The second time round follows the first, and the
 // filling is pulled along with the outline beside it, less and less towards the middle. TAIL: the dabs at the end of a lap that only go down the point
 export const TAIL=25,lap=size=>heartPath(size/2).line.slice(0,-TAIL).map(([x,y])=>[x*size/2,(y+.06)*size/2]);

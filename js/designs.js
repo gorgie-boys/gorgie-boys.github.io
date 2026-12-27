@@ -27,10 +27,10 @@ const LOCK = '<path d="M7 10V7.5a5 5 0 0 1 10 0V10h1.5v11h-13V10zm2.4 0h5.2V7.5a
 export const KINDS = [];
 // A kind may come in several designs (looks: [{name, lock}]), each to be picked by itself on the card. For one that takes the street (claim; g_hearts.js)
 // the pick stays; the others go through theirs in turn, from the one picked. What the designs in a file that only counts them are called:
-const NAMES = {tag: ['Jambos', 'Gorgie', 'GBoys'], stencil: ['1874', 'Winged heart', 'Jambo'], piece: ['Hearts', 'Gorgie']};
+const NAMES = {tag: ['Jambos', 'Gorgie', 'GBoys', 'HMFC', '1874'], stencil: ['1874', 'Gorgie', 'Jambos'], piece: ['Hearts', 'Gorgie']};
 const ORDER = ['heart', 'hearts', 'htag', 'tag', 'throw', 'stencil', 'roller', 'piece'], place = k => { const i = ORDER.indexOf(k.id); return i < 0 ? 9 : i; };
 // the colours a plan may ask for besides the can's own
-export const COLS = {ink: [18, 14, 16], white: P.COL.white, gold: P.COL.gold, chalk: [205, 200, 188], maroon: MAROON};
+export const COLS = {ink: [18, 14, 16], white: P.COL.white, chalk: [205, 200, 188], maroon: MAROON};
 const byId = id => KINDS.find(k => k.id === id);
 const many = k => Math.max(1, Array.isArray(k.variants) ? k.variants.length : k.variants | 0);
 const of = (v, i) => Array.isArray(v) ? v[Math.min(i, v.length - 1)] : v;
@@ -58,7 +58,7 @@ const count = {};
 let next = null;
 function makePlan(k, v, seed, team, c, big = 1, z = 1, has = '') {
   const own = team ? P.COL[team] : c ? (c !== 'maroon' && c !== 'hearts' && P.COL[c] || MAROON) : P.COL.hearts;
-  const p = k.plan({v, seed, rnd: rng(seed), team: team || 'hearts', big, z, has, lite: LITE, cols: {own, ink: COLS.ink, white: COLS.white, gold: COLS.gold, chalk: COLS.chalk}});
+  const p = k.plan({v, seed, rnd: rng(seed), team: team || 'hearts', big, z, has, lite: LITE, cols: {own, ink: COLS.ink, white: COLS.white, chalk: COLS.chalk}});
   // as big as its dabs really reach, whatever it says of itself: paint past the last sheet would be cut off in a straight line
   let ex = p.w / 2, ey = p.h / 2;
   for (const s of p.stages) for (const d of s.dabs) { ex = Math.max(ex, Math.abs(d[0]) + d[2]); ey = Math.max(ey, Math.abs(d[1]) + d[2]); }
@@ -831,7 +831,7 @@ function tickMarks(dt) {
 }
 
 /* ---------- the tag: a name written fast, underlined, with a flick ---------- */
-const WORDS = {hearts: ['JAMBOS', 'GORGIE', 'GBOYS'], hibs: ['HIBEES', 'LEITH', 'HFC'], celtic: ['HOOPS', 'BHOYS']};
+const WORDS = {hearts: ['JAMBOS', 'GORGIE', 'GBOYS', 'HMFC', '1874'], hibs: ['HIBEES', 'LEITH', 'HFC'], celtic: ['HOOPS', 'BHOYS']};
 // corners cut once, as a quick hand cuts them
 const loose = s => { if (s.length < 3) return s; const o = [s[0]]; for (let i = 0; i < s.length - 1; i++) { const [a, b] = s[i], [c, d] = s[i + 1]; if (i) o.push([a + (c - a) * .22, b + (d - b) * .22]); if (i < s.length - 2) o.push([a + (c - a) * .78, b + (d - b) * .78]); } o.push(s[s.length - 1]); return o; };
 const ROOM = {GB: .17, JA: .06, AM: .17, MB: .19, BO: .07, OS: .05, OR: .07, RG: .06};       // letters that lean into each other, in heights
@@ -863,9 +863,7 @@ function tagPlan(o) {
   pace(L, {r, flow: .8, ci: 0, speed: 1.6, ends: .5, wob: .006, rnd: R, dwell: 1}, dabs);
   if (end === 2) pace(last, {r: r * .95, flow: .8, ci: 0, rnd: R, dwell: 2}, dabs);
   else pace(last, {r: r * 1.08, flow: .9, ci: 0, speed: 1.9, ends: .55, wob: .008, taper: end === 1 ? .95 : .72, rnd: R, dwell: 1}, dabs);
-  // GBoys in pink? No
-  const own = us && word === 'GBOYS' && o.cols.own === P.COL.pink ? MAROON : o.cols.own;
-  return {w: 1.5 * Math.min(1, big), h: .62 * Math.min(1, big), cols: [own], stages: [{name: 'Tag', dabs}], guide: [...L, ...(end === 2 ? last.map(([[a, b]]) => [[a - .012, b], [a + .012, b]]) : last)]};
+  return {w: 1.5 * Math.min(1, big), h: .62 * Math.min(1, big), cols: [o.cols.own], stages: [{name: 'Tag', dabs}], guide: [...L, ...(end === 2 ? last.map(([[a, b]]) => [[a - .012, b], [a + .012, b]]) : last)]};
 }
 
 /* ---------- the wall under the paint ---------- */
@@ -961,7 +959,7 @@ function tickWall() {
 /* ---------- on ---------- */
 if (!OFF) {
   KINDS.push({id: 'heart', name: 'Heart', icon: HEART, lock: () => '', where: 'low', variants: 1});
-  register({id: 'tag', name: 'Tag', w: 1.5, h: .62, T: 2, cost: 6, pay: 1, heat: 4, where: 'low', sizes: [1, .82], wee: .64, bike: 1, variants: 3, rival: 1, plan: tagPlan,
+  register({id: 'tag', name: 'Tag', w: 1.5, h: .62, T: 2, cost: 6, pay: 1, heat: 4, where: 'low', sizes: [1, .82], wee: .64, bike: 1, variants: 5, rival: 1, plan: tagPlan,
     icon: '<path d="M2.5 14.5c2.6-8 4.6-8 4.6-1.8 0 4.4 2.6 3.6 4.4-3 .9 6.2 2.9 6.2 4.6.4.9 4.8 2.7 4.8 5.4 1.6M3 20.2h15.5l2.6-3" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>'});
   hook.begin = begin; hook.same = same;
   if (!KEYS.some(k => k[0] === 'kind')) KEYS.splice(KEYS.findIndex(k => k[0] === 'shake') + 1, 0, ['kind', 'KeyT', 'Another kind of paint work'], ['look', 'KeyY', 'Another design of that kind']);

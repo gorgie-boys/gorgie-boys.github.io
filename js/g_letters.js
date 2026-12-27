@@ -1,4 +1,4 @@
-// Kinds of graffiti for designs.js: the throw-up (fat overlapping letters, outlined, filled, outlined again) and the roller slogan (plain capitals laid with a small roller, high up).
+// Kinds of graffiti for designs.js: the big word (plain capitals as wide as he can reach, filled in roughly and gone round with another can) and the roller slogan (plain capitals laid with a small roller, high up).
 import {register, sheetsAt, sheetInfo, spray, px} from './designs.js';
 import {write, fat, pace, GLYPH} from './strokefont.js';
 import {SV} from './save.js';
@@ -9,13 +9,13 @@ const bright = c => { const q = rgb(c); return q[0] * .3 + q[1] * .59 + q[2] * .
 /* ---------- the throw-up ---------- */
 const THROW = {hearts: ['GORGIE', 'JAMBOS', 'HEARTS'], hibs: ['HIBEES', 'LEITH'], celtic: ['HOOPS']};
 const throwWord = (team, v) => { const l = THROW[team] || THROW.hearts; return l[v % l.length]; };
-const TW = 3.36, TH = .82, TR = .118, LINE = .044;                // how wide it may be; letter height, half a letter's limb, half the outline
+const TW = 3.36, TH = .90, TR = .078, LINE = .036;                // how wide it may be; letter height, half a letter's limb, half the outline
 const MAROON = [57, 13, 32];
 // an A with a flat top and its feet apart: a pointed one closes up when it is this fat
 const FATA = {w: .78, s: [[[0, 0], [.22, 1], [.56, 1], [.78, 0]], [[.13, .33], [.65, .33]]]};
 // corners cut once, so that the fat shape bends where a hand bends it
 const soft = s => {
-  if (s.length < 3) return s;
+  if (s.length < 6) return s;                                     // the straight ones keep their corners
   const o = [s[0]];
   for (let i = 1; i < s.length - 1; i++) {
     const [a, b] = s[i - 1], [c, d] = s[i], [e, f] = s[i + 1];
@@ -27,13 +27,13 @@ const soft = s => {
 // the letters, left to right, each a little behind the one before it: where it goes, its edge, and the lines that fill it
 function letters(word, R) {
   const G = [...word].map(ch => ch === 'A' ? FATA : {w: GLYPH[ch].w, s: write(ch, {h: 1}).strokes.map(s => s.map(([x, y]) => [x + GLYPH[ch].w / 2, y + .5]))});
-  const gap = TR * 2 - .07, sum = G.reduce((n, g) => n + g.w, 0) * TH, k = Math.min(1, (TW - 2 * (TR + LINE) - gap * (G.length - 1)) / sum);
+  const gap = TR * 2 + .035, sum = G.reduce((n, g) => n + g.w, 0) * TH, k = Math.min(1, (TW - 2 * (TR + LINE) - gap * (G.length - 1)) / sum);
   const wide = sum * k + gap * (G.length - 1), out = [];
   let x = -wide / 2;
   G.forEach((g, i) => {
-    const w = g.w * TH * k, big = i ? .97 + R() * .05 : 1.05, a = (R() - .5) * .1, dy = (i % 2 ? -.018 : .018) + (R() - .5) * .02, cs = Math.cos(a), sn = Math.sin(a);
+    const w = g.w * TH * k, big = .9 + R() * .2, a = (R() - .5) * .15, dy = (R() - .5) * .09, cs = Math.cos(a), sn = Math.sin(a);
     const strokes = g.s.map(s => soft(s).map(([p, q]) => { const X = p * TH * k - w / 2, Y = (q - .5) * TH * big; return [x + w / 2 + X * cs - Y * sn, dy + X * sn + Y * cs]; }));
-    out.push({edge: fat(strokes, TR, .025), fill: fat(strokes, TR - .05, .025, .062)});
+    out.push({edge: fat(strokes, TR, .025), fill: fat(strokes, TR - .026, .025, .055)});
     x += w + gap;
   });
   return out;
@@ -75,15 +75,16 @@ function throwPlan(o) {
     lines.push(mine); holes.push(hole);
     for (const r of l.fill.rows) fills.push(...seen(cutUp(r), hid).map(s => [s[0], s[s.length - 1]]));
   });
-  const sketch = [], fill = [], line = [], shine = [], all = lines.flatMap((q, i) => [...q, ...holes[i]]);
+  const sketch = [], fill = [], line = [], all = lines.flatMap((q, i) => [...q, ...holes[i]]);
   const runs = heavy(lines, L, R);
   // a quick thin outline to place it: the hand is loose, the paint hardly covers
-  pace(all, {r: .036, flow: .62, ci: 0, speed: 2.4, ends: .85, wob: .014, rnd: R}, sketch);
+  pace(all, {r: .03, flow: .5, ci: 1, speed: 2.6, ends: .85, wob: .018, rnd: R}, sketch);
   // side to side with a fat cap
-  pace(fills, {r: .1, flow: .3, ci: 1, speed: .95, ends: .9, wob: .012, rnd: R}, fill);
+  // the coat is as even as his arm: thin here, thick there, and the wall looks through
+  for (const s of fills) pace([s], {r: .07, flow: R() < .2 ? .3 : .5 + R() * .3, ci: 1, speed: 1.5, ends: .9, wob: .02, rnd: R}, fill);
   // the outline again, slowly, with all the paint the can has
   lines.forEach((s, i) => {
-    pace(s, {r: LINE, flow: .92, ci: 0, speed: 1.35, ends: .7, wob: .005, rnd: R}, line);
+    pace(s, {r: LINE, flow: .92, ci: 0, speed: 1.5, ends: .75, wob: .014, rnd: R}, line);
     pace(holes[i], {r: LINE * .94, flow: .66, ci: 0, speed: 1.35, ends: 1, wob: .004, rnd: R}, line);
     // where the hand was too slow at the turn there is more paint than the wall can hold: that is where it runs
     for (const [x, y, m, near] of runs) if (near === i) {
@@ -91,15 +92,9 @@ function throwPlan(o) {
       line.push([x, y - LINE * .3, LINE, 0, 0, {m, ph: R() * 9}]);
     }
   });
-  // two ticks of light on the shoulder of the first letter and of the last
-  const tick = (l, a, b) => {
-    const loop = l.edge.outline.reduce((m, q) => q.length > m.length ? q : m), [x0, x1, y0, y1] = l.edge.box, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-    const far = loop.map(([x, y]) => [Math.atan2(y - cy, x - cx), Math.hypot(x - cx, y - cy), x, y]).filter(q => q[0] > a && q[0] < b), m = Math.max(...far.map(q => q[1]));
-    return far.filter(q => q[1] > m * .8).sort((p, q) => q[0] - p[0]).map(q => [q[2], q[3]]);
-  };
-  pace([tick(L[0], 1.95, 2.3), tick(L[L.length - 1], 1.15, 1.45)].filter(s => s.length > 1), {r: .017, flow: .95, ci: 2, speed: 1.6, ends: .9, wob: .001, rnd: R, taper: .55}, shine);
-  const pale = bright(own) > 110;                                 // white or gold in the can: they need a dark letter behind them
-  return {w: TW, h: 1.2, cols: [own, pale ? MAROON : o.cols.white, bright(own) > 190 ? MAROON : o.cols.white], stages: [{name: 'Throw-up', dabs: [...sketch, ...fill, ...line, ...shine]}], guide: all};
+  // white round maroon; black round white; white round black, and round whatever colour theirs is
+  const pale = bright(own) > 110;
+  return {w: TW, h: 1.24, cols: [pale ? o.cols.ink : o.cols.white, own], stages: [{name: 'Big word', dabs: [...sketch, ...fill, ...line]}], guide: all};
 }
 
 // The can's paint starts a run by itself wherever it lies thick, and an outline this fat is thick all the way round: twenty alike, some of them
@@ -259,9 +254,9 @@ function roll(job, st, i0, i1) {
   }
 }
 
-register({id: 'throw', name: 'Bubble writing', w: 3.4, h: 1.2, T: 9, cost: 34, pay: 6, heat: 12, where: 'low', variants: THROW.hearts, rival: 1, plan: throwPlan, paint: sprayThrow,
-  lock: () => SV.hearts.length >= 3 || SV.kinds && SV.kinds.throw ? '' : 'Claim 3 streets', done: j => `${throwWord('hearts', j.v)}, big and fat.`,
-  icon: '<path fill-rule="evenodd" d="M7.6 3.2h3.4a3.4 3.4 0 0 1 3.4 3.4 3.4 3.4 0 0 1-.7 2.1h1.9a3.6 3.6 0 0 1 3.6 3.6v3.9a4.6 4.6 0 0 1-4.6 4.6h-7A4.6 4.6 0 0 1 3 16.2V7.8a4.6 4.6 0 0 1 4.6-4.6zM8.4 7v2.2h2.4V7zm0 6v3.4h5.2V13z"/>'});
+register({id: 'throw', name: 'Big word', w: 3.4, h: 1.2, T: 9, cost: 34, pay: 6, heat: 12, where: 'low', variants: THROW.hearts, rival: 1, plan: throwPlan, paint: sprayThrow,
+  lock: () => SV.hearts.length >= 3 || SV.kinds && SV.kinds.throw ? '' : 'Claim 3 streets', done: j => `${throwWord('hearts', j.v)}. You can read that fae the bus.`,
+  icon: '<path d="M2 4h4.2v6.2h3.6V4H14v16H9.8v-6.2H6.2V20H2zM16 4h6.4v3.4H20V20h-4z"/>'});
 // The roller slogan is switched off: neighbouring letters can run into each other (the H and E of HEARTS share an upright). ?roller in the address shows it
 if (new URLSearchParams(location.search).has('roller')) register({id: 'roller', name: 'Roller slogan', words: 'Big plain letters, high up', w: 4.4, h: .8, T: 12, cost: 40, pay: 8, heat: 14, price: 30, where: 'high', variants: SLOGANS, plan: rollPlan, paint: roll,
   done: j => `${SLOGANS[j.v % SLOGANS.length]}. They\u2019ll see that from the bus.`,
