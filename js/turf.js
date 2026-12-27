@@ -61,7 +61,7 @@ function scan(){const l=places(cur);if(!l||!l.length)return;const n0=todo.length
   if(todo.length>n0&&todo.length>1)todo.sort(far)}
 // where, and how big: what act.js gives a quick heart when you aim at the middle of a tag, on the flattest bit of wall there, so it is the heart you painted
 function spot(p){const h={s:p.s,u:p.u,y:p.y},z=Math.min(2.2,Math.max(1.5,p.tag*1.1));
-  if(typeof P.fit==='function'){const g=H(p.px,p.pz);for(const k of[z,1.3,1.05]){const f=P.fit(h,k,g);if(f)return{h:f,z:k}}}
+  if(typeof P.fit==='function'){const g=H(p.px,p.pz);const f=P.fits(h,P.SIZES(z),g);if(f)return f}
   return{h,z}}
 // the same dabs wholeHeart() makes, so they can be spread over frames; ms=0 does the lot
 function dab(j,ms){const d=P.heartStep(j.z)*2,t0=ms?performance.now():0;let n=0;

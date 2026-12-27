@@ -307,7 +307,7 @@ function building(b,bi,shops){if(EV!==W.map)evenUp();if(b.cut){for(const p of b.
     const N=[nx,0,nz],mx=(ax+bx)/2,mz=(az+bz)/2,seg={ax:bx,az:bz,dx,dz,L,nx,nz,y0:H(mx,mz)-.3,y1:top,fr,b:bi};
     if(skipEdge(b,nx,nz))continue;addSeg(seg);
     const uo=R()*9,trim=kind==='s'||ten?dress2:cast([.41*tv,.39*tv,.35*tv]);
-    const {P,q,ledge,glass,hole,sur,door,stain}=kit(bx,bz,dx,dz,nx,nz,mx,mz,uo,trim,R,fr?seg:null,b.y0+4.4);
+    const {P,q,ledge,glass,hole,sur,door,stain}=kit(bx,bz,dx,dz,nx,nz,mx,mz,uo,trim,R,seg,Math.max(b.y0,seg.y0)+4.8);
     if(kirk){let gm=b.y0;for(const t of[.1,.5,.9]){const p=P(L*t,0,.8);gm=Math.max(gm,H(p[0],p[2]))}const R2=LS?LS.prof[ri][i]:[[0,top],[L,top]],m=P(L/2,0,3);
       kirkWall(b,[bx,bz],[ax,az],y0,Math.min(gm,top-2.4),R2,FC,KT,{door:fr&&cell(m[0],m[2])===0&&L>5&&!shared,plain:shared||far&&L<4,dc:[[.05,.07,.16],[.16,.03,.03],[.05,.10,.07],[.13,.08,.045]][bi%4]});continue}
     if(LS)above(shared||ten&&!fr?'wall':front,P,L,top,LS.prof[ri][i],N,shared?PC:ten&&!fr?RC:FC);

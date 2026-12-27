@@ -1,5 +1,5 @@
-// Kinds of graffiti for designs.js: the stencils, bought in the Kit. A cut card held on the wall and two passes of the can across it: 1874, a heart with
-// wings, and the cat Jambo sitting proud. Paint lands where the card is cut, creeps a hair under the edges, and hazes past the card's outer edge.
+// Kinds of graffiti for designs.js: the stencils, bought in the Kit. A cut card held on the wall and two passes of the can across it: 1874, GORGIE
+// and JAMBOS in square capitals. Paint lands where the card is cut, creeps a hair under the edges, and hazes past the card's outer edge.
 import {register, sheetsAt, px, sheetInfo} from './designs.js';
 import {rng} from './strokefont.js';
 import {SV} from './save.js';
@@ -10,29 +10,6 @@ const arc = (cx, cy, rx, ry, a0, a1, n = 9) =>
   line(n, t => { const a = (a0 + (a1 - a0) * t) * Math.PI / 180; return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)]; });
 const bow = (a, c, b, n = 8) =>
   line(n, t => { const u = 1 - t; return [0, 1].map(j => u * u * a[j] + 2 * u * t * c[j] + t * t * b[j]); });
-// a smooth line through the points; a third number marks a sharp corner. round: it closes on itself
-function smooth(p, round, n = 7) {
-  const N = p.length, o = [], at = i => round ? p[(i + N) % N] : p[Math.max(0, Math.min(N - 1, i))];
-  for (let i = 0; i < (round ? N : N - 1); i++) {
-    const b = at(i), c = at(i + 1), a = b[2] ? b : at(i - 1), d = c[2] ? c : at(i + 2);
-    for (let k = 0; k < n; k++) {
-      const t = k / n, t2 = t * t, t3 = t2 * t;
-      o.push([0, 1].map(j => .5 * (2 * b[j] + (c[j] - a[j]) * t
-        + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t2 + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t3)));
-    }
-  }
-  if (!round) o.push(p[N - 1].slice(0, 2));
-  return o;
-}
-// a strip along a line, as wide each side as w(t) says, t from 0 to 1
-function strip(l, w) {
-  const a = [], b = [], n = l.length - 1;
-  l.forEach(([x, y], i) => {
-    const p = l[Math.max(0, i - 1)], q = l[Math.min(n, i + 1)], dx = q[0] - p[0], dy = q[1] - p[1], m = Math.hypot(dx, dy) || 1, r = w(i / n);
-    a.push([x - dy / m * r, y + dx / m * r]); b.push([x + dy / m * r, y - dx / m * r]);
-  });
-  return a.concat(b.reverse());
-}
 const move = (s, k, x, y) => s.map(p => p.map(([a, b]) => [a * k + x, b * k + y]));
 const flip = s => s.map(p => p.map(([a, b]) => [-a, b]));
 
@@ -57,45 +34,27 @@ function year() {
   return {card: [.9, .62], open: move(out, .47, -x * .235, 0), shut: []};
 }
 
-// a heart with two wings: every feather a cut of its own
-function winged() {
-  const heart = line(72, t => {
-    const a = t * Math.PI * 2;
-    return [.128 * Math.sin(a) ** 3, .0092 * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) - .012];
-  });
-  // the edges of the feathers from the top down: from the root, by way of, to the end. A feather lies between two of them, less the bridge
-  const e = [
-    [[14.6, 9], [20, 23.5], [43, 23]], [[15.4, 4], [22, 16.6], [39.4, 15.6]], [[14.8, -1], [21.5, 9.6], [35.2, 8.6]],
-    [[13, -6.2], [19, 2.8], [30, 2]], [[11.4, -10.4], [16.4, -5.4], [24, -4.4]]];
-  const wing = e.slice(0, 4).map(([r, c, t], k) => {
-    const [r2, c2, t2] = e[k + 1].map(([x, y]) => [x - .5, y + 1.7]), low = bow(r2, c2, t2, 16);
-    return [...bow(r, c, t, 16), ...bow(t, [t[0] + 2.6, t[1] - 4.6], t2, 8).slice(1), ...low.reverse().slice(1)];
-  });
-  const r = move(wing, .0092, 0, 0);
-  return {card: [.9, .54], open: [heart, ...r, ...flip(r)].map(p => p.map(([x, y]) => [x, y - .02])), shut: []};
+// a word in card: plain square capitals, one stroke wide, with a bridge wherever an inside has to hang on to something
+const BAR = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], T = .15, U = .46;
+const CAP = {
+  G: [[[U, 1], [0, 1], [0, 0], [U, 0], [U, .5], [.26, .5], [.26, .37], [U - T, .37], [U - T, T], [T, T], [T, 1 - T], [U, 1 - T]]],
+  O: [[[.2, 1], [0, 1], [0, 0], [.2, 0], [.2, T], [T, T], [T, 1 - T], [.2, 1 - T]], [[.26, 1], [U, 1], [U, 0], [.26, 0], [.26, T], [U - T, T], [U - T, 1 - T], [.26, 1 - T]]],
+  R: [BAR(0, 0, T, 1), [[.2, 1], [U, 1], [U, .46], [.38, .42], [U, 0], [.31, 0], [.2, .36], [.2, .5], [U - T, .5], [U - T, 1 - T], [.2, 1 - T]]],
+  I: [BAR(0, 0, T, 1)],
+  E: [[[0, 1], [.42, 1], [.42, 1 - T], [T, 1 - T], [T, .57], [.36, .57], [.36, .43], [T, .43], [T, T], [.42, T], [.42, 0], [0, 0]]],
+  J: [[[.24, 1], [.4, 1], [.4, 0], [0, 0], [0, .3], [T, .3], [T, T], [.25, T], [.25, .9]]],
+  A: [[[0, 0], [0, 1], [.2, 1], [.2, 1 - T], [T, 1 - T], [T, .46], [.2, .46], [.2, .32], [T, .32], [T, 0]], [[U, 0], [U, 1], [.26, 1], [.26, 1 - T], [U - T, 1 - T], [U - T, .46], [.26, .46], [.26, .32], [U - T, .32], [U - T, 0]]],
+  M: [[[0, 0], [0, 1], [.16, 1], [.3, .62], [.44, 1], [.6, 1], [.6, 0], [.45, 0], [.45, .62], [.35, .34], [.25, .34], [T, .62], [T, 0]]],
+  B: [BAR(0, 0, T, 1), [[.2, 1], [.42, 1], [.42, .55], [.36, .5], [U, .45], [U, 0], [.2, 0], [.2, T], [U - T, T], [U - T, .42], [.2, .42], [.2, .57], [.28, .57], [.28, 1 - T], [.2, 1 - T]]],
+  S: [[[U, 1], [0, 1], [0, .42], [U - T, .42], [U - T, T], [0, T], [0, 0], [U, 0], [U, .57], [T, .57], [T, 1 - T], [U, 1 - T]]],
+};
+function card(word) {
+  const out = []; let x = 0;
+  for (const ch of word) { const g = CAP[ch]; out.push(...move(g, 1, x, -.5)); x += Math.max(...g.flat().map(p => p[0])) + .09; }
+  x -= .09; const k = .92 / x; return {card: [1.06, k + .16], open: move(out, k, -x * k / 2, 0), shut: []};
 }
-
-// Jambo, sitting proud: chin up, chest out, tail laid round the feet. In centimetres from the floor; the bare lines are the bridges
-function jambo() {
-  const body = smooth([
-    [-11.8, 74.6, 1], [-12.6, 82.6, 1], [-7, 77.6, 1], [-2, 84.4, 1], [2, 74.5], [3.6, 68], [4.2, 61.5],
-    [8.4, 53.5], [14.8, 45], [20.6, 34], [24.6, 22], [25.4, 12], [21, 5.2, 1], [18, 3.8, 1],
-    [-17, 3.8, 1], [-20.6, 4.6], [-20.6, 7.6], [-16.8, 9.6], [-15.2, 17], [-15.6, 26], [-18.2, 35], [-19.2, 43],
-    [-17, 50], [-13, 54.6], [-11.9, 57.4], [-13.8, 59.5], [-16.8, 60.2], [-18.5, 61.2], [-18.9, 62.6], [-19.6, 63.4],
-    [-20.7, 64.6], [-20.4, 66.3, 1], [-18, 68.2], [-15.8, 70.9]], 1);
-  const tail = strip(smooth([[20.8, 20], [24.9, 9.4], [21.6, 1.2], [12, -1.6], [-2, -2.2], [-15, -1.8], [-24.4, .4], [-28.8, 6.2]], 0, 8),
-    t => t > .88 ? 2.5 * Math.sqrt(Math.max(0, 1 - ((t - .88) / .12) ** 2)) : 3 - .5 * t);
-  const slit = (p, a, b) => strip(smooth(p, 0, 7), t => a + (b - a) * t);
-  return {card: [.72, .9], open: move([body, tail], .0088, .005, -.352), shut: move([
-    slit([[-2, 2], [-3.4, 10], [-1.4, 19], [5, 26], [13, 27.4], [18.6, 24]], 1.15, .25),   // the haunch
-    slit([[-9.6, 2], [-9.2, 12], [-8, 23], [-8.8, 32]], 1.05, .25),                        // the front leg
-    slit([[-16.6, 54.2], [-9, 51.6], [-2, 53.6], [6.4, 58.6]], 1, 1),                      // the collar
-    // the eye: small and round, the pupil hanging from the lid. A loose piece of card laid on by hand, so that no bridge crosses the face
-    [...arc(-12.6, 67.2, 2, 1.85, 116, 424, 24), ...arc(-12.65, 67.65, .68, .95, 420, 120, 12)],
-    slit([[-6.9, 78.6], [-7.3, 75.6], [-6.6, 73.2]], .45, .12),                             // the front of the near ear, from the notch down
-  ], .0088, .005, -.352)};
-}
-const CARDS = [year, winged, jambo];
+const gorgie = () => card('GORGIE'), jambos = () => card('JAMBOS');
+const CARDS = [year, gorgie, jambos];
 
 /* ---------- the plan: the card a little off level, and the hand going across it, down and then back up ---------- */
 const SG = .07, STEP = .036, ROW = .14, COAT = 1.18;   // the spread of the spray, how far apart the dabs and the rows are, how thick a coat it leaves
@@ -244,9 +203,9 @@ function paint(job, stage, i0, i1) {
   }
 }
 
-const SAID = ['1874 up. Crisp.', 'A heart wi\u2019 wings, up.', 'Jambo\u2019s up. Sitting proud.'];
+const SAID = ['1874 up. Crisp.', 'Gorgie, straight off the card.', 'Jambos, straight off the card.'];
 register({
-  id: 'stencil', name: 'Stencil', words: 'Cut cards for the can: 1874, a winged heart, Jambo', w: .9, h: .9, where: 'low',
+  id: 'stencil', name: 'Stencil', words: 'Cut cards for the can: 1874, Gorgie, Jambos', w: 1.06, h: .9, where: 'low',
   T: 3.5, cost: 9, pay: 3, heat: 6, price: 20, variants: CARDS.length, rival: 0,
   lock: () => SV.own.stencil ? '' : '\u00a320 in the Kit', plan, paint, done: job => SAID[job.v % SAID.length],
   icon: '<path fill-rule="evenodd" d="M2.5 2.5h19v19h-19zM12 18.6c4.5-3.2 6.6-5.6 6.6-8.4 0-2.1-1.6-3.8-3.6-3.8-1.2 0-2.3.6-3 1.7-.7-1.1-1.8-1.7-3-1.7-2 0-3.6 1.7-3.6 3.8 0 2.8 2.1 5.2 6.6 8.4z"/>',

@@ -1,4 +1,4 @@
-// A kind of graffiti for designs.js: the piece. HEARTS or GORGIE in big letters over a whole bare wall, in four holds of the key: sketch, fill, outline, shine.
+// A kind of graffiti for designs.js: the piece. HEARTS or GORGIE in big letters over a whole bare wall, in four holds of the key: sketch, fill, black, white. Maroon, black, white and the wall: nothing else.
 // Below it, the other lot's variety: about half of the scribbles they have in a district are done again in their other styles.
 import {register, rival, spray, sheetInfo, front, about, KINDS} from './designs.js';
 import {write, fat, pace} from './strokefont.js';
@@ -13,7 +13,7 @@ const WORDS = ['HEARTS', 'GORGIE'], W = 3.5, HIGH = 1.92;
 // The word without its shadow. Bare walls are gable ends, and in Gorgie only five of those stand 4.4 m clear of the house next door: eleven take 3.5.
 // The pen is taller than it is wide (PEN / FLAT)
 const WIDE = 3.12, TALL = 1.56, PEN = .104, FLAT = .62, LAP = .03;
-const SILVER = [178, 183, 192], DROP = [.1, -.085];                                          // which way the shadow falls
+const DROP = [.1, -.085];                                          // which way the shadow falls
 // the polyline cut into the parts for which keep(x, y) is true
 function parts(line, keep, shift = [0, 0], out = []) {
   let run = null;
@@ -54,10 +54,9 @@ function outward(line, inside) {
 
 /* ---------- the plan: four stages ---------- */
 function plan(o) {
-  const R = o.rnd, word = WORDS[(o.v || 0) % WORDS.length], L = letters(word, R), {own, ink, white, gold, chalk} = o.cols;
-  // white above on HEARTS, silver on GORGIE; gold when it is white or silver that is in the can (gold run into maroon comes out orange)
-  const pale = own[0] + own[1] + own[2] > 470, top = pale ? gold : word === 'HEARTS' ? white : SILVER, light = !pale;
-  const cols = [own, top, ink, white, chalk], OWN = 0, TOP = 1, INK = 2, WHITE = 3, CHALK = 4;
+  const R = o.rnd, word = WORDS[(o.v || 0) % WORDS.length], L = letters(word, R), {own, ink, white, chalk} = o.cols;
+  // one colour, the can's own; with white in the can the shadow and the line stay black and the last line goes round in maroon
+  const cols = [own, own, ink, own[0] + own[1] + own[2] > 470 ? [96, 14, 36] : white, chalk], OWN = 0, INK = 2, WHITE = 3, CHALK = 4;
   const any = (x, y) => L.some(l => l.inside(x, y)), yTop = TALL / 2, f = y => (y + yTop) / TALL;
   const edges = L.map((l, i) => l.edge.flatMap(e => parts(e, (x, y) => !L.slice(0, i).some(q => q.inside(x, y)))).filter(s => long(s) > .05));
 
@@ -68,19 +67,10 @@ function plan(o) {
     pace(l.edge.slice(0, 1).flatMap(e => parts(e, (x, y) => f(y) > .55 || f(y) < .2)).filter(s => long(s) > .3), {r: .017, flow: .7, ci: CHALK, speed: 2.8, ends: .8, wob: .03, taper: .6, rnd: R}, sketch);
   }
 
-  // 2: the can's colour from the feet up, then back along the word with the light one from the top down, thinner as it comes down over the other
-  const fill = [], row = (l, on, opt) => { for (const s of l.rows) { const y = f(s[0][1]), k = on(y); if (k > 0) pace([s], {r: .068, speed: 1.7, ends: .75, wob: .006, rnd: R, lift: 0, ...opt, flow: opt.flow * k}, fill); } };
-  for (const l of L) row({rows: l.rows.slice().reverse()}, y => y < .62 ? 1 : 0, {flow: .74, ci: OWN});
-  for (const l of L.slice().reverse()) {
-    row(l, y => y > .6 ? 1 : y > .36 ? .06 + .8 * Math.pow((y - .36) / .24, 1.7) : 0, {flow: .78, ci: TOP});
-    // three blobs of it lower down
-    const [x0, x1] = [Math.min(...l.pts.flat().map(p => p[0])), Math.max(...l.pts.flat().map(p => p[0]))];
-    for (let k = 0, t = 0; k < 3 && t < 40; t++) {
-      const x = x0 + (x1 - x0) * R(), y = -yTop + TALL * (.12 + .26 * R()), r = .016 + .014 * R();
-      if (![[.055, 0], [-.055, 0], [0, .055], [0, -.055]].every(([a, b]) => l.inside(x + a, y + b))) continue;
-      k++; for (let q = 0; q < 11; q++) { const a = q * .628, d = q < 10 ? r * .62 : 0; fill.push([x + Math.cos(a) * d, y + Math.sin(a) * d, r * .8, .62, TOP]); }
-    }
-  }
+  // 2: filled in, side to side, letter after letter: some of them good and thick, some where the can was spitting, and over the worst of it again
+  const fill = [], row = (l, on, opt) => { for (const s of l.rows) { const y = f(s[0][1]), k = on(y); if (k > 0) pace([s], {r: .068, speed: 1.7, ends: .8, wob: .012, rnd: R, lift: 0, ...opt, flow: opt.flow * k}, fill); } };
+  for (const l of L) { const dry = R() < .4, at = R(), a = R() * 6; row({rows: l.rows.slice().reverse()}, y => (dry && Math.abs(y - at) < .22 ? .45 : .9) + .2 * Math.sin(y * 23 + a), {flow: .74, ci: OWN}); }
+  for (const l of L.slice().reverse()) { const a = R() * 6; row(l, y => Math.sin(y * 9 + a) > .1 ? .8 : 0, {flow: .5, ci: OWN, speed: 2.4, wob: .02}); }
 
   // 3: the shadow, letter by letter, then the dark line round each
   const dark = [];
@@ -93,33 +83,12 @@ function plan(o) {
     if (l.ch === 'A') pace([[l.put(0, l.hh * .16), l.put(0, -l.hh * .03)]], {r: .03, flow: .95, ci: INK, speed: 1.6, rnd: R, taper: .8}, dark);
   });
 
-  // 4: a white line round the lot, a shine down the left of each letter, and stars
-  const shine = [], all = L.flatMap(l => l.pts), low = all.map(s => s.map(([x, y]) => [x + DROP[0], y + DROP[1] * FLAT]));
+  // 4: a line round the lot, as steady as an arm at full stretch
+  const round = [], all = L.flatMap(l => l.pts), low = all.map(s => s.map(([x, y]) => [x + DROP[0], y + DROP[1] * FLAT]));
   const wide = s => { const xs = s.map(p => p[0]); return Math.max(...xs) - Math.min(...xs); };
   const ring = fat([...all, ...low], PEN + .066, .03).outline.map(s => s.map(([a, b]) => [a, b / FLAT])).filter(s => wide(s) > 1).map(fromTop);
-  pace(ring, {r: .026, flow: 1.05, ci: WHITE, speed: 2.2, ends: .7, wob: .006, rnd: R}, shine);
-  for (const l of L) {
-    const e = l.edge[0], n = outward(e, l.inside), runs = []; let run = null;
-    e.forEach(([x, y], i) => {
-      const [a, b] = n[i], q = [x - a * .07, y - b * .085], ok = b * .55 - a * .85 > .72 && (light ? f(y) < .5 : f(y) > .2) && l.inside(q[0], q[1]);
-      if (ok) { if (run) run.push(q); else runs.push(run = [q]); } else run = null;
-    });
-    for (const s of runs.filter(s => long(s) > .14).sort((a, b) => long(b) - long(a)).slice(0, 2)) {
-      const m = s.length, a = s.slice(Math.floor(m * .08), Math.ceil(m * .62)), d = s[Math.floor(m * .8)];
-      pace([a], {r: .022, flow: 1.05, ci: WHITE, speed: 1.6, ends: .6, wob: .003, taper: .55, rnd: R}, shine);
-      if (d && m > 12) for (let q = 0; q < 3; q++) shine.push([d[0], d[1], .02, .9, WHITE]);
-    }
-  }
-  const star = (x, y, s) => {
-    const a = R() * .3 - .15, ray = (t, l) => { const c = Math.cos(a + t), d = Math.sin(a + t); pace([[[x, y], [x + c * l, y + d * l]]], {r: .021, flow: 1.05, ci: WHITE, speed: 1.6, ends: .8, wob: 0, taper: .3, rnd: R}, shine); };
-    ray(1.571, s); ray(-1.571, s); ray(0, s * .72); ray(3.142, s * .72); for (let q = 0; q < 4; q++) shine.push([x, y, .036, .8, WHITE]);
-  };
-  // on a corner of the first, the middle and the last letter, where the light would catch it
-  for (const [i, sx, sy, s] of [[0, -1, 1, .15], [3, 1, 1, .12], [5, 1, .35, .16], [2, -1, -1, .1]]) {
-    const e = L[i].edge[0]; let b = e[0]; for (const p of e) if (p[0] * sx + p[1] * sy > b[0] * sx + b[1] * sy) b = p;
-    star(b[0] + sx * .01, b[1] + sy * .01, s);
-  }
-  const p = {w: W, h: HIGH, cols, guide: edges.flat(), stages: [{name: 'Sketch', dabs: sketch}, {name: 'Fill', dabs: fill}, {name: 'Outline', dabs: dark}, {name: 'Shine', dabs: shine}]};
+  pace(ring, {r: .036, flow: 1.05, ci: WHITE, speed: 2, ends: .75, wob: .014, rnd: R}, round);
+  const p = {w: W, h: HIGH, cols, guide: edges.flat(), stages: [{name: 'Sketch', dabs: sketch}, {name: 'Fill', dabs: fill}, {name: 'Outline', dabs: dark}, {name: 'Last line', dabs: round}]};
   // designs.js looks for room by the plan's width, and it cannot see the windows in the back of a house, nor what stands in front of a wall. So one that
   // is not begun is wider than any wall while the place it would go to is not bare and in plain view: no plan is shown there, and the key says what it
   // wants. One read back from the save is its true size. (designs.js reads the width and writes it back once as it makes the plan: true until then)

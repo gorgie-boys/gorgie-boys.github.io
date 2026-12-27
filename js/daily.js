@@ -17,7 +17,7 @@ import * as S from './sound.js';
 
 const WORDS={hibs:['HIBEES','LEITH','HFC'],celtic:['HOOPS','BHOYS']},BONUS=6,DAY=864e5;
 // the design, how many of them, what to call them, and the seconds one takes
-const DARES={heart:[3,'three hearts',3.8],tag:[4,'four tags',2.2],throw:[2,'two lots o\u2019 bubble writing',9.5],stencil:[3,'three stencils',4]};
+const DARES={heart:[3,'three hearts',3.8],tag:[4,'four tags',2.2],throw:[2,'two big words',9.5],stencil:[3,'three stencils',4]};
 const LINES={
   one:['They were out last night. They\u2019ve done {a}, and that\u2019s your street.','Somebody\u2019s been at {a} in the night. Get over there and paint over it, eh?','Have you seen {a}? They\u2019ve been at it again.'],
   two:['There\u2019s two new marks up, {a} and {b}. In one night!','They were out last night, on {a} and {b}, and those are both yours!'],
