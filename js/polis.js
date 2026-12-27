@@ -5,7 +5,7 @@ import {PL,X,fans,folk,cl,R} from './state.js';
 import {W,footY,cell,rayWall} from './world.js';
 import {T as TILE,CORE} from './tile.js';
 import {clear,pan,speak} from './say.js';
-import {toast,nag,bubble,banner,touch,keyName,clear} from './hud.js';
+import {toast,nag,bubble,banner,touch,keyName,clear as place9} from './hud.js';
 import {bend} from './render.js';
 import * as S from './sound.js';
 import {need,ready} from './people.js';
@@ -160,7 +160,7 @@ function mark(){const w=P.w,on=(P.st==='warn'||P.st==='call')&&w&&X.on&&!X.talk&
   const sa=out?'inline-block':'none';if(ar.style.display!==sa)ar.style.display=sa;if(tx.t!==t2){tx.t=t2;tx.textContent=t2;tx.style.display=t2?'inline-block':'none'}
   if(!mk.on){mk.on=1;mk.style.display='';mk.s=''}
   // clear of the buttons, the sign, the map and every other label (clear.js). Where there is no free place it stays where it is
-  const ks=k+t2+out+cw+u;if(mk.s!==ks){mk.s=ks;mk.w=mk.offsetWidth;mk.h=mk.offsetHeight}x+=side*mk.w/2;if(out)y+=mk.h/2;const q=clear(x,y,mk.w,mk.h,mk.of);if(q){mk.of=[q[0]-x,q[1]-y];x=q[0];y=q[1]}mk.style.transform=`translate(${(x-mk.w/2).toFixed(1)}px,${(y-mk.h).toFixed(1)}px)`}
+  const ks=k+t2+out+cw+u;if(mk.s!==ks){mk.s=ks;mk.w=mk.offsetWidth;mk.h=mk.offsetHeight}x+=side*mk.w/2;if(out)y+=mk.h/2;const q=place9(x,y,mk.w,mk.h,mk.of);if(q){mk.of=[q[0]-x,q[1]-y];x=q[0];y=q[1]}mk.style.transform=`translate(${(x-mk.w/2).toFixed(1)}px,${(y-mk.h).toFixed(1)}px)`}
 
 /* ---------- every frame (crew.js hands over what it has: spawn, openAt, streetAt, Flow) ---------- */
 export function tick(dt,api){A=api;if(P.grip&&X.t-P.gt>.5)P.grip=0;
