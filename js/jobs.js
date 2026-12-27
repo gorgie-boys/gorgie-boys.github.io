@@ -23,6 +23,7 @@ import {shot} from './camera.js';
 import {scene,watch} from './scenes.js';
 import {TYPES,setOut,resetWalls,visit} from './missions.js';
 import {spot as clockAt} from './memorial.js';
+import {HEART} from './tram.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 export let C=null;export const npcs=[];
 /* ---------- the people in the story ---------- */
@@ -57,9 +58,11 @@ const START={me:[-86.2,134.2,1.42],bike:[-84.4,133.3,1.24],shug:[-94.9,134.3],wa
 export const OPEN={};for(const k in START)Object.defineProperty(OPEN,k,{enumerable:true,get(){const[x,z,...y]=START[k];return[...inPage('0_0',x,z),...y]}});
 /* ---------- what is open, and what is next ---------- */
 const did=id=>!!SV.done[id],openJob=j=>(j.need||[]).every(did);
+// on one big map the ground comes in by the block: nobody has a job for you before the thing it is about stands (the Heart in the setts, St Giles' door, the castle)
+const NEEDS={heart:()=>HEART,sanctuary:()=>W.kirk,tour:()=>W.castle,gun:()=>W.castle,randolph:()=>W.castle},stands=j=>!X.roam||!NEEDS[j.id]||!!NEEDS[j.id]();
 export const nextJob=()=>JOBS.find(j=>openJob(j)&&!did(j.id)&&j.k===TILE.k)||JOBS.find(j=>openJob(j)&&!did(j.id));
 // (?ahead: there is no line in the street where one district ends, so whoever is within sight of you over it is there as well)
-const here=()=>JOBS.filter(j=>openJob(j)&&(j.k===TILE.k||X.roam&&(p=>p&&Math.hypot(p[0]-PL.x,p[1]-PL.z)<210)(spotOf(j)))).concat(X.side||[]);
+const here=()=>JOBS.filter(j=>openJob(j)&&stands(j)&&(j.k===TILE.k||X.roam&&(p=>p&&Math.hypot(p[0]-PL.x,p[1]-PL.z)<210)(spotOf(j)))).concat(X.side||[]);
 function givers(){const w=new Map();for(const j of here()){if(did(j.id)&&(j.t==='gran'||j.t==='spit'||j.t==='quiet'||j.t==='boss'&&!0||j.id==='gun')&&j.id!==redo)continue;const o=w.get(j.who);/* the one that is being done again comes before anything else he has for you */if(!o||j.id===redo||o.id!==redo&&did(o.id)&&!did(j.id))w.set(j.who,j)}return[...w.values()]}
 let gv=[],gT=0,redo='';
 // put everybody where they should be standing
@@ -68,7 +71,7 @@ function gather(){gv=givers();const want=new Set(gv.map(j=>j.who));for(const n o
   const p=SV.pin,q=p&&p[3]&&gv.find(j=>j.id===p[3]);if(q&&q.xz){p[0]=Math.round(q.xz[0]+TILE.o[0]);p[1]=Math.round(q.xz[1]+TILE.o[1])}}
 /* ---------- markers ---------- */
 export function targets(){if(X.job)return X.job.t.map(t=>({main:1,...t}));if(X.shot||X.quiet)return[];const o=[],nx=nextJob();for(const j of gv){const n=who(j.who);if(!n||n.hide)continue;o.push({x:n.x,z:n.z,y:2.3*n.tall,label:n.name,title:j.title,main:nx&&nx.id===j.id&&n.p||SV.pin&&SV.pin[3]===j.id?1:0,done:did(j.id)})}
-  if(nx&&nx.k!==TILE.k){const c=INDEX[nx.k];if(c){const s9=X.roam&&spotOf(nx),f=s9?[s9[0]+TILE.o[0],s9[1]+TILE.o[1]]:nx.k==='castle'?[2215-60,-1158+20]:c.o;o.push({x:f[0]-TILE.o[0],z:f[1]-TILE.o[1],y:14,label:`${WHO[nx.who][0]}, ${PLACES[nx.k]?PLACES[nx.k][0]:c.n}`,main:1})}}
+  if(nx&&(nx.k!==TILE.k||!stands(nx))){const c=INDEX[nx.k];if(c){const s9=X.roam&&spotOf(nx),f=s9?[s9[0]+TILE.o[0],s9[1]+TILE.o[1]]:nx.k==='castle'?[2215-60,-1158+20]:c.o;o.push({x:f[0]-TILE.o[0],z:f[1]-TILE.o[1],y:14,label:`${WHO[nx.who][0]}, ${PLACES[nx.k]?PLACES[nx.k][0]:c.n}`,main:1})}}
   {const p=pin();/* not twice in one place: whoever is here has a mark of his own, and so has the next one across the town */if(p&&!(p.id&&(gv.some(j=>j.id===p.id)||nx&&nx.id===p.id&&nx.k!==TILE.k)))o.push(p)}if(X.marks)o.push(...X.marks);if(W.kirk&&!W.room)o.push({...W.kirk,y:3,label:'St Giles\u2019',bare:1,done:1});for(const t of tales)if(!SV.tales[t.id]&&Math.hypot(t.x-PL.x,t.z-PL.z)<48)o.push({x:t.x,z:t.z,y:2.1,label:t.name,bare:1});return o}
 export function panel(){const J=X.job;if(!J)return X.again?{title:X.again.title,line:X.again.keep?'Try again?':`Try again? ${Math.ceil(X.again.t)}`}:X.dare||null;return{title:J.g.title,nm:J.nm||J.g.title,line:J.line,time:J.time,part:J.part,boss:J.boss>0?J.boss:0,low:J.time<10}}
 export function hint(){const{key,mouse:mb,known}=HUD;if(X.job){const h=X.job.hint;if(h)return typeof h==='function'?h():h;return''}if(X.chased)return'';if(X.again)return HUD.touch()?'':`${key('use')}Try again ${key('leave')}Leave it`;const n=who('shug');if(!did('shutter')&&TILE.k==='0_0'&&n)return known('walk',1)?'Big Shug wants a word.':HUD.touch()?'Big Shug wants a word. Left thumb walks, right thumb looks.':`Big Shug wants a word. ${key('fwd')}to walk.`;return''}
@@ -104,7 +107,7 @@ export function showMe(j){const h=j.k===TILE.k,[x,z]=h?(q=>[q[0]+TILE.o[0],q[1]+
 export const leaveMenu=()=>C.begin();
 export function bring(get,word,was){const cap=PL.hp,t0=X.t;let j=typeof get==='function'?null:get,st=0,t1=0,n9=0;X.again=null;X.hold=1;paidOff();scatter(true);const quit=()=>{X.hold=0;redo='';sober(cap);HUD.toast('No here, and no just now. Try it in another part of town.',1);return true};
   was=was||j&&figure(j,best(j));HUD.card(j?j.title:word||'','Go again.'+(was?` Your best is ${was}.`:''),()=>{/* a moment more on black, while whoever is coming for you is put in his place */if(st===2)return X.t-t1>.45;/* paused, or the phone is in his pocket: that is no time gone */if(!X.on||document.hidden===true)return false;if(X.t-t0>12||++n9>200)return quit();
-    if(!j){j=get();if(j===false)return quit();if(!j)return false}if(!st){st=1;redo=j.id;if(!j.xz)j.xz=place(j);gather();stand(j)}const n=who(j.who);if(!n||!n.p)return false;
+    if(!j){j=get();if(j===false)return quit();if(!j)return false}if(!stands(j))return false;if(!st){st=1;redo=j.id;if(!j.xz)j.xz=place(j);gather();stand(j)}const n=who(j.who);if(!n||!n.p)return false;
     /* a boss comes on as he did the first time; for the rest it is straight into it */st=2;t1=X.t;X.hold=0;stand(j);start(j,j.t==='boss'?0:1,cap);return false})}
 // lads that were paid to come along are no part of a job: they go home, and half of it comes back
 const paidOff=()=>{if(!fans.some(f=>f.hired))return;SV.quid+=20;save();setTimeout(()=>HUD.toast('The lads are away home. \u00a320 back.'),3200)};
@@ -121,7 +124,7 @@ function sore(j){if(PL.hp>=50||!FIGHT.test(j.t))return null;let p=null,d=450;try
   if(!p)return{t:a+' There\u2019s nae pub near here. Get something hot in you first.',go(){HUD.toast('A pie or a fish supper: Pause, then Kit.',1)}};return{p,t:`${a} ${p.name} is ${d<70?'just there':d<150?'round the corner':'a wee walk'}. Get a pint in you first.`,go(){pinAt(p.x+TILE.o[0],p.z+TILE.o[1],p.name);X.see={see:2.5,x:p.x,z:p.z};HUD.toast(`${p.name}: ${Math.round(d)} m.`,1)}}}
 /* ---------- a job, from yes to paid ---------- */
 // cap: the bars were filled for this go, and that is the health it was before
-export function start(j,again,cap){if(X.job)return;paidOff();X.again=X.see=null;if(redo!==j.id)redo='';if(SV.pin&&SV.pin[3]===j.id)pinAt();scatter();later(45);quiet(40);PL.heat=0;S.good();const J=X.job={g:j,t:[],time:999,line:'',st:0,size:0,again,lent:cap!==undefined,cap:cap===undefined?PL.hp:cap,was:best(j),el:0,see:2.5};X.boss=j.t==='boss'?1:0;X.nopolis=j.t!=='quietly'&&!j.noLift;HUD.did('job');resetWalls();TYPES[j.t].begin(J);if(!again)HUD.banner(j.title,j.pay?`\u00a3${did(j.id)?Math.ceil(j.pay/2):j.pay}${WHO[j.who]?' from '+WHO[j.who][0]:''}`:'',2.6)}
+export function start(j,again,cap){if(X.job)return;if(!stands(j)){HUD.toast('No the now. Try again in a minute.');return}paidOff();X.again=X.see=null;if(redo!==j.id)redo='';if(SV.pin&&SV.pin[3]===j.id)pinAt();scatter();later(45);quiet(40);PL.heat=0;S.good();const J=X.job={g:j,t:[],time:999,line:'',st:0,size:0,again,lent:cap!==undefined,cap:cap===undefined?PL.hp:cap,was:best(j),el:0,see:2.5};X.boss=j.t==='boss'?1:0;X.nopolis=j.t!=='quietly'&&!j.noLift;HUD.did('job');resetWalls();TYPES[j.t].begin(J);if(!again)HUD.banner(j.title,j.pay?`\u00a3${did(j.id)?Math.ceil(j.pay/2):j.pay}${WHO[j.who]?' from '+WHO[j.who][0]:''}`:'',2.6)}
 const wash=()=>{X.job=null;X.boss=0;X.nopolis=false;X.empty=false;X.ring=null;X.trespass=false;hookOff();for(const n of npcs)n.hide=false,n.wait=false};
 // You keep no more health than you came with: full bars are for another go, not for the street
 const sober=c=>{if(c!==undefined&&PL.hp>c){PL.hp=Math.max(1,c);return true}},spent=()=>{X.again=null;redo=''};
@@ -137,7 +140,7 @@ function after(j,first){for(const n of npcs)n.ends=0;gather();if(!first)return;i
 export function lose(why){const J=X.job;if(!J)return;const j=J.g;TYPES[j.t].end&&TYPES[j.t].end(J,false);wash();for(const f of[...fans])if(f.jobbed||f.boss)f.remove();S.bad();HUD.banner(why||'No luck','',2.4);/* the first job of all waits for you: no clock on it */X.again={j,title:j.title,t:25,keep:j.id==='shutter'&&!did('shutter'),ph:j.t==='boss'?J.ph||0:0,cap:J.lent?J.cap:Math.max(1,PL.hp),wake:J.lent?1:0}}
 export function leaveJob(){const J=X.job;if(!J)return;TYPES[J.g.t].end&&TYPES[J.g.t].end(J,false);wash();for(const f of[...fans])if(f.jobbed||f.boss)f.remove();redo='';HUD.toast(J.lent&&sober(J.cap)?'Left it for now. The bruises are back.':'Left it for now.');gather()}
 // straight back in
-function retry(){const a=X.again;if(!a)return;X.again=null;const j=a.j;HUD.card(j.title,'',.7,()=>{stand(j);start(j,1+(a.ph||0),a.cap)})}
+function retry(){const a=X.again;if(!a)return;X.again=null;const j=a.j,t9=X.t,go=()=>{if(!X.job)start(j,1+(a.ph||0),a.cap)};if(stands(j))HUD.card(j.title,'',.7,()=>{stand(j);go()});else HUD.card(j.title,'',()=>stands(j)||X.t-t9>12,()=>stand(j),go)}
 // flat on your back in the middle of a job: you wake up ready for another go at it
 export function fail(kind){const J=X.job;if(!J)return null;const j=J.g,n=who(j.who);/* a kicking inside a job costs you nothing: what was in your pockets comes back */if(kind==='kicked'&&J.purse>SV.quid){const m=J.purse-SV.quid;SV.quid=J.purse;save();setTimeout(()=>HUD.toast(j.id==='shutter'?`Big Shug got your \u00a3${m} back off him.`:`Your \u00a3${m} is back in your pocket.`),900)}lose(kind==='kicked'?'You took a kicking.':kind==='police'||kind==='steward'?'Lifted.':'Down you go.');/* you come round as good as you went in, or 60: the full bars are for trying again */if(X.again){X.again.wake=1;X.again.cap=Math.max(60,J.cap)}const b=TYPES[j.t].back&&TYPES[j.t].back(j)||openAt((j.xz||[PL.x,PL.z])[0]+1.6,(j.xz||[PL.x,PL.z])[1]+1.2);void n;return[b[0],b[1],PL.yaw]}
 /* ---------- things that happen anywhere ---------- */
