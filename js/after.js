@@ -9,7 +9,7 @@ import {X,PL,fans} from './state.js';
 import {SV,save} from './save.js';
 import {T as TILE} from './tile.js';
 import {W,cell,pushOut} from './world.js';
-import {WHO,MINUTES,TEXT} from './lines.js';
+import {WHO,MINUTES,TEXT,NEWS} from './lines.js';
 import {Fan,Flow,openAt} from './crew.js';
 import {TYPES,TOOLS,facade} from './missions.js';
 import {wall,key,dice,book,HAND} from './today.js';
@@ -150,6 +150,16 @@ TYPES.minute={
 {const s=JB.SIDE9,l0=s.list,g0=s.go,row=()=>{const ms=wall(),m=ms===null?null:next(ms);return m?[{id:m.id,title:m.title,sub:WHO[m.who][0]+', at the green shutter',done:false,far:!up,here:!!up,best:'',pay:12}]:[]};
   s.list=()=>[...row(),...l0()];s.go=id=>{if(!/^min_/.test(id))return g0(id);const q=spot();pinAt(q[0]+TILE.o[0],q[1]+TILE.o[1],'The green shutter');HUD.toast('The green shutter, Gorgie Road. Follow the mark.',1);return''}}
 
+/* ---------- what is new, for somebody with a save from before ---------- */
+let calm9=0;
+function news(){
+  if(X.test&&!page.on)return;if((SV.news||0)>=NEWS.n)return;
+  // a new game knows no other: nothing is new to it
+  if(!SV.done.shutter&&!(SV.hearts||[]).length){SV.news=NEWS.n;return}
+  if(X.job||X.talk||X.shot||X.chased||HUD.talking()||PL.down>0){calm9=0;return}if(++calm9<5)return;
+  SV.news=NEWS.n;save();HUD.banner(NEWS.a,NEWS.t,6)}
+
 /* ---------- once a second of play ---------- */
 ticks.push(function comeback(dt){if((tick9-=dt)>0)return;tick9=1;const ms=wall();if(ms===null||!X.on||X.title)return;if((SV.hearts||[]).length>2||SV.done.scarves||X.test)weekly(ms);if(W.room)return;daily(ms)});
+let tn=2;ticks.push(function whatsNew(dt){if((tn-=dt)>0)return;tn=1;if(X.on&&!X.title&&!W.room)news()});
 if(new URLSearchParams(location.search).has('test'))window.AFTER={MINUTES,PINS,ERRAND,tv,week,next,page,draw,get up(){return up},number,pin};

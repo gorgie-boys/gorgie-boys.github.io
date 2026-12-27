@@ -37,10 +37,10 @@ The five pals and everyone you meet are made up. The battalion, the league table
 
 ## Before the title
 
-*16 May. The last day of the season.*  
-*Hearts have been top for 250 days. They need a draw.*  
+*Edinburgh. The last day of the football.*  
+*Hearts have been top of the league for 250 days. A draw will do it.*  
 *87 minutes. It’s a draw.*  
-*August. Derby week. The Festival’s on.*
+*It was not a draw.*
 
 ## Act 1. Oor end
 
@@ -52,13 +52,11 @@ You learn to paint, ride and fight, and win Gorgie back street by street. *Heart
 
 The kebab shop is shut. HIBEES is sprayed across the shutter. Shug is beside it with a pie. You paint your first heart over the top. The game teaches you to spray here, and nothing attacks you until it is done.
 
-> **Big Shug:** Look at that. That’s ma cousin’s shutter, eh. He only went in for a pee!
+> **Big Shug:** Look at that! Hibs! On ma cousin’s shutter! He only went in for a pee!
 >
-> **Big Shug:** Mind in May, there was a heart on every shutter fae here to Haymarket? You couldnae buy a roll without somebody greetin’.
+> **Big Shug:** In May there was a heart on every shutter fae here to Haymarket. Then we lost it on the last day, and ma cousin scrubbed his off wi’ his wife’s toothbrush.
 >
-> **Big Shug:** Then we lost it on the last day and everybody scrubbed them off. Ma cousin used his wife’s toothbrush, and she’s no over it, ken, it was electric.
->
-> **Big Shug:** So start wi’ that one. I’d do it masel but I’ve a pie on the go.
+> **Big Shug:** It was electric. She’s no over it. So stick a heart back on that, eh? I’d do it masel but I’ve a pie on the go.
 
 *During it:*
 
@@ -68,9 +66,9 @@ The kebab shop is shut. HIBEES is sprayed across the shutter. Shug is beside it 
 
 *After it:*
 
-> **Big Shug:** So we were top for two hundred and fifty days. And I was lying in ma bed thinking, what if you did a heart for every five?
+> **Big Shug:** Two hundred and fifty days we were top. So I’m lying in ma bed thinking, what about a heart for every five?
 >
-> **Big Shug:** That’s fifty. I did it on ma phone, so it’s right. You up for it?
+> **Big Shug:** That’s fifty hearts, right across the city. I did it on ma phone, so it’s right. You up for it?
 
 ### 2. Scarves for the lads
 
