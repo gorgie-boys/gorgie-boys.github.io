@@ -504,7 +504,7 @@ export const MINUTES=[
   {id:'min_82',who:'gran',title:'Eighty-two',t:'doors',n:3,
     say:['There\u2019s nine folk in that back shop and four chairs.','Chap some doors, son. Say it\u2019s for me. They\u2019ll no say naw twice.'],
     end:['That\u2019s a good chair. That\u2019s Betty\u2019s good chair.','Eighty-three. I had ma eyes shut.']},
-  {id:'min_83',who:'kit',title:'Eighty-three',time:85,t:'fetch',bike:1,far:1,from:'The man wi\u2019 the batteries',thing:'Two batteries',
+  {id:'min_83',who:'kit',title:'Eighty-three',time:100,t:'fetch',bike:1,far:1,from:'The man wi\u2019 the batteries',thing:'Two batteries',
     say:['The remote\u2019s went. That\u2019s not a sign. That\u2019s batteries.','There\u2019s a fella has two spare, and he shuts early. You never got them from me.'],
     end:['They\u2019re oot the scoreboard, them. Put them back after.','Eighty-four. He watched it through his fingers.']},
   {id:'min_84',who:'jean',title:'Eighty-four',t:'walk',
@@ -530,6 +530,14 @@ export const MINUTES=[
     end:['Three\u2013one. The very last kick.','Naw, leave it on. Leave it. Look, they\u2019re singing. They\u2019ve lost the league and they\u2019re singing.','Right. What time\u2019s the football on Saturday?']}];
 // what he texts on the day
 export const TEXT=['Shug: Got the football on here. Sort of. Come by the shutter.','Shug: Eighty-one. Ma hands are sweating.','Shug: Eighty-two. Bring naebody. Naw, bring everybody.','Shug: Eighty-three. Remote\u2019s no working. NOT A SIGN.','Shug: Eighty-four. Jean says I\u2019ve went grey.','Shug: Eighty-five. There\u2019s a big man at the door wi\u2019 a trifle.','Shug: Eighty-six. Eck\u2019s here?? He\u2019s being nice??','Shug: Eighty-seven. I\u2019m no in.','Shug: Eighty-eight. We could just leave it there, eh.','Shug: Eighty-nine. The paper wifie\u2019s telt the street.','Shug: Last bit. Come now. Please.'];
+
+// long before that, after the derby: there is something at the end of all this. told: once, by text; page: on the page behind "Your season" till the story is done; then how far he has got
+export const PAUSE={told:'Shug: I\u2019ve still got the last day recorded. It\u2019s on pause at 80. I\u2019m no ready. When all this is done, eh?',
+  page:'Shug\u2019s got the last day on pause, at eighty minutes. He\u2019ll press play when you\u2019ve done the lot.',
+  wait:'Shug\u2019s at the green shutter wi\u2019 his finger on the button.',done:'Shug\u2019s got it paused at {n}. He\u2019ll be ready again the morn.'};
+// said when a day is stamped, for the next one: by whose job is next, or what else there is
+export const MORN={shug:'Shug wants a hand the morn. It\u2019s never just a hand.',isla:'Isla\u2019s asking for you the morn. She\u2019s got a list.',tam:'Tam\u2019s looking for you the morn. Bring a jaiket.',deek:'Deek\u2019s had an idea for the morn. Sorry.',kit:'The Kitman wants you the morn. He never said that.',
+  eck:'A big man in Leith wants a word the morn.',jean:'Jean\u2019s up the hill the morn. She\u2019ll no wait.',big:'The Big Man\u2019s free the morn. Have your tea first.',gran:'Isla\u2019s gran\u2019s making soup the morn.',min:'Shug presses play again the morn.',none:'There\u2019s a new dare the morn.'};
 
 /* ---------- what is said on the way across town (js/trip.js) ---------- */
 // One of these to a ride, said in order, one every five seconds or so: a driver, or whoever sits behind you. Every one of a kind has had his turn before any comes back, and now and then nobody says a thing. New ones go anywhere

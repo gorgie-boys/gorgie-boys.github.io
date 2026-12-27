@@ -9,7 +9,7 @@ import {X,PL,fans} from './state.js';
 import {SV,save} from './save.js';
 import {T as TILE} from './tile.js';
 import {W,cell,pushOut} from './world.js';
-import {WHO,MINUTES,TEXT,NEWS} from './lines.js';
+import {WHO,MINUTES,TEXT,NEWS,PAUSE,MORN} from './lines.js';
 import {Fan,Flow,openAt} from './crew.js';
 import {TYPES,TOOLS,facade} from './missions.js';
 import {wall,mine as today,key,dice,book,HAND} from './today.js';
@@ -32,6 +32,8 @@ const ahead=(w,ms)=>{const d=Date.parse(w.k)-ms;return d>0&&d<2*DAY},dayOf=(w,ms
 const stamps=w=>[...w.d].filter(c=>c==='1').length;
 // everything that counts as having been out: it only ever goes up, but for a new game
 const doing=()=>{const ms=wall();return sum(SV.done)+sum(SV.side&&SV.side.n)+tv().n+(ms!==null&&book(ms).w?1:0)};
+// what there is to come back for
+const morn=()=>{const j=JB.nextJob();return MORN[j?j.who:tv().n<MINUTES.length&&SV.done.hame?'min':'none']||MORN.none};
 let was=-1,wk=0,busy=0;
 function weekly(ms){
   const n=doing(),w=week(ms),i=dayOf(w,ms);if(was<0||n<was||n>was+3){was=n;return}
@@ -41,7 +43,7 @@ function weekly(ms){
   w.d=w.d.slice(0,i)+'1'+w.d.slice(i+1);const c=stamps(w);
   if(c===5&&!w.p.includes(w.k)){w.p.push(w.k);S.good(1);S.cheer(.5);HUD.banner(pin(w.k)[0],'Five days oot this week, and that\u2019s this week\u2019s pin. No other week gives it.',4)}
   else if(c===3){SV.quid+=15;S.coin();HUD.toast('Three days oot this week.  +\u00a315. Two more and there\u2019s a pin in it.',1)}
-  else{S.tick();HUD.toast(c<3?`${DAYS[i]}: stamped. ${c===1?'One day':'Two days'} this week.`:c===4?`${DAYS[i]}: stamped. One more for the pin.`:`${DAYS[i]}: stamped. Showing off noo.`)}
+  else{S.tick();HUD.toast(`${DAYS[i]}: stamped. ${c===4?'One more for the pin. ':c>5?'Showing off noo. ':''}${morn()}`)}
   save()}
 /* the pins: enamel, gold round the edge. A shape for the week and a colour for the time of year, so it is years before two are alike. [name, drawing] in a square of 48 */
 const G='#d9b25a',M9='#6a0f28',I='#f1e6cf',K9='#1c1a1c';
@@ -64,7 +66,11 @@ const draw=(k,s=1)=>`<svg viewBox="0 0 48 48" style="width:${s}em;height:${s}em;
 // what goes at the top of the page behind "Your season"
 X.week=()=>{const ms=today();if(ms===null)return'';const w=week(ms),c=stamps(w),i=dayOf(w,ms),p=w.p,has=p.includes(w.k);
   const d=DAYS.map((n,j)=>`<span style="${w.d[j]==='1'?'color:var(--o)':j===i?'text-decoration:underline;text-decoration-thickness:.07em;text-underline-offset:.14em':'opacity:.28'}">${n[0]}</span>`).join(' ');
-  return`<p style="margin:0 0 .5em"><span style="letter-spacing:.02em">${d}</span> ${has?draw(w.k,1.1):''}<br>${has?'This week\u2019s pin is yours.':c?`${['','One day','Two days','Three days','Four days'][c]||'Five days'} oot this week. ${5-c>0?`${['','One','Two','Three','Four'][5-c]} more for the pin.`:''}`:'One job, one dare, anything at all, and the day\u2019s stamped. Five days for the pin.'}${p.length>(has?1:0)?`<br><span style="letter-spacing:.1em">${p.filter(k=>k!==w.k).slice(-14).reverse().map(k=>draw(k)).join(' ')}</span>`:''}</p>`};
+  return`<p style="margin:0 0 .5em"><span style="letter-spacing:.02em">${d}</span> ${has?draw(w.k,1.1):''}<br>${has?'This week\u2019s pin is yours.':c?`${['','One day','Two days','Three days','Four days'][c]||'Five days'} oot this week. ${5-c>0?`${['','One','Two','Three','Four'][5-c]} more for the pin.`:''}`:'One job, one dare, anything at all, and the day\u2019s stamped. Five days for the pin.'}${p.length>(has?1:0)?`<br><span style="letter-spacing:.1em">${p.filter(k=>k!==w.k).slice(-14).reverse().map(k=>draw(k)).join(' ')}</span>`:''}${paused(ms)}</p>`};
+const paused=ms=>{const t=!SV.done.derby?'':!SV.done.hame?PAUSE.page:tv().n>=MINUTES.length?'':next(ms)?PAUSE.wait:PAUSE.done.replace('{n}',80+tv().n);return t&&`<br>${t}`};
+// the seven letters on the opening screen as well, beside where you left off
+const letters=()=>{const ms=today(),l=document.querySelector('#menu.title .ld');if(ms===null||!l||!SV.week||l.querySelector('i'))return;const w=week(ms);if(!stamps(w))return;const i=dayOf(w,ms),b=document.createElement('i');b.style.cssText='font-style:normal;white-space:nowrap;letter-spacing:.12em';b.innerHTML=' '+DAYS.map((n,j)=>`<span style="opacity:${w.d[j]==='1'?1:.4}${j===i?';text-decoration:underline':''}">${n[0]}</span>`).join('');b.setAttribute('aria-label',stamps(w)+' of 7 days this week');l.append(b)};
+always.push(function seven(){if(X.title&&HUD.M.on&&HUD.M.kind==='title')letters()});
 
 /* ---------- the last ten minutes ---------- */
 // {n: how many have been watched, k: the day of the last}
@@ -164,5 +170,7 @@ function news(){
 
 /* ---------- once a second of play ---------- */
 ticks.push(function comeback(dt){if((tick9-=dt)>0)return;tick9=1;const ms=today();if(ms===null||!X.on||X.title)return;if((SV.hearts||[]).length>2||SV.done.scarves||X.test)weekly(ms);if(W.room)return;daily(ms)});
-let tn=2;ticks.push(function whatsNew(dt){if((tn-=dt)>0)return;tn=1;if(X.on&&!X.title&&!W.room)news()});
+// after the derby, once, when nothing else is going on: what Shug has on pause
+let quiet9=0;function onPause(){if(X.test&&!page.on||!SV.done.derby||SV.done.hame||SV.once.pause)return;if(X.job||X.talk||X.shot||X.chased||HUD.talking()||PL.down>0){quiet9=0;return}if(++quiet9<25)return;SV.once.pause=1;save();S.pick();HUD.toast(PAUSE.told,1)}
+let tn=2;ticks.push(function whatsNew(dt){if((tn-=dt)>0)return;tn=1;if(X.on&&!X.title&&!W.room){news();onPause()}});
 if(new URLSearchParams(location.search).has('test'))window.AFTER={MINUTES,PINS,ERRAND,tv,week,next,page,draw,get up(){return up},number,pin};

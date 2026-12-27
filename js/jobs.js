@@ -24,6 +24,7 @@ import {shot} from './camera.js';
 import {scene,watch} from './scenes.js';
 import {TYPES,setOut,resetWalls,visit} from './missions.js';
 import {spot as clockAt} from './memorial.js';
+import {HEART} from './tram.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 export let C=null;export const npcs=[];
 /* ---------- the people in the story ---------- */
@@ -58,10 +59,10 @@ const START={me:[-86.2,134.2,1.42],bike:[-84.4,133.3,1.24],shug:[-94.9,134.3],wa
 export const OPEN={};for(const k in START)Object.defineProperty(OPEN,k,{enumerable:true,get(){const[x,z,...y]=START[k];return[...inPage('0_0',x,z),...y]}});
 /* ---------- what is open, and what is next ---------- */
 const did=id=>!!SV.done[id],openJob=j=>(j.need||[]).every(did);
-export const nextJob=()=>JOBS.find(j=>openJob(j)&&!did(j.id)&&j.k===TILE.k)||JOBS.find(j=>openJob(j)&&!did(j.id));
-// (?ahead: there is no line in the street where one district ends, so whoever is within sight of you over it is there as well)
 // on one big map the ground comes in by the block: nobody has a job for you before the thing it is about stands (the Heart in the setts, St Giles' door, the castle)
 const NEEDS={heart:()=>HEART,sanctuary:()=>W.kirk,tour:()=>W.castle,gun:()=>W.castle,randolph:()=>W.castle},stands=j=>!X.roam||!NEEDS[j.id]||!!NEEDS[j.id]();
+export const nextJob=()=>JOBS.find(j=>openJob(j)&&!did(j.id)&&j.k===TILE.k)||JOBS.find(j=>openJob(j)&&!did(j.id));
+// (?ahead: there is no line in the street where one district ends, so whoever is within sight of you over it is there as well)
 const here=()=>JOBS.filter(j=>openJob(j)&&stands(j)&&(j.k===TILE.k||X.roam&&(p=>p&&Math.hypot(p[0]-PL.x,p[1]-PL.z)<210)(spotOf(j)))).concat(X.side||[]);
 function givers(){const w=new Map();for(const j of here()){if(did(j.id)&&(j.t==='gran'||j.t==='spit'||j.t==='quiet'||j.t==='boss'&&!0||j.id==='gun')&&j.id!==redo)continue;const o=w.get(j.who);/* the one that is being done again comes before anything else he has for you */if(!o||j.id===redo||o.id!==redo&&did(o.id)&&!did(j.id))w.set(j.who,j)}return[...w.values()]}
 let gv=[],gT=0,redo='';
