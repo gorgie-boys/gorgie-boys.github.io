@@ -4,7 +4,7 @@ export const WHO={shug:['Big Shug','Male_Adult_05',1.07],isla:['Wee Isla','Femal
 export const MET={shug:[2,'Has a cousin for everything.'],isla:[3,'Never off her phone.'],tam:[4,'Was there in \u201998. Was there in \u201986 and aw.'],deek:[5,'Knows every polis by first name.'],jean:[6,'Up the hill before her tea.'],kit:[7,'Counts every sock.'],gran:[8,'Ninety-one. Knitted the scarf.'],eck:[9,'Leith born. Cannae be helped.'],big:[10,'Through for the day. Brought his pals.']};
 export const ACTS=['Oor end','Up the toon','Doon Leith','The hill','Hame'];
 // the few words before it all starts
-export const OPEN=['16 May. The last day of the season.','Hearts have been top for 250 days. They need a draw.','87 minutes. It\u2019s a draw.','August. Derby week. The Festival\u2019s on.'];
+export const OPEN=['Edinburgh. The last day of the football.','Hearts have been top of the league for 250 days. A draw will do it.','87 minutes. It\u2019s a draw.','It was not a draw.'];
 // the places that count, and how many hearts each one wants: fifty in all, one for every five days at the top
 export const PLACES={'0_0':['Gorgie',8,1],'1_-1':['Dalry and Haymarket',5,1],murrayfield:['Murrayfield',4,2],'2_-1':['Lothian Road',5,2],'3_-3':['New Town',5,2],castle:['Old Town',6,2],'4_-3':['Abbeyhill',4,3],'4_-5':['Leith Walk',6,3],'easter-road':['Easter Road',1,3],'4_-2':['Holyrood',4,4],'arthurs-seat':['Arthur\u2019s Seat',1,4],hame:['Tynecastle',1,5]};
 /* the jobs, in story order. k: district; need: jobs that must be done first; bit: which fifth of the 1914 flag it brings home.
@@ -13,8 +13,8 @@ export const PLACES={'0_0':['Gorgie',8,1],'1_-1':['Dalry and Haymarket',5,1],mur
    Deek: an artist, and a snob about it. The Kitman: was never here; socks. Jean: Morningside, not a word of Scots. Gran: tiny and fierce. Eck: Leith, his da, his drum. The Big Man: Glasgow, very polite, always has a piece with him */
 export const JOBS=[
  {id:'shutter',act:1,k:'0_0',who:'shug',t:'shutter',title:'Ma cousin\u2019s shutter',pay:8,
-  say:['Look at that. That\u2019s ma cousin\u2019s shutter, eh. He only went in for a pee!','Mind in May, there was a heart on every shutter fae here to Haymarket? You couldnae buy a roll without somebody greetin\u2019.','Then we lost it on the last day and everybody scrubbed them off. Ma cousin used his wife\u2019s toothbrush, and she\u2019s no over it, ken, it was electric.','So start wi\u2019 that one. I\u2019d do it masel but I\u2019ve a pie on the go.'],
-  mid:['You get marks for artistic impression.','That\u2019s ma cousin greetin\u2019. Dinnae worry about it, he greets at the weather.'],end:['So we were top for two hundred and fifty days. And I was lying in ma bed thinking, what if you did a heart for every five?','That\u2019s fifty. I did it on ma phone, so it\u2019s right. You up for it?']},
+  say:['Look at that! Hibs! On ma cousin\u2019s shutter! He only went in for a pee!','In May there was a heart on every shutter fae here to Haymarket. Then we lost it on the last day, and ma cousin scrubbed his off wi\u2019 his wife\u2019s toothbrush.','It was electric. She\u2019s no over it. So stick a heart back on that, eh? I\u2019d do it masel but I\u2019ve a pie on the go.'],
+  mid:['You get marks for artistic impression.','That\u2019s ma cousin greetin\u2019. Dinnae worry about it, he greets at the weather.'],end:['Two hundred and fifty days we were top. So I\u2019m lying in ma bed thinking, what about a heart for every five?','That\u2019s fifty hearts, right across the city. I did it on ma phone, so it\u2019s right. You up for it?']},
  {id:'scarves',act:1,k:'0_0',who:'shug',t:'scarves',title:'Scarves for the lads',pay:20,need:['shutter'],
   say:['There\u2019s six of the boys out there wi\u2019 nae scarf on and it\u2019s baltic. August, and it\u2019s baltic.','Take ma bike. The brakes are a bit shan, so, ken, plan ahead.','And just lob them. Dinnae stop and talk or wee Davie\u2019ll show you his scar. He shows everybody his scar.'],
   end:['That\u2019s all of them! You should\u2019ve been a postie, eh. Ma uncle was a postie.']},
@@ -566,3 +566,5 @@ export const RIDES={
   ['Have you ever thought about watercolours?','Ma wife does watercolours.','Naebody chases her.'],
   ['They kept your can.','You kept your shoes. That\u2019s something.','He\u2019s humming. Is he allowed to hum?','What\u2019s he humming? Aw, naw. Now I\u2019ve got it.'],
   ['We passed four of yours on the way here.','The one on the bridge is squint.','I said squint, Kenny. I didnae say bad.']]};
+/* ---------- for somebody who was here before: one line, once. n goes up with every release that has something to say ---------- */
+export const NEWS={n:12,day:'27 December',a:'New since you were here',t:'No loading between districts. Every job rewritten. A derby day crowd, and the Castle in real stone.'};

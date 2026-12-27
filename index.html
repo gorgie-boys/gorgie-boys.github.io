@@ -66,8 +66,10 @@ addEventListener('pagehide',()=>{nn(SS,'gb-try',0);note(0);rest()});document.add
   LD.view=()=>`screen ${screen.width}x${screen.height} page ${now()} seen ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'+'+Math.round(vv.offsetTop):'-'} lvh ${tall('lvh')} dvh ${tall('dvh')} edges ${env()} ${home?'home':'tab'}`;
   const look=()=>{clearInterval(tm);let n=0;tm=setInterval(()=>{if(now()!==was){was=now();dispatchEvent(new Event('resize'))}
     // still short a second after a turn: the page is laid out once more
-    if(n===10&&LD.gap()>24){de.classList.remove('home');void de.offsetHeight;requestAnimationFrame(()=>de.classList.add('home'))}if(++n>24)clearInterval(tm)},100)};
-  addEventListener('resize',()=>{was=now()});if(home){de.classList.add('home');const c=q('meta[name=theme-color]');if(c)c.content='#000000';addEventListener('orientationchange',look);addEventListener('pageshow',look);if(vv)vv.addEventListener('resize',look);look()}}
+    if(n===10&&LD.gap()>24){scrollTo(0,0);de.classList.remove('home');void de.offsetHeight;requestAnimationFrame(()=>de.classList.add('home'))}if(++n>24)clearInterval(tm)},100)};
+  addEventListener('resize',()=>{was=now()});if(home){de.classList.add('home');const c=q('meta[name=theme-color]');if(c)c.content='#000000';addEventListener('orientationchange',look);addEventListener('pageshow',look);addEventListener('focus',look);document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()});
+  // and if it is short later on, whatever brought that about: every four seconds, six times over at most until it is right again
+  let sh=0;setInterval(()=>{if(document.hidden)return;if(LD.gap()>24){if(sh<6){sh++;look()}}else sh=0},4000);if(vv)vv.addEventListener('resize',look);look()}}
 addEventListener('error',e=>{const t=e.target;if(!t)return;
   // part of the program would not start: if nothing has moved ten seconds later, say so
   if(t===window){if(!LD.up&&!bad){const p=top;bad=setTimeout(()=>{bad=0;if(!LD.up&&top===p)LD.fail('Haar.','Edinburgh is in there somewhere, but it would not start.')},10000)}return}
