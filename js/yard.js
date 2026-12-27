@@ -38,7 +38,8 @@ export function blades(scene){const N=LITE?8000:24000,S=LITE?16:24,F0=S/2-(LITE?
 const lows=new Map();
 // (the low walls and kerbs of a block that comes and goes: js/ahead.js. Each is written down in every square it touches)
 export const lowList=()=>[...new Set([...lows.values()].flat())],lowIn=s=>{const e=1;for(let i=Math.floor((Math.min(s[0],s[0]+s[2]*s[4])-e)/4);i<=Math.floor((Math.max(s[0],s[0]+s[2]*s[4])+e)/4);i++)for(let j=Math.floor((Math.min(s[1],s[1]+s[3]*s[4])-e)/4);j<=Math.floor((Math.max(s[1],s[1]+s[3]*s[4])+e)/4);j++){const k=i+','+j,l=lows.get(k);l?l.push(s):lows.set(k,[s])}},lowOut=f=>{for(const[k,l]of lows){const m=l.filter(s=>!f(s[0]+s[2]*s[4]/2,s[1]+s[3]*s[4]/2));if(m.length===l.length)continue;m.length?lows.set(k,m):lows.delete(k)}};
-export function bump(x,z){const a=lows.get(Math.floor(x/4)+','+Math.floor(z/4));if(!a)return 0;let b=0;for(const s of a){const t=Math.max(0,Math.min(s[4],(x-s[0])*s[2]+(z-s[1])*s[3])),d=Math.hypot(x-s[0]-s[2]*t,z-s[1]-s[3]*t);if(d<.75)b=Math.max(b,s[5]*(1-Math.max(0,d-.2)/.55))}return b}
+// (the wall along a bridge is up on the bridge: it lifts nobody in the street below)
+export function bump(x,z){const a=lows.get(Math.floor(x/4)+','+Math.floor(z/4));if(!a)return 0;let b=0,g;for(const s of a){const t=Math.max(0,Math.min(s[4],(x-s[0])*s[2]+(z-s[1])*s[3])),d=Math.hypot(x-s[0]-s[2]*t,z-s[1]-s[3]*t);if(d<.75&&Math.abs((g??=H(x,z))-s[6])<2.5)b=Math.max(b,s[5]*(1-Math.max(0,d-.2)/.55))}return b}
 // Walls, railings and hedges. Whatever stands beside a street in the middle of town is iron on a stone kerb; boards are for back greens further out.
 export function bars(scene,map){const R=rng(61),hedge=[];W.railf=[];
   // the cast-iron parapet of North Bridge: a row of blind pointed arches, with a round between their heads
@@ -52,7 +53,7 @@ export function bars(scene,map){const R=rng(61),hedge=[];W.railf=[];
       // a wall of the map out over the river, in front of a bridge that has a parapet of its own: it would hang in the air and hide the arch
       const hang=W.lake&&(b.k==='w'||b.k==='r')&&(map.spans||[]).length?j=>{const x=ax+dx*L*(j+.5),z=az+dz*L*(j+.5);return map.spans.some(o=>o.spare(x,z,dx,dz))&&W.lake(x,z)!==null}:()=>false;
       for(let j=0;j<n;j++){const x0=ax+dx*L*j,z0=az+dz*L*j,x=x0+dx*L/2,z=z0+dz*L/2;if(cell(x,z)===1&&b.k!=='p'||hang(j))continue;const ya=H(x0,z0),yb=H(x0+dx*L,z0+dz*L),y=(ya+yb)/2,sl=(yb-ya)/L;
-        for(let a=Math.floor((Math.min(x0,x0+dx*L)-.8)/4);a<=Math.floor((Math.max(x0,x0+dx*L)+.8)/4);a++)for(let c=Math.floor((Math.min(z0,z0+dz*L)-.8)/4);c<=Math.floor((Math.max(z0,z0+dz*L)+.8)/4);c++){const k=a+','+c;(lows.get(k)||lows.set(k,[]).get(k)).push([x0,z0,dx,dz,L,h])}
+        for(let a=Math.floor((Math.min(x0,x0+dx*L)-.8)/4);a<=Math.floor((Math.max(x0,x0+dx*L)+.8)/4);a++)for(let c=Math.floor((Math.min(z0,z0+dz*L)-.8)/4);c<=Math.floor((Math.max(z0,z0+dz*L)+.8)/4);c++){const k=a+','+c;(lows.get(k)||lows.set(k,[]).get(k)).push([x0,z0,dx,dz,L,h,y])}
         const E0=j&&!hang(j-1)?0:1,E1=j===n-1||hang(j+1)?1:0,bx=(mat,w,y0,y1,c,sc,top=1)=>{const m=mb(mat,x,z),k=w/2,A=-L/2-(E0?k:0),B=L/2+(E1?k:0),u=L*j,U=a=>(u+a+L/2)/sc,p=(a,b2,yy)=>[x+dx*a-dz*b2,y+sl*a+yy,z+dz*a+dx*b2],V0=y0/sc,V1=y1/sc;
           m.quad(p(A,k,y0),p(B,k,y0),p(B,k,y1),p(A,k,y1),[-dz,0,dx],[U(A),V0,U(B),V0,U(B),V1,U(A),V1],c);m.quad(p(B,-k,y0),p(A,-k,y0),p(A,-k,y1),p(B,-k,y1),[dz,0,-dx],[U(B),V0,U(A),V0,U(A),V1,U(B),V1],c);
           if(E1)m.quad(p(B,k,y0),p(B,-k,y0),p(B,-k,y1),p(B,k,y1),[dx,0,dz],[0,V0,w/sc,V0,w/sc,V1,0,V1],c);if(E0)m.quad(p(A,-k,y0),p(A,k,y0),p(A,k,y1),p(A,-k,y1),[-dx,0,-dz],[0,V0,w/sc,V0,w/sc,V1,0,V1],c);

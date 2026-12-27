@@ -28,9 +28,13 @@ export const moved=()=>{x0=1;x1=0};
 export const built=(x,z,r=90)=>{if(!home.b)return true;for(const a of[-r,0,r])for(const b of[-r,0,r]){const k=square(x+a,z+b).id;if(!plots.has(k)&&!(home.on&&home.sq.has(k)))return false}return true};
 // the same rule as heights() in tile.js, for a sheet that lies at dx,dz
 const sheet=(q,dx,dz)=>{const{w,h,s,a:g}=q,X=q.b[0]+dx,Z=q.b[2]+dz;return(x,z)=>{x=(x-X)/s;z=(z-Z)/s;let i=Math.floor(x),j=Math.floor(z);i=i<0?0:i>w-2?w-2:i;j=j<0?0:j>h-2?h-2:j;let u=x-i,v=z-j;u=u<0?0:u>1?1:u;v=v<0?0:v>1?1:v;const o=j*w+i,B=g[o+1],C=g[o+w];if(u+v<=1){const A=g[o];return A+(B-A)*u+(C-A)*v}const D=g[o+w+1];return D+(C-D)*(1-u)+(B-D)*(1-v)}};
+// where on a deck a point lies: [height, how far across, piece, how far along it]
+export function on(d,x,z){if(x<d.b[0]||x>d.b[1]||z<d.b[2]||z>d.b[3])return null;const s=d.s;for(let i=0;i<s.length-1;i++){const a=s[i],b=s[i+1],p=-(x-a[0])*a[3]+(z-a[1])*a[2],q=(x-b[0])*b[3]-(z-b[1])*b[2];if(p<-1e-6||q<-1e-6||p+q<1e-6)continue;const f=p/(p+q),g=1-f,o=(x-a[0]*g-b[0]*f)*(a[2]*g+b[2]*f)+(z-a[1]*g-b[1]*f)*(a[3]*g+b[3]*f);if(o<=a[4]*g+b[4]*f&&o>=-a[5]*g-b[5]*f)return[a[6]*g+b[6]*f,o,i,f]}return null}
 // what a block sends about itself (mason.js, truth) turned into answers, in the page's metres
 export function plot(id,k,box,dx,dz,q){const X=box[0]+dx,Z=box[2]+dz,w=q.w,h=q.h,f=Math.floor,at=(x,z)=>{let i=f(x-X),j=f(z-Z);i=i<0?0:i>=w?w-1:i;j=j<0?0:j>=h?h-1:j;return j*w+i};
-  const g=sheet(q.g,dx,dz),{d,t}=q,e=q.deck,L=q.lake;
+  const g0=sheet(q.g,dx,dz),{d,t}=q,e=q.deck,L=q.lake;
+  // a bridge ends at its edge and not a metre beyond, so its height is not in the sheet but asked for by itself
+  const D=q.under&&q.under.D.length?q.under.D.map(v=>({b:v.b.slice(),s:v.s.map(s=>s.slice())})):null,g=D?(x,z)=>{for(const v of D){const a=on(v,x-dx,z-dz);if(a)return a[0]}return g0(x,z)}:g0;
   return{id,k,dx,dz,x0:X,x1:box[1]+dx,z0:Z,z1:box[3]+dz,H:g,cell:(x,z)=>d[at(x,z)]&3,wet:(x,z)=>(d[at(x,z)]&4)>0,lawn:(x,z)=>(d[at(x,z)]&8)>0,over:q.over?(x,z)=>(d[at(x,z)]&16)>0:NO,grassy:(x,z)=>(d[at(x,z)]&32)>0,yard:(x,z)=>(d[at(x,z)]&64)>0,turf:(x,z)=>t[at(x,z)]/255,
     dir:(x,z)=>{const o=(f((z-Z)/2)*q.dw+f((x-X)/2))*2,a=q.dir[o],b=q.dir[o+1];return a===undefined||b===undefined?[1,0]:[a/127,b/127]},
     // (a platform, a flight of steps, a bridge: where all four corners round the spot have a height it lies between them, else the nearest that has one)
