@@ -6,7 +6,8 @@ import {SV, save, THINGS} from './save.js';
 import * as P from './paint.js';
 import {hook} from './act.js';
 import {refuse, finish, asHeart} from './claims.js';
-import {near, H} from './world.js';
+import {near, H, rayWall} from './world.js';
+import {aimDir} from './body.js';
 import * as TL from './tile.js';
 import {T as TILE} from './tile.js';
 import {LITE} from './pix.js';
@@ -16,7 +17,7 @@ import {BK} from './bike.js';
 import * as S from './sound.js';
 import {SU} from './sun.js';
 import {write, pace, rng} from './strokefont.js';
-import {Hand, due, offAt} from './hand.js';
+import {due} from './hand.js';
 
 const OFF = new URLSearchParams(location.search).has('oneheart');
 const SZ = 2.6, N = LITE ? 512 : 768, K = N / SZ, HALF = SZ / 2, CAP = LITE ? 20 : 40, MAROON = [96, 14, 36];
@@ -76,20 +77,15 @@ const yours = () => [...(Array.isArray(SV.hearts) ? SV.hearts : []), ...(SV.best
 // the same work at another size, for a wall without the room for it
 const sized = (nx, z) => { nx.z = z; nx.plan = nx.all[z] ||= makePlan(nx.kind, nx.v, nx.seed, null, null, 1, z, nx.has); return nx; };
 function place9(nx, h) {
-  const k = nx.kind, g = ground(h); let poor = null;
-  // two of three go up larger where there is nothing but wall, a gable end say, and only just where you are aiming
-  if (k.grand && nx.seed % 3) { sized(nx, k.grand); const ft = room(h, nx.plan.w, nx.plan.h, 'blank', g); if (ft && !ft.poor && Math.abs(ft.u - h.u) < .9) return ft; }
-  // where the front is all windows: a little further along, and then smaller still between two of them, rather than over the glass
-  for (const far of [0, 1]) {
-    const l = k.sizes || [1];
-    for (const z of far && k.wee ? [...l, k.wee] : l) {
-      sized(nx, z); const ft = room(h, nx.plan.w, nx.plan.h, k.where, g, far);
-      if (ft && !ft.poor) return ft;                 // better a size smaller than behind a rain pipe
-      if (ft) poor ||= [ft, z]; else if (why === 'mine') return poor && (sized(nx, poor[1]), poor[0]);
-    }
-    if (poor && !(poor[0].poor & 1)) break;          // over the edge of a stone is no great matter, a rain pipe is
+  const k = nx.kind, t = P.tagAt(h), heart = k.id === 'hearts';
+  // over a tag of theirs it lies on the tag, and is as wide as that
+  if (t) {
+    const c = {s: t.s, u: t.u, y: t.y}, g = ground(c); sized(nx, 1); const z9 = +Math.min(1.6, Math.max(1, (t.tag || 1.5) * 1.12 / nx.plan.w)).toFixed(2);
+    for (const z of [z9, ...(k.sizes || [1]).filter(z => z < z9)]) { sized(nx, z); const ft = room(c, nx.plan.w, nx.plan.h, k.where === 'blank' ? '' : k.where, g, heart); if (ft) { ft.tag = t; return ft; } }
   }
-  return poor && (sized(nx, poor[1]), poor[0]);
+  const g = ground(h); let first = '';
+  for (const z of [...(k.sizes || [1]), ...(k.wee ? [k.wee] : [])]) { sized(nx, z); const ft = room(h, nx.plan.w, nx.plan.h, k.where, g, heart); if (ft) return ft; first ||= why; if (why === 'mine') break; }
+  why = first; sized(nx, 1); return null;
 }
 // the next one of this kind: its guide is on the wall before you start, and it is what you get
 function upcoming(k) {
@@ -160,47 +156,18 @@ export function front(s, u, half, g, lo = g + .4, hi = g + 2.3, cars = null) {
   }
   return 0;
 }
-function room(h, w, hh, where, g, far) {
-  why = '';
-  const s = h.s, W2 = w / 2 + .04, H2 = hh / 2 + .04, lowest = g + H2 + .2;
-  const c = Math.max(lowest, Math.min(h.y, Math.max(lowest, g + 2.45 - H2)));
-  const ys = where === 'high' ? [g + 2.85 + H2 - .4, g + 2.6 + H2 - .4, g + 3.1 + H2 - .4] : [c, c - .25, c + .25, c + .5];
-  const beside = P.along(s, h.u, c - H2 + .3, c + H2 - .3, w * .97, far ? 2.6 : 1.2);        // the clear stretches between the windows
-  const us = far ? beside : where === 'blank' || w > 2.4 ? [0, .4, -.4, .8, -.8, 1.2, -1.2, 1.6, -1.6, 2, -2] : [0, .3, -.3, .6, -.6, .9, -.9, 1.2, -1.2];
-  if (!far) us.push(...beside);
-  const ni = Math.max(5, Math.ceil(w / .28) + 1), nj = Math.max(4, Math.ceil(hh / .28) + 1);
-  // hard up against a rain pipe on either side, too, and clear of it
-  if (where === 'wall' && !far) for (const q of pipesOn(s)) for (const e of [1, -1]) { const du = q + e * (w / 2 + .09) - h.u; if (Math.abs(du) < 1.3) us.push(du); }
-  const places = [];
-  for (const du of us) for (const y of ys) {
-    const u = h.u + du;
-    if (y - H2 < g + .12) continue;
-    if (P.onGlass(s, u, y, w * .97, hh * .98)) { why ||= 'glass'; continue; }
-    let lo = 9, hi = -9, bad = 0, gl = 0; const mats = new Set();
-    for (let j = 0; j < nj && !bad; j++) for (let i = 0; i < ni; i++) {
-      const a = areaAt(s, u - W2 + W2 * 2 * i / (ni - 1), y - H2 + H2 * 2 * j / (nj - 1));
-      if (!a || /door|sign/.test(a[5])) { bad = 1; break; }
-      lo = Math.min(lo, a[4]); hi = Math.max(hi, a[4]); if (a[5] === 'glass') gl++; mats.add(a[5]);
-    }
-    if (bad || hi - lo > .17) continue;
-    if (mine(s, u, y, w, hh)) { why = 'mine'; continue; }
-    if (where === 'blank' && (gl || mats.size > 1 || hi - lo > .03) || where === 'wall' && gl) continue;
-    const inWay = pipesOn(s).some(q => Math.abs(q - u) < w / 2 + .05);
-    const cost = (inWay ? 1.8 : 0) + Math.abs(du) * .8 + Math.abs(y - ys[0]) + (hi - lo > .03 ? 1.1 : 0) + gl / (ni * nj) * 1.4 + (mats.size > 1 ? 1.5 : 0);
-    places.push({cost, u, y, hi, poor: (inWay ? 1 : 0) + (hi - lo > .03 ? 2 : 0) + (mats.size > 1 ? 4 : 0)});
-  }
-  if (!places.length) { if (P.onGlass(s, h.u, h.y, .5, .5)) why ||= 'glass'; return null; }
-  // The cheapest place with nothing in front of it. Where there is none, a small work may still go behind bins (its letters are above them), a big word never,
-  // and nothing goes behind a pier or a wall
-  const by = about(s, h.u);
-  let best = null;
-  for (const q of places.sort((a, b) => a.cost - b.cost)) {
-    const f = front(s, q.u, w / 2, g, q.y - hh / 2 + .06, q.y + hh / 2 - .06, by);
-    if (!f) { best = q; break; }
-    if (f < 2 && w < 2 && !best) best = q;
-  }
-  if (!best) why = 'front';
-  return best && {s, u: best.u, y: best.y, off: best.hi, poor: best.poor};      // poor: over a pipe or an edge
+// Exactly there or not at all: what you see is where it goes
+function room(h, w, hh, where, g, heart) {
+  const {s, u, y} = h, no = v => { why = v; return null; }, q = P.under(s, u, y, w, hh, heart); why = '';
+  if (q.g > (heart ? P.SOME : .06)) return no('glass');
+  if (y - hh / 2 < g + .06) return no('low');
+  if (where === 'high' && y - hh / 2 < g + 1.7) return no('high');
+  if (q.out || q.step > .17) return no('edge');
+  if (where === 'blank' && (q.g || q.mats.size > 1 || q.step > .03)) return no('blank');
+  if (mine(s, u, y, w, hh)) return no('mine');
+  const f = front(s, u, w / 2, g, y - hh / 2 + .06, y + hh / 2 - .06, about(s, u));
+  if (f > 1 || f && w >= 2) return no('front');
+  return {s, u, y, off: Math.max(0, q.hi), glass: q.g > 0};
 }
 
 const proud = (s, u, y) => { let o = 0; for (let i = -2; i < 3; i++) { const a = areaAt(s, u + i * .3, y); if (a) o = Math.max(o, a[4]); } return o; };
@@ -302,6 +269,7 @@ function lay(job, stage, i0, i1) {
 const at = (h, x = 0, y = 0) => new THREE.Vector3(h.s.ax + h.s.dx * (h.u + x) + h.s.nx * .02, h.y + y, h.s.az + h.s.dz * (h.u + x) + h.s.nz * .02);
 
 /* ---------- holding the key ---------- */
+const WHY = {mine: 'You\u2019ve done this bit. Aim along the wall.', high: 'The roller goes up high. Aim higher.', front: 'Something\u2019s in the way. You\u2019d lose a bit of it.', blank: 'It wants a bare wall, nothing on it.'};
 const open = [];                                   // works begun and not finished: the next hold carries on from where the hand stopped
 // the unfinished work of this kind you are standing at. One whose paint has weathered away is forgotten, or read back from the save
 function resume(k, h) {
@@ -324,17 +292,18 @@ function begin(h) {
     const nx = upcoming(k), ft = place9(nx, h);
     if (!ft) {
       flashRing(); X.nofit = X.t + .6; S.tap();
-      nag(why === 'mine' ? 'You\u2019ve done this bit. Move along the wall.' : k.where === 'high' ? 'No room up there. Try a longer wall.' : why === 'glass' ? 'No room between the windows. Move along a bit.' : why === 'front' ? 'Something\u2019s in the way. You\u2019d lose a bit of it.' : k.where === 'blank' ? 'It wants a bare wall, nothing on it.' : k.where === 'wall' ? 'No room between the windows. Try a shutter or a gable end.' : 'No room here. Try a flatter bit.');
+      nag(WHY[why] || P.WHY[why] || P.WHY.edge);
       return true;
     }
+    if (ft.glass) P.bare9(ft.s, ft.u, ft.y, nx.plan.w, nx.plan.h);
     const sheets = layout(ft.s, ft.u, ft.y, nx.plan.w, nx.plan.h);
     if (!sheets.length) return false;
-    job = {kind: k, h: {s: ft.s, u: ft.u, y: ft.y}, plan: nx.plan, sheets, cols: nx.plan.cols, v: nx.v, seed: nx.seed, st: 0, i: 0, off: ft.off, rec: null, c: nx.paint, z: nx.z, has: nx.has};
+    job = {kind: k, h: {s: ft.s, u: ft.u, y: ft.y}, plan: nx.plan, sheets, cols: nx.plan.cols, v: nx.v, seed: nx.seed, st: 0, i: 0, off: ft.off, rec: null, c: nx.paint, z: nx.z, has: nx.has, tag: ft.tag};
     open.push(job); if (open.length > 6) open.shift();
   }
   const D = job.plan.stages[job.st].dabs, d0 = D[Math.min(job.i, D.length - 1)] || [0, 0];
   const tm = job.plan.time;
-  X.sten = {h: job.h, t: tm ? tm.tt[job.i] / tm.T : D.length ? job.i / D.length : 0, size: Math.max(job.plan.w, job.plan.h), g: .2, c: at(job.h), at: at(job.h, d0[0], d0[1]), T: tm ? tm.T : of(k.T, job.st), hand: tm && tm.legs.length ? job.hand ||= new Hand(tm.legs) : null, p: null, run, done, cost: of(k.cost, job.st), job};
+  X.sten = {h: job.h, t: tm ? tm.tt[job.i] / tm.T : D.length ? job.i / D.length : 0, size: Math.max(job.plan.w, job.plan.h), g: .2, c: at(job.h), at: at(job.h, d0[0], d0[1]), T: tm ? tm.T : of(k.T, job.st), p: null, run, done, cost: of(k.cost, job.st), job};
   return true;
 }
 // the dabs for the progress made since the last frame; the paint never falls behind the hand, the hand waits for it
@@ -347,19 +316,9 @@ function run(s, was) {
   const tm = J.plan.time;
   let i1 = s.t >= 1 ? n : Math.min(n, tm ? due(tm.tt, s.t * tm.T) : Math.floor(s.t * n));
   if (i1 - J.i > CAP) { i1 = J.i + CAP; s.t = Math.min(s.t, tm ? tm.tt[i1] / tm.T : i1 / n); }
-  if (J.hand) steer(s, J, was, i1);
   if (i1 <= J.i) return;
   lay(J, J.st, J.i, i1);
   const q = D[i1 - 1]; s.at = at(J.h, q[0], q[1]); s.p = J.sheets[0]; J.i = i1;
-}
-// Where the can has gone since the last frame, for every dab it lays in this one
-function steer(s, J, was, i1) {
-  const h = J.hand, {tt, fr, T} = J.plan.time, t0 = was * T, t1 = s.t * T, [a, b] = h.e, x = J.ex ||= new Float32Array(fr.length * 2);
-  h.step(t1, t1 - t0); s.tint = h.on < 0 || !h.steered ? '' : h.now > .8 ? '#ffd267' : h.now > .5 ? '#f3efe4' : '#b9b4ab';
-  for (let i = J.i; i < i1; i++) {
-    if (fr[i] < 0) continue; const k = t1 > t0 ? Math.min(1, Math.max(0, (tt[i] - t0) / (t1 - t0))) : 1;
-    if (h.legs.some(l => i >= l.a && i < l.b)) { x[i * 2] = a + (h.e[0] - a) * k; x[i * 2 + 1] = b + (h.e[1] - b) * k; } else { const o = offAt(J.hd = h.notes(), fr[i]); x[i * 2] = o[0]; x[i * 2 + 1] = o[1]; }
-  }
 }
 let weather = 0;
 // A design that is a heart, finished: claims.js has the rest of it, as for any heart. The sheet that stands for it is the one its middle is on, unless that
@@ -369,9 +328,10 @@ function claim(J) {
   const k = J.kind, {s, u, y} = J.h, {w, h} = J.plan, d = p => Math.hypot(p.u - u, p.y - y);
   const p = J.sheets.filter(q => P.patches.includes(q) && q.team !== 'hearts').sort((a, b) => d(a) - d(b))[0] || newSheet(s, u, y); let cover = 0;
   for (const q of J.sheets) if (q !== p && q.team && q.team !== 'hearts' && Math.abs(q.u - u) < w / 2 - .2 && Math.abs(q.y - y) < h / 2) { q.team = 'hearts'; cover = 1; }
+  if (J.tag && J.tag !== p && P.patches.includes(J.tag) && J.tag.team !== 'hearts') { J.tag.team = 'hearts'; cover = 1; }
   const i = open.indexOf(J); if (i >= 0) open.splice(i, 1);
-  const l = k.looks[J.v % 100], g = {kd: k.id, v: J.v, sd: J.seed, c: J.c || 'maroon', o: J.has || undefined, z: J.z === 1 ? undefined : J.z, hd: J.hand ? J.hand.notes() : undefined};
-  finish(p, true, {...stand(J.h, w, h), g, pay: l.pay + (J.z > 1 ? 2 : 0), said: l.said, cover, again: count[k.id + J.v % 100] | 0}, J.hand ? {m: J.hand.score()} : undefined);
+  const l = k.looks[J.v % 100], g = {kd: k.id, v: J.v, sd: J.seed, c: J.c || 'maroon', o: J.has || undefined, z: J.z === 1 ? undefined : J.z};
+  finish(p, true, {...stand(J.h, w, h), g, pay: l.pay + (J.z > 1 ? 2 : 0), said: l.said, cover, again: count[k.id + J.v % 100] | 0});
   const e = yours().find(q => q.g === g); if (e) shown.set(e, p);
   up.push({s, u, y, w, h, p}); count[k.id + J.v % 100] = (count[k.id + J.v % 100] | 0) + 1; next = null;
 }
@@ -385,7 +345,7 @@ function done(s) {
   if (k.claim) { claim(J); return; }
   const G = graf(), sg = J.h.s;
   if (!J.rec) {
-    J.rec = {k: TILE.k, kd: k.id, v: J.v, sd: J.seed, x: +(sg.ax + sg.dx * J.h.u - off9(TILE.k)[0]).toFixed(2), z: +(sg.az + sg.dz * J.h.u - off9(TILE.k)[1]).toFixed(2), y: +J.h.y.toFixed(2), nx: +sg.nx.toFixed(3), nz: +sg.nz.toFixed(3), c: J.c || 'maroon', sc: J.z === 1 ? undefined : J.z};
+    J.rec = {k: TILE.k, kd: k.id, v: J.v, sd: J.seed, x: +(sg.ax + sg.dx * J.h.u - off9(TILE.k)[0]).toFixed(2), z: +(sg.az + sg.dz * J.h.u - off9(TILE.k)[1]).toFixed(2), y: +J.h.y.toFixed(2), nx: +sg.nx.toFixed(3), nz: +sg.nz.toFixed(3), c: J.c || 'maroon', sc: J.z === 1 ? undefined : J.z, at: 1};
     G.push(J.rec);
     // no more than 14 in one part of town and 60 in all: the oldest weather away
     const here = G.filter(g => g.k === TILE.k);
@@ -403,37 +363,6 @@ function done(s) {
     toast(`+\u00a3${k.pay}  ${k.done && k.done(J) || k.name + ' up.'}`);
   } else toast(`${st.name || 'That bit'} done. ${J.plan.stages.length - J.st} to go.`);
   save();
-}
-
-/* ---------- the hand ---------- */
-// The plain heart is act.js's own: given a line to steer the first time round, before its first paint. The second lap follows the first, and the filling follows both
-function byHand(s) {
-  const size = s.size, p = P.lap(size), v = 1.5 * size, L = p.reduce((a, q, i) => i ? a + Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) : 0, 0), t0 = .12, t1 = t0 + L / v, A = .21 * p.length / (p.length + P.TAIL);
-  const T = t1 + .1 + .38 + 1.0, marks = [[0, 0], [t0, 0], [t1, A], [t1 + .1, .21], [t1 + .48, .42], [T, 1]];
-  const u = t => { let i = 1; while (i < marks.length - 1 && marks[i][0] < t) i++; const [a, b] = marks[i - 1], [c, d] = marks[i]; return b + (d - b) * Math.min(1, Math.max(0, (t - a) / (c - a || 1))); };
-  const h = s.hand = new Hand([{p, t0, t1, v}]), q = P.heartStep(size); s.T = T; let k = 0, notes = null;
-  s.run = (z, was) => {
-    const a = was * T, b = z.t * T, [x, y] = h.e; h.step(b, b - a); z.tint = h.on < 0 || !h.steered ? '' : h.now > .8 ? '#ffd267' : h.now > .5 ? '#f3efe4' : '#b9b4ab';
-    const end = Math.min(1, u(b)), k0 = k; if (end > A && !notes) notes = h.notes() || [];
-    for (; k < end; k += q) z.p = P.heartStroke(z.h, k, size, 'hearts', .62, k <= A ? t => { const f = (t - k0) / (end - k0 || 1); return [x + (h.e[0] - x) * f, y + (h.e[1] - y) * f]; } : notes.length ? notes : null);
-    const [cx, cy] = P.heartAt(Math.min(.999, Math.max(0, end - 1e-4)), size); z.at = at(z.h, cx * size / 2 + h.e[0], (cy + .06) * size / 2 + h.e[1]);
-  };
-  s.done = z => { did('heart'); if (z.p) finish(z.p, true, null, {m: h.score(), e: h.notes(), at: {u: z.h.u, y: z.h.y, size}}); };
-}
-// A string of chalk dots on the wall, running ahead of the can: the way the line goes for the next half second
-let dots = null; const DOTS = 11, M9 = new THREE.Matrix4(), BX = new THREE.Vector3(), BZ = new THREE.Vector3(), UP9 = new THREE.Vector3(0, 1, 0), SC9 = new THREE.Vector3();
-function tickHand() {
-  const s = X.sten; if (s && !s.off && !s.run && !s.job && !s.hand && !(s.t > 0)) byHand(s);
-  const h = s && !s.off && s.hand, t = h ? s.t * s.T : 0, next = h && h.legs.find(l => l.t1 > t); if (!next || next.t0 - t > .7) { if (dots) dots.visible = false; return; }
-  if (!dots) { dots = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 14), new THREE.MeshBasicMaterial({color: 0xfffdf2, transparent: true, opacity: .95, depthTest: false, depthWrite: false, toneMapped: false}), DOTS); dots.frustumCulled = false; dots.renderOrder = 6; X.scene.add(dots); }
-  const q = s.h.s, o = (s.job ? s.job.off || 0 : 0) + .03; BX.set(q.dx, 0, q.dz); BZ.set(q.nx, 0, q.nz);
-  for (let j = 0; j < DOTS; j++) {
-    const a = Math.max(t, next.t0 - .02) + .05 + j * .052, over = a > next.t1, [x, y] = h.spot(next, Math.min(a, next.t1)), r = over ? 0 : (j ? .021 - j * .0011 : .030) * (s.size > 1.2 ? 1 : .8), e = Math.max(0, 1 - j * .3);
-    M9.makeBasis(BX, UP9, BZ).scale(SC9.setScalar(r || 1e-5)).setPosition(q.ax + q.dx * (s.h.u + x + h.e[0] * e) + q.nx * o, s.h.y + y + h.e[1] * e, q.az + q.dz * (s.h.u + x + h.e[0] * e) + q.nz * o); dots.setMatrixAt(j, M9);
-  }
-  dots.instanceMatrix.needsUpdate = true; dots.visible = true;
-  // said while there is still nobody steering: the first three times, as the first line begins
-  const c = SV.once ||= {}; if (!h.told && (c.hand9 | 0) < 1 && t > next.t0 - .2) { h.told = 1; nag(touch() ? 'Slide that thumb the way the dots go.' : 'Move the mouse the way the dots go.', 0, 20); }
 }
 
 /* ---------- the chalk guide: one quad, shown where the work would go ---------- */
@@ -473,32 +402,43 @@ function drawGuide(nx) {
 // The plain heart is act.js's own, and so is where it goes: over a tag of theirs it is as big as the tag, and none goes over one of yours
 const outline = {};
 function plain9(w) {
-  const p = P.patchAt(w); if (p && p.team === 'hearts') return null;
-  const f = P.fits(w, P.SIZES(p && p.team ? Math.min(2.2, Math.max(1.5, (p.tag || 1.5) * 1.1)) : 1.5), H(w.s.ax + w.s.dx * w.u, w.s.az + w.s.dz * w.u)); if (!f) return null;
-  const z = f.z, id = z.toFixed(2), l = outline[id] ||= {w: z + .06, h: z + .06, guide: [Array.from({length: 73}, (_, i) => { const [x, y] = P.heartPt(i / 72); return [x * z / 2, (y + .06) * z / 2]; })]};
-  return {s: f.h.s, u: f.h.u, y: f.h.y, off: proud(f.h.s, f.h.u, f.h.y), plan: l};
+  const size = X.job && X.job.size; if (!size && P.yours(w)) { why = 'mine'; return null; }
+  const f = P.spotFor(w, H(w.s.ax + w.s.dx * w.u, w.s.az + w.s.dz * w.u), size ? size + .1 : 0); why = f.no || ''; return f.h ? {s: f.h.s, u: f.h.u, y: f.h.y, off: Math.max(0, f.hi), plan: line9(f.z), tag: f.tag} : null;
+}
+const line9 = z => outline[z.toFixed(2)] ||= {w: z + .06, h: z + .06, guide: [Array.from({length: 73}, (_, i) => { const [x, y] = P.heartPt(i / 72); return [x * z / 2, (y + .06) * z / 2]; })]};
+// The middle of it is where you look, every picture. Red: it cannot go there, and the button says why
+const X9 = new THREE.Vector3(), Y9 = new THREE.Vector3(), Z9 = new THREE.Vector3(); let gNo = false, gPl = null;
+function lift(plan) { return plan && !plan.time && plan.guide && plan.w === plan.h ? .045 * (plan.w - .06) : 0; }       // (the plain heart is measured from a little above its middle)
+function setGuide(s, u, y, off, pl) {
+  const o = off + .014;
+  guide.matrix.makeBasis(X9.set(s.dx * pl.w, 0, s.dz * pl.w), Y9.set(0, pl.h, 0), Z9.set(s.nx, 0, s.nz)).setPosition(s.ax + s.dx * u + s.nx * o, y, s.az + s.dz * u + s.nz * o); guide.matrixWorldNeedsUpdate = true;
 }
 function tickGuide(dt) {
   // can away, or busy: two looks and out
-  if (PL.mode !== 'can' || X.sten || !PL.wall || PL.wall.t >= 3.2 || X.job || BK.on || PL.on || PL.down > 0) { if (guide && guide.visible) guide.visible = false; gT = 0; return; }
-  if ((gT -= dt) <= 0) {
-    gT = .2; gFit = null;
-    const k = chosen(), w = PL.wall;
+  if (PL.mode !== 'can' || X.sten || !PL.wall || PL.wall.t >= 3.2 || X.job && X.job.floor || BK.on || PL.on || PL.down > 0) { if (guide && guide.visible) guide.visible = false; gT = 0; return; }
+  const w = PL.wall;
+  if ((gT -= dt) <= 0 || gFit && gFit.s !== w.s) {
+    gT = .1; gFit = null; gNo = false; gPl = null;
+    const k = X.job ? KINDS[0] : chosen();
     // the T key is news to somebody who has only ever made hearts: said once a visit, until a kind has been used
-    if (!told && !k.plan && SV.hearts.length && !known('kind', 1)) { told = 1; toast(touch() ? 'Tap Design for more than hearts.' : `Press ${keyWord()} for other designs.`); }
+    if (!told && !k.plan && !X.job && SV.hearts.length && !known('kind', 1)) { told = 1; toast(touch() ? 'Tap Design for more than hearts.' : `Press ${keyWord()} for other designs.`); }
     if (!refuse(w.s)) {
       const on = k.plan && resume(k, w), nx = k.plan ? on || upcoming(k) : {}, pf = !k.plan && plain9(w);
-      if (pf) nx.plan = pf.plan;
-      gFit = pf || !k.plan ? pf : on ? {s: on.h.s, u: on.h.u, y: on.h.y, off: on.off} : place9(nx, w);
-      if (gFit) {
-        if (gFor !== nx.plan) drawGuide(nx);
-        const s = gFit.s, o = gFit.off + .014, pl = nx.plan;
-        guide.matrix.makeBasis(new THREE.Vector3(s.dx * pl.w, 0, s.dz * pl.w), new THREE.Vector3(0, pl.h, 0), new THREE.Vector3(s.nx, 0, s.nz)).setPosition(s.ax + s.dx * gFit.u + s.nx * o, gFit.y, s.az + s.dz * gFit.u + s.nz * o);
-        guide.matrixWorldNeedsUpdate = true;
-      }
-    }
+      gFit = pf || !k.plan ? pf : on ? {s: on.h.s, u: on.h.u, y: on.h.y, off: on.off, tag: 1} : place9(nx, w);
+      gPl = pf ? pf.plan : k.plan ? nx.plan : line9(1.3);
+      if (!gFit) { gNo = true; gFit = {s: w.s, off: Math.max(0, proud(w.s, w.u, w.y))}; if (why === 'mine' && !k.plan) gPl = null; }
+      if (gPl && gFor !== gPl) drawGuide({plan: gPl});
+      if (gPl) { guide.material.color.setHex(gNo ? 0xff2a1a : 0xffffff); guide.material.emissive.setHex(gNo ? 0xa01408 : 0x7c7a74); }
+    } else gFit = null;
   }
-  if (guide) guide.visible = !!gFit;
+  if (!guide) return;
+  if (guide.visible = !!(gFit && gPl)) gFit.tag ? setGuide(gFit.s, gFit.u, gFit.y, gFit.off, gPl) : setGuide(w.s, w.u, w.y + lift(gPl), gFit.off, gPl);
+}
+
+// and once more when the picture has been turned, or it would drag behind your eye (game.js)
+function aimed() {
+  if (!guide || !guide.visible || !gFit || !gPl || gFit.tag) return;
+  const w = rayWall(PL.eye || X.cam.position, aimDir(), 3.4); if (w && w.s === gFit.s) setGuide(w.s, w.u, w.y + lift(gPl), gFit.off, gPl);
 }
 
 /* ---------- picking a kind and a design: T and Y, or the small button on a phone and then the pictures themselves ---------- */
@@ -722,9 +662,9 @@ function tickBack(dt, ms = Math.min(4, dt * 240)) {
     const plan = makePlan(k, g.v | 0, g.sd | 0, null, g.c || 'maroon', 1, g.size || g.sc || 1, g.o || '');
     // one put up behind a pier or bins, before that was refused, has lost a letter and says something else: it goes back further along the wall, at the nearest
     // place where the whole word can be read. No such place on that wall: it is left off it (the save keeps it)
-    const gr = ground({s: w.s, u: w.u}), f = g.h ? 0 : front(w.s, w.u, plan.w / 2, gr, g.y - plan.h / 2 + .06, g.y + plan.h / 2 - .06);
+    const gr = ground({s: w.s, u: w.u}), f = g.h || g.at ? 0 : front(w.s, w.u, plan.w / 2, gr, g.y - plan.h / 2 + .06, g.y + plan.h / 2 - .06);
     // and one across a window, as they could be before release 12, moves over to clear wall; where there is none, the glass is left clean
-    const pane = !g.h && P.onGlass(w.s, w.u, g.y, plan.w, plan.h);
+    const gl = g.h ? 0 : P.under(w.s, w.u, g.y, plan.w, plan.h).g, pane = gl > .08 && !g.at; if (gl && !pane) P.bare9(w.s, w.u, g.y, plan.w, plan.h);
     if (f > 1 || f && plan.w > 2 || pane) {
       let r = null;
       for (let i = 0; i < 17 && !r; i++) {
@@ -961,10 +901,9 @@ if (!OFF) {
   KINDS.push({id: 'heart', name: 'Heart', icon: HEART, lock: () => '', where: 'low', variants: 1});
   register({id: 'tag', name: 'Tag', w: 1.5, h: .62, T: 2, cost: 6, pay: 1, heat: 4, where: 'low', sizes: [1, .82], wee: .64, bike: 1, variants: 5, rival: 1, plan: tagPlan,
     icon: '<path d="M2.5 14.5c2.6-8 4.6-8 4.6-1.8 0 4.4 2.6 3.6 4.4-3 .9 6.2 2.9 6.2 4.6.4.9 4.8 2.7 4.8 5.4 1.6M3 20.2h15.5l2.6-3" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>'});
-  hook.begin = begin; hook.same = same;
+  hook.begin = begin; hook.same = same; X.aimed = aimed;
   if (!KEYS.some(k => k[0] === 'kind')) KEYS.splice(KEYS.findIndex(k => k[0] === 'shake') + 1, 0, ['kind', 'KeyT', 'Another kind of paint work'], ['look', 'KeyY', 'Another design of that kind']);
   ticks.push(function designs(dt) { tickGuide(dt); tickBack(dt); });
-  ticks.push(function handOnCan(dt) { tickHand(dt); });
   ticks.push(function wallUnderPaint() { tickWall(); });
   always.push(function designCard(dt) { tickCard(dt); });
   always.push(function theirMarks(dt) { tickMarks(dt); });
