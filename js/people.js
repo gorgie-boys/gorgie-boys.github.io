@@ -266,6 +266,8 @@ export class Person{
     // the shoulder goes with the fist and the hips a little; the eyes stay on the man
     if(this.p.t<.55&&f<.3){const j=this.jab(this.p.t)*this.p.h;this.rot('Spine',.10*Math.max(0,j*this.p.h),0);this.rotY('Spine',-.34*j);this.rotY('Spine1',-.24*j);this.rotY('Neck',.42*j)}
     if(this.sit>0){this.sk=(this.sk||0)+(this.sit-(this.sk||0))*Math.min(1,dt*3.5);const s=this.sk;this.tilt.position.y=-.80*s;this.rot('Spine',-.18*s,0);this.rot('Neck',.30*s,0);for(const k of['L','R']){this.rot(k+'_Thigh',-1.28*s,(k==='L'?.12:-.12)*s);this.rot(k+'_Calf',.62*s,0)}}
+    // over a bonnet: sat back on it, legs out in front, a hand on it behind him
+    if(this.slide>0){const s=this.slide;this.rot('Pelvis',-.30*s,0);this.rot('Spine',.05*s,0);this.rot('Neck',.28*s,0);this.rot('L_Thigh',-1.22*s,.10*s);this.rot('R_Thigh',-1.02*s,-.10*s);this.rot('L_Calf',.12*s,0);this.rot('R_Calf',.45*s,0);this.reach('R',V().set(-.38,1.10-.24*s,-.05-.30*s),V().set(-.7,1.1,-.8),.2)}
     this.root.updateMatrixWorld(true);
     const g=this.guard*(1-f)*(1-this.stag*.7);if(g>.02||this.p.t<.55||spray)this.arms(g,target,spray);if(this.pf||this.mime)this.play9(D);
     if(this.root.position.distanceToSquared(EYE)<90)this.life(D);this.wear()}

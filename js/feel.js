@@ -12,11 +12,11 @@ export const FEEL={
   /* help for thumbs and gamepads. face: how fast you are kept square to the man who is at you (0 none), how near he has to be, and how long after you last looked round yourself;
      wall: how far to the side of you a wall may be when you press Heart, and how fast you are turned to it */
   help:{face:5.2,most:3.6,near:4.4,wait:.45,wall:1.25,wallTurn:7},
-  /* the bike. bend: the thumb's push to the side is softened by this; scrub: what a hard turn takes off your speed (m/s2) above slow m/s;
-     off: how squarely you have to meet a wall to come off (m/s straight into it); graze: slower than that you scrape along; lie, lieMore: how long you lie there, and more with the speed;
+  /* the bike. push: the hardest he can push off (m/s2), power: how much more the legs give at a standstill than at a cruise; bend: the thumb's push to the side is softened by this; scrub: what a hard turn takes off your speed (m/s2) above slow m/s;
+     off: how squarely you have to meet a wall to come off (m/s straight into it); slower than that you glance off and roll on: glance is how fast the bike turns along what it met (rad/s), keep what the squarest hit leaves of your speed; lie, lieMore: how long you lie there, and more with the speed;
      kerb: over the bars from this speed, kerbKeep: what a kerb met square leaves you of your speed; pick: how near a fallen bike has to be to get straight on;
-     see, grab: a wall he would come off at is seen so many seconds ahead, and he brakes by himself this hard (m/s2); soft, softCost: the first falls of a new save, and what part of the price they cost */
-  bike:{bend:1.2,scrub:4.2,slow:4.2,off:6.4,lie:1.35,lieMore:.06,kerb:10.6,kerbKeep:.74,pick:5.5,see:.5,grab:8,soft:3,softCost:.4},
+     see, round, grab: what is in the way is seen so many seconds ahead; he goes round it this fast (rad/s), and with no way round he brakes by himself this hard (m/s2); soft, softCost: the first falls of a new save, and what part of the price they cost */
+  bike:{push:3.6,power:4.5,bend:1.2,scrub:4.2,slow:4.2,off:6.4,lie:1.35,lieMore:.06,kerb:10.6,kerbKeep:.85,pick:5.5,see:.75,round:1.5,glance:4.5,keep:.55,grab:8,soft:3,softCost:.4},
   /* the scrap. jab: what a quick punch takes off him (and up to so much more), every: seconds between two, cost: puff; big: the one that ends a run at an open man; load: held this long the punch is wound up,
      ready after so much more, and goes by itself after so much; loadHit, loadCost: what it does and costs.
      loadAgain: hit while you wind it up, it begins again after this long;

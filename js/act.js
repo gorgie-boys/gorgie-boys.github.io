@@ -3,7 +3,7 @@ import * as THREE from '../vendor/three.module.js';
 import {PL,X,keys,mouse,fans,folk,cl,R,turn} from './state.js';
 import {W,H,cell,footY,rayWall,pushOut,go,past,inside,outOf} from './world.js';
 import {scale} from './castle.js';
-import {BK,ride} from './bike.js';
+import {BK,ride,way} from './bike.js';
 import {BUMP,struck,spill,bumpTick,pickUp,halted,bank,climb} from './bump.js';
 import {stepsPerM} from './body.js';
 import * as P from './paint.js';
@@ -148,14 +148,18 @@ function riding(dt){const bx=BK.x,bz=BK.z,p=X.stick;let K=p&&(p.x||p.y)?{...keys
   // pedalling and going nowhere: the front wheel is up against something. A foot down, back a step, and the bars round to whichever side is open
   if(!BK.un){if(!K.KeyW||BK.jy>0||Math.hypot(BK.x-BK.ax,BK.z-BK.az)>.4||BK.ax===undefined){BK.st9=0;BK.ax=BK.x;BK.az=BK.z}else BK.st9+=dt;if(BK.st9>.95){BK.st9=0;const E={x:BK.x,y:BK.y+.7,z:BK.z},far=a=>{const w=rayWall(E,{x:-Math.sin(BK.yaw+a),y:0,z:-Math.cos(BK.yaw+a)},6);return w?w.t:6};/* the same place again: farther back, and round the same way, till that has not worked twice */const L=BK.ul,same=L&&X.t-L.t<9&&Math.hypot(L.x-BK.x,L.z-BK.z)<2.6,n=same?L.n+1:0,s=same?(n%3?L.s:-L.s):far(.9)+far(1.5)>=far(-.9)+far(-1.5)?1:-1;BK.ul={t:X.t,x:BK.x,z:BK.z,n,s};BK.un={t:Math.min(2.4,.9+n*.45),s}}}
   else{const u=BK.un;K={...K,KeyW:false,KeyS:true,ax:0};BK.v=-1.5;BK.yaw+=u.s*1.1*dt;PL.yaw+=u.s*1.1*dt;if((u.t-=dt)<=0){BK.un=null;BK.v=0}}
-  // a wall, a parked car or a bin coming up faster than he could take it: he grabs the brakes himself, as anybody would. It turns most falls into a bump. Flat out he cannot stop in time, and that is still your own lookout
-  if(BK.v>FEEL.bike.off&&!(BK.jy>0)&&SV.set.help!==0){const dx=-Math.sin(BK.yaw),dz=-Math.cos(BK.yaw),v=BK.v,far=Math.min(6,FEEL.bike.see*v+1.2),q={x:0,z:0};for(let t=.9;t<far;t+=.35){const x=BK.x+dx*t,z=BK.z+dz*t;q.x=x;q.z=z;pushOut(q,.3);const a=q.x-x,b=q.z-z,l=Math.hypot(a,b);if(l<1e-4)continue;const n=-(a*dx+b*dz)/l;if(n<.3)break;const ok=FEEL.bike.off*.86/n;if(v>ok&&t-.9<.3+(v*v-ok*ok)/(2*FEEL.bike.grab))BK.v=Math.max(ok*.98,v-FEEL.bike.grab*dt);break}}
+  // a post, a bin, a parked car or the corner of a wall just ahead: he goes round it by the nearer open side, as anybody would, unless the thumb says the other. With no way round he grabs the brakes, which turns most falls into a bump. Flat out he can do neither in time, and that is still your own lookout
+  if(BK.v>1.5&&!BK.un&&!(BK.jy>0)&&SV.set.help!==0){const F=FEEL.bike,v=BK.v,far=1.3+v*F.see,t=way(BK,0,far);if(t<far){const k=K.ax??((K.KeyA?1:0)-(K.KeyD?1:0)),need=Math.min(far,t+2);let s=0;for(const a of[.12,.25,.4,.55,.75]){const l=k>-.35&&way(BK,a,need)>need,r=k<.35&&way(BK,-a,need)>need;if(l||r){s=l&&r?(BK.gs||(k>=0?1:-1))*a:l?a:-a;break}}
+      // the thumb hard over into a row of cars: farther round the same way if that is open, or else he runs along them
+      if(!s&&Math.abs(k)>=.35){const g=Math.sign(k);for(const a of[1,1.3])if(!s&&way(BK,g*a,need)>need)s=g*a;if(!s&&t<1+v*.4)for(const a of[.12,.3,.5,.75])if(!s&&way(BK,-g*a,need)>need){s=-g*a;K={...K,KeyA:0,KeyD:0,ax:0}}}
+      if(s){BK.gs=Math.sign(s);BK.gt=.3;const w=Math.sign(s)*Math.min(Math.abs(s)/dt,Math.min(F.round,7/v))*dt;BK.yaw+=w;PL.yaw+=w;BK.gl=w/dt}
+      else{const ok=F.off*.86;if(v>ok&&t-.9<.3+(v*v-ok*ok)/(2*F.grab))BK.v=Math.max(ok*.98,v-F.grab*dt)}}if((BK.gt=(BK.gt||0)-dt)<0)BK.gs=0}
   const r=ride(dt,K,PL.yaw,PL.st);if(p&&p.t&&Math.abs(p.x)>.1)PL.yaw+=turn(BK.yaw,PL.yaw)*Math.min(1,dt*9);
   // stopped: S backs you off, and A and D walk the bike round on the spot, feet down, no faster than feet can
   {const t=Math.abs(BK.v)<.9&&!K.KeyW?(K.KeyA?1:0)-(K.KeyD?1:0):0;BK.sh=(BK.sh||0)+(t-(BK.sh||0))*Math.min(1,dt*6);if(Math.abs(BK.sh)>.02){BK.yaw+=BK.sh*.95*dt;PL.yaw+=BK.sh*.95*dt}}
   if(W.wet(BK.x,BK.z)&&!W.wet(bx,bz)){BK.x=bx;BK.z=bz;BK.v=0}hook.edge(BK,BK.yaw);PL.x=BK.x;PL.z=BK.z;PL.vx=-Math.sin(BK.yaw)*BK.v;PL.vz=-Math.cos(BK.yaw)*BK.v;const spr=K.ShiftLeft&&K.KeyW;puffs(dt,spr?-7:15);PL.wall=null;PL.on=false;PL.block=0;PL.run=0;
   S.rideSound(BK.v,BK.ped,BK.skid,dt);if(r.jolt>.2){jolt(.16*r.jolt);S.step()}if(r.land){jolt(.14);S.step(1,ground());PL.kp=(PL.kp||0)-.012}
-  if(r.bump>1.2){const back=.3;const q=go({x:BK.x+Math.sin(BK.yaw)*back,z:BK.z+Math.cos(BK.yaw)*back},BK.x,BK.z,.36);BK.x=q.x;BK.z=q.z;BK.v=0;nag(touch()?'Pull down to brake. Keep pulling to back up.':`${keyName('back')} brakes. Hold it to back up.`,0,20)}
+  if(r.sq)nag(touch()?'Pull down to brake. Keep pulling to back up.':`${keyName('back')} brakes. Hold it to back up.`,0,20);
   if(r.bump>FEEL.bike.off){spill(r.bump,-Math.sin(BK.yaw),-Math.cos(BK.yaw),'wall');return}
   if(mouse.l&&!PL.rang){PL.rang=1;if(hook.throw)hook.throw();else S.bell()}if(!mouse.l)PL.rang=0;
   const fx=-Math.sin(BK.yaw),fz=-Math.cos(BK.yaw);for(const f of fans){if(f.state==='down'||f.state==='sit'||f.team==='hearts'||f.run_>X.t||Math.abs(BK.v)<3.2)continue;const dx=f.x-BK.x,dz=f.z-BK.z,a=dx*fx+dz*fz,b=Math.abs(dx*fz-dz*fx);if(a>-.4&&a<1.25&&b<.62){f.run_=X.t+1.2;f.hit(10+BK.v*4.2,fx,fz,BK.v*.9,PL,'bike');BK.v*=.62;jolt(.35);S.clatter();PL.heat=Math.min(100,PL.heat+7);if(BK.v>2.2){spill(BK.v,fx,fz,'man');return}}}}
